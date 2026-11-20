@@ -57,9 +57,13 @@ namespace Caracal
         void parseGroupingExpression(StatementScope scope);
         void parseMemberAccessExpression();
         void parseNameExpression();
+        void parsePrimaryNameExpression(StatementScope scope);
         void parseFunctionCallOrNameExpression(StatementScope scope);
+        void parseTypeNameOrFunctionCallExpression(StatementScope scope);
         void parseFunctionCallExpression(StatementScope scope);
+        void parseRestOfFunctionCall(StatementScope scope, u32 subtreeStart);
         void parseTypeArgumentsNode();
+        [[nodiscard]] bool continuesTypeArguments();
         void parseTypeParametersNode();
         void parseTypeNameNode();
         void parseArrayTypeNameNode();

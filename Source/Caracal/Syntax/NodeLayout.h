@@ -347,8 +347,10 @@ namespace Caracal
 
         struct TypeDefinitionNodeLayout
         {
+            u32 typeParameters;
             u32 constructorParameters;
             u32 body;
+            bool hasTypeParameters;
             bool hasConstructorParameters;
         };
 
@@ -357,12 +359,26 @@ namespace Caracal
             TypeDefinitionNodeLayout layout{};
             const auto begin = subtreeBegin(buffer, index);
             layout.body = lastChild(index);
-            if (subtreeBegin(buffer, layout.body) != begin)
+            if (subtreeBegin(buffer, layout.body) == begin)
             {
-                layout.hasConstructorParameters = true;
-                layout.constructorParameters = previousSibling(buffer, layout.body);
+                return layout;
             }
 
+            auto parameters = previousSibling(buffer, layout.body);
+            if (buffer.kind(parameters) == NodeKind::ParametersNode)
+            {
+                layout.hasConstructorParameters = true;
+                layout.constructorParameters = parameters;
+                if (subtreeBegin(buffer, parameters) == begin)
+                {
+                    return layout;
+                }
+
+                parameters = previousSibling(buffer, parameters);
+            }
+
+            layout.hasTypeParameters = true;
+            layout.typeParameters = parameters;
             return layout;
         }
 

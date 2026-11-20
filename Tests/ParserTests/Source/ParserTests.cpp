@@ -192,6 +192,19 @@ static void CapacityBoundHoldsOnDegenerateInputs()
         "def f(){ x.g'i32 }",
         "def f(){ h(g'i32, 5) }",
         "def f(){ g'i32'i32() }",
+        "type B'",
+        "type B'T",
+        "type B'T,",
+        "type B'T(",
+        "type B'T { def get() T",
+        "def f(p: B'",
+        "def f(p: B'i32,",
+        "def f(p: B'i32, q:",
+        "def f() B'i32",
+        "def f(){ x: [B'i32; ",
+        "def f(){ B'i32. }",
+        "def f(){ B'i32.new( }",
+        "def f(){ B'B'i32.new(5) }",
     };
 
     for (const auto& input : inputs)

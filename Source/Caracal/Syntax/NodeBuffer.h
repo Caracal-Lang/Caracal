@@ -7,6 +7,7 @@
 #include <Caracal/Syntax/NodeKind.h>
 #include <Caracal/Syntax/TokenBuffer.h>
 
+#include <algorithm>
 #include <memory>
 
 namespace Caracal
@@ -29,6 +30,17 @@ namespace Caracal
             mainTokens[index] = mainToken;
             subtreeSizes[index] = subtreeSize;
             m_count = index + 1;
+        }
+
+        inline void remove(u32 index) noexcept
+        {
+            const auto kinds = m_kinds.get();
+            const auto mainTokens = m_mainTokens.get();
+            const auto subtreeSizes = m_subtreeSizes.get();
+            std::copy(kinds + index + 1, kinds + m_count, kinds + index);
+            std::copy(mainTokens + index + 1, mainTokens + m_count, mainTokens + index);
+            std::copy(subtreeSizes + index + 1, subtreeSizes + m_count, subtreeSizes + index);
+            m_count--;
         }
 
         [[nodiscard]] u32 nodeCount() const noexcept { return m_count; }

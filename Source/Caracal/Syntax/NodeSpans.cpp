@@ -116,6 +116,15 @@ namespace Caracal
                 {
                     return lastTokenOf(buffer, tokens, NodeLayout::lastChild(index));
                 }
+                case NodeKind::TypeNameNode:
+                {
+                    if (buffer.subtreeSize(index) > 1)
+                    {
+                        return lastTokenOf(buffer, tokens, NodeLayout::lastChild(index));
+                    }
+
+                    return buffer.mainToken(index);
+                }
                 default:
                 {
                     return buffer.mainToken(index);
@@ -141,13 +150,14 @@ namespace Caracal
             }
 
             const auto& nameLocation = TokenLocationAt(tokens, mainToken);
+            const auto& lastLocation = TokenLocationAt(tokens, lastTokenOf(buffer, tokens, index));
             if (buffer.isReference(tokens, index))
             {
                 const auto& refLocation = TokenLocationAt(tokens, mainToken - 1);
-                return SourceLocation{ refLocation.startIndex, nameLocation.endIndex };
+                return SourceLocation{ refLocation.startIndex, lastLocation.endIndex };
             }
 
-            return nameLocation;
+            return SourceLocation{ nameLocation.startIndex, lastLocation.endIndex };
         }
 
         SourceLocation parameterSpan(const NodeBuffer& buffer, const TokenBuffer& tokens, u32 parameterIndex)

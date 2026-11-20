@@ -62,7 +62,6 @@ namespace Caracal
                 case NodeKind::DiscardLiteral:
                 case NodeKind::BoolLiteral:
                 case NodeKind::StringLiteral:
-                case NodeKind::TypeNameNode:
                 case NodeKind::MethodNameNode:
                 case NodeKind::TypeParameterNode:
                 {
@@ -73,6 +72,16 @@ namespace Caracal
                 case NodeKind::EnumFieldDeclaration:
                 {
                     maximumChildren = 1;
+                    break;
+                }
+                case NodeKind::TypeNameNode:
+                {
+                    maximumChildren = 1;
+                    if (childCount == 1 && buffer.kind(children[0]) != NodeKind::TypeArgumentsNode)
+                    {
+                        failureMessage = FormatProblem(index, kind, "the child is not a type arguments node");
+                        return false;
+                    }
                     break;
                 }
                 case NodeKind::ReturnTypesNode:
@@ -174,16 +183,33 @@ namespace Caracal
                 case NodeKind::TypeDefinitionStatement:
                 {
                     minimumChildren = 1;
-                    maximumChildren = 2;
+                    maximumChildren = 3;
                     if (childCount >= 1 && buffer.kind(children[childCount - 1]) != NodeKind::BlockNode)
                     {
                         failureMessage = FormatProblem(index, kind, "the body child is not a block");
                         return false;
                     }
-                    if (childCount == 2 && buffer.kind(children[0]) != NodeKind::ParametersNode)
+                    if (childCount == 2)
                     {
-                        failureMessage = FormatProblem(index, kind, "the constructor parameters child is not a parameters node");
-                        return false;
+                        if (buffer.kind(children[0]) != NodeKind::ParametersNode
+                            && buffer.kind(children[0]) != NodeKind::TypeParametersNode)
+                        {
+                            failureMessage = FormatProblem(index, kind, "the first of 2 children is not a parameters or type parameters node");
+                            return false;
+                        }
+                    }
+                    else if (childCount == 3)
+                    {
+                        if (buffer.kind(children[0]) != NodeKind::TypeParametersNode)
+                        {
+                            failureMessage = FormatProblem(index, kind, "the first of 3 children is not a type parameters node");
+                            return false;
+                        }
+                        if (buffer.kind(children[1]) != NodeKind::ParametersNode)
+                        {
+                            failureMessage = FormatProblem(index, kind, "the constructor parameters child is not a parameters node");
+                            return false;
+                        }
                     }
                     break;
                 }

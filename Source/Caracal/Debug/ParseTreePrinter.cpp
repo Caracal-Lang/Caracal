@@ -335,11 +335,30 @@ namespace Caracal
             m_builder.appendIndentedLine("}");
         }
 
+        void appendTypeArgumentsDisplayName(std::string& name, u32 typeArgumentsIndex)
+        {
+            auto typeArguments = std::vector<u32>{};
+            NodeLayout::collectChildren(m_buffer, typeArgumentsIndex, typeArguments);
+            name.push_back('\'');
+            for (size_t position = 0; position < typeArguments.size(); ++position)
+            {
+                if (position > 0)
+                {
+                    name.push_back(',');
+                }
+                appendArrayDisplayName(name, typeArguments[position]);
+            }
+        }
+
         void appendArrayDisplayName(std::string& name, u32 index)
         {
             if (m_buffer.kind(index) != NodeKind::ArrayTypeNameNode)
             {
                 name.append(lexeme(m_buffer.mainToken(index)));
+                if (m_buffer.subtreeSize(index) > 1)
+                {
+                    appendTypeArgumentsDisplayName(name, NodeLayout::lastChild(index));
+                }
                 return;
             }
 
@@ -381,6 +400,10 @@ namespace Caracal
             if (m_buffer.isReference(m_tokens, index))
             {
                 m_builder.appendIndentedLine("Ref: true");
+            }
+            if (m_buffer.subtreeSize(index) > 1)
+            {
+                printTypeArguments(NodeLayout::lastChild(index));
             }
             m_builder.popIndentation();
             m_builder.appendIndentedLine("}");
@@ -949,6 +972,10 @@ namespace Caracal
                 .appendIndented("Name: ")
                 .appendLine(lexeme(m_buffer.mainToken(index)));
             printPendingAnnotations();
+            if (typeLayout.hasTypeParameters)
+            {
+                printTypeParameters(typeLayout.typeParameters);
+            }
             if (typeLayout.hasConstructorParameters)
             {
                 printParameters(typeLayout.constructorParameters);
