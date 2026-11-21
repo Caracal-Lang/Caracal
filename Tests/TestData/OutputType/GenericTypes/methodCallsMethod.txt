@@ -1,0 +1,292 @@
+TypeDefinitionStatement: {
+    Type: Box
+    Name: Box
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+    }
+    BlockNode(3): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: undefined
+            Modifier: Public
+            MethodNameNode: {
+                MethodName: get
+            }
+            ParametersNode(0): {
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: T
+                    Lexeme: T
+                }
+            }
+            BlockNode(1): {
+                ReturnStatement: {
+                    Type: undefined
+                    MemberAccessExpression: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: value
+                        }
+                    }
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: undefined
+            Modifier: Public
+            MethodNameNode: {
+                MethodName: twice
+            }
+            ParametersNode(0): {
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: T
+                    Lexeme: T
+                }
+            }
+            BlockNode(1): {
+                ReturnStatement: {
+                    Type: undefined
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            MemberAccessExpression: {
+                                FunctionCallExpression: {
+                                    Type: undefined
+                                    Function type: undefined
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: get
+                                    }
+                                    ArgumentsNode(0): {
+                                    }
+                                }
+                            }
+                        }
+                        Operation: AdditionWrapping
+                        Right: {
+                            MemberAccessExpression: {
+                                FunctionCallExpression: {
+                                    Type: undefined
+                                    Function type: undefined
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: get
+                                    }
+                                    ArgumentsNode(0): {
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Box'i32
+        Name: Box'i32
+        BlockNode(3): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+            }
+            MethodDefinitionStatement: {
+                Type: (ref Box'i32) -> i32
+                Modifier: Public
+                MethodNameNode: {
+                    MethodName: get
+                }
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: i32
+                        Lexeme: T
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        MemberAccessExpression: {
+                            NameExpression: {
+                                Type: i32
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+            MethodDefinitionStatement: {
+                Type: (ref Box'i32) -> i32
+                Modifier: Public
+                MethodNameNode: {
+                    MethodName: twice
+                }
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: i32
+                        Lexeme: T
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        BinaryExpression: {
+                            Type: i32
+                            Left: {
+                                MemberAccessExpression: {
+                                    FunctionCallExpression: {
+                                        Type: i32
+                                        Function type: (ref Box'i32) -> i32
+                                        NameExpression: {
+                                            Type: (ref Box'i32) -> i32
+                                            Name: get
+                                        }
+                                        ArgumentsNode(0): {
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: AdditionWrapping
+                            Right: {
+                                MemberAccessExpression: {
+                                    FunctionCallExpression: {
+                                        Type: i32
+                                        Function type: (ref Box'i32) -> i32
+                                        NameExpression: {
+                                            Type: (ref Box'i32) -> i32
+                                            Name: get
+                                        }
+                                        ArgumentsNode(0): {
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: boxTwice
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        VariableDeclaration: {
+            Type: Box'i32
+            Left: {
+                NameExpression: {
+                    Type: Box'i32
+                    Name: b
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Box'i32
+                    Left: {
+                        TypeNameNode: {
+                            Type: Box'i32
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: i32
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box'i32
+                            Function type: (ref Box'i32, i32) -> void
+                            NameExpression: {
+                                Type: (ref Box'i32, i32) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 4
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: Box'i32
+                        Name: b
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: i32
+                        Function type: (ref Box'i32) -> i32
+                        NameExpression: {
+                            Type: (ref Box'i32) -> i32
+                            Name: twice
+                        }
+                        ArgumentsNode(0): {
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

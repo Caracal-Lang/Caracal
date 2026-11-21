@@ -1,0 +1,21 @@
+ Error T0065 Binary operator cannot be applied to this type
+     ,-[Diagnostics/Input/genericTypeMethodBodyError.cara:7:23]
+   4 | 
+   5 |     def twice() T
+   6 |     {
+   7 |         return .value %+ .value;
+     .                       --
+     .                        `-- Operator '%+' cannot be applied to 'bool'
+   8 |     }
+   9 | }
+  10 | 
+  11 | def flagTwice() bool
+  12 | {
+  13 |     flag := Box'bool.new(true);
+  14 |     return flag.twice();
+     .                 -------
+     .                    `-- Box'bool.twice is called here
+  15 | }
+  16 | 
+     `----
+  Fix: Operator '%+' expects numeric operands.

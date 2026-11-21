@@ -1,0 +1,72 @@
+type Box'i32
+    value: i32
+
+type Box'bool
+    value: bool
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define boxGets$() i32
+block entry(0):
+    %slot0 = allocate_local : Box'i32 "constructed"
+    %slot1 = allocate_local : Box'i32 "number"
+    %slot2 = allocate_local : Box'bool "constructed"
+    %slot3 = allocate_local : Box'bool "flag"
+    %0 = address_of %slot0 : ref Box'i32
+    %1 = const 5 : i32
+    call Box'i32.new$ref.Box'i32,i32(%0, %1)
+    %2 = load_value %0 : Box'i32
+    %3 = address_of %slot1 : ref Box'i32
+    store_value %2, %3 : Box'i32
+    %4 = address_of %slot2 : ref Box'bool
+    %5 = const true : bool
+    call Box'bool.new$ref.Box'bool,bool(%4, %5)
+    %6 = load_value %4 : Box'bool
+    %7 = address_of %slot3 : ref Box'bool
+    store_value %6, %7 : Box'bool
+    %8 = call Box'bool.get$ref.Box'bool(%7) : bool
+    branch if %8, if.true(1), if.continuation(2)
+block if.true(1):
+    %9 = call Box'i32.get$ref.Box'i32(%3) : i32
+    %10 = const 1 : i32
+    %11 = add %9, %10 : i32
+    return %11
+block if.continuation(2):
+    %12 = const 0 : i32
+    return %12
+
+define Box'i32.new$ref.Box'i32,i32(%0: ref Box'i32 ".this", %1: i32 "value") void
+block entry(0):
+    %0 = parameter 0 : ref Box'i32 ".this"
+    %1 = parameter 1 : i32 "value"
+    %2 = address_of_field %0.0 : ref i32 "value"
+    store_value %1, %2 : i32
+    return
+
+define Box'i32.get$ref.Box'i32(%0: ref Box'i32 ".this") i32
+block entry(0):
+    %0 = parameter 0 : ref Box'i32 ".this"
+    %1 = address_of_field %0.0 : ref i32 "value"
+    %2 = load_value %1 : i32
+    return %2
+
+define Box'bool.new$ref.Box'bool,bool(%0: ref Box'bool ".this", %1: bool "value") void
+block entry(0):
+    %0 = parameter 0 : ref Box'bool ".this"
+    %1 = parameter 1 : bool "value"
+    %2 = address_of_field %0.0 : ref bool "value"
+    store_value %1, %2 : bool
+    return
+
+define Box'bool.get$ref.Box'bool(%0: ref Box'bool ".this") bool
+block entry(0):
+    %0 = parameter 0 : ref Box'bool ".this"
+    %1 = address_of_field %0.0 : ref bool "value"
+    %2 = load_value %1 : bool
+    return %2
