@@ -1,0 +1,25 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def get() T
+    {
+        return .value;
+    }
+
+    def unused() T
+    {
+        return .value;
+    }
+}
+
+def boxGets() i32
+{
+    number := Box'i32.new(5);
+    flag := Box'bool.new(true);
+    if flag.get()
+    {
+        return number.get() %+ 1;
+    }
+    return 0;
+}

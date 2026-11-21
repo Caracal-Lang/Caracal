@@ -196,6 +196,9 @@ namespace Caracal
         [[nodiscard]] Type typeCheckGenericTypeName(const CompilationUnit& unit, u32 index, Type templateType);
         void addTypeSpecializationConstructor(Type specialization, NodeIndex request);
         void typeCheckTypeSpecializationConstructor(Type constructorType);
+        void addTypeSpecializationMethod(Type methodType, NodeIndex call);
+        void typeCheckTypeSpecializationMethod(Type methodType);
+        void loadTypeSpecializationNodeTypes(const CompilationUnit& unit, u32 body, Type specialization);
         void addSpecializationCallLabels(size_t diagnosticCount, size_t pendingIndex);
         void reportInvalidTypeParameters(const CompilationUnit& unit, u32 typeParametersNode);
         [[nodiscard]] CheckedValue typeCheckInferredGenericFunctionCall(const CompilationUnit& unit, u32 index, Type templateType, const ExpressionContext& context);
@@ -287,6 +290,8 @@ namespace Caracal
         void reportFieldTypeDependsOnTypeParameter(const CompilationUnit& unit, u32 index, size_t diagnosticCount);
         void typeCheckSpecializationFieldDeclaration(const CompilationUnit& unit, u32 index, Type specialization, i32 fieldIndex);
         void typeCheckMethodDefinitionStatement(const CompilationUnit& unit, u32 index);
+        void typeCheckMethodBody(const CompilationUnit& unit, u32 index, Type methodType);
+        void typeCheckTemplateMethodSignature(const CompilationUnit& unit, u32 methodIndex, Type templateType);
         void typeCheckIfStatement(const CompilationUnit& unit, u32 index);
         void typeCheckTrailingIfStatement(const CompilationUnit& unit, u32 index);
         void typeCheckWhileStatement(const CompilationUnit& unit, u32 index);

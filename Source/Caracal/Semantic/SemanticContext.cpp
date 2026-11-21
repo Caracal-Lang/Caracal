@@ -788,6 +788,11 @@ namespace Caracal
         data.hasMembers = true;
     }
 
+    void SemanticContext::addTemplateMethod(const TypeDefinition& definition, GenericMethod method) noexcept
+    {
+        m_genericTypeData[static_cast<size_t>(definition.genericDataIndex())].methods.push_back(std::move(method));
+    }
+
     Type SemanticContext::tryGetTypeSpecialization(Type templateType, const std::vector<Type>& typeArguments) const noexcept
     {
         if (const auto existing = m_typeSpecializations.find(CreateGenericSpecialization(templateType, typeArguments)); existing != m_typeSpecializations.end())
@@ -840,6 +845,7 @@ namespace Caracal
         const auto& templateData = genericTypeData(getTypeDefinition(templateType));
         const auto typeParameters = templateData.typeParameters;
         const auto templateConstructorParameters = templateData.constructorParameters;
+        const auto templateMethods = templateData.methods;
 
         auto constructorParameters = std::vector<Parameter>{};
         constructorParameters.emplace_back(ImplicitThisName, specialization.toReference());
@@ -867,6 +873,33 @@ namespace Caracal
 
         auto& constructor = createConstructor(definition, std::move(constructorParameters));
         constructor.setReturnTypes(std::vector<Type>{});
+
+        for (const auto& templateMethod : templateMethods)
+        {
+            auto parameters = std::vector<Parameter>{};
+            if (templateMethod.modifier != MethodModifier::Static)
+            {
+                parameters.emplace_back(ImplicitThisName, specialization.toReference());
+            }
+            for (const auto& parameter : templateMethod.parameters)
+            {
+                auto& specialized = parameters.emplace_back(
+                    parameter.name(),
+                    specializeType(parameter.type(), typeParameters, typeArguments),
+                    parameter.defaultValue());
+                specialized.setDefaultValueNode(parameter.defaultValueNode());
+            }
+
+            auto returnTypes = std::vector<Type>{};
+            for (const auto returnType : templateMethod.returnTypes)
+            {
+                returnTypes.push_back(specializeType(returnType, typeParameters, typeArguments));
+            }
+
+            auto& method = createMethod(getTypeDefinition(specialization), templateMethod.modifier, templateMethod.name, std::move(parameters), std::move(returnTypes));
+            method.setDefinitionNode(templateMethod.definitionNode);
+        }
+
         m_genericTypeData[dataIndex].hasMembers = true;
     }
 

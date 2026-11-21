@@ -45,6 +45,14 @@ namespace Caracal
                 ++fieldIndex;
             }
 
+            for (const auto bodyStatement : bodyStatements)
+            {
+                if (unit.nodeBuffer.kind(bodyStatement) == NodeKind::MethodDefinitionStatement)
+                {
+                    typeCheckTemplateMethodSignature(unit, bodyStatement, templateType);
+                }
+            }
+
             popScope(true);
             m_typeArguments.clear();
             m_module.setTemplateConstructorParameters(m_module.getTypeDefinition(templateType), std::move(constructorParameters));
@@ -122,11 +130,7 @@ namespace Caracal
         const auto& unit = unitFor(templateNode);
         const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, templateNode.index);
         bindTypeParameters(unit, typeLayout.typeParameters, typeArguments);
-
-        const auto bodyBegin = NodeLayout::subtreeBegin(unit.nodeBuffer, typeLayout.body);
-        m_specializationNodeTypes.fileId = unit.fileId;
-        m_specializationNodeTypes.firstIndex = bodyBegin;
-        m_specializationNodeTypes.types.assign(typeLayout.body - bodyBegin + 1, Type::Undefined());
+        loadTypeSpecializationNodeTypes(unit, typeLayout.body, specialization);
 
         auto parameterNodes = std::vector<u32>{};
         if (typeLayout.hasConstructorParameters)
@@ -176,5 +180,36 @@ namespace Caracal
 
         m_emitter.endFunction();
         popScope(false);
+    }
+
+    void TypeChecker::loadTypeSpecializationNodeTypes(const CompilationUnit& unit, u32 body, Type specialization)
+    {
+        const auto bodyBegin = NodeLayout::subtreeBegin(unit.nodeBuffer, body);
+        m_specializationNodeTypes.fileId = unit.fileId;
+        m_specializationNodeTypes.firstIndex = bodyBegin;
+        m_specializationNodeTypes.types = m_module.genericTypeData(m_module.getTypeDefinition(specialization)).bodyNodeTypes;
+        if (m_specializationNodeTypes.types.size() != body - bodyBegin + 1)
+        {
+            m_specializationNodeTypes.types.assign(body - bodyBegin + 1, Type::Undefined());
+        }
+    }
+
+    void TypeChecker::addTypeSpecializationMethod(Type methodType, NodeIndex call)
+    {
+        if (m_genericTypeDeclarations.empty())
+        {
+            return;
+        }
+
+        const auto& methodDefinition = m_module.getFunctionDefinition(methodType);
+        const auto parentType = methodDefinition.parentType();
+        if (methodDefinition.functionType() == FunctionType::SynthesizedConstructor
+            || parentType.kind() != TypeKind::Type
+            || !m_module.getTypeDefinition(parentType).isSpecialization())
+        {
+            return;
+        }
+
+        addPendingSpecialization(methodType, call);
     }
 }

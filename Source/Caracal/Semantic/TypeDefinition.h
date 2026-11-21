@@ -2,6 +2,7 @@
 
 #include <Caracal/Optimization/OperatorFolding.h>
 #include <Caracal/Syntax/BinaryOperatorKind.h>
+#include <Caracal/Syntax/MethodModifier.h>
 #include <Caracal/Syntax/NodeIndex.h>
 #include <Caracal/Syntax/UnaryOperatorKind.h>
 #include <Caracal/Semantic/Type.h>
@@ -28,10 +29,20 @@ namespace Caracal
         Type callee = Type::Undefined();
     };
 
+    struct GenericMethod
+    {
+        std::string name;
+        MethodModifier modifier{ MethodModifier::Public };
+        std::vector<Parameter> parameters;
+        std::vector<Type> returnTypes;
+        NodeIndex definitionNode{};
+    };
+
     struct GenericTypeData
     {
         std::vector<Type> typeParameters;
         std::vector<Parameter> constructorParameters;
+        std::vector<GenericMethod> methods;
         std::vector<Type> specializations;
         std::vector<Type> typeArguments;
         Type templateType{ Type::Undefined() };

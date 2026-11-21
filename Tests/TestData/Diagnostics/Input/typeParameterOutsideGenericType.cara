@@ -1,0 +1,10 @@
+type Counter(count: i32)
+{
+    count := count
+
+    def keep(x: T) i32
+    {
+        _ = x;
+        return .count;
+    }
+}

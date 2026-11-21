@@ -307,6 +307,7 @@ namespace Caracal
                             {
                                 return Type::Undefined();
                             }
+                            addTypeSpecializationMethod(methodType, NodeIndex{ unit.fileId, binaryLayout.right });
                         }
 
                         if (methodType != Type::Undefined())

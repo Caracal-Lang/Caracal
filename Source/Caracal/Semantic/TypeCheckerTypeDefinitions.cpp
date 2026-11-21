@@ -872,18 +872,135 @@ namespace Caracal
         m_emitter.emitStoreValue(fieldValue, fieldAddress, fieldType);
     }
 
+    void TypeChecker::typeCheckTemplateMethodSignature(const CompilationUnit& unit, u32 methodIndex, Type templateType)
+    {
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, methodIndex);
+        const auto methodName = std::string(nameOf(unit, methodLayout.methodName));
+        const auto templateNode = m_module.getTypeDefinition(templateType).definitionNode();
+        if (unit.nodeBuffer.methodNameIsNew(tokens, methodLayout.methodName))
+        {
+            const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, templateNode.index);
+            auto constructorLocation = nameLocation(unit, templateNode.index);
+            if (typeLayout.hasConstructorParameters)
+            {
+                constructorLocation = ParametersNodeSpan(m_compilationContext, unit, typeLayout.constructorParameters);
+            }
+
+            m_diagnostics.addTypeDotNewDeclarationError(
+                unit.source,
+                nameLocation(unit, methodLayout.methodName),
+                constructorLocation,
+                std::string(nameOf(unit, templateNode.index)));
+            return;
+        }
+
+        const auto modifier = unit.nodeBuffer.methodModifier(tokens, methodLayout.methodName);
+        pushScope(ScopeKind::Method);
+        auto parameters = typeCheckParametersNode(unit, methodLayout.parameters);
+        auto returnTypes = typeCheckReturnTypesNode(unit, methodLayout.returnTypes);
+        popScope(false);
+
+        for (const auto& earlierMethod : m_module.genericTypeData(m_module.getTypeDefinition(templateType)).methods)
+        {
+            if (earlierMethod.name != methodName
+                || (earlierMethod.modifier == MethodModifier::Static) != (modifier == MethodModifier::Static)
+                || earlierMethod.parameters.size() != parameters.size())
+            {
+                continue;
+            }
+
+            auto hasSameParameterTypes = true;
+            for (size_t position = 0; position < parameters.size(); ++position)
+            {
+                if (earlierMethod.parameters[position].type() != parameters[position].type())
+                {
+                    hasSameParameterTypes = false;
+                    break;
+                }
+            }
+            if (!hasSameParameterTypes)
+            {
+                continue;
+            }
+
+            const auto earlierLayout = NodeLayout::methodDefinition(unit.nodeBuffer, earlierMethod.definitionNode.index);
+            m_diagnostics.addDuplicateMethodDeclarationError(
+                unit.source,
+                nameLocation(unit, methodLayout.methodName),
+                methodName,
+                m_module.getTypeDefinition(templateType).name(),
+                nameLocation(unit, earlierLayout.methodName));
+            return;
+        }
+
+        validateStaticMethodTypeName(unit, methodIndex, m_module.getTypeDefinition(templateType));
+        m_module.addTemplateMethod(
+            m_module.getTypeDefinition(templateType),
+            GenericMethod{ methodName, modifier, std::move(parameters), std::move(returnTypes), NodeIndex{ unit.fileId, methodIndex } });
+    }
+
+    void TypeChecker::typeCheckTypeSpecializationMethod(Type methodType)
+    {
+        const auto& methodDefinition = m_module.getFunctionDefinition(methodType);
+        const auto specialization = methodDefinition.parentType();
+        const auto methodNode = methodDefinition.definitionNode();
+        const auto& specializationDefinition = m_module.getTypeDefinition(specialization);
+        const auto templateNode = specializationDefinition.definitionNode();
+        const auto typeArguments = m_module.genericTypeData(specializationDefinition).typeArguments;
+        const auto& unit = unitFor(templateNode);
+        const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, templateNode.index);
+        bindTypeParameters(unit, typeLayout.typeParameters, typeArguments);
+        loadTypeSpecializationNodeTypes(unit, typeLayout.body, specialization);
+
+        const ScopedValue<Type> currentTypeScope{ m_currentType, specialization };
+        pushScope(ScopeKind::Type);
+        for (const auto& fieldDefinition : m_module.getTypeDefinition(specialization).fields())
+        {
+            addVariableBinding(
+                internName(fieldDefinition.name()),
+                fieldDefinition.type(),
+                TypeFieldLocation(m_compilationContext, m_module.getTypeDefinition(specialization), fieldDefinition),
+                unit.source,
+                VariableBindingKind::Field);
+        }
+
+        // records the types of the signature nodes, as i32 for T
+        recordType(unit, methodNode.index, methodType);
+        const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, methodNode.index);
+        auto signatureNodes = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, methodLayout.parameters, signatureNodes);
+        for (const auto parameterNode : signatureNodes)
+        {
+            static_cast<void>(typeCheckTypeNameNode(unit, NodeLayout::parameter(unit.nodeBuffer, parameterNode).typeName));
+        }
+        NodeLayout::collectChildren(unit.nodeBuffer, methodLayout.returnTypes, signatureNodes);
+        for (const auto returnTypeNode : signatureNodes)
+        {
+            static_cast<void>(typeCheckTypeNameNode(unit, returnTypeNode));
+        }
+
+        typeCheckMethodBody(unit, methodNode.index, methodType);
+        popScope(false);
+    }
+
     void TypeChecker::typeCheckMethodDefinitionStatement(const CompilationUnit& unit, u32 index)
     {
-        CARACAL_ZONE_NAMED("check.methodBody");
-        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
-        const ScopedValue<Type> returnTypeScope{ m_currentReturnType, Type::Void() };
-        const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, index);
-
         const auto methodType = typeOfNode(NodeIndex{ unit.fileId, index });
         if (methodType == Type::Undefined())
         {
             TODO("This shouldn't happen");
         }
+
+        typeCheckMethodBody(unit, index, methodType);
+    }
+
+    void TypeChecker::typeCheckMethodBody(const CompilationUnit& unit, u32 index, Type methodType)
+    {
+        CARACAL_ZONE_NAMED("check.methodBody");
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const ScopedValue<Type> returnTypeScope{ m_currentReturnType, Type::Void() };
+        const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, index);
 
         const auto isStatic = unit.nodeBuffer.methodHasTypeName(tokens, methodLayout.methodName);
         if (isStatic)

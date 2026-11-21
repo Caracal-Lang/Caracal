@@ -1,0 +1,20 @@
+ Error T0075 Duplicate method declaration
+     ,-[Diagnostics/Input/genericTypeDuplicateMethod.cara:10:9]
+   2 | {
+   3 |     value := value
+   4 | 
+   5 |     def get() T
+     .         ---
+     .          `-- Previous method declaration is here.
+   6 |     {
+   7 |         return .value;
+   8 |     }
+   9 | 
+  10 |     def get() T
+     .         ---
+     .          `-- Method 'get' is already declared in type 'Box' with these parameter types
+  11 |     {
+  12 |         return .value;
+  13 |     }
+     `----
+  Fix: Change the parameter types, rename this method, or remove the duplicate declaration.
