@@ -161,6 +161,7 @@ namespace Caracal
         const auto hasTypeArguments = unit.nodeBuffer.subtreeSize(index) > 1;
         const auto isTemplate = !isTypeParameter
             && type.kind() == TypeKind::Type
+            && (hasTypeArguments || !m_genericTypeDeclarations.empty())
             && m_module.getTypeDefinition(type).isTemplate();
         if (type != Type::Undefined() && hasTypeArguments && !isTemplate)
         {

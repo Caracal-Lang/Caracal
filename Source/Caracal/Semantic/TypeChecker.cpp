@@ -913,7 +913,9 @@ namespace Caracal
 
         const auto name = nameOf(unit, index);
         auto type = m_module.tryGetTypeByName(name);
-        if (type.kind() == TypeKind::Type && m_module.getTypeDefinition(type).isTemplate())
+        if (!m_genericTypeDeclarations.empty()
+            && type.kind() == TypeKind::Type
+            && m_module.getTypeDefinition(type).isTemplate())
         {
             m_diagnostics.addTypeArgumentsMissingError(
                 unit.source,
