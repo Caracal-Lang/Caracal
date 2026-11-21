@@ -900,44 +900,25 @@ namespace Caracal
         auto parameters = typeCheckParametersNode(unit, methodLayout.parameters);
         auto returnTypes = typeCheckReturnTypesNode(unit, methodLayout.returnTypes);
         popScope(false);
-
-        for (const auto& earlierMethod : m_module.genericTypeData(m_module.getTypeDefinition(templateType)).methods)
+        if (modifier != MethodModifier::Static)
         {
-            if (earlierMethod.name != methodName
-                || (earlierMethod.modifier == MethodModifier::Static) != (modifier == MethodModifier::Static)
-                || earlierMethod.parameters.size() != parameters.size())
-            {
-                continue;
-            }
+            parameters.insert(parameters.begin(), Parameter{ ImplicitThisName, templateType.toReference() });
+        }
 
-            auto hasSameParameterTypes = true;
-            for (size_t position = 0; position < parameters.size(); ++position)
-            {
-                if (earlierMethod.parameters[position].type() != parameters[position].type())
-                {
-                    hasSameParameterTypes = false;
-                    break;
-                }
-            }
-            if (!hasSameParameterTypes)
-            {
-                continue;
-            }
-
-            const auto earlierLayout = NodeLayout::methodDefinition(unit.nodeBuffer, earlierMethod.definitionNode.index);
-            m_diagnostics.addDuplicateMethodDeclarationError(
-                unit.source,
-                nameLocation(unit, methodLayout.methodName),
-                methodName,
-                m_module.getTypeDefinition(templateType).name(),
-                nameLocation(unit, earlierLayout.methodName));
+        // generic type method has the type parameters of its type, T in def get() T of Box'T
+        const auto methodNode = NodeIndex{ unit.fileId, methodIndex };
+        auto& methodDefinition = m_module.createMethod(m_module.getTypeDefinition(templateType), modifier, methodName, std::move(parameters), std::move(returnTypes));
+        methodDefinition.setDefinitionNode(methodNode);
+        const auto methodType = methodDefinition.type();
+        m_module.setNodeType(methodNode, methodType);
+        m_module.setTypeParameters(m_module.getFunctionDefinition(methodType), m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters);
+        if (rejectInvalidMethodOverload(unit, methodIndex, m_module.getTypeDefinition(templateType)))
+        {
             return;
         }
 
         validateStaticMethodTypeName(unit, methodIndex, m_module.getTypeDefinition(templateType));
-        m_module.addTemplateMethod(
-            m_module.getTypeDefinition(templateType),
-            GenericMethod{ methodName, modifier, std::move(parameters), std::move(returnTypes), NodeIndex{ unit.fileId, methodIndex } });
+        m_module.addTemplateMethod(m_module.getTypeDefinition(templateType), methodType);
     }
 
     void TypeChecker::typeCheckTypeSpecializationMethod(Type methodType)

@@ -33,7 +33,7 @@ TypeDefinitionStatement: {
             }
         }
         MethodDefinitionStatement: {
-            Type: undefined
+            Type: () -> i32
             Modifier: Static
             MethodNameNode: {
                 MethodName: Box.zero

@@ -33,7 +33,7 @@ TypeDefinitionStatement: {
             }
         }
         MethodDefinitionStatement: {
-            Type: undefined
+            Type: (ref Box) -> T
             Modifier: Public
             MethodNameNode: {
                 MethodName: get

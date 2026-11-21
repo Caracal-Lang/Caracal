@@ -10,6 +10,25 @@ namespace Caracal
     // value, reference, optional value, optional reference
     constexpr int VariantCount = 4;
 
+    [[nodiscard]] static MethodModifier ToMethodModifier(FunctionType functionType)
+    {
+        switch (functionType)
+        {
+            case FunctionType::PrivateMethod:
+            {
+                return MethodModifier::Private;
+            }
+            case FunctionType::StaticMethod:
+            {
+                return MethodModifier::Static;
+            }
+            default:
+            {
+                return MethodModifier::Public;
+            }
+        }
+    }
+
     [[nodiscard]] static FunctionType ToFunctionType(MethodModifier modifier)
     {
         switch (modifier)
@@ -788,9 +807,9 @@ namespace Caracal
         data.hasMembers = true;
     }
 
-    void SemanticContext::addTemplateMethod(const TypeDefinition& definition, GenericMethod method) noexcept
+    void SemanticContext::addTemplateMethod(const TypeDefinition& definition, Type method) noexcept
     {
-        m_genericTypeData[static_cast<size_t>(definition.genericDataIndex())].methods.push_back(std::move(method));
+        m_genericTypeData[static_cast<size_t>(definition.genericDataIndex())].methods.push_back(method);
     }
 
     Type SemanticContext::tryGetTypeSpecialization(Type templateType, const std::vector<Type>& typeArguments) const noexcept
@@ -874,15 +893,25 @@ namespace Caracal
         auto& constructor = createConstructor(definition, std::move(constructorParameters));
         constructor.setReturnTypes(std::vector<Type>{});
 
-        for (const auto& templateMethod : templateMethods)
+        for (const auto templateMethodType : templateMethods)
         {
+            const auto templateMethod = getFunctionDefinition(templateMethodType);
+            const auto isStatic = templateMethod.functionType() == FunctionType::StaticMethod;
             auto parameters = std::vector<Parameter>{};
-            if (templateMethod.modifier != MethodModifier::Static)
+            if (!isStatic)
             {
                 parameters.emplace_back(ImplicitThisName, specialization.toReference());
             }
-            for (const auto& parameter : templateMethod.parameters)
+
+            // ref Box'i32 replaces the implicit this ref Box of the template method
+            auto firstParameter = size_t{ 1 };
+            if (isStatic)
             {
+                firstParameter = 0;
+            }
+            for (size_t position = firstParameter; position < templateMethod.parameters().size(); ++position)
+            {
+                const auto& parameter = templateMethod.parameters()[position];
                 auto& specialized = parameters.emplace_back(
                     parameter.name(),
                     specializeType(parameter.type(), typeParameters, typeArguments),
@@ -891,13 +920,14 @@ namespace Caracal
             }
 
             auto returnTypes = std::vector<Type>{};
-            for (const auto returnType : templateMethod.returnTypes)
+            for (const auto returnType : templateMethod.returnTypes())
             {
                 returnTypes.push_back(specializeType(returnType, typeParameters, typeArguments));
             }
 
-            auto& method = createMethod(getTypeDefinition(specialization), templateMethod.modifier, templateMethod.name, std::move(parameters), std::move(returnTypes));
-            method.setDefinitionNode(templateMethod.definitionNode);
+            auto& method = createMethod(getTypeDefinition(specialization), ToMethodModifier(templateMethod.functionType()), templateMethod.name(), std::move(parameters), std::move(returnTypes));
+            method.setDefinitionNode(templateMethod.definitionNode());
+            setSpecialization(method, templateMethodType, typeArguments);
         }
 
         m_genericTypeData[dataIndex].hasMembers = true;
