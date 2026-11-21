@@ -981,9 +981,41 @@ namespace Caracal
                 printParameters(typeLayout.constructorParameters);
             }
             printBlock(typeLayout.body);
+            printTypeSpecializations(typeOf(index), typeLayout.body);
 
             m_builder.popIndentation();
             m_builder.appendIndentedLine("}");
+        }
+
+        void printTypeSpecializations(Type templateType, u32 body)
+        {
+            if (m_module == nullptr)
+            {
+                return;
+            }
+
+            for (const auto specialization : m_module->typeSpecializationsOf(templateType))
+            {
+                const auto& definition = m_module->getTypeDefinition(specialization);
+                const auto& genericData = m_module->genericTypeData(definition);
+                if (genericData.bodyNodeTypes.empty())
+                {
+                    continue;
+                }
+
+                m_builder.appendIndentedLine("Specialization: {");
+                m_builder.pushIndentation();
+                WriteIndentedTypeName(m_builder, m_module, definition.type());
+                m_builder
+                    .appendIndented("Name: ")
+                    .appendLine(definition.name());
+                m_specializationNodeTypes = &genericData.bodyNodeTypes;
+                m_specializationFirstIndex = NodeLayout::subtreeBegin(m_buffer, body);
+                printBlock(body);
+                m_specializationNodeTypes = nullptr;
+                m_builder.popIndentation();
+                m_builder.appendIndentedLine("}");
+            }
         }
 
         void printMethodDefinitionStatement(u32 index)

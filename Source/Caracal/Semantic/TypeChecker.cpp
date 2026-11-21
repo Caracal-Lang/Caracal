@@ -73,6 +73,7 @@ namespace Caracal
         typeCheckTypeSignatures();
         typeCheckEnumDefinitions();
         typeCheckGlobalConstants();
+        typeCheckGenericTypeMembers();
         typeCheckTypeFieldDefinitions();
         reportTypesThatContainThemselves();
         typeCheckFunctionDefinitions();
@@ -827,6 +828,10 @@ namespace Caracal
             {
                 return recordType(unit, index, Type::Discard());
             }
+            case NodeKind::TypeNameNode:
+            {
+                return typeCheckTypeNameNode(unit, index);
+            }
             default:
             {
                 TODO("Missing Expression!!");
@@ -970,7 +975,7 @@ namespace Caracal
                     unit.source,
                     ExpressionSourceLocation(m_compilationContext, unit, inner),
                     std::string(methodName),
-                    typeDefinition.name());
+                    m_module.getTypeDefinition(m_currentType).name());
 
                 return recordType(unit, index, Type::Undefined());
             }

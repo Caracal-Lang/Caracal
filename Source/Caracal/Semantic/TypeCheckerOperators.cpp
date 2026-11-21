@@ -332,7 +332,7 @@ namespace Caracal
                                     unit.source,
                                     ExpressionSourceLocation(m_compilationContext, unit, binaryLayout.right),
                                     name,
-                                    typeDefinition.name());
+                                    m_module.getTypeDefinition(leftType).name());
                                 return Type::Undefined();
                             }
 
@@ -342,7 +342,7 @@ namespace Caracal
                                     unit.source,
                                     ExpressionSourceLocation(m_compilationContext, unit, binaryLayout.right),
                                     name,
-                                    typeDefinition.name());
+                                    m_module.getTypeDefinition(leftType).name());
                                 return Type::Undefined();
                             }
 

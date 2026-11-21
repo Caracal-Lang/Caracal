@@ -67,6 +67,11 @@ namespace Caracal
     bool TypeChecker::isTypeNameExpression(const CompilationUnit& unit, u32 expression) const noexcept
     {
         const auto stripped = NodeLayout::stripGroupings(unit.nodeBuffer, expression);
+        if (unit.nodeBuffer.kind(stripped) == NodeKind::TypeNameNode)
+        {
+            return true;
+        }
+
         return unit.nodeBuffer.kind(stripped) == NodeKind::NameExpression
             && tryGetBinding(nameIdOf(unit, stripped)) == nullptr
             && m_module.tryGetTypeByName(nameOf(unit, stripped)) != Type::Undefined();

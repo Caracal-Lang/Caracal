@@ -206,6 +206,18 @@ namespace Caracal
             return invalidType;
     }
 
+    const TypeDefinition& SemanticContext::getTypeDefinition(Type type) const noexcept
+    {
+        static const auto invalidType = TypeDefinition{ Type::Undefined(), std::string("???") };
+
+        if (const auto index = m_typeDefinitionIndexById.find(type.toBaseType().id()); index != m_typeDefinitionIndexById.end())
+        {
+            return m_typeDefinitions.at(index->second);
+        }
+
+        return invalidType;
+    }
+
     const OperatorSignature* SemanticContext::tryGetOperatorSignature(Type type, BinaryOperatorKind operation) const noexcept
     {
         if (!type.isBaseType())
@@ -311,6 +323,16 @@ namespace Caracal
         auto hash = static_cast<size_t>(static_cast<u32>(key.elementId)) * 1000003u;
         hash ^= static_cast<size_t>(static_cast<u32>(key.length)) + 0x9e3779b9u + (hash << 6) + (hash >> 2);
         hash ^= static_cast<size_t>(key.kind) * 31u + static_cast<size_t>(key.isImmutableSlice);
+        return hash;
+    }
+
+    size_t GenericSpecializationHash::operator()(const GenericSpecialization& key) const noexcept
+    {
+        auto hash = static_cast<size_t>(static_cast<u32>(key.templateId)) * 1000003u;
+        for (const auto typeArgumentId : key.typeArgumentIds)
+        {
+            hash ^= static_cast<size_t>(static_cast<u32>(typeArgumentId)) + 0x9e3779b9u + (hash << 6) + (hash >> 2);
+        }
         return hash;
     }
 
@@ -687,16 +709,7 @@ namespace Caracal
     {
         const auto& templateDefinition = getFunctionDefinition(templateType);
         const auto& typeParameters = genericFunctionData(templateDefinition).typeParameters;
-
-        auto name = templateDefinition.fullName() + "'";
-        for (size_t position = 0; position < typeArguments.size(); ++position)
-        {
-            if (position > 0)
-            {
-                name += ",";
-            }
-            name += getNameByType(typeArguments[position]);
-        }
+        auto name = specializationName(templateDefinition.fullName(), typeArguments);
 
         auto parameters = std::vector<Parameter>{};
         for (const auto& parameter : templateDefinition.parameters())
@@ -733,6 +746,128 @@ namespace Caracal
         m_genericSpecializations.emplace(std::move(genericSpecialization), functionType);
 
         return functionType;
+    }
+
+    std::string SemanticContext::specializationName(const std::string& templateName, const std::vector<Type>& typeArguments) const
+    {
+        auto name = templateName + "'";
+        for (size_t position = 0; position < typeArguments.size(); ++position)
+        {
+            if (position > 0)
+            {
+                name += ",";
+            }
+            name += getNameByType(typeArguments[position]);
+        }
+
+        return name;
+    }
+
+    void SemanticContext::setTypeParameters(TypeDefinition& definition, std::vector<Type> typeParameters) noexcept
+    {
+        auto& data = m_genericTypeData.emplace_back();
+        data.typeParameters = std::move(typeParameters);
+        definition.setGenericData(GenericKind::Template, static_cast<i32>(m_genericTypeData.size() - 1));
+    }
+
+    const GenericTypeData& SemanticContext::genericTypeData(const TypeDefinition& definition) const noexcept
+    {
+        static const auto notGeneric = GenericTypeData{};
+
+        if (definition.genericDataIndex() < 0)
+        {
+            return notGeneric;
+        }
+        return m_genericTypeData[static_cast<size_t>(definition.genericDataIndex())];
+    }
+
+    void SemanticContext::setTemplateConstructorParameters(const TypeDefinition& definition, std::vector<Parameter> constructorParameters) noexcept
+    {
+        auto& data = m_genericTypeData[static_cast<size_t>(definition.genericDataIndex())];
+        data.constructorParameters = std::move(constructorParameters);
+        data.hasMembers = true;
+    }
+
+    Type SemanticContext::tryGetTypeSpecialization(Type templateType, const std::vector<Type>& typeArguments) const noexcept
+    {
+        if (const auto existing = m_typeSpecializations.find(CreateGenericSpecialization(templateType, typeArguments)); existing != m_typeSpecializations.end())
+        {
+            return existing->second;
+        }
+
+        return Type::Undefined();
+    }
+
+    Type SemanticContext::createTypeSpecialization(Type templateType, std::vector<Type> typeArguments, NodeIndex request) noexcept
+    {
+        const auto& templateDefinition = getTypeDefinition(templateType);
+        const auto definitionNode = templateDefinition.definitionNode();
+        const auto templateDataIndex = static_cast<size_t>(templateDefinition.genericDataIndex());
+        const auto name = specializationName(templateDefinition.name(), typeArguments);
+        auto genericSpecialization = CreateGenericSpecialization(templateType, typeArguments);
+
+        auto& data = m_genericTypeData.emplace_back();
+        data.templateType = templateType;
+        data.typeArguments = std::move(typeArguments);
+        data.request = request;
+
+        auto& definition = createType(name);
+        definition.setDefinitionNode(definitionNode);
+        definition.setGenericData(GenericKind::Specialization, static_cast<i32>(m_genericTypeData.size() - 1));
+        const auto specialization = definition.type();
+        m_typeSpecializations.emplace(std::move(genericSpecialization), specialization);
+        m_genericTypeData[templateDataIndex].specializations.push_back(specialization);
+
+        return specialization;
+    }
+
+    std::vector<Type> SemanticContext::typeSpecializationsOf(Type templateType) const
+    {
+        return genericTypeData(getTypeDefinition(templateType)).specializations;
+    }
+
+    void SemanticContext::createTypeSpecializationMembers(Type specialization) noexcept
+    {
+        const auto dataIndex = static_cast<size_t>(getTypeDefinition(specialization).genericDataIndex());
+        if (m_genericTypeData[dataIndex].hasMembers)
+        {
+            return;
+        }
+
+        const auto templateType = m_genericTypeData[dataIndex].templateType;
+        const auto typeArguments = m_genericTypeData[dataIndex].typeArguments;
+        const auto templateFields = getTypeDefinition(templateType).fields();
+        const auto& templateData = genericTypeData(getTypeDefinition(templateType));
+        const auto typeParameters = templateData.typeParameters;
+        const auto templateConstructorParameters = templateData.constructorParameters;
+
+        auto constructorParameters = std::vector<Parameter>{};
+        constructorParameters.emplace_back(ImplicitThisName, specialization.toReference());
+        for (const auto& parameter : templateConstructorParameters)
+        {
+            auto& specialized = constructorParameters.emplace_back(
+                parameter.name(),
+                specializeType(parameter.type(), typeParameters, typeArguments),
+                parameter.defaultValue());
+            specialized.setDefaultValueNode(parameter.defaultValueNode());
+        }
+
+        auto fieldTypes = std::vector<Type>{};
+        for (const auto& field : templateFields)
+        {
+            fieldTypes.push_back(specializeType(field.type(), typeParameters, typeArguments));
+        }
+
+        auto& definition = getTypeDefinition(specialization);
+        for (size_t position = 0; position < templateFields.size(); ++position)
+        {
+            const auto& field = templateFields[position];
+            definition.addField(fieldTypes[position], field.name(), field.index(), field.isConstant());
+        }
+
+        auto& constructor = createConstructor(definition, std::move(constructorParameters));
+        constructor.setReturnTypes(std::vector<Type>{});
+        m_genericTypeData[dataIndex].hasMembers = true;
     }
 
     TypeDefinition& SemanticContext::createBuiltinTypeFromDescription(std::string_view name, const BuiltinTypeDescription& description) noexcept
@@ -921,5 +1056,10 @@ namespace Caracal
     void SemanticContext::setBodyNodeTypes(const FunctionDefinition& specialization, std::vector<Type> bodyNodeTypes) noexcept
     {
         m_genericFunctionData[static_cast<size_t>(specialization.genericDataIndex())].bodyNodeTypes = std::move(bodyNodeTypes);
+    }
+
+    void SemanticContext::setBodyNodeTypes(const TypeDefinition& specialization, std::vector<Type> bodyNodeTypes) noexcept
+    {
+        m_genericTypeData[static_cast<size_t>(specialization.genericDataIndex())].bodyNodeTypes = std::move(bodyNodeTypes);
     }
 }

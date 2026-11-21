@@ -1987,7 +1987,8 @@ namespace Caracal
             const auto& definition = m_semanticContext.typeDefinitions()[typeIndex];
             if (definition.definitionNode().index == InvalidNodeIndex
                 || definition.type().kind() == TypeKind::Builtin
-                || definition.type() == Type::Undefined())
+                || definition.type() == Type::Undefined()
+                || definition.isTemplate())
             {
                 continue;
             }

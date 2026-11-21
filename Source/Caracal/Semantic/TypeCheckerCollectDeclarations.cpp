@@ -256,8 +256,26 @@ namespace Caracal
 
         auto& typeDefinition = m_module.createType(typeName);
         typeDefinition.setDefinitionNode(NodeIndex{ unit.fileId, index });
-        m_module.setNodeType(NodeIndex{ unit.fileId, index }, typeDefinition.type());
-        m_typeDeclarations.push_back(NodeIndex{ unit.fileId, index });
+        const auto typeType = typeDefinition.type();
+        m_module.setNodeType(NodeIndex{ unit.fileId, index }, typeType);
+
+        const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
+        if (!typeLayout.hasTypeParameters)
+        {
+            m_typeDeclarations.push_back(NodeIndex{ unit.fileId, index });
+            return;
+        }
+
+        auto typeParameters = std::vector<Type>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.typeParameters, m_childrenScratch);
+        for (const auto typeParameterIndex : m_childrenScratch)
+        {
+            const auto typeParameter = m_module.createTypeParameter(nameOf(unit, typeParameterIndex));
+            m_module.setNodeType(NodeIndex{ unit.fileId, typeParameterIndex }, typeParameter);
+            typeParameters.push_back(typeParameter);
+        }
+        m_module.setTypeParameters(m_module.getTypeDefinition(typeType), std::move(typeParameters));
+        m_genericTypeDeclarations.push_back(NodeIndex{ unit.fileId, index });
     }
 
     std::vector<u32> TypeChecker::collectRootStatements(const NodeBuffer& buffer) const

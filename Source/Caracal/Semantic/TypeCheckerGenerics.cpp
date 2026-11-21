@@ -473,6 +473,20 @@ namespace Caracal
         {
             const auto specialization = m_pendingSpecializations[pendingIndex].specialization;
             const auto& definition = m_module.getFunctionDefinition(specialization);
+            if (definition.functionType() == FunctionType::SynthesizedConstructor)
+            {
+                m_unresolvedOverloadCalls.clear();
+                const auto diagnosticCount = m_diagnostics.diagnostics().size();
+                m_checkedPendingIndex = pendingIndex;
+                typeCheckTypeSpecializationConstructor(specialization);
+                m_checkedPendingIndex.reset();
+                addSpecializationCallLabels(diagnosticCount, pendingIndex);
+                m_typeArguments.clear();
+                const auto typeSpecialization = m_module.getFunctionDefinition(specialization).parentType();
+                m_module.setBodyNodeTypes(m_module.getTypeDefinition(typeSpecialization), std::move(m_specializationNodeTypes.types));
+                m_specializationNodeTypes.types.clear();
+                continue;
+            }
 
             if (m_genericFunctionsWithDeclarationErrors.contains(m_module.genericFunctionData(definition).templateType.id()))
             {

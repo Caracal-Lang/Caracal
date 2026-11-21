@@ -1,0 +1,11 @@
+type Box'T(value: T)
+{
+    value := value
+    copy: T = value
+}
+
+def boxCopy() i32
+{
+    b := Box'i32.new(3);
+    return b.copy;
+}

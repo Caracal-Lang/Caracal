@@ -6,7 +6,9 @@
 #include <Caracal/Syntax/UnaryOperatorKind.h>
 #include <Caracal/Semantic/Type.h>
 #include <Caracal/Semantic/FieldDefinition.h>
+#include <Caracal/Semantic/GenericKind.h>
 #include <Caracal/Semantic/OverloadSet.h>
+#include <Caracal/Semantic/Parameter.h>
 #include <Caracal/Text/TransparentStringHash.h>
 #include <optional>
 #include <string>
@@ -24,6 +26,18 @@ namespace Caracal
         BinaryFoldFunction binaryFold = nullptr;
         UnaryFoldFunction unaryFold = nullptr;
         Type callee = Type::Undefined();
+    };
+
+    struct GenericTypeData
+    {
+        std::vector<Type> typeParameters;
+        std::vector<Parameter> constructorParameters;
+        std::vector<Type> specializations;
+        std::vector<Type> typeArguments;
+        Type templateType{ Type::Undefined() };
+        NodeIndex request{};
+        std::vector<Type> bodyNodeTypes;
+        bool hasMembers = false;
     };
 
     class TypeDefinition
@@ -54,7 +68,15 @@ namespace Caracal
         [[nodiscard]] const OperatorSignature* tryGetOperatorSignature(UnaryOperatorKind unaryOperator) const noexcept;
         [[nodiscard]] NodeIndex definitionNode() const noexcept { return m_definitionNode; }
         void setDefinitionNode(NodeIndex definitionNode) noexcept { m_definitionNode = definitionNode; }
-        
+        [[nodiscard]] bool isTemplate() const noexcept { return m_genericKind == GenericKind::Template; }
+        [[nodiscard]] bool isSpecialization() const noexcept { return m_genericKind == GenericKind::Specialization; }
+        [[nodiscard]] i32 genericDataIndex() const noexcept { return m_genericDataIndex; }
+        void setGenericData(GenericKind genericKind, i32 genericDataIndex) noexcept
+        {
+            m_genericKind = genericKind;
+            m_genericDataIndex = genericDataIndex;
+        }
+
     private:
         Type m_type;
         std::string m_name;
@@ -63,6 +85,8 @@ namespace Caracal
         std::unordered_map<BinaryOperatorKind, OperatorSignature> m_binaryOperators;
         std::unordered_map<UnaryOperatorKind, OperatorSignature> m_unaryOperators;
         NodeIndex m_definitionNode{};
+        GenericKind m_genericKind{ GenericKind::None };
+        i32 m_genericDataIndex{ -1 };
     };
 
     static_assert(std::is_nothrow_move_constructible_v<TypeDefinition>, "a growing std::vector would copy every TypeDefinition");

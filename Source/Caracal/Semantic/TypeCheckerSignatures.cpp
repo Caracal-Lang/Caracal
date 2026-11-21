@@ -158,6 +158,17 @@ namespace Caracal
         {
             type = m_module.tryGetTypeByName(name);
         }
+        if (!isTypeParameter
+            && type.kind() == TypeKind::Type
+            && unit.nodeBuffer.subtreeSize(index) > 1
+            && m_module.getTypeDefinition(type).isTemplate())
+        {
+            type = typeCheckGenericTypeName(unit, index, type);
+            if (type == Type::Undefined())
+            {
+                return Type::Undefined();
+            }
+        }
 
         if (type != Type::Undefined())
         {

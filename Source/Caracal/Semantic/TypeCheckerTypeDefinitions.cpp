@@ -193,7 +193,6 @@ namespace Caracal
         NodeLayout::collectAnnotationsBefore(unit.nodeBuffer, index, annotations);
         validateTypeAnnotation(unit, index, annotations);
 
-        auto& typeDefinition = m_module.getTypeDefinition(typeType);
         const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
         const auto isBuiltin = NodeLayout::annotationsContain(unit.nodeBuffer, m_compilationContext.tokenBuffer(unit.fileId), annotations, BuiltinAnnotationName);
         if (isBuiltin)
@@ -208,7 +207,7 @@ namespace Caracal
         }
         else
         {
-            typeCheckConstructorSignature(unit, index, typeDefinition, typeType);
+            typeCheckConstructorSignature(unit, index, typeType);
         }
 
         auto bodyStatements = std::vector<u32>{};
@@ -231,25 +230,25 @@ namespace Caracal
                 continue;
             }
 
-            typeCheckMethodSignature(unit, bodyStatement, typeDefinition, typeType);
-            if (!isBuiltin && rejectInvalidMethodOverload(unit, bodyStatement, typeDefinition))
+            typeCheckMethodSignature(unit, bodyStatement, typeType);
+            if (!isBuiltin && rejectInvalidMethodOverload(unit, bodyStatement, m_module.getTypeDefinition(typeType)))
             {
                 continue;
             }
 
             if (isBuiltin)
             {
-                validateBuiltinMethod(m_compilationContext, unit, bodyStatement, typeDefinition, typeType, m_module, m_diagnostics);
+                validateBuiltinMethod(m_compilationContext, unit, bodyStatement, m_module.getTypeDefinition(typeType), typeType, m_module, m_diagnostics);
             }
             else
             {
-                validateStaticMethodTypeName(unit, bodyStatement, typeDefinition);
-                registerOperatorMethod(m_compilationContext, unit, bodyStatement, typeDefinition, typeType, m_module);
+                validateStaticMethodTypeName(unit, bodyStatement, m_module.getTypeDefinition(typeType));
+                registerOperatorMethod(m_compilationContext, unit, bodyStatement, m_module.getTypeDefinition(typeType), typeType, m_module);
             }
         }
     }
 
-    void TypeChecker::typeCheckMethodSignature(const CompilationUnit& unit, u32 methodIndex, TypeDefinition& typeDefinition, Type typeType)
+    void TypeChecker::typeCheckMethodSignature(const CompilationUnit& unit, u32 methodIndex, Type typeType)
     {
         const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, methodIndex);
         const auto methodName = nameOf(unit, methodLayout.methodName);
@@ -268,7 +267,7 @@ namespace Caracal
         auto& methodDefinition = m_module.getFunctionDefinition(methodType);
 
         auto annotations = std::vector<u32>{};
-        collectMethodAnnotationsBefore(unit, methodIndex, typeDefinition, annotations);
+        collectMethodAnnotationsBefore(unit, methodIndex, m_module.getTypeDefinition(typeType), annotations);
 
         std::optional<std::string> symbolName;
         auto isRequiredExtern = false;
@@ -341,9 +340,9 @@ namespace Caracal
             std::string(nameOf(unit, methodLayout.methodName)));
     }
 
-    void TypeChecker::typeCheckConstructorSignature(const CompilationUnit& unit, u32 typeIndex, TypeDefinition& typeDefinition, Type typeType)
+    void TypeChecker::typeCheckConstructorSignature(const CompilationUnit& unit, u32 typeIndex, Type typeType)
     {
-        auto constructorType = tryGetOverload(typeDefinition.tryGetMethodOverloadSet("new"));
+        auto constructorType = tryGetOverload(m_module.getTypeDefinition(typeType).tryGetMethodOverloadSet("new"));
         if (constructorType == Type::Undefined())
         {
             TODO("This shouldn't happen");
@@ -488,8 +487,7 @@ namespace Caracal
             pushScope(ScopeKind::Type);
 
             const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
-            auto& typeDefinition = m_module.getTypeDefinition(typeType);
-            const auto constructorType = tryGetOverload(typeDefinition.tryGetMethodOverloadSet("new"));
+            const auto constructorType = tryGetOverload(m_module.getTypeDefinition(typeType).tryGetMethodOverloadSet("new"));
             const auto emitConstructor = constructorType != Type::Undefined();
             if (typeLayout.hasConstructorParameters)
             {
@@ -523,11 +521,11 @@ namespace Caracal
                 if (m_options.recordsSourceLocations)
                 {
                     const ScopedValue<SourceLine> sourceLineScope{ m_emitter.currentSourceLine(), statementLine(unit, bodyStatement) };
-                    typeCheckTypeFieldDeclaration(unit, bodyStatement, typeDefinition, fieldIndex);
+                    typeCheckTypeFieldDeclaration(unit, bodyStatement, typeType, fieldIndex);
                 }
                 else
                 {
-                    typeCheckTypeFieldDeclaration(unit, bodyStatement, typeDefinition, fieldIndex);
+                    typeCheckTypeFieldDeclaration(unit, bodyStatement, typeType, fieldIndex);
                 }
 
                 recordLoweringFailure(unit, bodyStatement, failedBeforeField);
@@ -636,20 +634,20 @@ namespace Caracal
         }
     }
 
-    void TypeChecker::typeCheckTypeFieldDeclaration(const CompilationUnit& unit, u32 index, TypeDefinition& typeDefinition, i32 fieldIndex)
+    void TypeChecker::typeCheckTypeFieldDeclaration(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex)
     {
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
 
         const auto fieldName = nameOf(unit, declarationLayout.left);
-        const auto& existingField = typeDefinition.tryGetFieldByName(fieldName);
+        const auto& existingField = m_module.getTypeDefinition(typeType).tryGetFieldByName(fieldName);
         if (existingField.type() != Type::Undefined())
         {
             m_diagnostics.addDuplicateTypeFieldDeclarationError(
                 unit.source,
                 nameLocation(unit, declarationLayout.left),
                 std::string(fieldName),
-                TypeFieldLocation(m_compilationContext, typeDefinition, existingField));
+                TypeFieldLocation(m_compilationContext, m_module.getTypeDefinition(typeType), existingField));
             return;
         }
 
@@ -701,20 +699,120 @@ namespace Caracal
         recordType(unit, declarationLayout.left, fieldType);
         recordType(unit, index, fieldType);
 
-        typeDefinition.addField(fieldType, std::string(fieldName), fieldIndex, unit.nodeBuffer.isConstantTypeField(tokens, index));
+        m_module.getTypeDefinition(typeType).addField(fieldType, std::string(fieldName), fieldIndex, unit.nodeBuffer.isConstantTypeField(tokens, index));
+        emitTypeFieldInitializer(unit, index, typeType, fieldIndex, fieldType, checkedFieldRight);
+    }
 
+    void TypeChecker::typeCheckTemplateFieldDeclaration(const CompilationUnit& unit, u32 index, Type templateType, i32 fieldIndex)
+    {
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
+        const auto fieldName = nameOf(unit, declarationLayout.left);
+        const auto& existingField = m_module.getTypeDefinition(templateType).tryGetFieldByName(fieldName);
+        if (existingField.type() != Type::Undefined())
+        {
+            m_diagnostics.addDuplicateTypeFieldDeclarationError(
+                unit.source,
+                nameLocation(unit, declarationLayout.left),
+                std::string(fieldName),
+                TypeFieldLocation(m_compilationContext, m_module.getTypeDefinition(templateType), existingField));
+            return;
+        }
+
+        auto fieldType = Type::Undefined();
+        if (declarationLayout.hasExplicitType)
+        {
+            fieldType = typeCheckTypeNameNode(unit, declarationLayout.explicitType);
+        }
+        else
+        {
+            fieldType = typeCheckExpression(unit, declarationLayout.right, ExpressionContext{}).type;
+        }
+
+        if (fieldType == Type::Undefined())
+        {
+            return;
+        }
+
+        // ownership rule: we dont allow storing references or slices in types
+        if (fieldType.isReference() || fieldType.kind() == TypeKind::Slice)
+        {
+            m_diagnostics.addReferenceOrSliceFieldError(
+                unit.source,
+                nameLocation(unit, declarationLayout.left));
+        }
+
+        recordType(unit, declarationLayout.left, fieldType);
+        recordType(unit, index, fieldType);
+        m_module.getTypeDefinition(templateType).addField(fieldType, std::string(fieldName), fieldIndex, unit.nodeBuffer.isConstantTypeField(tokens, index));
+    }
+
+    void TypeChecker::typeCheckSpecializationFieldDeclaration(const CompilationUnit& unit, u32 index, Type specialization, i32 fieldIndex)
+    {
+        auto fieldType = Type::Undefined();
+        for (const auto& field : m_module.getTypeDefinition(specialization).fields())
+        {
+            if (field.index() == fieldIndex)
+            {
+                fieldType = field.type();
+                break;
+            }
+        }
+        if (fieldType == Type::Undefined())
+        {
+            return;
+        }
+
+        const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
+        if (declarationLayout.hasExplicitType)
+        {
+            // records the explicit type, like i32 for T
+            static_cast<void>(typeCheckTypeNameNode(unit, declarationLayout.explicitType));
+        }
+
+        auto context = ExpressionContext{};
+        context.contextualNumberType = contextualTypeForExpectedType(fieldType);
+        const auto checkedFieldRight = typeCheckExpression(unit, declarationLayout.right, context);
+        const auto expressionType = checkedFieldRight.type;
+        if (expressionType == Type::Undefined())
+        {
+            return;
+        }
+        if (!isAssignableTo(expressionType, fieldType))
+        {
+            const auto location = NodeSpans::expressionLocation(unit.nodeBuffer, m_compilationContext.tokenBuffer(unit.fileId), declarationLayout.right);
+            if (!tryAddArrayLengthMismatchError(unit, location, fieldType, expressionType))
+            {
+                m_diagnostics.addTypeFieldInitializerMismatchError(
+                    unit.source,
+                    location,
+                    formatTypeName(m_module, fieldType),
+                    formatTypeName(m_module, expressionType));
+            }
+            return;
+        }
+
+        recordType(unit, declarationLayout.left, fieldType);
+        recordType(unit, index, fieldType);
+        emitTypeFieldInitializer(unit, index, specialization, fieldIndex, fieldType, checkedFieldRight);
+    }
+
+    void TypeChecker::emitTypeFieldInitializer(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex, Type fieldType, const CheckedValue& checkedFieldRight)
+    {
         const auto thisAddress = m_emitter.addressOfLocal(m_thisNameId);
         if (thisAddress.id() < 0)
         {
             return;
         }
 
+        const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
+        const auto expressionType = checkedFieldRight.type;
         const auto strippedField = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
         if (unit.nodeBuffer.kind(strippedField) == NodeKind::ArrayLiteral
             && (fieldType.kind() == TypeKind::FixedArray || fieldType.kind() == TypeKind::DynamicArray))
         {
             // an array literal fills the field directly
-            const auto fieldAddress = m_emitter.emitFieldAddress(thisAddress, typeDefinition.type(), fieldIndex, fieldType);
+            const auto fieldAddress = m_emitter.emitFieldAddress(thisAddress, typeType, fieldIndex, fieldType);
             emitCapturedArrayLiteral(unit, strippedField, fieldAddress, fieldType);
             return;
         }
@@ -725,14 +823,14 @@ namespace Caracal
             // an owning array field deep copies its source
             // string reserves the nul byte its c string view relies on
             const auto sourceAddress = dynamicArraySourceAddress(unit, strippedField, fieldType);
-            const auto reserveNulByte = typeDefinition.type() == m_module.wellKnown().string;
+            const auto reserveNulByte = typeType == m_module.wellKnown().string;
             fieldValue = m_emitter.emitArrayCopy(sourceAddress, fieldType, reserveNulByte);
         }
         else
         {
             fieldValue = copyValueIfNeeded(unit, strippedField, fieldValue, fieldType);
         }
-        const auto fieldAddress = m_emitter.emitFieldAddress(thisAddress, typeDefinition.type(), fieldIndex, fieldType);
+        const auto fieldAddress = m_emitter.emitFieldAddress(thisAddress, typeType, fieldIndex, fieldType);
         m_emitter.emitStoreValue(fieldValue, fieldAddress, fieldType);
     }
 
