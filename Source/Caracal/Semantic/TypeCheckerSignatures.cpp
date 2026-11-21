@@ -158,10 +158,28 @@ namespace Caracal
         {
             type = m_module.tryGetTypeByName(name);
         }
-        if (!isTypeParameter
+        const auto hasTypeArguments = unit.nodeBuffer.subtreeSize(index) > 1;
+        const auto isTemplate = !isTypeParameter
             && type.kind() == TypeKind::Type
-            && unit.nodeBuffer.subtreeSize(index) > 1
-            && m_module.getTypeDefinition(type).isTemplate())
+            && m_module.getTypeDefinition(type).isTemplate();
+        if (type != Type::Undefined() && hasTypeArguments && !isTemplate)
+        {
+            m_diagnostics.addTypeArgumentsOnNonGenericTypeError(
+                unit.source,
+                NodeSpans::typeNameSpan(unit.nodeBuffer, m_compilationContext.tokenBuffer(unit.fileId), index),
+                std::string(name));
+            return Type::Undefined();
+        }
+        if (isTemplate && !hasTypeArguments)
+        {
+            m_diagnostics.addTypeArgumentsMissingError(
+                unit.source,
+                nameLocation(unit, index),
+                std::string(name),
+                m_module.genericTypeData(m_module.getTypeDefinition(type)).typeParameters.size());
+            return Type::Undefined();
+        }
+        if (isTemplate)
         {
             type = typeCheckGenericTypeName(unit, index, type);
             if (type == Type::Undefined())

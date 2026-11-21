@@ -726,7 +726,13 @@ namespace Caracal
         }
         else
         {
+            const auto diagnosticCount = m_diagnostics.diagnostics().size();
             fieldType = typeCheckExpression(unit, declarationLayout.right, ExpressionContext{}).type;
+            if (fieldType == Type::Undefined() && m_diagnostics.diagnostics().size() > diagnosticCount)
+            {
+                reportFieldTypeDependsOnTypeParameter(unit, index, diagnosticCount);
+                return;
+            }
         }
 
         if (fieldType == Type::Undefined())
@@ -745,6 +751,38 @@ namespace Caracal
         recordType(unit, declarationLayout.left, fieldType);
         recordType(unit, index, fieldType);
         m_module.getTypeDefinition(templateType).addField(fieldType, std::string(fieldName), fieldIndex, unit.nodeBuffer.isConstantTypeField(tokens, index));
+    }
+
+    // doubled := value %+ value fails on T for now
+    void TypeChecker::reportFieldTypeDependsOnTypeParameter(const CompilationUnit& unit, u32 index, size_t diagnosticCount)
+    {
+        const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
+        auto typeParameter = Type::Undefined();
+        for (auto node = NodeLayout::subtreeBegin(unit.nodeBuffer, declarationLayout.right); node <= declarationLayout.right; ++node)
+        {
+            const auto nodeType = typeOfNode(NodeIndex{ unit.fileId, node }).toBaseType();
+            if (nodeType.kind() == TypeKind::TypeParameter)
+            {
+                typeParameter = nodeType;
+                break;
+            }
+        }
+        if (typeParameter == Type::Undefined())
+        {
+            return;
+        }
+
+        const auto location = NodeSpans::expressionLocation(unit.nodeBuffer, m_compilationContext.tokenBuffer(unit.fileId), declarationLayout.right);
+        const auto initializerText = unit.source->text.substr(
+            static_cast<size_t>(location.startIndex),
+            static_cast<size_t>(location.endIndex - location.startIndex));
+        m_diagnostics.removeDiagnosticsAfter(diagnosticCount);
+        m_diagnostics.addFieldTypeDependsOnTypeParameterError(
+            unit.source,
+            location,
+            std::string(nameOf(unit, declarationLayout.left)),
+            std::string(m_module.getNameByType(typeParameter)),
+            std::string(initializerText));
     }
 
     void TypeChecker::typeCheckSpecializationFieldDeclaration(const CompilationUnit& unit, u32 index, Type specialization, i32 fieldIndex)

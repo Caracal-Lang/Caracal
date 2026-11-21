@@ -1,0 +1,13 @@
+ Error T0116 Wrong number of type arguments
+    ,-[Diagnostics/Input/genericTypeWrongNumberOfTypeArguments.cara:6:13]
+  3 |     value := value
+  4 | }
+  5 | 
+  6 | def read(b: Box'i32,bool) i32
+    .             ------------
+    .                   `-- 'Box' expects 1 type argument, but got 2
+  7 | {
+  8 |     return 0;
+  9 | }
+    `----
+  Fix: Give one type argument for each type parameter of 'Box'.

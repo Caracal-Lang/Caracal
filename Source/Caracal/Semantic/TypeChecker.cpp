@@ -913,6 +913,15 @@ namespace Caracal
 
         const auto name = nameOf(unit, index);
         auto type = m_module.tryGetTypeByName(name);
+        if (type.kind() == TypeKind::Type && m_module.getTypeDefinition(type).isTemplate())
+        {
+            m_diagnostics.addTypeArgumentsMissingError(
+                unit.source,
+                nameLocation(unit, index),
+                std::string(name),
+                m_module.genericTypeData(m_module.getTypeDefinition(type)).typeParameters.size());
+            return Type::Undefined();
+        }
         if (type != Type::Undefined())
         {
             return recordType(unit, index, type);

@@ -173,6 +173,9 @@ namespace Caracal
         void addWrongNumberOfTypeArgumentsError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, size_t typeParameterCount, size_t typeArgumentCount);
         void addTypeArgumentsOnNonGenericFunctionError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName);
         void addCannotInferTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, const std::string& typeParameterName, size_t typeParameterCount);
+        void addTypeArgumentsOnNonGenericTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName);
+        void addTypeArgumentsMissingError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName, size_t typeParameterCount);
+        void addFieldTypeDependsOnTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName, const std::string& typeParameterName, const std::string& initializerText);
         void addDuplicateTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeParameterName, const SourceLocation& firstLocation);
         void addTypeParameterWithNameOfTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeParameterName);
         void addExternGenericFunctionError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName);

@@ -1,0 +1,12 @@
+ Error T0007 Unknown name
+    ,-[Diagnostics/Input/methodCallOnUnknownName.cara:3:10]
+  1 | def callOnMissing() i32
+  2 | {
+  3 |     b := missing.new(5);
+    .          -------
+    .             `-- Unknown name 'missing'
+  4 |     return 0;
+  5 | }
+  6 | 
+    `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.

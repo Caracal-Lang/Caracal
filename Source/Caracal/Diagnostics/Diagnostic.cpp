@@ -269,6 +269,12 @@ namespace Caracal
                 return "T0124";
             case DiagnosticKind::T0125_GenericCallsNestedTooDeeply:
                 return "T0125";
+            case DiagnosticKind::T0126_TypeArgumentsOnNonGenericType:
+                return "T0126";
+            case DiagnosticKind::T0127_TypeArgumentsMissing:
+                return "T0127";
+            case DiagnosticKind::T0128_FieldTypeDependsOnTypeParameter:
+                return "T0128";
             case DiagnosticKind::T0076_MemberAccessInDefaultParameter:
                 return "T0076";
             case DiagnosticKind::T0077_PrivateMethodCallOutsideType:
@@ -634,6 +640,12 @@ namespace Caracal
                 return "Conflicting type inference";
             case DiagnosticKind::T0125_GenericCallsNestedTooDeeply:
                 return "Generic calls nested too deeply";
+            case DiagnosticKind::T0126_TypeArgumentsOnNonGenericType:
+                return "Type arguments on a non-generic type";
+            case DiagnosticKind::T0127_TypeArgumentsMissing:
+                return "Type arguments missing";
+            case DiagnosticKind::T0128_FieldTypeDependsOnTypeParameter:
+                return "Field type depends on a type parameter";
             case DiagnosticKind::T0076_MemberAccessInDefaultParameter:
                 return "Member access is not allowed for default parameters";
             case DiagnosticKind::T0077_PrivateMethodCallOutsideType:

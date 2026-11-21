@@ -134,6 +134,11 @@ namespace Caracal
         T0124_ConflictingTypeInference,
         T0125_GenericCallsNestedTooDeeply,
 
+        // Generic type diagnostics
+        T0126_TypeArgumentsOnNonGenericType,
+        T0127_TypeArgumentsMissing,
+        T0128_FieldTypeDependsOnTypeParameter,
+
         // Literal diagnostics
         T0041_NumberLiteralOutOfRange,
         T0079_EmptyArrayLiteral,

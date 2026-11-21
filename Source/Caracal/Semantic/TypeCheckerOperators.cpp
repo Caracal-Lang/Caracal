@@ -583,7 +583,8 @@ namespace Caracal
                         return Type::Undefined();
                     }
                 }
-                else if (leftType.kind() == TypeKind::Builtin
+                else if (leftType != Type::Undefined()
+                    && leftType.kind() == TypeKind::Builtin
                     && buffer.kind(binaryLayout.right) == NodeKind::FunctionCallExpression)
                 {
                     const auto nameExpressionIndex = NodeLayout::subtreeBegin(buffer, binaryLayout.right);
