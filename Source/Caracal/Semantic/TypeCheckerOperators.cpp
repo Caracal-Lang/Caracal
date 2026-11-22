@@ -307,12 +307,15 @@ namespace Caracal
                             {
                                 return Type::Undefined();
                             }
-                            addTypeSpecializationMethod(methodType, NodeIndex{ unit.fileId, binaryLayout.right });
                         }
 
                         if (methodType != Type::Undefined())
                         {
                             auto& methodDefinition = m_module.getFunctionDefinition(methodType);
+                            if (methodDefinition.isSpecialization())
+                            {
+                                addPendingSpecialization(methodType, NodeIndex{ unit.fileId, binaryLayout.right });
+                            }
                             if (methodDefinition.symbolName().has_value())
                             {
                                 m_module.markExternRequired(methodType);

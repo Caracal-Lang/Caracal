@@ -1988,7 +1988,8 @@ namespace Caracal
             if (definition.definitionNode().index == InvalidNodeIndex
                 || definition.type().kind() == TypeKind::Builtin
                 || definition.type() == Type::Undefined()
-                || definition.isTemplate())
+                || definition.isTemplate()
+                || definition.containsTypeParameter())
             {
                 continue;
             }

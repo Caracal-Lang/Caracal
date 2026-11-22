@@ -79,7 +79,7 @@ namespace Caracal
         struct PendingSpecialization
         {
             Type specialization;
-            NodeIndex call;
+            NodeIndex diagnosticLocationNode;
             std::optional<size_t> callerIndex;
             size_t depth;
         };
@@ -191,14 +191,13 @@ namespace Caracal
         void bindTypeParameters(const CompilationUnit& unit, u32 typeParametersNode, const std::vector<Type>& types);
         [[nodiscard]] CheckedValue typeCheckGenericFunctionCall(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet, const ExpressionContext& context);
         [[nodiscard]] Type specializationOf(Type templateType, const std::vector<Type>& typeArguments);
-        void addPendingSpecialization(Type specialization, NodeIndex call);
+        void addPendingSpecialization(Type specialization, NodeIndex diagnosticLocationNode);
         void typeCheckPendingSpecializations();
         [[nodiscard]] Type typeCheckGenericTypeName(const CompilationUnit& unit, u32 index, Type templateType);
-        void addTypeSpecializationConstructor(Type specialization, NodeIndex request);
+        void addConstructorsOfAwaitingTypeSpecializations(NodeIndex diagnosticLocationNode);
         void typeCheckTypeSpecializationConstructor(Type constructorType);
-        void addTypeSpecializationMethod(Type methodType, NodeIndex call);
         void typeCheckTypeSpecializationMethod(Type methodType);
-        void loadTypeSpecializationNodeTypes(const CompilationUnit& unit, u32 body, Type specialization);
+        [[nodiscard]] NodeIndex beginTypeSpecializationCheck(Type specialization);
         void addSpecializationCallLabels(size_t diagnosticCount, size_t pendingIndex);
         void reportInvalidTypeParameters(const CompilationUnit& unit, u32 typeParametersNode);
         [[nodiscard]] CheckedValue typeCheckInferredGenericFunctionCall(const CompilationUnit& unit, u32 index, Type templateType, const ExpressionContext& context);

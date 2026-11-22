@@ -411,12 +411,22 @@ namespace Caracal
         }
     }
 
-    void TypeChecker::addPendingSpecialization(Type specialization, NodeIndex call)
+    void TypeChecker::addPendingSpecialization(Type specialization, NodeIndex diagnosticLocationNode)
     {
         if (m_isDeclarationCheck || m_pendingSpecializationIds.contains(specialization.id()))
         {
             return;
         }
+
+        for (const auto typeArgument : m_module.genericFunctionData(m_module.getFunctionDefinition(specialization)).typeArguments)
+        {
+            if (m_module.containsTypeParameter(typeArgument))
+            {
+                return;
+            }
+        }
+
+        addConstructorsOfAwaitingTypeSpecializations(diagnosticLocationNode);
 
         size_t depth = 1;
         if (m_checkedPendingIndex.has_value())
@@ -433,21 +443,21 @@ namespace Caracal
 
             const auto& specializationDefinition = m_module.getFunctionDefinition(specialization);
             const auto templateName = m_module.getFunctionDefinition(m_module.genericFunctionData(specializationDefinition).templateType).name();
-            const auto& unit = unitFor(call);
-            const auto firstCall = m_pendingSpecializations[firstIndex].call;
-            const auto& firstUnit = unitFor(firstCall);
+            const auto& unit = unitFor(diagnosticLocationNode);
+            const auto firstDiagnosticLocationNode = m_pendingSpecializations[firstIndex].diagnosticLocationNode;
+            const auto& firstUnit = unitFor(firstDiagnosticLocationNode);
             m_diagnostics.addGenericCallsNestedTooDeeplyError(
                 unit.source,
-                ExpressionSourceLocation(m_compilationContext, unit, call.index),
+                ExpressionSourceLocation(m_compilationContext, unit, diagnosticLocationNode.index),
                 templateName,
                 MaximumSpecializationDepth,
                 firstUnit.source,
-                ExpressionSourceLocation(m_compilationContext, firstUnit, firstCall.index));
+                ExpressionSourceLocation(m_compilationContext, firstUnit, firstDiagnosticLocationNode.index));
             return;
         }
 
         m_pendingSpecializationIds.insert(specialization.id());
-        m_pendingSpecializations.push_back(PendingSpecialization{ specialization, call, m_checkedPendingIndex, depth });
+        m_pendingSpecializations.push_back(PendingSpecialization{ specialization, diagnosticLocationNode, m_checkedPendingIndex, depth });
     }
 
     void TypeChecker::addSpecializationCallLabels(size_t diagnosticCount, size_t pendingIndex)
@@ -456,11 +466,17 @@ namespace Caracal
         while (labelIndex.has_value())
         {
             const auto pending = m_pendingSpecializations[labelIndex.value()];
-            const auto& callUnit = unitFor(pending.call);
+            if (pending.diagnosticLocationNode.index == InvalidNodeIndex)
+            {
+                labelIndex = pending.callerIndex;
+                continue;
+            }
+
+            const auto& diagnosticLocationUnit = unitFor(pending.diagnosticLocationNode);
             m_diagnostics.addSpecializationCallLabels(
                 diagnosticCount,
-                callUnit.source,
-                ExpressionSourceLocation(m_compilationContext, callUnit, pending.call.index),
+                diagnosticLocationUnit.source,
+                ExpressionSourceLocation(m_compilationContext, diagnosticLocationUnit, pending.diagnosticLocationNode.index),
                 m_module.getFunctionDefinition(pending.specialization).fullName());
             labelIndex = pending.callerIndex;
         }
@@ -469,6 +485,7 @@ namespace Caracal
     void TypeChecker::typeCheckPendingSpecializations()
     {
         CARACAL_ZONE_NAMED("check.pendingSpecializations");
+        addConstructorsOfAwaitingTypeSpecializations(NodeIndex{});
         for (size_t pendingIndex = 0; pendingIndex < m_pendingSpecializations.size(); ++pendingIndex)
         {
             const auto specialization = m_pendingSpecializations[pendingIndex].specialization;

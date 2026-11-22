@@ -36,7 +36,7 @@ namespace Caracal
         std::vector<Type> specializations;
         std::vector<Type> typeArguments;
         Type templateType{ Type::Undefined() };
-        NodeIndex request{};
+        NodeIndex diagnosticLocationNode{};
         std::vector<Type> bodyNodeTypes;
         bool hasMembers = false;
     };
@@ -71,6 +71,8 @@ namespace Caracal
         void setDefinitionNode(NodeIndex definitionNode) noexcept { m_definitionNode = definitionNode; }
         [[nodiscard]] bool isTemplate() const noexcept { return m_genericKind == GenericKind::Template; }
         [[nodiscard]] bool isSpecialization() const noexcept { return m_genericKind == GenericKind::Specialization; }
+        [[nodiscard]] bool containsTypeParameter() const noexcept { return m_containsTypeParameter; }
+        void setContainsTypeParameter() noexcept { m_containsTypeParameter = true; }
         [[nodiscard]] i32 genericDataIndex() const noexcept { return m_genericDataIndex; }
         void setGenericData(GenericKind genericKind, i32 genericDataIndex) noexcept
         {
@@ -88,6 +90,7 @@ namespace Caracal
         NodeIndex m_definitionNode{};
         GenericKind m_genericKind{ GenericKind::None };
         i32 m_genericDataIndex{ -1 };
+        bool m_containsTypeParameter{ false };
     };
 
     static_assert(std::is_nothrow_move_constructible_v<TypeDefinition>, "a growing std::vector would copy every TypeDefinition");

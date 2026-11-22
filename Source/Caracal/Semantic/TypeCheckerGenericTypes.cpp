@@ -55,13 +55,8 @@ namespace Caracal
 
             popScope(true);
             m_typeArguments.clear();
-            m_module.setTemplateConstructorParameters(m_module.getTypeDefinition(templateType), std::move(constructorParameters));
-
-            // earlier type checker passes can queue specializations
-            for (const auto specialization : m_module.typeSpecializationsOf(templateType))
-            {
-                addTypeSpecializationConstructor(specialization, m_module.genericTypeData(m_module.getTypeDefinition(specialization)).request);
-            }
+            m_module.setTemplateMembers(m_module.getTypeDefinition(templateType), std::move(constructorParameters));
+            addConstructorsOfAwaitingTypeSpecializations(NodeIndex{});
         }
     }
 
@@ -99,38 +94,30 @@ namespace Caracal
             typeArguments.push_back(typeArgument);
         }
 
-        const auto request = NodeIndex{ unit.fileId, index };
-        auto specialization = m_module.tryGetTypeSpecialization(templateType, typeArguments);
-        if (specialization == Type::Undefined())
-        {
-            specialization = m_module.createTypeSpecialization(templateType, std::move(typeArguments), request);
-        }
-
-        if (m_module.genericTypeData(m_module.getTypeDefinition(templateType)).hasMembers)
-        {
-            addTypeSpecializationConstructor(specialization, request);
-        }
-
-        return specialization;
+        return m_module.getOrCreateTypeSpecialization(templateType, std::move(typeArguments), NodeIndex{ unit.fileId, index });
     }
 
-    void TypeChecker::addTypeSpecializationConstructor(Type specialization, NodeIndex request)
+    void TypeChecker::addConstructorsOfAwaitingTypeSpecializations(NodeIndex diagnosticLocationNode)
     {
-        m_module.createTypeSpecializationMembers(specialization);
-        const auto constructorType = tryGetOverload(m_module.getTypeDefinition(specialization).tryGetMethodOverloadSet("new"));
-        addPendingSpecialization(constructorType, request);
+        for (const auto specialization : m_module.getTypeSpecializationsReadyForConstructor())
+        {
+            auto constructorDiagnosticLocationNode = m_module.genericTypeData(m_module.getTypeDefinition(specialization)).diagnosticLocationNode;
+            if (constructorDiagnosticLocationNode.index == InvalidNodeIndex)
+            {
+                constructorDiagnosticLocationNode = diagnosticLocationNode;
+            }
+
+            const auto constructorType = tryGetOverload(m_module.getTypeDefinition(specialization).tryGetMethodOverloadSet("new"));
+            addPendingSpecialization(constructorType, constructorDiagnosticLocationNode);
+        }
     }
 
     void TypeChecker::typeCheckTypeSpecializationConstructor(Type constructorType)
     {
         const auto specialization = m_module.getFunctionDefinition(constructorType).parentType();
-        const auto& specializationDefinition = m_module.getTypeDefinition(specialization);
-        const auto templateNode = specializationDefinition.definitionNode();
-        const auto typeArguments = m_module.genericTypeData(specializationDefinition).typeArguments;
+        const auto templateNode = beginTypeSpecializationCheck(specialization);
         const auto& unit = unitFor(templateNode);
         const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, templateNode.index);
-        bindTypeParameters(unit, typeLayout.typeParameters, typeArguments);
-        loadTypeSpecializationNodeTypes(unit, typeLayout.body, specialization);
 
         auto parameterNodes = std::vector<u32>{};
         if (typeLayout.hasConstructorParameters)
@@ -182,8 +169,19 @@ namespace Caracal
         popScope(false);
     }
 
-    void TypeChecker::loadTypeSpecializationNodeTypes(const CompilationUnit& unit, u32 body, Type specialization)
+    // binds the type parameters of the template to the type arguments of the specialization
+    // copies bodyNodeTypes of the specialization into m_specializationNodeTypes
+    // returns the definition node of the template
+    NodeIndex TypeChecker::beginTypeSpecializationCheck(Type specialization)
     {
+        const auto& specializationDefinition = m_module.getTypeDefinition(specialization);
+        const auto templateNode = specializationDefinition.definitionNode();
+        const auto typeArguments = m_module.genericTypeData(specializationDefinition).typeArguments;
+        const auto& unit = unitFor(templateNode);
+        const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, templateNode.index);
+        bindTypeParameters(unit, typeLayout.typeParameters, typeArguments);
+
+        const auto body = typeLayout.body;
         const auto bodyBegin = NodeLayout::subtreeBegin(unit.nodeBuffer, body);
         m_specializationNodeTypes.fileId = unit.fileId;
         m_specializationNodeTypes.firstIndex = bodyBegin;
@@ -192,24 +190,7 @@ namespace Caracal
         {
             m_specializationNodeTypes.types.assign(body - bodyBegin + 1, Type::Undefined());
         }
-    }
 
-    void TypeChecker::addTypeSpecializationMethod(Type methodType, NodeIndex call)
-    {
-        if (m_genericTypeDeclarations.empty())
-        {
-            return;
-        }
-
-        const auto& methodDefinition = m_module.getFunctionDefinition(methodType);
-        const auto parentType = methodDefinition.parentType();
-        if (methodDefinition.functionType() == FunctionType::SynthesizedConstructor
-            || parentType.kind() != TypeKind::Type
-            || !m_module.getTypeDefinition(parentType).isSpecialization())
-        {
-            return;
-        }
-
-        addPendingSpecialization(methodType, call);
+        return templateNode;
     }
 }

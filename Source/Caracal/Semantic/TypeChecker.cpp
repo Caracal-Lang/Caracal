@@ -979,7 +979,6 @@ namespace Caracal
             {
                 return recordType(unit, index, Type::Undefined());
             }
-            addTypeSpecializationMethod(methodType, NodeIndex{ unit.fileId, inner });
 
             if (m_module.getFunctionDefinition(methodType).functionType() == FunctionType::StaticMethod)
             {

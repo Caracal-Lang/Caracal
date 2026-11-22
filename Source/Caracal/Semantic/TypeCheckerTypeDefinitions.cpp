@@ -926,13 +926,7 @@ namespace Caracal
         const auto& methodDefinition = m_module.getFunctionDefinition(methodType);
         const auto specialization = methodDefinition.parentType();
         const auto methodNode = methodDefinition.definitionNode();
-        const auto& specializationDefinition = m_module.getTypeDefinition(specialization);
-        const auto templateNode = specializationDefinition.definitionNode();
-        const auto typeArguments = m_module.genericTypeData(specializationDefinition).typeArguments;
-        const auto& unit = unitFor(templateNode);
-        const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, templateNode.index);
-        bindTypeParameters(unit, typeLayout.typeParameters, typeArguments);
-        loadTypeSpecializationNodeTypes(unit, typeLayout.body, specialization);
+        const auto& unit = unitFor(beginTypeSpecializationCheck(specialization));
 
         const ScopedValue<Type> currentTypeScope{ m_currentType, specialization };
         pushScope(ScopeKind::Type);
