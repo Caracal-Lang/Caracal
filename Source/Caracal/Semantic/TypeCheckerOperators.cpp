@@ -318,7 +318,19 @@ namespace Caracal
                         auto methodType = Type::Undefined();
                         if (overloadSet != nullptr && !overloadSet->overloads.empty())
                         {
-                            methodType = resolveMethodCallee(unit, binaryLayout.right, nameExpressionIndex, *overloadSet, isTypeNameExpression(unit, binaryLayout.left));
+                            if (NodeLayout::functionCallHasTypeArguments(buffer, binaryLayout.right))
+                            {
+                                methodType = resolveGenericCallee(unit, binaryLayout.right, NodeLayout::functionCallTypeArguments(buffer, binaryLayout.right), *overloadSet);
+                            }
+                            else
+                            {
+                                methodType = resolveMethodCallee(unit, binaryLayout.right, nameExpressionIndex, *overloadSet, isTypeNameExpression(unit, binaryLayout.left));
+                                if (methodType != Type::Undefined() && m_module.getFunctionDefinition(methodType).isTemplate())
+                                {
+                                    reportMethodTemplateWithoutTypeArguments(unit, binaryLayout.right, methodType);
+                                    return Type::Undefined();
+                                }
+                            }
                             if (methodType == Type::Undefined())
                             {
                                 return Type::Undefined();

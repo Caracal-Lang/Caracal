@@ -1,0 +1,50 @@
+type Counter
+    count: i32
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define checkAbove$() i32
+block entry(0):
+    %slot0 = allocate_local : Counter "counter"
+    %0 = address_of %slot0 : ref Counter
+    %1 = const 3 : i32
+    call Counter.new$ref.Counter,i32(%0, %1)
+    %2 = const 2 : i32
+    %3 = call Counter.isAbove'i32$ref.Counter,i32(%0, %2) : bool
+    branch if %3, if.true(1), if.continuation(2)
+block if.true(1):
+    %4 = const 1 : i32
+    return %4
+block if.continuation(2):
+    %5 = const 0 : i32
+    return %5
+
+define Counter.isAboveTwo$ref.Counter(%0: ref Counter ".this") bool
+block entry(0):
+    %0 = parameter 0 : ref Counter ".this"
+    %1 = const 2 : i32
+    %2 = call Counter.isAbove'i32$ref.Counter,i32(%0, %1) : bool
+    return %2
+
+define Counter.new$ref.Counter,i32(%0: ref Counter ".this", %1: i32 "count") void
+block entry(0):
+    %0 = parameter 0 : ref Counter ".this"
+    %1 = parameter 1 : i32 "count"
+    %2 = address_of_field %0.0 : ref i32 "count"
+    store_value %1, %2 : i32
+    return
+
+define Counter.isAbove'i32$ref.Counter,i32(%0: ref Counter ".this", %1: i32 "limit") bool
+block entry(0):
+    %0 = parameter 0 : ref Counter ".this"
+    %1 = parameter 1 : i32 "limit"
+    %2 = address_of_field %0.0 : ref i32 "count"
+    %3 = load_value %2 : i32
+    %4 = greater_than %3, %1 : bool
+    return %4

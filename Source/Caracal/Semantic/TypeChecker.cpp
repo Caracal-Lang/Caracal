@@ -980,7 +980,20 @@ namespace Caracal
                 return recordType(unit, index, Type::Undefined());
             }
 
-            const auto methodType = resolveMethodCallee(unit, inner, nameExpressionIndex, *overloadSet, false);
+            auto methodType = Type::Undefined();
+            if (NodeLayout::functionCallHasTypeArguments(unit.nodeBuffer, inner))
+            {
+                methodType = resolveGenericCallee(unit, inner, NodeLayout::functionCallTypeArguments(unit.nodeBuffer, inner), *overloadSet);
+            }
+            else
+            {
+                methodType = resolveMethodCallee(unit, inner, nameExpressionIndex, *overloadSet, false);
+                if (methodType != Type::Undefined() && m_module.getFunctionDefinition(methodType).isTemplate())
+                {
+                    reportMethodTemplateWithoutTypeArguments(unit, inner, methodType);
+                    return recordType(unit, index, Type::Undefined());
+                }
+            }
             if (methodType == Type::Undefined())
             {
                 return recordType(unit, index, Type::Undefined());

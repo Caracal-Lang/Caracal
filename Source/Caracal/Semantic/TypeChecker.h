@@ -211,6 +211,8 @@ namespace Caracal
         void typeCheckFunctionSignature(const CompilationUnit& unit, u32 index);
         void bindTypeParameters(const CompilationUnit& unit, u32 typeParametersNode, const std::vector<Type>& types);
         [[nodiscard]] CheckedValue typeCheckGenericFunctionCall(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet, const ExpressionContext& context);
+        [[nodiscard]] Type resolveGenericCallee(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet);
+        void reportMethodTemplateWithoutTypeArguments(const CompilationUnit& unit, u32 callIndex, Type methodType);
         [[nodiscard]] Type specializationOf(Type templateType, const std::vector<Type>& typeArguments);
         void addPendingSpecialization(Type specialization, NodeIndex diagnosticLocationNode);
         void typeCheckPendingSpecializations();
@@ -221,6 +223,7 @@ namespace Caracal
         void typeCheckTypeSpecializationMethod(Type methodType);
         [[nodiscard]] NodeIndex beginTypeSpecializationCheck(Type specialization);
         void typeCheckFunctionSpecialization(Type specialization);
+        void bindFieldsOf(const CompilationUnit& unit, Type type);
         void resetSpecializationNodeTypes(const CompilationUnit& unit, u32 body);
         void addSpecializationCallLabels(size_t diagnosticCount, size_t pendingIndex);
         void reportInvalidTypeParameters(const CompilationUnit& unit, u32 typeParametersNode);

@@ -1060,6 +1060,10 @@ namespace Caracal
             printParameters(methodLayout.parameters);
             printReturnTypes(methodLayout.returnTypes);
             printBlock(methodLayout.body);
+            if (methodLayout.hasTypeParameters)
+            {
+                printSpecializations(typeOf(index), methodLayout.body);
+            }
 
             m_builder.popIndentation();
             m_builder.appendIndentedLine("}");

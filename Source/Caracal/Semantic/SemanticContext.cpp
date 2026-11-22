@@ -795,12 +795,21 @@ namespace Caracal
         const auto definitionNode = templateDefinition.definitionNode();
         auto genericSpecialization = CreateGenericSpecialization(templateType, typeArguments);
 
-        const auto functionType = Type{ m_nextId += VariantCount, TypeKind::Function };
+        auto kind = TypeKind::Function;
+        auto shortName = name;
+        const auto parentType = templateDefinition.parentType();
+        if (parentType != Type::Undefined())
+        {
+            kind = TypeKind::Method;
+            shortName = specializationName(templateDefinition.name(), typeArguments);
+        }
+
+        const auto functionType = Type{ m_nextId += VariantCount, kind };
         auto& definition = m_functionDefinitions.emplace_back(
             functionType,
-            Type::Undefined(),
-            FunctionType::FreeFunction,
-            name,
+            parentType,
+            templateDefinition.functionType(),
+            shortName,
             name,
             false,
             std::move(parameters),

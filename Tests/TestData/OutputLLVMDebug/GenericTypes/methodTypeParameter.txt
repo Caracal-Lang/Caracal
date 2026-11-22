@@ -1,0 +1,49 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%Counter = type { i32 }
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @"checkAbove$"() {
+entry:
+  %counter = alloca %Counter, align 8
+  call void @"Counter.new$ref.Counter,i32"(ptr %counter, i32 3)
+  %call = call i1 @"Counter.isAbove'i32$ref.Counter,i32"(ptr %counter, i32 2)
+  br i1 %call, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %entry
+  ret i32 1
+
+if.continuation:                                  ; preds = %entry
+  ret i32 0
+}
+
+define i1 @"Counter.isAboveTwo$ref.Counter"(ptr nonnull %0) {
+entry:
+  %call = call i1 @"Counter.isAbove'i32$ref.Counter,i32"(ptr %0, i32 2)
+  ret i1 %call
+}
+
+define void @"Counter.new$ref.Counter,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %count = getelementptr inbounds nuw %Counter, ptr %0, i32 0, i32 0
+  store i32 %1, ptr %count, align 4
+  ret void
+}
+
+define i1 @"Counter.isAbove'i32$ref.Counter,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %count = getelementptr inbounds nuw %Counter, ptr %0, i32 0, i32 0
+  %load = load i32, ptr %count, align 4
+  %greater_than = icmp sgt i32 %load, %1
+  ret i1 %greater_than
+}

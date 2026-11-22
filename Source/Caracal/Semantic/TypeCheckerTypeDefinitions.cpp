@@ -135,6 +135,18 @@ namespace Caracal
                 auto& methodDefinition = m_module.createMethod(typeDefinition, modifier, std::string(methodName), std::move(declarationParameters), std::vector<Type>());
                 methodDefinition.setDefinitionNode(NodeIndex{ unit.fileId, bodyStatement });
                 m_module.setNodeType(NodeIndex{ unit.fileId, bodyStatement }, methodDefinition.type());
+                if (methodLayout.hasTypeParameters)
+                {
+                    auto typeParameters = std::vector<Type>{};
+                    NodeLayout::collectChildren(unit.nodeBuffer, methodLayout.typeParameters, m_childrenScratch);
+                    for (const auto typeParameterIndex : m_childrenScratch)
+                    {
+                        const auto typeParameter = m_module.createTypeParameter(nameOf(unit, typeParameterIndex));
+                        m_module.setNodeType(NodeIndex{ unit.fileId, typeParameterIndex }, typeParameter);
+                        typeParameters.push_back(typeParameter);
+                    }
+                    m_module.setTypeParameters(methodDefinition, std::move(typeParameters));
+                }
             }
 
             if (isBuiltin)
@@ -252,17 +264,24 @@ namespace Caracal
     {
         const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, methodIndex);
         const auto methodName = nameOf(unit, methodLayout.methodName);
-
-        pushScope(ScopeKind::Method);
-        auto parameters = typeCheckParametersNode(unit, methodLayout.parameters);
-        auto returns = typeCheckReturnTypesNode(unit, methodLayout.returnTypes);
-        popScope(false);
-
         auto methodType = typeOfNode(NodeIndex{ unit.fileId, methodIndex });
         if (methodType == Type::Undefined())
         {
             TODO("This shouldn't happen");
         }
+
+        if (methodLayout.hasTypeParameters)
+        {
+            reportInvalidTypeParameters(unit, methodLayout.typeParameters);
+            const auto typeParameters = m_module.genericFunctionData(m_module.getFunctionDefinition(methodType)).typeParameters;
+            bindTypeParameters(unit, methodLayout.typeParameters, typeParameters);
+        }
+
+        pushScope(ScopeKind::Method);
+        auto parameters = typeCheckParametersNode(unit, methodLayout.parameters);
+        auto returns = typeCheckReturnTypesNode(unit, methodLayout.returnTypes);
+        popScope(false);
+        m_typeArguments.clear();
 
         auto& methodDefinition = m_module.getFunctionDefinition(methodType);
 
@@ -302,6 +321,14 @@ namespace Caracal
                 unit.source,
                 ParameterSpan(m_compilationContext, unit, parameterNodes.back()),
                 std::string(methodName));
+        }
+        if (methodLayout.hasTypeParameters)
+        {
+            reportGenericParameterDefaultValues(unit, parameters, parameterNodes);
+            if (isExtern)
+            {
+                m_diagnostics.addExternGenericFunctionError(unit.source, nameLocation(unit, methodLayout.methodName), std::string(methodName));
+            }
         }
 
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
@@ -707,7 +734,7 @@ namespace Caracal
                     continue;
                 }
 
-                if (typeOfNode(NodeIndex{ unit.fileId, bodyStatement }) == Type::Undefined())
+                if (typeOfNode(NodeIndex{ unit.fileId, bodyStatement }) == Type::Undefined() || methodLayout.hasTypeParameters)
                 {
                     continue;
                 }
@@ -1015,15 +1042,7 @@ namespace Caracal
 
         const ScopedValue<Type> currentTypeScope{ m_currentType, specialization };
         pushScope(ScopeKind::Type);
-        for (const auto& fieldDefinition : m_module.getTypeDefinition(specialization).fields())
-        {
-            addVariableBinding(
-                internName(fieldDefinition.name()),
-                fieldDefinition.type(),
-                TypeFieldLocation(m_compilationContext, m_module.getTypeDefinition(specialization), fieldDefinition),
-                unit.source,
-                VariableBindingKind::Field);
-        }
+        bindFieldsOf(unit, specialization);
 
         // records the types of the signature nodes, as i32 for T
         recordType(unit, methodNode.index, methodType);
@@ -1042,6 +1061,19 @@ namespace Caracal
 
         typeCheckMethodBody(unit, methodNode.index, methodType);
         popScope(false);
+    }
+
+    void TypeChecker::bindFieldsOf(const CompilationUnit& unit, Type type)
+    {
+        for (const auto& fieldDefinition : m_module.getTypeDefinition(type).fields())
+        {
+            addVariableBinding(
+                internName(fieldDefinition.name()),
+                fieldDefinition.type(),
+                TypeFieldLocation(m_compilationContext, m_module.getTypeDefinition(type), fieldDefinition),
+                unit.source,
+                VariableBindingKind::Field);
+        }
     }
 
     void TypeChecker::typeCheckMethodDefinitionStatement(const CompilationUnit& unit, u32 index)

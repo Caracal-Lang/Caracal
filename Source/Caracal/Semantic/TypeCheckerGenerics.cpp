@@ -2,6 +2,7 @@
 
 #include <Caracal/Diagnostics/DiagnosticFormatting.h>
 #include <Caracal/Profiling.h>
+#include <Caracal/ScopedValue.h>
 #include <Caracal/Semantic/SliceParameterPromotion.h>
 #include <Caracal/Semantic/TypeCheckerInternal.h>
 #include <Caracal/Syntax/NodeLayout.h>
@@ -23,6 +24,17 @@ namespace Caracal
         u32 typeArgumentsNode,
         const OverloadSet& overloadSet,
         const ExpressionContext& context)
+    {
+        const auto specialization = resolveGenericCallee(unit, index, typeArgumentsNode, overloadSet);
+        if (specialization == Type::Undefined())
+        {
+            return Type::Undefined();
+        }
+
+        return typeCheckResolvedFunctionCall(unit, index, specialization, context);
+    }
+
+    Type TypeChecker::resolveGenericCallee(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet)
     {
         auto typeArgumentNodes = std::vector<u32>{};
         NodeLayout::collectChildren(unit.nodeBuffer, typeArgumentsNode, typeArgumentNodes);
@@ -99,13 +111,22 @@ namespace Caracal
         if (specializations.isOverloaded())
         {
             specialization = selectOverload(unit, index, calleeIndex, specializations);
-            if (specialization == Type::Undefined())
-            {
-                return Type::Undefined();
-            }
         }
 
-        return typeCheckResolvedFunctionCall(unit, index, specialization, context);
+        return specialization;
+    }
+
+    void TypeChecker::reportMethodTemplateWithoutTypeArguments(const CompilationUnit& unit, u32 callIndex, Type methodType)
+    {
+        const auto& methodDefinition = m_module.getFunctionDefinition(methodType);
+        const auto& typeParameters = m_module.genericFunctionData(methodDefinition).typeParameters;
+        m_diagnostics.addCannotInferTypeParameterError(
+            unit.source,
+            ExpressionSourceLocation(m_compilationContext, unit, callIndex),
+            methodDefinition.name(),
+            {},
+            std::string(m_module.getNameByType(typeParameters.front())),
+            typeParameters.size());
     }
 
     void TypeChecker::reportInvalidTypeParameters(const CompilationUnit& unit, u32 typeParametersNode)
@@ -603,6 +624,20 @@ namespace Caracal
         const auto& definition = m_module.getFunctionDefinition(specialization);
         const auto templateNode = definition.definitionNode();
         const auto& unit = unitFor(templateNode);
+        if (unit.nodeBuffer.kind(templateNode.index) == NodeKind::MethodDefinitionStatement)
+        {
+            const auto parentType = definition.parentType();
+            const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, templateNode.index);
+            bindTypeParameters(unit, methodLayout.typeParameters, m_module.genericFunctionData(definition).typeArguments);
+            resetSpecializationNodeTypes(unit, methodLayout.body);
+            const ScopedValue<Type> currentTypeScope{ m_currentType, parentType };
+            pushScope(ScopeKind::Type);
+            bindFieldsOf(unit, parentType);
+            typeCheckMethodBody(unit, templateNode.index, specialization);
+            popScope(false);
+            return;
+        }
+
         const auto functionLayout = NodeLayout::functionDefinition(unit.nodeBuffer, templateNode.index);
         bindTypeParameters(unit, functionLayout.typeParameters, m_module.genericFunctionData(definition).typeArguments);
         resetSpecializationNodeTypes(unit, functionLayout.body);
