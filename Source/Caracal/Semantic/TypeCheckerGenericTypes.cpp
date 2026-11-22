@@ -181,14 +181,11 @@ namespace Caracal
         const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, templateNode.index);
         bindTypeParameters(unit, typeLayout.typeParameters, typeArguments);
 
-        const auto body = typeLayout.body;
-        const auto bodyBegin = NodeLayout::subtreeBegin(unit.nodeBuffer, body);
-        m_specializationNodeTypes.fileId = unit.fileId;
-        m_specializationNodeTypes.firstIndex = bodyBegin;
-        m_specializationNodeTypes.types = m_module.genericTypeData(m_module.getTypeDefinition(specialization)).bodyNodeTypes;
-        if (m_specializationNodeTypes.types.size() != body - bodyBegin + 1)
+        resetSpecializationNodeTypes(unit, typeLayout.body);
+        const auto& bodyNodeTypes = m_module.genericTypeData(m_module.getTypeDefinition(specialization)).bodyNodeTypes;
+        if (bodyNodeTypes.size() == m_specializationNodeTypes.types.size())
         {
-            m_specializationNodeTypes.types.assign(body - bodyBegin + 1, Type::Undefined());
+            m_specializationNodeTypes.types = bodyNodeTypes;
         }
 
         return templateNode;

@@ -198,6 +198,8 @@ namespace Caracal
         void typeCheckTypeSpecializationConstructor(Type constructorType);
         void typeCheckTypeSpecializationMethod(Type methodType);
         [[nodiscard]] NodeIndex beginTypeSpecializationCheck(Type specialization);
+        void typeCheckFunctionSpecialization(Type specialization);
+        void resetSpecializationNodeTypes(const CompilationUnit& unit, u32 body);
         void addSpecializationCallLabels(size_t diagnosticCount, size_t pendingIndex);
         void reportInvalidTypeParameters(const CompilationUnit& unit, u32 typeParametersNode);
         [[nodiscard]] CheckedValue typeCheckInferredGenericFunctionCall(const CompilationUnit& unit, u32 index, Type templateType, const ExpressionContext& context);

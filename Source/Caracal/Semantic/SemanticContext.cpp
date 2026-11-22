@@ -751,6 +751,36 @@ namespace Caracal
         return getOrCreateTypeSpecialization(templateType, std::move(specializedArguments), NodeIndex{});
     }
 
+    void SemanticContext::appendSpecializedParameters(
+        std::vector<Parameter>& parameters,
+        std::span<const Parameter> templateParameters,
+        const std::vector<Type>& typeParameters,
+        const std::vector<Type>& typeArguments) noexcept
+    {
+        for (const auto& parameter : templateParameters)
+        {
+            auto& specialized = parameters.emplace_back(
+                parameter.name(),
+                specializeType(parameter.type(), typeParameters, typeArguments),
+                parameter.defaultValue());
+            specialized.setDefaultValueNode(parameter.defaultValueNode());
+        }
+    }
+
+    std::vector<Type> SemanticContext::specializeTypes(
+        std::span<const Type> types,
+        const std::vector<Type>& typeParameters,
+        const std::vector<Type>& typeArguments) noexcept
+    {
+        auto specialized = std::vector<Type>{};
+        for (const auto type : types)
+        {
+            specialized.push_back(specializeType(type, typeParameters, typeArguments));
+        }
+
+        return specialized;
+    }
+
     Type SemanticContext::createSpecialization(Type templateType, std::vector<Type> typeArguments) noexcept
     {
         // specializeType can create functions and move each FunctionDefinition
@@ -759,20 +789,8 @@ namespace Caracal
         auto name = specializationName(templateDefinition.fullName(), typeArguments);
 
         auto parameters = std::vector<Parameter>{};
-        for (const auto& parameter : templateDefinition.parameters())
-        {
-            auto& specialized = parameters.emplace_back(
-                parameter.name(),
-                specializeType(parameter.type(), typeParameters, typeArguments),
-                parameter.defaultValue());
-            specialized.setDefaultValueNode(parameter.defaultValueNode());
-        }
-
-        auto returnTypes = std::vector<Type>{};
-        for (const auto returnType : templateDefinition.returnTypes())
-        {
-            returnTypes.push_back(specializeType(returnType, typeParameters, typeArguments));
-        }
+        appendSpecializedParameters(parameters, templateDefinition.parameters(), typeParameters, typeArguments);
+        auto returnTypes = specializeTypes(templateDefinition.returnTypes(), typeParameters, typeArguments);
 
         const auto definitionNode = templateDefinition.definitionNode();
         auto genericSpecialization = CreateGenericSpecialization(templateType, typeArguments);
@@ -863,15 +881,7 @@ namespace Caracal
         const auto templateDataIndex = static_cast<size_t>(templateDefinition.genericDataIndex());
         const auto name = specializationName(templateDefinition.name(), typeArguments);
         auto genericSpecialization = CreateGenericSpecialization(templateType, typeArguments);
-        auto typeArgumentsContainTypeParameter = false;
-        for (const auto typeArgument : typeArguments)
-        {
-            if (containsTypeParameter(typeArgument))
-            {
-                typeArgumentsContainTypeParameter = true;
-                break;
-            }
-        }
+        const auto typeArgumentsContainTypeParameter = containsTypeParameter(typeArguments);
 
         auto& data = m_genericTypeData.emplace_back();
         data.templateType = templateType;
@@ -932,6 +942,19 @@ namespace Caracal
         return false;
     }
 
+    bool SemanticContext::containsTypeParameter(std::span<const Type> types) const noexcept
+    {
+        for (const auto type : types)
+        {
+            if (containsTypeParameter(type))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     std::vector<Type> SemanticContext::getTypeSpecializationsReadyForConstructor() noexcept
     {
         auto ready = std::vector<Type>{};
@@ -976,14 +999,7 @@ namespace Caracal
 
         auto constructorParameters = std::vector<Parameter>{};
         constructorParameters.emplace_back(ImplicitThisName, specialization.toReference());
-        for (const auto& parameter : templateConstructorParameters)
-        {
-            auto& specialized = constructorParameters.emplace_back(
-                parameter.name(),
-                specializeType(parameter.type(), typeParameters, typeArguments),
-                parameter.defaultValue());
-            specialized.setDefaultValueNode(parameter.defaultValueNode());
-        }
+        appendSpecializedParameters(constructorParameters, templateConstructorParameters, typeParameters, typeArguments);
 
         auto fieldTypes = std::vector<Type>{};
         for (const auto& field : templateFields)
@@ -1006,32 +1022,15 @@ namespace Caracal
             const auto templateMethod = getFunctionDefinition(templateMethodType);
             const auto isStatic = templateMethod.functionType() == FunctionType::StaticMethod;
             auto parameters = std::vector<Parameter>{};
+            auto templateParameters = std::span<const Parameter>{ templateMethod.parameters() };
             if (!isStatic)
             {
+                // ref Box'i32 replaces the implicit this ref Box of the template method
                 parameters.emplace_back(ImplicitThisName, specialization.toReference());
+                templateParameters = templateParameters.subspan(1);
             }
-
-            // ref Box'i32 replaces the implicit this ref Box of the template method
-            auto firstParameter = size_t{ 1 };
-            if (isStatic)
-            {
-                firstParameter = 0;
-            }
-            for (size_t position = firstParameter; position < templateMethod.parameters().size(); ++position)
-            {
-                const auto& parameter = templateMethod.parameters()[position];
-                auto& specialized = parameters.emplace_back(
-                    parameter.name(),
-                    specializeType(parameter.type(), typeParameters, typeArguments),
-                    parameter.defaultValue());
-                specialized.setDefaultValueNode(parameter.defaultValueNode());
-            }
-
-            auto returnTypes = std::vector<Type>{};
-            for (const auto returnType : templateMethod.returnTypes())
-            {
-                returnTypes.push_back(specializeType(returnType, typeParameters, typeArguments));
-            }
+            appendSpecializedParameters(parameters, templateParameters, typeParameters, typeArguments);
+            auto returnTypes = specializeTypes(templateMethod.returnTypes(), typeParameters, typeArguments);
 
             auto& method = createMethod(getTypeDefinition(specialization), ToMethodModifier(templateMethod.functionType()), templateMethod.name(), std::move(parameters), std::move(returnTypes));
             method.setDefinitionNode(templateMethod.definitionNode());

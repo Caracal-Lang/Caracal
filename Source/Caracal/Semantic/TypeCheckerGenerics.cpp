@@ -376,10 +376,7 @@ namespace Caracal
         // its signature has Type::Undefined() for each T, and it gets no body
         const auto declarationSignature = specializationOf(templateType, undefinedTypeArguments);
 
-        const auto bodyBegin = NodeLayout::subtreeBegin(unit.nodeBuffer, functionLayout.body);
-        m_specializationNodeTypes.fileId = unit.fileId;
-        m_specializationNodeTypes.firstIndex = bodyBegin;
-        m_specializationNodeTypes.types.assign(functionLayout.body - bodyBegin + 1, Type::Undefined());
+        resetSpecializationNodeTypes(unit, functionLayout.body);
         m_unresolvedOverloadCalls.clear();
 
         const auto diagnosticCount = m_diagnostics.diagnostics().size();
@@ -418,12 +415,9 @@ namespace Caracal
             return;
         }
 
-        for (const auto typeArgument : m_module.genericFunctionData(m_module.getFunctionDefinition(specialization)).typeArguments)
+        if (m_module.containsTypeParameter(m_module.genericFunctionData(m_module.getFunctionDefinition(specialization)).typeArguments))
         {
-            if (m_module.containsTypeParameter(typeArgument))
-            {
-                return;
-            }
+            return;
         }
 
         addConstructorsOfAwaitingTypeSpecializations(diagnosticLocationNode);
@@ -491,53 +485,62 @@ namespace Caracal
             const auto specialization = m_pendingSpecializations[pendingIndex].specialization;
             const auto& definition = m_module.getFunctionDefinition(specialization);
             const auto parentType = definition.parentType();
-            if (parentType.kind() == TypeKind::Type && m_module.getTypeDefinition(parentType).isSpecialization())
-            {
-                const auto isConstructor = definition.functionType() == FunctionType::SynthesizedConstructor;
-                m_unresolvedOverloadCalls.clear();
-                const auto diagnosticCount = m_diagnostics.diagnostics().size();
-                m_checkedPendingIndex = pendingIndex;
-                if (isConstructor)
-                {
-                    typeCheckTypeSpecializationConstructor(specialization);
-                }
-                else
-                {
-                    typeCheckTypeSpecializationMethod(specialization);
-                }
-                m_checkedPendingIndex.reset();
-                addSpecializationCallLabels(diagnosticCount, pendingIndex);
-                m_typeArguments.clear();
-                m_module.setBodyNodeTypes(m_module.getTypeDefinition(parentType), std::move(m_specializationNodeTypes.types));
-                m_specializationNodeTypes.types.clear();
-                continue;
-            }
-
-            if (m_genericFunctionsWithDeclarationErrors.contains(m_module.genericFunctionData(definition).templateType.id()))
+            const auto isTypeSpecializationMember = parentType.kind() == TypeKind::Type && m_module.getTypeDefinition(parentType).isSpecialization();
+            const auto isConstructor = definition.functionType() == FunctionType::SynthesizedConstructor;
+            if (!isTypeSpecializationMember && m_genericFunctionsWithDeclarationErrors.contains(m_module.genericFunctionData(definition).templateType.id()))
             {
                 continue;
             }
 
-            const auto templateNode = definition.definitionNode();
-            const auto& unit = unitFor(templateNode);
-            const auto functionLayout = NodeLayout::functionDefinition(unit.nodeBuffer, templateNode.index);
-            bindTypeParameters(unit, functionLayout.typeParameters, m_module.genericFunctionData(definition).typeArguments);
-
-            const auto bodyBegin = NodeLayout::subtreeBegin(unit.nodeBuffer, functionLayout.body);
-            m_specializationNodeTypes.fileId = unit.fileId;
-            m_specializationNodeTypes.firstIndex = bodyBegin;
-            m_specializationNodeTypes.types.assign(functionLayout.body - bodyBegin + 1, Type::Undefined());
             m_unresolvedOverloadCalls.clear();
             const auto diagnosticCount = m_diagnostics.diagnostics().size();
             m_checkedPendingIndex = pendingIndex;
-            typeCheckFunctionBody(unit, templateNode.index, specialization);
+            if (!isTypeSpecializationMember)
+            {
+                typeCheckFunctionSpecialization(specialization);
+            }
+            else if (isConstructor)
+            {
+                typeCheckTypeSpecializationConstructor(specialization);
+            }
+            else
+            {
+                typeCheckTypeSpecializationMethod(specialization);
+            }
             m_checkedPendingIndex.reset();
             addSpecializationCallLabels(diagnosticCount, pendingIndex);
             m_typeArguments.clear();
-            m_module.setBodyNodeTypes(m_module.getFunctionDefinition(specialization), std::move(m_specializationNodeTypes.types));
+
+            if (isTypeSpecializationMember)
+            {
+                m_module.setBodyNodeTypes(m_module.getTypeDefinition(parentType), std::move(m_specializationNodeTypes.types));
+            }
+            else
+            {
+                m_module.setBodyNodeTypes(m_module.getFunctionDefinition(specialization), std::move(m_specializationNodeTypes.types));
+            }
             m_specializationNodeTypes.types.clear();
         }
 
         m_pendingSpecializations.clear();
+    }
+
+    void TypeChecker::typeCheckFunctionSpecialization(Type specialization)
+    {
+        const auto& definition = m_module.getFunctionDefinition(specialization);
+        const auto templateNode = definition.definitionNode();
+        const auto& unit = unitFor(templateNode);
+        const auto functionLayout = NodeLayout::functionDefinition(unit.nodeBuffer, templateNode.index);
+        bindTypeParameters(unit, functionLayout.typeParameters, m_module.genericFunctionData(definition).typeArguments);
+        resetSpecializationNodeTypes(unit, functionLayout.body);
+        typeCheckFunctionBody(unit, templateNode.index, specialization);
+    }
+
+    void TypeChecker::resetSpecializationNodeTypes(const CompilationUnit& unit, u32 body)
+    {
+        const auto bodyBegin = NodeLayout::subtreeBegin(unit.nodeBuffer, body);
+        m_specializationNodeTypes.fileId = unit.fileId;
+        m_specializationNodeTypes.firstIndex = bodyBegin;
+        m_specializationNodeTypes.types.assign(body - bodyBegin + 1, Type::Undefined());
     }
 }

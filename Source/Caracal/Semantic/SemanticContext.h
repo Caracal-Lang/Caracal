@@ -20,6 +20,7 @@
 #include <Caracal/Text/TransparentStringHash.h>
 #include <compare>
 #include <filesystem>
+#include <span>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -103,6 +104,7 @@ namespace Caracal
         [[nodiscard]] Type getOrCreateTypeSpecialization(Type templateType, std::vector<Type> typeArguments, NodeIndex diagnosticLocationNode) noexcept;
         [[nodiscard]] std::vector<Type> typeSpecializationsOf(Type templateType) const;
         [[nodiscard]] bool containsTypeParameter(Type type) const noexcept;
+        [[nodiscard]] bool containsTypeParameter(std::span<const Type> types) const noexcept;
         [[nodiscard]] std::vector<Type> getTypeSpecializationsReadyForConstructor() noexcept;
         void createTypeSpecializationMembers(Type specialization) noexcept;
         [[nodiscard]] FunctionDefinition& createFunction(
@@ -163,6 +165,8 @@ namespace Caracal
 
         [[nodiscard]] Type specializeType(Type type, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
         [[nodiscard]] Type specializeTypeSpecialization(Type typeSpecialization, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
+        void appendSpecializedParameters(std::vector<Parameter>& parameters, std::span<const Parameter> templateParameters, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
+        [[nodiscard]] std::vector<Type> specializeTypes(std::span<const Type> types, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
         [[nodiscard]] std::string specializationName(const std::string& templateName, const std::vector<Type>& typeArguments) const;
 
         std::vector<TypeDefinition> m_typeDefinitions;
