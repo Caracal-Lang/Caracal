@@ -493,15 +493,30 @@ namespace Caracal
                 firstIndex = m_pendingSpecializations[firstIndex].callerIndex.value();
             }
 
-            const auto& specializationDefinition = m_module.getFunctionDefinition(specialization);
-            const auto templateName = m_module.getFunctionDefinition(m_module.genericFunctionData(specializationDefinition).templateType).name();
+            if (!m_tooDeepChainStarts.insert(firstIndex).second)
+            {
+                return;
+            }
+
+            auto calleeName = std::string{};
+            if (specializationDefinition.functionType() == FunctionType::SynthesizedConstructor)
+            {
+                // the constructor name includes the type parameter, like Box'T.new
+                const auto& templateDefinition = m_module.getTypeDefinition(m_module.templateOf(specializationDefinition.parentType()));
+                calleeName = m_module.specializationName(templateDefinition.name(), m_module.genericTypeData(templateDefinition).typeParameters) + ".new";
+            }
+            else
+            {
+                calleeName = m_module.getFunctionDefinition(m_module.genericFunctionData(specializationDefinition).templateType).name();
+            }
+
             const auto& unit = unitFor(diagnosticLocationNode);
             const auto firstDiagnosticLocationNode = m_pendingSpecializations[firstIndex].diagnosticLocationNode;
             const auto& firstUnit = unitFor(firstDiagnosticLocationNode);
             m_diagnostics.addGenericCallsNestedTooDeeplyError(
                 unit.source,
                 ExpressionSourceLocation(m_compilationContext, unit, diagnosticLocationNode.index),
-                templateName,
+                calleeName,
                 MaximumSpecializationDepth,
                 firstUnit.source,
                 ExpressionSourceLocation(m_compilationContext, firstUnit, firstDiagnosticLocationNode.index));
@@ -580,6 +595,7 @@ namespace Caracal
         }
 
         m_pendingSpecializations.clear();
+        m_tooDeepChainStarts.clear();
     }
 
     void TypeChecker::typeCheckFunctionSpecialization(Type specialization)

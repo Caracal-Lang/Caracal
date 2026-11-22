@@ -259,6 +259,10 @@ namespace Caracal
                 auto leftType = checkedLeft.type;
                 if (m_isDeclarationCheck && leftType == Type::Undefined())
                 {
+                    if (buffer.kind(binaryLayout.right) == NodeKind::FunctionCallExpression)
+                    {
+                        checkArgumentsOfUnresolvedCall(unit, binaryLayout.right);
+                    }
                     return recordType(unit, index, Type::Undefined());
                 }
                 if (leftType.kind() == TypeKind::Enum)

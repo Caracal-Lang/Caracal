@@ -2557,7 +2557,7 @@ namespace Caracal
             source,
             location,
             "End the chain of generic calls within " + std::to_string(limit) + " levels.");
-        diagnostic.addPrimaryLabel(location, "This call of " + functionName + " is more than " + std::to_string(limit) + " generic calls deep");
+        diagnostic.addPrimaryLabel(location, "This call of " + functionName + " is more than " + std::to_string(limit) + " calls deep");
         AddPreviousDeclarationLabel(
             diagnostic,
             source,

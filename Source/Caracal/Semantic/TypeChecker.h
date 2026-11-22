@@ -431,6 +431,7 @@ namespace Caracal
         std::vector<std::pair<std::string_view, Type>> m_typeArguments;
         std::vector<PendingSpecialization> m_pendingSpecializations;
         std::unordered_set<i32> m_pendingSpecializationIds;
+        std::unordered_set<size_t> m_tooDeepChainStarts;
         std::optional<size_t> m_checkedPendingIndex;
 
         std::vector<u32> m_pendingAnnotations;

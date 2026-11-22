@@ -1,0 +1,13 @@
+ Warning T0044 Unused parameter
+    ,-[Diagnostics/Input/genericParameterUsedInMethodCall.cara:6:38]
+  3 |     items.add(value);
+  4 | }
+  5 | 
+  6 | def appendFirst'T(items: ref [T; _], unused: T)
+    .                                      ---------
+    .                                          `-- Parameter 'unused' is never used
+  7 | {
+  8 |     items.add(items.at(0));
+  9 | }
+    `----
+  Fix: Remove this parameter, rename it to '_', or use its value.
