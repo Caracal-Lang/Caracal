@@ -595,6 +595,11 @@ namespace Caracal
         const auto subtreeStart = m_nodeBuffer.nodeCount();
         auto keyword = advanceOnMatch(TokenKind::DefKeyword);
         const auto methodNameIndex = parseMethodNameNode();
+        if (currentToken().kind == TokenKind::SingleQuote)
+        {
+            parseTypeParametersNode();
+        }
+
         parseParametersNode(StatementScope::Method);
         parseReturnTypesNode();
 

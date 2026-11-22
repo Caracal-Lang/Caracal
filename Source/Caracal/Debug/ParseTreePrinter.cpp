@@ -1053,6 +1053,10 @@ namespace Caracal
             printMethodName(methodLayout.methodName);
 
             printPendingAnnotations();
+            if (methodLayout.hasTypeParameters)
+            {
+                printTypeParameters(methodLayout.typeParameters);
+            }
             printParameters(methodLayout.parameters);
             printReturnTypes(methodLayout.returnTypes);
             printBlock(methodLayout.body);

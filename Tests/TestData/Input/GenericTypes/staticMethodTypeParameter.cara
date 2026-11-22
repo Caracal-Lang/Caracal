@@ -1,0 +1,25 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def Box.wrap'U(value: T, other: U) Box'T
+    {
+        _ = other;
+        return Box'T.new(value);
+    }
+
+    def Box.pick'(U, V)(value: T, first: U, second: V) Box'T
+    {
+        _ = first;
+        _ = second;
+        return Box'T.new(value);
+    }
+}
+
+def wrapBoth() i32
+{
+    explicit := Box'i32.wrap'bool(5, true);
+    inferred := Box'i32.wrap(6, true);
+    picked := Box'i32.pick'(bool, u8)(7, false, 1'u8);
+    return explicit.value %+ inferred.value %+ picked.value;
+}

@@ -1,0 +1,24 @@
+type Counter(count: i32)
+{
+    count := count
+
+    def isAbove'T(limit: T) bool
+    {
+        return .count > limit;
+    }
+
+    def isAboveTwo() bool
+    {
+        return .isAbove'i32(2);
+    }
+}
+
+def checkAbove() i32
+{
+    counter := Counter.new(3);
+    if counter.isAbove'i32(2)
+    {
+        return 1;
+    }
+    return 0;
+}

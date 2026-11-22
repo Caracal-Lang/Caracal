@@ -235,12 +235,17 @@ namespace Caracal
                 case NodeKind::MethodDefinitionStatement:
                 {
                     minimumChildren = 4;
-                    maximumChildren = 4;
-                    if (childCount == 4
+                    maximumChildren = 5;
+                    if (childCount == 5 && buffer.kind(children[1]) != NodeKind::TypeParametersNode)
+                    {
+                        failureMessage = FormatProblem(index, kind, "the second of 5 children is not a type parameters node");
+                        return false;
+                    }
+                    if (childCount >= 4 && childCount <= 5
                         && (buffer.kind(children[0]) != NodeKind::MethodNameNode
-                            || buffer.kind(children[1]) != NodeKind::ParametersNode
-                            || buffer.kind(children[2]) != NodeKind::ReturnTypesNode
-                            || buffer.kind(children[3]) != NodeKind::BlockNode))
+                            || buffer.kind(children[childCount - 3]) != NodeKind::ParametersNode
+                            || buffer.kind(children[childCount - 2]) != NodeKind::ReturnTypesNode
+                            || buffer.kind(children[childCount - 1]) != NodeKind::BlockNode))
                     {
                         failureMessage = FormatProblem(index, kind, "expected method name, parameters, return types and block children");
                         return false;

@@ -318,9 +318,11 @@ namespace Caracal
         struct MethodDefinitionNodeLayout
         {
             u32 methodName;
+            u32 typeParameters;
             u32 parameters;
             u32 returnTypes;
             u32 body;
+            bool hasTypeParameters;
         };
 
         [[nodiscard]] inline MethodDefinitionNodeLayout methodDefinition(const NodeBuffer& buffer, u32 index)
@@ -330,6 +332,13 @@ namespace Caracal
             layout.returnTypes = previousSibling(buffer, layout.body);
             layout.parameters = previousSibling(buffer, layout.returnTypes);
             layout.methodName = previousSibling(buffer, layout.parameters);
+            if (buffer.kind(layout.methodName) == NodeKind::TypeParametersNode)
+            {
+                layout.hasTypeParameters = true;
+                layout.typeParameters = layout.methodName;
+                layout.methodName = previousSibling(buffer, layout.typeParameters);
+            }
+
             return layout;
         }
 
