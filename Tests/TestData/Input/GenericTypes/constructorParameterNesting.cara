@@ -1,0 +1,9 @@
+type Wrapper'T(inner: Wrapper'Wrapper'T)
+{
+    count := 1
+}
+
+def countOf(wrapper: Wrapper'i32) i32
+{
+    return wrapper.count;
+}

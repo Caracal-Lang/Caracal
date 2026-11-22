@@ -473,12 +473,12 @@ namespace Caracal
             return;
         }
 
-        if (m_module.containsTypeParameter(m_module.genericFunctionData(m_module.getFunctionDefinition(specialization)).typeArguments))
+        const auto& specializationDefinition = m_module.getFunctionDefinition(specialization);
+        if (m_module.containsTypeParameter(m_module.genericFunctionData(specializationDefinition).typeArguments)
+            || m_module.containsTypeParameter(specializationDefinition.parentType()))
         {
             return;
         }
-
-        addConstructorsOfAwaitingTypeSpecializations(diagnosticLocationNode);
 
         size_t depth = 1;
         if (m_checkedPendingIndex.has_value())
@@ -537,7 +537,6 @@ namespace Caracal
     void TypeChecker::typeCheckPendingSpecializations()
     {
         CARACAL_ZONE_NAMED("check.pendingSpecializations");
-        addConstructorsOfAwaitingTypeSpecializations(NodeIndex{});
         for (size_t pendingIndex = 0; pendingIndex < m_pendingSpecializations.size(); ++pendingIndex)
         {
             const auto specialization = m_pendingSpecializations[pendingIndex].specialization;

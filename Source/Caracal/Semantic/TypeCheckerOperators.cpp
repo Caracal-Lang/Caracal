@@ -324,7 +324,10 @@ namespace Caracal
                         if (methodType != Type::Undefined())
                         {
                             auto& methodDefinition = m_module.getFunctionDefinition(methodType);
-                            if (methodDefinition.isSpecialization())
+                            if (methodDefinition.isSpecialization()
+                                || (!m_genericTypeDeclarations.empty()
+                                    && methodDefinition.functionType() == FunctionType::SynthesizedConstructor
+                                    && m_module.getTypeDefinition(leftType).isSpecialization()))
                             {
                                 addPendingSpecialization(methodType, NodeIndex{ unit.fileId, binaryLayout.right });
                             }

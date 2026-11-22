@@ -36,11 +36,11 @@ namespace Caracal
         std::vector<Type> specializations;
         std::vector<Type> typeArguments;
         Type templateType{ Type::Undefined() };
-        NodeIndex diagnosticLocationNode{};
         std::vector<Type> bodyNodeTypes;
         std::vector<size_t> selfContainingFields;
         std::vector<size_t> selfContainingConstructorParameters;
         bool hasMembers = false;
+        bool constructorIsStub = false;
     };
 
     class TypeDefinition

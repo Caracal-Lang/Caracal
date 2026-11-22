@@ -1,0 +1,91 @@
+TypeDefinitionStatement: {
+    Type: Wrapper
+    Name: Wrapper
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: inner
+            TypeNameNode: {
+                Type: Wrapper'Wrapper'T
+                Lexeme: Wrapper
+                TypeArgumentsNode(1): {
+                    TypeNameNode: {
+                        Type: Wrapper'T
+                        Lexeme: Wrapper
+                        TypeArgumentsNode(1): {
+                            TypeNameNode: {
+                                Type: T
+                                Lexeme: T
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    BlockNode(1): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: count
+                }
+            }
+            Right: {
+                NumberLiteral: 1
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (Wrapper'i32) -> i32
+    Name: countOf
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: wrapper
+            TypeNameNode: {
+                Type: Wrapper'i32
+                Lexeme: Wrapper
+                TypeArgumentsNode(1): {
+                    TypeNameNode: {
+                        Type: i32
+                        Lexeme: i32
+                    }
+                }
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: Wrapper'i32
+                        Name: wrapper
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: count
+                    }
+                }
+            }
+        }
+    }
+}

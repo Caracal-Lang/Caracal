@@ -59,7 +59,6 @@ namespace Caracal
             checkedTemplates.insert(templateType.id());
             reportTemplateFieldsThatContainTheirType(templateType, constructorParameters, checkedTemplates);
             m_module.setTemplateMembers(m_module.getTypeDefinition(templateType), std::move(constructorParameters));
-            addConstructorsOfAwaitingTypeSpecializations(NodeIndex{});
         }
     }
 
@@ -97,7 +96,7 @@ namespace Caracal
             typeArguments.push_back(typeArgument);
         }
 
-        return m_module.getOrCreateTypeSpecialization(templateType, std::move(typeArguments), NodeIndex{ unit.fileId, index });
+        return m_module.getOrCreateTypeSpecialization(templateType, std::move(typeArguments));
     }
 
     bool TypeChecker::isStaticCallOfGenericType(const CompilationUnit& unit, u32 receiver, u32 member) const
@@ -176,23 +175,8 @@ namespace Caracal
             return Type::Undefined();
         }
 
-        const auto specialization = m_module.getOrCreateTypeSpecialization(templateType, std::move(typeArguments), NodeIndex{ unit.fileId, receiver });
+        const auto specialization = m_module.getOrCreateTypeSpecialization(templateType, std::move(typeArguments));
         return recordType(unit, receiver, specialization);
-    }
-
-    void TypeChecker::addConstructorsOfAwaitingTypeSpecializations(NodeIndex diagnosticLocationNode)
-    {
-        for (const auto specialization : m_module.getTypeSpecializationsReadyForConstructor())
-        {
-            auto constructorDiagnosticLocationNode = m_module.genericTypeData(m_module.getTypeDefinition(specialization)).diagnosticLocationNode;
-            if (constructorDiagnosticLocationNode.index == InvalidNodeIndex)
-            {
-                constructorDiagnosticLocationNode = diagnosticLocationNode;
-            }
-
-            const auto constructorType = tryGetOverload(m_module.getTypeDefinition(specialization).tryGetMethodOverloadSet("new"));
-            addPendingSpecialization(constructorType, constructorDiagnosticLocationNode);
-        }
     }
 
     void TypeChecker::typeCheckTypeSpecializationConstructor(Type constructorType)

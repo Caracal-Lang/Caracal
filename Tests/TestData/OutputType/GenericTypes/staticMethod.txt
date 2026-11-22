@@ -62,13 +62,13 @@ TypeDefinitionStatement: {
                 IsConstant: false
                 Left: {
                     NameExpression: {
-                        Type: i32
+                        Type: undefined
                         Name: value
                     }
                 }
                 Right: {
                     NameExpression: {
-                        Type: i32
+                        Type: undefined
                         Name: value
                     }
                 }

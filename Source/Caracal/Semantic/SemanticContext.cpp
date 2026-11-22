@@ -748,7 +748,7 @@ namespace Caracal
             specializedArguments.push_back(specializedArgument);
         }
 
-        return getOrCreateTypeSpecialization(templateType, std::move(specializedArguments), NodeIndex{});
+        return getOrCreateTypeSpecialization(templateType, std::move(specializedArguments));
     }
 
     void SemanticContext::appendSpecializedParameters(
@@ -881,7 +881,7 @@ namespace Caracal
         return Type::Undefined();
     }
 
-    Type SemanticContext::createTypeSpecialization(Type templateType, std::vector<Type> typeArguments, NodeIndex diagnosticLocationNode) noexcept
+    Type SemanticContext::createTypeSpecialization(Type templateType, std::vector<Type> typeArguments) noexcept
     {
         const auto& templateDefinition = getTypeDefinition(templateType);
         const auto definitionNode = templateDefinition.definitionNode();
@@ -893,7 +893,6 @@ namespace Caracal
         auto& data = m_genericTypeData.emplace_back();
         data.templateType = templateType;
         data.typeArguments = std::move(typeArguments);
-        data.diagnosticLocationNode = diagnosticLocationNode;
 
         auto& definition = createType(name);
         definition.setDefinitionNode(definitionNode);
@@ -905,15 +904,11 @@ namespace Caracal
         const auto specialization = definition.type();
         m_typeSpecializations.emplace(std::move(genericSpecialization), specialization);
         m_genericTypeData[templateDataIndex].specializations.push_back(specialization);
-        if (!typeArgumentsContainTypeParameter)
-        {
-            m_typeSpecializationsAwaitingConstructor.push_back(specialization);
-        }
 
         return specialization;
     }
 
-    Type SemanticContext::getOrCreateTypeSpecialization(Type templateType, std::vector<Type> typeArguments, NodeIndex diagnosticLocationNode) noexcept
+    Type SemanticContext::getOrCreateTypeSpecialization(Type templateType, std::vector<Type> typeArguments) noexcept
     {
         const auto existing = tryGetTypeSpecialization(templateType, typeArguments);
         if (existing != Type::Undefined())
@@ -921,7 +916,7 @@ namespace Caracal
             return existing;
         }
 
-        const auto specialization = createTypeSpecialization(templateType, std::move(typeArguments), diagnosticLocationNode);
+        const auto specialization = createTypeSpecialization(templateType, std::move(typeArguments));
         if (genericTypeData(getTypeDefinition(templateType)).hasMembers)
         {
             createTypeSpecializationMembers(specialization);
@@ -980,27 +975,6 @@ namespace Caracal
         return false;
     }
 
-    std::vector<Type> SemanticContext::getTypeSpecializationsReadyForConstructor() noexcept
-    {
-        auto ready = std::vector<Type>{};
-        auto waiting = std::vector<Type>{};
-        for (const auto specialization : m_typeSpecializationsAwaitingConstructor)
-        {
-            const auto templateType = genericTypeData(getTypeDefinition(specialization)).templateType;
-            if (genericTypeData(getTypeDefinition(templateType)).hasMembers)
-            {
-                ready.push_back(specialization);
-            }
-            else
-            {
-                waiting.push_back(specialization);
-            }
-        }
-
-        m_typeSpecializationsAwaitingConstructor = std::move(waiting);
-        return ready;
-    }
-
     std::vector<Type> SemanticContext::typeSpecializationsOf(Type templateType) const
     {
         return genericTypeData(getTypeDefinition(templateType)).specializations;
@@ -1019,20 +993,7 @@ namespace Caracal
         const auto templateFields = getTypeDefinition(templateType).fields();
         const auto& templateData = genericTypeData(getTypeDefinition(templateType));
         const auto typeParameters = templateData.typeParameters;
-        auto templateConstructorParameters = templateData.constructorParameters;
         const auto selfContainingFields = templateData.selfContainingFields;
-
-        for (const auto position : templateData.selfContainingConstructorParameters)
-        {
-            const auto& parameter = templateConstructorParameters[position];
-            auto undefinedParameter = Parameter{ parameter.name(), Type::Undefined(), parameter.defaultValue() };
-            undefinedParameter.setDefaultValueNode(parameter.defaultValueNode());
-            templateConstructorParameters[position] = std::move(undefinedParameter);
-        }
-
-        auto constructorParameters = std::vector<Parameter>{};
-        constructorParameters.emplace_back(ImplicitThisName, specialization.toReference());
-        appendSpecializedParameters(constructorParameters, templateConstructorParameters, typeParameters, typeArguments);
 
         auto fieldTypes = std::vector<Type>{};
         for (size_t position = 0; position < templateFields.size(); ++position)
@@ -1054,8 +1015,10 @@ namespace Caracal
             definition.addField(fieldTypes[position], field.name(), field.index(), field.isConstant());
         }
 
-        auto& constructor = createConstructor(definition, std::move(constructorParameters));
+        // the constructor is a stub with no parameters until a lookup of new
+        auto& constructor = createConstructor(definition, {});
         constructor.setReturnTypes(std::vector<Type>{});
+        m_genericTypeData[dataIndex].constructorIsStub = true;
 
         // each method is a stub with no parameters and no return types until a lookup of its name
         const auto templateMethods = genericTypeData(getTypeDefinition(templateType)).methods;
@@ -1071,8 +1034,45 @@ namespace Caracal
         m_genericTypeData[dataIndex].hasMembers = true;
     }
 
+    void SemanticContext::fillTypeSpecializationConstructorStub(Type specialization) noexcept
+    {
+        const auto dataIndex = static_cast<size_t>(getTypeDefinition(specialization).genericDataIndex());
+        if (!m_genericTypeData[dataIndex].constructorIsStub)
+        {
+            return;
+        }
+
+        m_genericTypeData[dataIndex].constructorIsStub = false;
+        const auto typeArguments = m_genericTypeData[dataIndex].typeArguments;
+        const auto& templateData = genericTypeData(getTypeDefinition(m_genericTypeData[dataIndex].templateType));
+        const auto typeParameters = templateData.typeParameters;
+        auto templateConstructorParameters = templateData.constructorParameters;
+
+        // next in Node'T(next: Node'Node'T) has the type Undefined in each specialization
+        for (const auto position : templateData.selfContainingConstructorParameters)
+        {
+            const auto& parameter = templateConstructorParameters[position];
+            auto undefinedParameter = Parameter{ parameter.name(), Type::Undefined(), parameter.defaultValue() };
+            undefinedParameter.setDefaultValueNode(parameter.defaultValueNode());
+            templateConstructorParameters[position] = std::move(undefinedParameter);
+        }
+
+        auto constructorParameters = std::vector<Parameter>{};
+        constructorParameters.emplace_back(ImplicitThisName, specialization.toReference());
+        appendSpecializedParameters(constructorParameters, templateConstructorParameters, typeParameters, typeArguments);
+
+        const auto constructorType = getTypeDefinition(specialization).tryGetMethodOverloadSet("new")->overloads.front();
+        getFunctionDefinition(constructorType).setParameters(std::move(constructorParameters));
+    }
+
     void SemanticContext::fillTypeSpecializationMethodStubs(Type specialization, std::string_view methodName) noexcept
     {
+        if (methodName == "new")
+        {
+            fillTypeSpecializationConstructorStub(specialization);
+            return;
+        }
+
         const auto* overloadSet = getTypeDefinition(specialization).tryGetMethodOverloadSet(methodName);
         if (overloadSet == nullptr)
         {

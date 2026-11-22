@@ -100,13 +100,12 @@ namespace Caracal
         void setTemplateMembers(const TypeDefinition& definition, std::vector<Parameter> constructorParameters) noexcept;
         void addTemplateMethod(const TypeDefinition& definition, Type method) noexcept;
         [[nodiscard]] Type tryGetTypeSpecialization(Type templateType, const std::vector<Type>& typeArguments) const noexcept;
-        [[nodiscard]] Type createTypeSpecialization(Type templateType, std::vector<Type> typeArguments, NodeIndex diagnosticLocationNode) noexcept;
-        [[nodiscard]] Type getOrCreateTypeSpecialization(Type templateType, std::vector<Type> typeArguments, NodeIndex diagnosticLocationNode) noexcept;
+        [[nodiscard]] Type createTypeSpecialization(Type templateType, std::vector<Type> typeArguments) noexcept;
+        [[nodiscard]] Type getOrCreateTypeSpecialization(Type templateType, std::vector<Type> typeArguments) noexcept;
         [[nodiscard]] std::vector<Type> typeSpecializationsOf(Type templateType) const;
         [[nodiscard]] bool containsTypeParameter(Type type) const noexcept;
         [[nodiscard]] bool containsTypeParameter(std::span<const Type> types) const noexcept;
         [[nodiscard]] Type templateOf(Type type) const noexcept;
-        [[nodiscard]] std::vector<Type> getTypeSpecializationsReadyForConstructor() noexcept;
         void createTypeSpecializationMembers(Type specialization) noexcept;
         void setSelfContainingMembers(const TypeDefinition& definition, std::vector<size_t> fieldPositions, std::vector<size_t> constructorParameterPositions) noexcept;
         [[nodiscard]] std::string specializationName(const std::string& templateName, const std::vector<Type>& typeArguments) const;
@@ -170,6 +169,7 @@ namespace Caracal
         [[nodiscard]] Type specializeType(Type type, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
         [[nodiscard]] Type specializeTypeSpecialization(Type typeSpecialization, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
         void fillTypeSpecializationMethodStubs(Type specialization, std::string_view methodName) noexcept;
+        void fillTypeSpecializationConstructorStub(Type specialization) noexcept;
         void appendSpecializedParameters(std::vector<Parameter>& parameters, std::span<const Parameter> templateParameters, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
         [[nodiscard]] std::vector<Type> specializeTypes(std::span<const Type> types, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
 
@@ -185,7 +185,6 @@ namespace Caracal
         std::unordered_map<GenericSpecialization, Type, GenericSpecializationHash> m_genericSpecializations;
         std::vector<GenericTypeData> m_genericTypeData;
         std::unordered_map<GenericSpecialization, Type, GenericSpecializationHash> m_typeSpecializations;
-        std::vector<Type> m_typeSpecializationsAwaitingConstructor;
         std::vector<ConstantDefinition> m_constantDefinitions;
         std::unordered_map<i32, size_t> m_typeDefinitionIndexById;
         std::unordered_map<i32, size_t> m_enumDefinitionIndexById;

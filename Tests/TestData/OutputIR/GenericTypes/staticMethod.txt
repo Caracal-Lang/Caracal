@@ -14,14 +14,6 @@ block entry(0):
     %0 = call Box'i32.zero$() : i32
     return %0
 
-define Box'i32.new$ref.Box'i32,i32(%0: ref Box'i32 ".this", %1: i32 "value") void
-block entry(0):
-    %0 = parameter 0 : ref Box'i32 ".this"
-    %1 = parameter 1 : i32 "value"
-    %2 = address_of_field %0.0 : ref i32 "value"
-    store_value %1, %2 : i32
-    return
-
 define Box'i32.zero$() i32
 block entry(0):
     %0 = const 0 : i32
