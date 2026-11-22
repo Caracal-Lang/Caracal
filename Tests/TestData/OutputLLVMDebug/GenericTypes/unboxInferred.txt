@@ -1,0 +1,72 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%"Box'i32" = type { i32 }
+%"Box'Box'i32" = type { %"Box'i32" }
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @"unboxTwice$"() {
+entry:
+  %constructed = alloca %"Box'i32", align 8
+  %inner = alloca %"Box'i32", align 8
+  %constructed1 = alloca %"Box'Box'i32", align 8
+  %outer = alloca %"Box'Box'i32", align 8
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed, i32 9)
+  %load = load %"Box'i32", ptr %constructed, align 4
+  store %"Box'i32" %load, ptr %inner, align 4
+  %load2 = load %"Box'i32", ptr %inner, align 4
+  call void @"Box'Box'i32.new$ref.Box'Box'i32,Box'i32"(ptr %constructed1, %"Box'i32" %load2)
+  %load3 = load %"Box'Box'i32", ptr %constructed1, align 4
+  store %"Box'Box'i32" %load3, ptr %outer, align 4
+  %load4 = load %"Box'i32", ptr %inner, align 4
+  %call = call i32 @"unbox'i32$Box'i32"(%"Box'i32" %load4)
+  %load5 = load %"Box'Box'i32", ptr %outer, align 4
+  %call6 = call %"Box'i32" @"unbox'Box'i32$Box'Box'i32"(%"Box'Box'i32" %load5)
+  %call7 = call i32 @"unbox'i32$Box'i32"(%"Box'i32" %call6)
+  %add = add i32 %call, %call7
+  ret i32 %add
+}
+
+define void @"Box'i32.new$ref.Box'i32,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %0, i32 0, i32 0
+  store i32 %1, ptr %value, align 4
+  ret void
+}
+
+define void @"Box'Box'i32.new$ref.Box'Box'i32,Box'i32"(ptr nonnull %0, %"Box'i32" %1) {
+entry:
+  %value = alloca %"Box'i32", align 8
+  store %"Box'i32" %1, ptr %value, align 4
+  %load = load %"Box'i32", ptr %value, align 4
+  %value1 = getelementptr inbounds nuw %"Box'Box'i32", ptr %0, i32 0, i32 0
+  store %"Box'i32" %load, ptr %value1, align 4
+  ret void
+}
+
+define i32 @"unbox'i32$Box'i32"(%"Box'i32" %0) {
+entry:
+  %box = alloca %"Box'i32", align 8
+  store %"Box'i32" %0, ptr %box, align 4
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %box, i32 0, i32 0
+  %load = load i32, ptr %value, align 4
+  ret i32 %load
+}
+
+define %"Box'i32" @"unbox'Box'i32$Box'Box'i32"(%"Box'Box'i32" %0) {
+entry:
+  %box = alloca %"Box'Box'i32", align 8
+  store %"Box'Box'i32" %0, ptr %box, align 4
+  %value = getelementptr inbounds nuw %"Box'Box'i32", ptr %box, i32 0, i32 0
+  %load = load %"Box'i32", ptr %value, align 4
+  ret %"Box'i32" %load
+}

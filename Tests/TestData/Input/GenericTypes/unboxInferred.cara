@@ -1,0 +1,16 @@
+type Box'T(value: T)
+{
+    value := value
+}
+
+def unbox'T(box: Box'T) T
+{
+    return box.value;
+}
+
+def unboxTwice() i32
+{
+    inner := Box'i32.new(9);
+    outer := Box'Box'i32.new(inner);
+    return unbox(inner) %+ unbox(unbox(outer));
+}

@@ -1,0 +1,11 @@
+type Box'T(value: T)
+{
+    value := value
+}
+
+def nestedValue() i32
+{
+    inner := Box'i32.new(9);
+    outer := Box'Box'i32.new(inner);
+    return outer.value.value;
+}

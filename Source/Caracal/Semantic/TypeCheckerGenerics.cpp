@@ -156,27 +156,63 @@ namespace Caracal
         }
     }
 
-    [[nodiscard]] static std::optional<std::pair<size_t, Type>> MatchTypeParameter(
+    struct TypeParameterBinding
+    {
+        size_t typeParameterPosition;
+        Type typeArgument;
+    };
+
+    // T against i32 binds T = i32, even in [T; 2] and Box'T
+    // Pair'T,U against Pair'i32,bool gives 2 bindings
+    static void MatchTypeParameters(
         const SemanticContext& module,
         const std::vector<Type>& typeParameters,
         Type parameterType,
-        Type argumentType) noexcept
+        Type argumentType,
+        std::vector<TypeParameterBinding>& bindings) noexcept
     {
         const auto parameterBase = parameterType.toBaseType();
         const auto argumentValue = argumentType.toValue();
         if (argumentValue == Type::Undefined())
         {
-            return std::nullopt;
+            return;
         }
 
         if (parameterBase.kind() == TypeKind::TypeParameter)
         {
             const auto found = std::ranges::find(typeParameters, parameterBase);
-            if (found == typeParameters.end())
+            if (found != typeParameters.end())
             {
-                return std::nullopt;
+                bindings.push_back(TypeParameterBinding{ static_cast<size_t>(found - typeParameters.begin()), argumentValue });
             }
-            return std::pair{ static_cast<size_t>(found - typeParameters.begin()), argumentValue };
+            return;
+        }
+
+        if (parameterBase.kind() == TypeKind::Type)
+        {
+            if (argumentValue.kind() != TypeKind::Type)
+            {
+                return;
+            }
+
+            const auto& parameterDefinition = module.getTypeDefinition(parameterBase);
+            const auto& argumentDefinition = module.getTypeDefinition(argumentValue);
+            if (!parameterDefinition.isSpecialization() || !argumentDefinition.isSpecialization())
+            {
+                return;
+            }
+
+            const auto& parameterData = module.genericTypeData(parameterDefinition);
+            const auto& argumentData = module.genericTypeData(argumentDefinition);
+            if (parameterData.templateType != argumentData.templateType)
+            {
+                return;
+            }
+            for (size_t position = 0; position < parameterData.typeArguments.size(); ++position)
+            {
+                MatchTypeParameters(module, typeParameters, parameterData.typeArguments[position], argumentData.typeArguments[position], bindings);
+            }
+            return;
         }
 
         const auto isArray = parameterBase.kind() == TypeKind::FixedArray
@@ -184,14 +220,14 @@ namespace Caracal
             || parameterBase.kind() == TypeKind::Slice;
         if (!isArray || parameterBase.kind() != argumentValue.kind())
         {
-            return std::nullopt;
+            return;
         }
         if (parameterBase.kind() == TypeKind::FixedArray && module.getArrayLength(parameterBase) != module.getArrayLength(argumentValue))
         {
-            return std::nullopt;
+            return;
         }
 
-        return MatchTypeParameter(module, typeParameters, module.getArrayElementType(parameterBase), module.getArrayElementType(argumentValue));
+        MatchTypeParameters(module, typeParameters, module.getArrayElementType(parameterBase), module.getArrayElementType(argumentValue), bindings);
     }
 
     [[nodiscard]] static bool IsPlainNumberLiteral(const NodeBuffer& buffer, u32 index) noexcept
@@ -256,42 +292,47 @@ namespace Caracal
         const auto argumentCount = std::min(argumentValues.size(), parameterTypes.size());
         auto typeArguments = std::vector<Type>(typeParameters.size(), Type::Undefined());
         auto bindingArguments = std::vector<u32>(typeParameters.size(), InvalidNodeIndex);
+        auto bindings = std::vector<TypeParameterBinding>{};
         for (const auto bindsLiterals : { false, true })
         {
             for (size_t position = 0; position < argumentCount; ++position)
             {
                 const auto argumentValue = argumentValues[position];
-                const auto match = MatchTypeParameter(m_module, typeParameters, parameterTypes[position], argumentTypes[position]);
-                if (!match.has_value() || IsPlainNumberLiteral(unit.nodeBuffer, argumentValue) != bindsLiterals)
+                if (IsPlainNumberLiteral(unit.nodeBuffer, argumentValue) != bindsLiterals)
                 {
                     continue;
                 }
 
-                const auto [typeParameterPosition, argumentType] = match.value();
-                auto& typeArgument = typeArguments[typeParameterPosition];
-                // skip a literal if a non-literal argument set the type argument
-                if (bindsLiterals && typeArgument != Type::Undefined() && !IsPlainNumberLiteral(unit.nodeBuffer, bindingArguments[typeParameterPosition]))
+                bindings.clear();
+                MatchTypeParameters(m_module, typeParameters, parameterTypes[position], argumentTypes[position], bindings);
+                for (const auto binding : bindings)
                 {
-                    continue;
-                }
-                if (typeArgument != Type::Undefined() && typeArgument != argumentType)
-                {
-                    if (reportsErrors)
+                    const auto typeParameterPosition = binding.typeParameterPosition;
+                    auto& typeArgument = typeArguments[typeParameterPosition];
+                    // skip a literal if a non-literal argument set the type argument
+                    if (bindsLiterals && typeArgument != Type::Undefined() && !IsPlainNumberLiteral(unit.nodeBuffer, bindingArguments[typeParameterPosition]))
                     {
-                        m_diagnostics.addConflictingTypeInferenceError(
-                            unit.source,
-                            ExpressionSourceLocation(m_compilationContext, unit, argumentValue),
-                            ExpressionSourceLocation(m_compilationContext, unit, bindingArguments[typeParameterPosition]),
-                            functionName,
-                            std::string(m_module.getNameByType(typeParameters[typeParameterPosition])),
-                            formatTypeName(m_module, typeArgument),
-                            formatTypeName(m_module, argumentType));
+                        continue;
                     }
-                    return {};
-                }
+                    if (typeArgument != Type::Undefined() && typeArgument != binding.typeArgument)
+                    {
+                        if (reportsErrors)
+                        {
+                            m_diagnostics.addConflictingTypeInferenceError(
+                                unit.source,
+                                ExpressionSourceLocation(m_compilationContext, unit, argumentValue),
+                                ExpressionSourceLocation(m_compilationContext, unit, bindingArguments[typeParameterPosition]),
+                                functionName,
+                                std::string(m_module.getNameByType(typeParameters[typeParameterPosition])),
+                                formatTypeName(m_module, typeArgument),
+                                formatTypeName(m_module, binding.typeArgument));
+                        }
+                        return {};
+                    }
 
-                typeArgument = argumentType;
-                bindingArguments[typeParameterPosition] = argumentValue;
+                    typeArgument = binding.typeArgument;
+                    bindingArguments[typeParameterPosition] = argumentValue;
+                }
             }
         }
 
