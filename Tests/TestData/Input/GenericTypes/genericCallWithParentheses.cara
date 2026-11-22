@@ -1,0 +1,10 @@
+def pick'T,U(x: T, y: U) T
+{
+    _ = y;
+    return x;
+}
+
+def pickFirst() i32
+{
+    return pick'(i32, bool)(1, true);
+}

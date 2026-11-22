@@ -44,6 +44,8 @@ namespace Caracal
         void addTestNameNotInQuotesError(const SourceTextSharedPtr& source, const SourceLocation& location);
         void addUnknownAnnotationExpressionError(const SourceTextSharedPtr& source, const SourceLocation& location);
         void addMissingCallError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& calleeText);
+        void addEmptyTypeArgumentsError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
+        void addEmptyTypeParametersError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
 
         // Annotation diagnostics
         void addDanglingAnnotationError(const SourceTextSharedPtr& source, const SourceLocation& location);

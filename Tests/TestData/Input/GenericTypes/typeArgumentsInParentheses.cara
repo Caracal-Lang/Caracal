@@ -1,0 +1,28 @@
+type Box'T(value: T)
+{
+    value := value
+}
+
+type Pair'T,U(first: T, second: U)
+{
+    first := first
+    second := second
+}
+
+def firstOf(pair: Pair'(i32, bool), fallback: i32) i32
+{
+    _ = fallback;
+    return pair.first;
+}
+
+def makeBox() Box'(i32)
+{
+    box: Box'(i32) = Box'i32.new(3);
+    return box;
+}
+
+def useBoth() i32
+{
+    pair := Pair'i32,bool.new(4, true);
+    return firstOf(pair, 0) %+ makeBox().value;
+}

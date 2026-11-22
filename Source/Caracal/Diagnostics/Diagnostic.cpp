@@ -59,6 +59,8 @@ namespace Caracal
                 return "P0020";
             case DiagnosticKind::P0021_MissingCall:
                 return "P0021";
+            case DiagnosticKind::P0022_EmptyTypeList:
+                return "P0022";
 
             // Annotation diagnostics
             case DiagnosticKind::T0001_UnknownAnnotation:
@@ -392,6 +394,8 @@ namespace Caracal
                 return "Unknown annotation expression";
             case DiagnosticKind::P0021_MissingCall:
                 return "Missing call";
+            case DiagnosticKind::P0022_EmptyTypeList:
+                return "Empty type list";
 
             // Annotation diagnostics
             case DiagnosticKind::T0001_UnknownAnnotation:

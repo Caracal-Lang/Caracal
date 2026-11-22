@@ -561,6 +561,32 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
+    void DiagnosticsBag::addEmptyTypeArgumentsError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::P0022_EmptyTypeList,
+            source,
+            location,
+            "Write a type in the parentheses, as in " + name + "'(i32).");
+        diagnostic.addPrimaryLabel(location, "A list of type arguments needs at least 1 type");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addEmptyTypeParametersError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::P0022_EmptyTypeList,
+            source,
+            location,
+            "Write a name in the parentheses, as in " + name + "'(T).");
+        diagnostic.addPrimaryLabel(location, "A list of type parameters needs at least 1 name");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
     void DiagnosticsBag::addDanglingAnnotationError(const SourceTextSharedPtr& source, const SourceLocation& location)
     {
         auto diagnostic = Diagnostic(

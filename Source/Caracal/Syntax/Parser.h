@@ -65,6 +65,7 @@ namespace Caracal
         void parseTypeArgumentsNode();
         [[nodiscard]] bool continuesTypeArguments();
         void parseTypeParametersNode();
+        [[nodiscard]] bool reportEmptyTypeList(const Token& singleQuote, const Token& openParenthesis, bool isTypeParameterList);
         void parseTypeNameNode();
         void parseArrayTypeNameNode();
         [[nodiscard]] u32 parseMethodNameNode();
@@ -154,5 +155,6 @@ namespace Caracal
         i32 m_currentIndex;
         NodeBuffer m_nodeBuffer;
         std::vector<u32> m_pendingAnnotations;
+        bool m_inTypeArgumentParentheses = false;
     };
 }

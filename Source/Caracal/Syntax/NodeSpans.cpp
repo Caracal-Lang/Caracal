@@ -114,6 +114,12 @@ namespace Caracal
                 case NodeKind::TypeArgumentsNode:
                 case NodeKind::TypeParametersNode:
                 {
+                    const auto afterQuote = buffer.mainToken(index) + 1;
+                    if (tokens.getToken(static_cast<i32>(afterQuote)).kind == TokenKind::OpenParenthesis)
+                    {
+                        return findMatchingCloseToken(tokens, afterQuote, TokenKind::OpenParenthesis, TokenKind::CloseParenthesis);
+                    }
+
                     return lastTokenOf(buffer, tokens, NodeLayout::lastChild(index));
                 }
                 case NodeKind::TypeNameNode:

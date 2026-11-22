@@ -1,0 +1,81 @@
+type Box'i32
+    value: i32
+
+type Pair'Box'i32,bool
+    first: Box'i32
+    second: bool
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define firstValue$Pair'Box'i32,bool(%0: Pair'Box'i32,bool "pair") i32
+block entry(0):
+    %0 = parameter 0 : Pair'Box'i32,bool "pair"
+    %slot0 = allocate_local : Pair'Box'i32,bool "pair"
+    %1 = address_of %slot0 : ref Pair'Box'i32,bool
+    store_value %0, %1 : Pair'Box'i32,bool
+    %2 = address_of_field %1.0 : ref Box'i32 "first"
+    %3 = address_of_field %2.0 : ref i32 "value"
+    %4 = load_value %3 : i32
+    return %4
+
+define firstValueWithoutParentheses$Pair'Box'i32,bool(%0: Pair'Box'i32,bool "pair") i32
+block entry(0):
+    %0 = parameter 0 : Pair'Box'i32,bool "pair"
+    %slot0 = allocate_local : Pair'Box'i32,bool "pair"
+    %1 = address_of %slot0 : ref Pair'Box'i32,bool
+    store_value %0, %1 : Pair'Box'i32,bool
+    %2 = address_of_field %1.0 : ref Box'i32 "first"
+    %3 = address_of_field %2.0 : ref i32 "value"
+    %4 = load_value %3 : i32
+    return %4
+
+define useNested$() i32
+block entry(0):
+    %slot0 = allocate_local : Box'i32 "constructed"
+    %slot1 = allocate_local : Pair'Box'i32,bool "constructed"
+    %slot2 = allocate_local : Pair'Box'i32,bool "pair"
+    %0 = address_of %slot0 : ref Box'i32
+    %1 = const 2 : i32
+    call Box'i32.new$ref.Box'i32,i32(%0, %1)
+    %2 = load_value %0 : Box'i32
+    %3 = address_of %slot1 : ref Pair'Box'i32,bool
+    %4 = const true : bool
+    call Pair'Box'i32,bool.new$ref.Pair'Box'i32,bool,Box'i32,bool(%3, %2, %4)
+    %5 = load_value %3 : Pair'Box'i32,bool
+    %6 = address_of %slot2 : ref Pair'Box'i32,bool
+    store_value %5, %6 : Pair'Box'i32,bool
+    %7 = load_value %6 : Pair'Box'i32,bool
+    %8 = call firstValue$Pair'Box'i32,bool(%7) : i32
+    %9 = load_value %6 : Pair'Box'i32,bool
+    %10 = call firstValueWithoutParentheses$Pair'Box'i32,bool(%9) : i32
+    %11 = add %8, %10 : i32
+    return %11
+
+define Box'i32.new$ref.Box'i32,i32(%0: ref Box'i32 ".this", %1: i32 "value") void
+block entry(0):
+    %0 = parameter 0 : ref Box'i32 ".this"
+    %1 = parameter 1 : i32 "value"
+    %2 = address_of_field %0.0 : ref i32 "value"
+    store_value %1, %2 : i32
+    return
+
+define Pair'Box'i32,bool.new$ref.Pair'Box'i32,bool,Box'i32,bool(%0: ref Pair'Box'i32,bool ".this", %1: Box'i32 "first", %2: bool "second") void
+block entry(0):
+    %0 = parameter 0 : ref Pair'Box'i32,bool ".this"
+    %1 = parameter 1 : Box'i32 "first"
+    %slot0 = allocate_local : Box'i32 "first"
+    %2 = address_of %slot0 : ref Box'i32
+    store_value %1, %2 : Box'i32
+    %3 = parameter 2 : bool "second"
+    %4 = load_value %2 : Box'i32
+    %5 = address_of_field %0.0 : ref Box'i32 "first"
+    store_value %4, %5 : Box'i32
+    %6 = address_of_field %0.1 : ref bool "second"
+    store_value %3, %6 : bool
+    return

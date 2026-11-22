@@ -34,6 +34,7 @@ namespace Caracal
         P0019_TestNameNotInQuotes,
         P0020_UnknownAnnotationExpression,
         P0021_MissingCall,
+        P0022_EmptyTypeList,
 
         // Annotation diagnostics
         T0001_UnknownAnnotation,

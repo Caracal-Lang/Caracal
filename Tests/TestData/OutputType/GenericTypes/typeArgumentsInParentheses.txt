@@ -1,0 +1,409 @@
+TypeDefinitionStatement: {
+    Type: Box
+    Name: Box
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+    }
+    BlockNode(1): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Box'i32
+        Name: Box'i32
+        BlockNode(1): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Pair
+    Name: Pair
+    TypeParametersNode(2): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+        TypeParameterNode: {
+            Type: U
+            Name: U
+        }
+    }
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: first
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+        ParameterNode: {
+            Name: second
+            TypeNameNode: {
+                Type: U
+                Lexeme: U
+            }
+        }
+    }
+    BlockNode(2): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: T
+                    Name: first
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: T
+                    Name: first
+                }
+            }
+        }
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: U
+                    Name: second
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: U
+                    Name: second
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Pair'i32,bool
+        Name: Pair'i32,bool
+        BlockNode(2): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: first
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: first
+                    }
+                }
+            }
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: bool
+                        Name: second
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: bool
+                        Name: second
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (Pair'i32,bool, i32) -> i32
+    Name: firstOf
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: pair
+            TypeNameNode: {
+                Type: Pair'i32,bool
+                Lexeme: Pair
+                TypeArgumentsNode(2): {
+                    TypeNameNode: {
+                        Type: i32
+                        Lexeme: i32
+                    }
+                    TypeNameNode: {
+                        Type: bool
+                        Lexeme: bool
+                    }
+                }
+            }
+        }
+        ParameterNode: {
+            Name: fallback
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        AssignmentStatement: {
+            Left: {
+                Discard: _
+            }
+            Right: {
+                NameExpression: {
+                    Type: i32
+                    Name: fallback
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: Pair'i32,bool
+                        Name: pair
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: first
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> Box'i32
+    Name: makeBox
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: Box'i32
+            Lexeme: Box
+            TypeArgumentsNode(1): {
+                TypeNameNode: {
+                    Type: i32
+                    Lexeme: i32
+                }
+            }
+        }
+    }
+    BlockNode(2): {
+        VariableDeclaration: {
+            Type: Box'i32
+            Left: {
+                NameExpression: {
+                    Type: Box'i32
+                    Name: box
+                }
+            }
+            ExplicitType: {
+                TypeNameNode: {
+                    Type: Box'i32
+                    Lexeme: Box
+                    TypeArgumentsNode(1): {
+                        TypeNameNode: {
+                            Type: i32
+                            Lexeme: i32
+                        }
+                    }
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Box'i32
+                    Left: {
+                        TypeNameNode: {
+                            Type: Box'i32
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: i32
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box'i32
+                            Function type: (ref Box'i32, i32) -> void
+                            NameExpression: {
+                                Type: (ref Box'i32, i32) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 3
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: Box'i32
+            NameExpression: {
+                Type: Box'i32
+                Name: box
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: useBoth
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        VariableDeclaration: {
+            Type: Pair'i32,bool
+            Left: {
+                NameExpression: {
+                    Type: Pair'i32,bool
+                    Name: pair
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Pair'i32,bool
+                    Left: {
+                        TypeNameNode: {
+                            Type: Pair'i32,bool
+                            Lexeme: Pair
+                            TypeArgumentsNode(2): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: i32
+                                }
+                                TypeNameNode: {
+                                    Type: bool
+                                    Lexeme: bool
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Pair'i32,bool
+                            Function type: (ref Pair'i32,bool, i32, bool) -> void
+                            NameExpression: {
+                                Type: (ref Pair'i32,bool, i32, bool) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(2): {
+                                NumberLiteral: 4
+                                BoolLiteral: true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    FunctionCallExpression: {
+                        Type: i32
+                        Function type: (Pair'i32,bool, i32) -> i32
+                        NameExpression: {
+                            Type: (Pair'i32,bool, i32) -> i32
+                            Name: firstOf
+                        }
+                        ArgumentsNode(2): {
+                            NameExpression: {
+                                Type: Pair'i32,bool
+                                Name: pair
+                            }
+                            NumberLiteral: 0
+                        }
+                    }
+                }
+                Operation: AdditionWrapping
+                Right: {
+                    BinaryExpression: {
+                        Type: i32
+                        Left: {
+                            FunctionCallExpression: {
+                                Type: Box'i32
+                                Function type: () -> Box'i32
+                                NameExpression: {
+                                    Type: () -> Box'i32
+                                    Name: makeBox
+                                }
+                                ArgumentsNode(0): {
+                                }
+                            }
+                        }
+                        Operation: MemberAccess
+                        Right: {
+                            NameExpression: {
+                                Type: i32
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

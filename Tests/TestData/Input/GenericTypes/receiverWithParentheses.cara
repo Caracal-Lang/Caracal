@@ -1,0 +1,18 @@
+type Box'T(value: T)
+{
+    value := value
+}
+
+type Pair'T,U(first: T, second: U)
+{
+    first := first
+    second := second
+}
+
+def construct() i32
+{
+    box := Box'(i32).new(5);
+    inner := Box'i32.new(6);
+    pair := Pair'(Box'i32, bool).new(inner, true);
+    return box.value %+ pair.first.value;
+}

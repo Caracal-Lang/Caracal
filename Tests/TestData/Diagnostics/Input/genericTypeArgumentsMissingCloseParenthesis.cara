@@ -1,0 +1,10 @@
+type Box'T(value: T)
+{
+    value := value
+}
+
+def makeBox() i32
+{
+    box: Box'(i32 = Box'i32.new(3);
+    return box.value;
+}
