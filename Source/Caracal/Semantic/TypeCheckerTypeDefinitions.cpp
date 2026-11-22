@@ -1007,23 +1007,49 @@ namespace Caracal
             return;
         }
 
+        // generic type method has the type parameters of its type, T in def get() T of Box'T
+        // a method template also has its own, T and U in def map'U() of Box'T
+        auto typeParameters = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters;
+        const auto typeBindingCount = m_typeArguments.size();
+        if (methodLayout.hasTypeParameters)
+        {
+            reportInvalidTypeParameters(unit, methodLayout.typeParameters);
+            reportMethodTypeParametersThatHideTypeParameters(unit, methodLayout.typeParameters, templateType);
+            auto methodTypeParameters = std::vector<Type>{};
+            NodeLayout::collectChildren(unit.nodeBuffer, methodLayout.typeParameters, m_childrenScratch);
+            for (const auto typeParameterIndex : m_childrenScratch)
+            {
+                const auto typeParameter = m_module.createTypeParameter(nameOf(unit, typeParameterIndex));
+                m_module.setNodeType(NodeIndex{ unit.fileId, typeParameterIndex }, typeParameter);
+                methodTypeParameters.push_back(typeParameter);
+            }
+            addTypeParameterBindings(unit, methodLayout.typeParameters, methodTypeParameters);
+            typeParameters.insert(typeParameters.end(), methodTypeParameters.begin(), methodTypeParameters.end());
+        }
+
         const auto modifier = unit.nodeBuffer.methodModifier(tokens, methodLayout.methodName);
         pushScope(ScopeKind::Method);
         auto parameters = typeCheckParametersNode(unit, methodLayout.parameters);
         auto returnTypes = typeCheckReturnTypesNode(unit, methodLayout.returnTypes);
         popScope(false);
+        m_typeArguments.erase(m_typeArguments.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), m_typeArguments.end());
+        if (methodLayout.hasTypeParameters)
+        {
+            auto parameterNodes = std::vector<u32>{};
+            NodeLayout::collectChildren(unit.nodeBuffer, methodLayout.parameters, parameterNodes);
+            reportGenericParameterDefaultValues(unit, parameters, parameterNodes);
+        }
         if (modifier != MethodModifier::Static)
         {
             parameters.insert(parameters.begin(), Parameter{ ImplicitThisName, templateType.toReference() });
         }
 
-        // generic type method has the type parameters of its type, T in def get() T of Box'T
         const auto methodNode = NodeIndex{ unit.fileId, methodIndex };
         auto& methodDefinition = m_module.createMethod(m_module.getTypeDefinition(templateType), modifier, methodName, std::move(parameters), std::move(returnTypes));
         methodDefinition.setDefinitionNode(methodNode);
         const auto methodType = methodDefinition.type();
         m_module.setNodeType(methodNode, methodType);
-        m_module.setTypeParameters(m_module.getFunctionDefinition(methodType), m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters);
+        m_module.setTypeParameters(m_module.getFunctionDefinition(methodType), std::move(typeParameters));
         if (rejectInvalidMethodOverload(unit, methodIndex, m_module.getTypeDefinition(templateType)))
         {
             return;

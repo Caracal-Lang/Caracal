@@ -210,6 +210,7 @@ namespace Caracal
         [[nodiscard]] bool isUnresolvedOverloadCall(NodeIndex call) const noexcept;
         void typeCheckFunctionSignature(const CompilationUnit& unit, u32 index);
         void bindTypeParameters(const CompilationUnit& unit, u32 typeParametersNode, const std::vector<Type>& types);
+        void addTypeParameterBindings(const CompilationUnit& unit, u32 typeParametersNode, const std::vector<Type>& types);
         [[nodiscard]] CheckedValue typeCheckGenericFunctionCall(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet, const ExpressionContext& context);
         [[nodiscard]] Type resolveGenericCallee(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet);
         void reportMethodTemplateWithoutTypeArguments(const CompilationUnit& unit, u32 callIndex, Type methodType);
@@ -227,6 +228,7 @@ namespace Caracal
         void resetSpecializationNodeTypes(const CompilationUnit& unit, u32 body);
         void addSpecializationCallLabels(size_t diagnosticCount, size_t pendingIndex);
         void reportInvalidTypeParameters(const CompilationUnit& unit, u32 typeParametersNode);
+        void reportMethodTypeParametersThatHideTypeParameters(const CompilationUnit& unit, u32 methodTypeParametersNode, Type templateType);
         [[nodiscard]] CheckedValue typeCheckInferredGenericFunctionCall(const CompilationUnit& unit, u32 index, Type templateType, const ExpressionContext& context);
         [[nodiscard]] bool typeCheckArgumentsForInference(const CompilationUnit& unit, u32 callIndex, std::vector<u32>& argumentValues, std::vector<Type>& argumentTypes);
         [[nodiscard]] InferenceCallee functionInferenceCallee(Type templateType);

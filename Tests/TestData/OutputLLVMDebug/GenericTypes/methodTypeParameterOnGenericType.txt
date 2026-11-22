@@ -1,0 +1,72 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%"Box'i32" = type { i32 }
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @"checkBox$"() {
+entry:
+  %constructed = alloca %"Box'i32", align 8
+  %box = alloca %"Box'i32", align 8
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed, i32 5)
+  %load = load %"Box'i32", ptr %constructed, align 4
+  store %"Box'i32" %load, ptr %box, align 4
+  %call = call i1 @"Box'i32.map'bool$ref.Box'i32,bool"(ptr %box, i1 true)
+  br i1 %call, label %and.rhs, label %and.merge
+
+and.rhs:                                          ; preds = %entry
+  %call1 = call i1 @"Box'i32.mapTrue$ref.Box'i32"(ptr %box)
+  br label %and.merge
+
+and.merge:                                        ; preds = %and.rhs, %entry
+  %phi = phi i1 [ %call, %entry ], [ %call1, %and.rhs ]
+  br i1 %phi, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %and.merge
+  %call2 = call i32 @"Box'i32.keepIfAbove'i32$ref.Box'i32,i32,i32,i32"(ptr %box, i32 2, i32 1, i32 0)
+  ret i32 %call2
+
+if.continuation:                                  ; preds = %and.merge
+  ret i32 0
+}
+
+define void @"Box'i32.new$ref.Box'i32,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %0, i32 0, i32 0
+  store i32 %1, ptr %value, align 4
+  ret void
+}
+
+define i1 @"Box'i32.mapTrue$ref.Box'i32"(ptr nonnull %0) {
+entry:
+  %call = call i1 @"Box'i32.map'bool$ref.Box'i32,bool"(ptr %0, i1 true)
+  ret i1 %call
+}
+
+define i1 @"Box'i32.map'bool$ref.Box'i32,bool"(ptr nonnull %0, i1 %1) {
+entry:
+  ret i1 %1
+}
+
+define i32 @"Box'i32.keepIfAbove'i32$ref.Box'i32,i32,i32,i32"(ptr nonnull %0, i32 %1, i32 %2, i32 %3) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %0, i32 0, i32 0
+  %load = load i32, ptr %value, align 4
+  %greater_than = icmp sgt i32 %load, %1
+  br i1 %greater_than, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %entry
+  ret i32 %2
+
+if.continuation:                                  ; preds = %entry
+  ret i32 %3
+}

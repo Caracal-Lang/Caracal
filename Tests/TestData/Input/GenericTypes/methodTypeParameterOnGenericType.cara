@@ -1,0 +1,33 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def map'U(other: U) U
+    {
+        return other;
+    }
+
+    def keepIfAbove'U(limit: T, kept: U, fallback: U) U
+    {
+        if .value > limit
+        {
+            return kept;
+        }
+        return fallback;
+    }
+
+    def mapTrue() bool
+    {
+        return .map'bool(true);
+    }
+}
+
+def checkBox() i32
+{
+    box := Box'i32.new(5);
+    if box.map'bool(true) and box.mapTrue()
+    {
+        return box.keepIfAbove'i32(2, 1, 0);
+    }
+    return 0;
+}

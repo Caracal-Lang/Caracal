@@ -2488,6 +2488,25 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
+    void DiagnosticsBag::addMethodTypeParameterHidesTypeParameterError(
+        const SourceTextSharedPtr& source,
+        const SourceLocation& location,
+        const std::string& typeParameterName,
+        const std::string& typeName,
+        const SourceLocation& typeParameterLocation)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0129_MethodTypeParameterHidesTypeParameter,
+            source,
+            location,
+            "Rename the type parameter of the method.");
+        diagnostic.addPrimaryLabel(location, "'" + typeParameterName + "' is already a type parameter of '" + typeName + "'");
+        diagnostic.addSecondaryLabel(typeParameterLocation, "The type parameter '" + typeParameterName + "' of '" + typeName + "' is here");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
     void DiagnosticsBag::addTypeParameterWithNameOfTypeError(
         const SourceTextSharedPtr& source,
         const SourceLocation& location,

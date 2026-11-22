@@ -807,7 +807,7 @@ namespace Caracal
                 }
 
                 const auto& genericData = m_module->genericFunctionData(definition);
-                if (genericData.templateType != templateType || genericData.bodyNodeTypes.empty())
+                if (!isSpecializationOf(genericData, templateType) || genericData.bodyNodeTypes.empty())
                 {
                     continue;
                 }
@@ -825,6 +825,19 @@ namespace Caracal
                 m_builder.popIndentation();
                 m_builder.appendIndentedLine("}");
             }
+        }
+
+        [[nodiscard]] bool isSpecializationOf(const GenericFunctionData& genericData, Type templateType) const
+        {
+            if (genericData.templateType == templateType)
+            {
+                return true;
+            }
+
+            const auto* templateDefinition = m_module->tryGetFunctionDefinition(genericData.templateType);
+            return templateDefinition != nullptr
+                && templateDefinition->isTemplate()
+                && m_module->genericFunctionData(*templateDefinition).templateType == templateType;
         }
 
         void printTestDefinitionStatement(u32 index)
@@ -1060,7 +1073,7 @@ namespace Caracal
             printParameters(methodLayout.parameters);
             printReturnTypes(methodLayout.returnTypes);
             printBlock(methodLayout.body);
-            if (methodLayout.hasTypeParameters)
+            if (methodLayout.hasTypeParameters && m_specializationNodeTypes == nullptr)
             {
                 printSpecializations(typeOf(index), methodLayout.body);
             }

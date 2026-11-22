@@ -1034,10 +1034,17 @@ namespace Caracal
         for (const auto templateMethodType : templateMethods)
         {
             const auto templateMethod = getFunctionDefinition(templateMethodType);
+            const auto templateMethodTypeParameters = genericFunctionData(templateMethod).typeParameters;
             auto& method = createMethod(getTypeDefinition(specialization), ToMethodModifier(templateMethod.functionType()), templateMethod.name(), {}, {});
             method.setDefinitionNode(templateMethod.definitionNode());
             setSpecialization(method, templateMethodType, typeArguments);
             m_genericFunctionData.back().isStub = true;
+            if (templateMethodTypeParameters.size() > typeParameters.size())
+            {
+                auto& stubData = m_genericFunctionData.back();
+                stubData.typeParameters.assign(templateMethodTypeParameters.begin() + static_cast<std::ptrdiff_t>(typeParameters.size()), templateMethodTypeParameters.end());
+                method.setGenericData(GenericKind::Template, method.genericDataIndex());
+            }
         }
 
         m_genericTypeData[dataIndex].hasMembers = true;

@@ -160,6 +160,33 @@ namespace Caracal
         }
     }
 
+    void TypeChecker::reportMethodTypeParametersThatHideTypeParameters(const CompilationUnit& unit, u32 methodTypeParametersNode, Type templateType)
+    {
+        const auto& templateDefinition = m_module.getTypeDefinition(templateType);
+        const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, templateDefinition.definitionNode().index);
+        auto typeParameterNodes = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.typeParameters, typeParameterNodes);
+        auto methodTypeParameterNodes = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, methodTypeParametersNode, methodTypeParameterNodes);
+        for (const auto methodTypeParameterNode : methodTypeParameterNodes)
+        {
+            const auto name = nameOf(unit, methodTypeParameterNode);
+            for (const auto typeParameterNode : typeParameterNodes)
+            {
+                if (nameOf(unit, typeParameterNode) == name)
+                {
+                    m_diagnostics.addMethodTypeParameterHidesTypeParameterError(
+                        unit.source,
+                        nameLocation(unit, methodTypeParameterNode),
+                        std::string(name),
+                        templateDefinition.name(),
+                        nameLocation(unit, typeParameterNode));
+                    break;
+                }
+            }
+        }
+    }
+
     void TypeChecker::reportGenericParameterDefaultValues(const CompilationUnit& unit, const std::vector<Parameter>& parameters, const std::vector<u32>& parameterNodes)
     {
         for (size_t position = 0; position < parameters.size() && position < parameterNodes.size(); ++position)
@@ -570,6 +597,18 @@ namespace Caracal
         }
     }
 
+    // true for specializations of methods with their own type parameters
+    [[nodiscard]] static bool HasTemplateInSameType(const SemanticContext& module, const FunctionDefinition& definition) noexcept
+    {
+        if (!definition.isSpecialization())
+        {
+            return false;
+        }
+
+        const auto* templateDefinition = module.tryGetFunctionDefinition(module.genericFunctionData(definition).templateType);
+        return templateDefinition != nullptr && templateDefinition->parentType() == definition.parentType();
+    }
+
     void TypeChecker::typeCheckPendingSpecializations()
     {
         CARACAL_ZONE_NAMED("check.pendingSpecializations");
@@ -578,7 +617,9 @@ namespace Caracal
             const auto specialization = m_pendingSpecializations[pendingIndex].specialization;
             const auto& definition = m_module.getFunctionDefinition(specialization);
             const auto parentType = definition.parentType();
-            const auto isTypeSpecializationMember = parentType.kind() == TypeKind::Type && m_module.getTypeDefinition(parentType).isSpecialization();
+            const auto isTypeSpecializationMember = parentType.kind() == TypeKind::Type
+                && m_module.getTypeDefinition(parentType).isSpecialization()
+                && !HasTemplateInSameType(m_module, definition);
             const auto isConstructor = definition.functionType() == FunctionType::SynthesizedConstructor;
             if (!isTypeSpecializationMember && m_genericFunctionsWithDeclarationErrors.contains(m_module.genericFunctionData(definition).templateType.id()))
             {
@@ -628,7 +669,17 @@ namespace Caracal
         {
             const auto parentType = definition.parentType();
             const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, templateNode.index);
-            bindTypeParameters(unit, methodLayout.typeParameters, m_module.genericFunctionData(definition).typeArguments);
+            const auto& parentDefinition = m_module.getTypeDefinition(parentType);
+            if (parentDefinition.isSpecialization())
+            {
+                const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, parentDefinition.definitionNode().index);
+                bindTypeParameters(unit, typeLayout.typeParameters, m_module.genericTypeData(parentDefinition).typeArguments);
+                addTypeParameterBindings(unit, methodLayout.typeParameters, m_module.genericFunctionData(definition).typeArguments);
+            }
+            else
+            {
+                bindTypeParameters(unit, methodLayout.typeParameters, m_module.genericFunctionData(definition).typeArguments);
+            }
             resetSpecializationNodeTypes(unit, methodLayout.body);
             const ScopedValue<Type> currentTypeScope{ m_currentType, parentType };
             pushScope(ScopeKind::Type);

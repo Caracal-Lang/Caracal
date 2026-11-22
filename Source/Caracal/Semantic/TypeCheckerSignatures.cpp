@@ -112,6 +112,11 @@ namespace Caracal
     void TypeChecker::bindTypeParameters(const CompilationUnit& unit, u32 typeParametersNode, const std::vector<Type>& types)
     {
         m_typeArguments.clear();
+        addTypeParameterBindings(unit, typeParametersNode, types);
+    }
+
+    void TypeChecker::addTypeParameterBindings(const CompilationUnit& unit, u32 typeParametersNode, const std::vector<Type>& types)
+    {
         NodeLayout::collectChildren(unit.nodeBuffer, typeParametersNode, m_childrenScratch);
         for (size_t position = 0; position < m_childrenScratch.size(); ++position)
         {
