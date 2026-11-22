@@ -242,8 +242,24 @@ namespace Caracal
         const ExpressionContext& context)
     {
         auto argumentValues = std::vector<u32>{};
-        NodeLayout::functionCall(unit.nodeBuffer, index, argumentValues);
         auto argumentTypes = std::vector<Type>{};
+        if (!typeCheckArgumentsForInference(unit, index, argumentValues, argumentTypes))
+        {
+            return Type::Undefined();
+        }
+
+        const auto typeArguments = inferTypeArguments(unit, index, functionInferenceCallee(templateType), argumentValues, argumentTypes, true);
+        if (typeArguments.empty())
+        {
+            return Type::Undefined();
+        }
+
+        return typeCheckResolvedFunctionCall(unit, index, specializationOf(templateType, typeArguments), context);
+    }
+
+    bool TypeChecker::typeCheckArgumentsForInference(const CompilationUnit& unit, u32 callIndex, std::vector<u32>& argumentValues, std::vector<Type>& argumentTypes)
+    {
+        NodeLayout::functionCall(unit.nodeBuffer, callIndex, argumentValues);
         auto argumentErrors = std::vector<Diagnostic>{};
         for (auto& argumentValue : argumentValues)
         {
@@ -254,41 +270,40 @@ namespace Caracal
         if (!argumentErrors.empty())
         {
             m_diagnostics.addDiagnostics(std::move(argumentErrors));
-            return Type::Undefined();
+            return false;
         }
         if (m_isDeclarationCheck && std::ranges::find(argumentTypes, Type::Undefined()) != argumentTypes.end())
         {
-            checkArgumentsOfUnresolvedCall(unit, index);
-            return Type::Undefined();
+            checkArgumentsOfUnresolvedCall(unit, callIndex);
+            return false;
         }
 
-        const auto typeArguments = inferTypeArguments(unit, index, templateType, argumentValues, argumentTypes, true);
-        if (typeArguments.empty())
+        return true;
+    }
+
+    TypeChecker::InferenceCallee TypeChecker::functionInferenceCallee(Type templateType)
+    {
+        const auto& templateDefinition = m_module.getFunctionDefinition(templateType);
+        auto callee = InferenceCallee{ templateDefinition.name(), {}, m_module.genericFunctionData(templateDefinition).typeParameters, {} };
+        for (const auto& parameter : templateDefinition.parameters())
         {
-            return Type::Undefined();
+            callee.parameterTypes.push_back(parameter.type().toBaseType());
         }
 
-        return typeCheckResolvedFunctionCall(unit, index, specializationOf(templateType, typeArguments), context);
+        return callee;
     }
 
     // empty result means inference failed
     std::vector<Type> TypeChecker::inferTypeArguments(
         const CompilationUnit& unit,
         u32 callIndex,
-        Type templateType,
+        const InferenceCallee& callee,
         std::span<const u32> argumentValues,
         std::span<const Type> argumentTypes,
         bool reportsErrors)
     {
-        const auto& templateDefinition = m_module.getFunctionDefinition(templateType);
-        const auto functionName = templateDefinition.name();
-        const auto typeParameters = m_module.genericFunctionData(templateDefinition).typeParameters;
-        auto parameterTypes = std::vector<Type>{};
-        for (const auto& parameter : templateDefinition.parameters())
-        {
-            parameterTypes.push_back(parameter.type().toBaseType());
-        }
-
+        const auto& typeParameters = callee.typeParameters;
+        const auto& parameterTypes = callee.parameterTypes;
         const auto argumentCount = std::min(argumentValues.size(), parameterTypes.size());
         auto typeArguments = std::vector<Type>(typeParameters.size(), Type::Undefined());
         auto bindingArguments = std::vector<u32>(typeParameters.size(), InvalidNodeIndex);
@@ -322,7 +337,8 @@ namespace Caracal
                                 unit.source,
                                 ExpressionSourceLocation(m_compilationContext, unit, argumentValue),
                                 ExpressionSourceLocation(m_compilationContext, unit, bindingArguments[typeParameterPosition]),
-                                functionName,
+                                callee.name,
+                                callee.memberName,
                                 std::string(m_module.getNameByType(typeParameters[typeParameterPosition])),
                                 formatTypeName(m_module, typeArgument),
                                 formatTypeName(m_module, binding.typeArgument));
@@ -345,7 +361,8 @@ namespace Caracal
                     m_diagnostics.addCannotInferTypeParameterError(
                         unit.source,
                         ExpressionSourceLocation(m_compilationContext, unit, callIndex),
-                        functionName,
+                        callee.name,
+                        callee.memberName,
                         std::string(m_module.getNameByType(typeParameters[position])),
                         typeParameters.size());
                 }
@@ -374,7 +391,7 @@ namespace Caracal
             argumentValues.push_back(NodeLayout::argumentValue(unit.nodeBuffer, m_callArgumentStack[argumentsStart + position]));
         }
 
-        const auto typeArguments = inferTypeArguments(unit, callIndex, candidate, argumentValues, typesWithoutContext, false);
+        const auto typeArguments = inferTypeArguments(unit, callIndex, functionInferenceCallee(candidate), argumentValues, typesWithoutContext, false);
         if (typeArguments.empty())
         {
             return Type::Undefined();

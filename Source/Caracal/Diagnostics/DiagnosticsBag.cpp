@@ -2370,10 +2370,22 @@ namespace Caracal
         return exampleTypeArguments;
     }
 
+    // f'i32(...) for a generic function, Box'i32.new(...) for a member of a generic type
+    [[nodiscard]] static std::string TypeArgumentsFix(const std::string& calleeName, const std::string& memberName, const std::string& typeArguments)
+    {
+        if (memberName.empty())
+        {
+            return "Write the type arguments after the function name, as in " + calleeName + "'" + typeArguments + "(...).";
+        }
+
+        return "Write the type arguments after the type name, as in " + calleeName + "'" + typeArguments + "." + memberName + "(...).";
+    }
+
     void DiagnosticsBag::addCannotInferTypeParameterError(
         const SourceTextSharedPtr& source,
         const SourceLocation& location,
-        const std::string& functionName,
+        const std::string& calleeName,
+        const std::string& memberName,
         const std::string& typeParameterName,
         size_t typeParameterCount)
     {
@@ -2382,8 +2394,8 @@ namespace Caracal
             DiagnosticKind::T0118_CannotInferTypeParameter,
             source,
             location,
-            "Write the type arguments after the function name, as in " + functionName + "'" + ExampleTypeArguments(typeParameterCount) + "(...).");
-        diagnostic.addPrimaryLabel(location, "The call gives no type for '" + typeParameterName + "' of '" + functionName + "'");
+            TypeArgumentsFix(calleeName, memberName, ExampleTypeArguments(typeParameterCount)));
+        diagnostic.addPrimaryLabel(location, "The call has no type for '" + typeParameterName + "' of '" + calleeName + "'");
 
         m_diagnostics.push_back(std::move(diagnostic));
     }
@@ -2513,7 +2525,8 @@ namespace Caracal
         const SourceTextSharedPtr& source,
         const SourceLocation& location,
         const SourceLocation& firstLocation,
-        const std::string& functionName,
+        const std::string& calleeName,
+        const std::string& memberName,
         const std::string& typeParameterName,
         const std::string& firstType,
         const std::string& secondType)
@@ -2523,9 +2536,9 @@ namespace Caracal
             DiagnosticKind::T0124_ConflictingTypeInference,
             source,
             location,
-            "Write the type arguments after the function name, as in " + functionName + "'" + firstType + "(...).");
-        diagnostic.addPrimaryLabel(location, "This argument gives '" + typeParameterName + "' the type '" + secondType + "'");
-        diagnostic.addSecondaryLabel(firstLocation, "This argument gives '" + typeParameterName + "' the type '" + firstType + "'");
+            TypeArgumentsFix(calleeName, memberName, firstType));
+        diagnostic.addPrimaryLabel(location, "'" + typeParameterName + "' is '" + secondType + "' here");
+        diagnostic.addSecondaryLabel(firstLocation, "'" + typeParameterName + "' is '" + firstType + "' here");
 
         m_diagnostics.push_back(std::move(diagnostic));
     }

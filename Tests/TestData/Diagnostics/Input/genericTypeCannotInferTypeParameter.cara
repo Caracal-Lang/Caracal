@@ -1,0 +1,10 @@
+type Tag'T()
+{
+}
+
+def makeTag() i32
+{
+    tag := Tag.new();
+    _ = tag;
+    return 0;
+}

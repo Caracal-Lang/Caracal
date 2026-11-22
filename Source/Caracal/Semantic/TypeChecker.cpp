@@ -279,6 +279,12 @@ namespace Caracal
             return Type::Undefined();
         }
 
+        // Box.new(5) for type Box'T gets its type only after inference
+        if (!m_genericTypeDeclarations.empty() && m_module.getTypeDefinition(type).isTemplate())
+        {
+            return Type::Undefined();
+        }
+
         return type;
     }
 

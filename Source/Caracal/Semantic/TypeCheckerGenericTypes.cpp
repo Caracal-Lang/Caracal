@@ -97,6 +97,56 @@ namespace Caracal
         return m_module.getOrCreateTypeSpecialization(templateType, std::move(typeArguments), NodeIndex{ unit.fileId, index });
     }
 
+    bool TypeChecker::isConstructorCallOfGenericType(const CompilationUnit& unit, u32 receiver, u32 member) const
+    {
+        const auto& buffer = unit.nodeBuffer;
+        if (m_genericTypeDeclarations.empty()
+            || buffer.kind(member) != NodeKind::FunctionCallExpression
+            || buffer.kind(receiver) != NodeKind::NameExpression
+            || nameOf(unit, NodeLayout::subtreeBegin(buffer, member)) != "new"
+            || tryGetBinding(nameIdOf(unit, receiver)) != nullptr)
+        {
+            return false;
+        }
+
+        const auto type = m_module.tryGetTypeByName(nameOf(unit, receiver));
+        if (type.kind() != TypeKind::Type)
+        {
+            return false;
+        }
+
+        const auto& definition = m_module.getTypeDefinition(type);
+        return definition.isTemplate() && m_module.genericTypeData(definition).hasMembers;
+    }
+
+    Type TypeChecker::typeCheckInferredConstructorReceiver(const CompilationUnit& unit, u32 index, u32 receiver, u32 call)
+    {
+        const auto templateType = m_module.tryGetTypeByName(nameOf(unit, receiver));
+        auto argumentValues = std::vector<u32>{};
+        auto argumentTypes = std::vector<Type>{};
+        if (!typeCheckArgumentsForInference(unit, call, argumentValues, argumentTypes))
+        {
+            return Type::Undefined();
+        }
+
+        const auto& templateDefinition = m_module.getTypeDefinition(templateType);
+        const auto& templateData = m_module.genericTypeData(templateDefinition);
+        auto callee = InferenceCallee{ templateDefinition.name(), "new", templateData.typeParameters, {} };
+        for (const auto& parameter : templateData.constructorParameters)
+        {
+            callee.parameterTypes.push_back(parameter.type().toBaseType());
+        }
+
+        auto typeArguments = inferTypeArguments(unit, index, callee, argumentValues, argumentTypes, true);
+        if (typeArguments.empty())
+        {
+            return Type::Undefined();
+        }
+
+        const auto specialization = m_module.getOrCreateTypeSpecialization(templateType, std::move(typeArguments), NodeIndex{ unit.fileId, receiver });
+        return recordType(unit, receiver, specialization);
+    }
+
     void TypeChecker::addConstructorsOfAwaitingTypeSpecializations(NodeIndex diagnosticLocationNode)
     {
         for (const auto specialization : m_module.getTypeSpecializationsReadyForConstructor())

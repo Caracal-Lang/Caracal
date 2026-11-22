@@ -243,7 +243,19 @@ namespace Caracal
                 auto receiverContext = context;
                 receiverContext.wantsAddress = true;
                 receiverContext.receiverPosition = !context.wantsAddress || context.receiverPosition;
-                const auto checkedLeft = typeCheckExpression(unit, binaryLayout.left, receiverContext);
+                auto checkedLeft = CheckedValue{ Type::Undefined() };
+                if (isConstructorCallOfGenericType(unit, binaryLayout.left, binaryLayout.right))
+                {
+                    checkedLeft = CheckedValue{ typeCheckInferredConstructorReceiver(unit, index, binaryLayout.left, binaryLayout.right) };
+                    if (checkedLeft.type == Type::Undefined())
+                    {
+                        return recordType(unit, index, Type::Undefined());
+                    }
+                }
+                else
+                {
+                    checkedLeft = typeCheckExpression(unit, binaryLayout.left, receiverContext);
+                }
                 auto leftType = checkedLeft.type;
                 if (m_isDeclarationCheck && leftType == Type::Undefined())
                 {

@@ -1,0 +1,13 @@
+ Error T0118 Cannot infer type parameter
+     ,-[Diagnostics/Input/genericTypeCannotInferTypeParameter.cara:7:12]
+   4 | 
+   5 | def makeTag() i32
+   6 | {
+   7 |     tag := Tag.new();
+     .            ---------
+     .                `-- The call has no type for 'T' of 'Tag'
+   8 |     _ = tag;
+   9 |     return 0;
+  10 | }
+     `----
+  Fix: Write the type arguments after the type name, as in Tag'i32.new(...).

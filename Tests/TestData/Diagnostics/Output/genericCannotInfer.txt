@@ -5,7 +5,7 @@
    7 | {
    8 |     return pick(5);
      .            -------
-     .               `-- The call gives no type for 'U' of 'pick'
+     .               `-- The call has no type for 'U' of 'pick'
    9 | }
   10 | 
      `----

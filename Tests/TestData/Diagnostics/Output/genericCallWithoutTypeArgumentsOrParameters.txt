@@ -5,7 +5,7 @@
    7 | {
    8 |     return zero();
      .            ------
-     .               `-- The call gives no type for 'T' of 'zero'
+     .               `-- The call has no type for 'T' of 'zero'
    9 | }
   10 | 
      `----
