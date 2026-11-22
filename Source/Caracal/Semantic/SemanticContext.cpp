@@ -859,6 +859,13 @@ namespace Caracal
         }
     }
 
+    void SemanticContext::setSelfContainingMembers(const TypeDefinition& definition, std::vector<size_t> fieldPositions, std::vector<size_t> constructorParameterPositions) noexcept
+    {
+        auto& data = m_genericTypeData[static_cast<size_t>(definition.genericDataIndex())];
+        data.selfContainingFields = std::move(fieldPositions);
+        data.selfContainingConstructorParameters = std::move(constructorParameterPositions);
+    }
+
     void SemanticContext::addTemplateMethod(const TypeDefinition& definition, Type method) noexcept
     {
         m_genericTypeData[static_cast<size_t>(definition.genericDataIndex())].methods.push_back(method);
@@ -923,6 +930,24 @@ namespace Caracal
     }
 
     // T, [T; 2] and Box'T contain a type parameter
+    // Box for Box'i32 and ref Box'i32, else Undefined
+    Type SemanticContext::templateOf(Type type) const noexcept
+    {
+        const auto baseType = type.toBaseType();
+        if (baseType.kind() != TypeKind::Type)
+        {
+            return Type::Undefined();
+        }
+
+        const auto& definition = getTypeDefinition(baseType);
+        if (!definition.isSpecialization())
+        {
+            return Type::Undefined();
+        }
+
+        return genericTypeData(definition).templateType;
+    }
+
     bool SemanticContext::containsTypeParameter(Type type) const noexcept
     {
         const auto baseType = type.toBaseType();
@@ -994,16 +1019,32 @@ namespace Caracal
         const auto templateFields = getTypeDefinition(templateType).fields();
         const auto& templateData = genericTypeData(getTypeDefinition(templateType));
         const auto typeParameters = templateData.typeParameters;
-        const auto templateConstructorParameters = templateData.constructorParameters;
+        auto templateConstructorParameters = templateData.constructorParameters;
+        const auto selfContainingFields = templateData.selfContainingFields;
+
+        for (const auto position : templateData.selfContainingConstructorParameters)
+        {
+            const auto& parameter = templateConstructorParameters[position];
+            auto undefinedParameter = Parameter{ parameter.name(), Type::Undefined(), parameter.defaultValue() };
+            undefinedParameter.setDefaultValueNode(parameter.defaultValueNode());
+            templateConstructorParameters[position] = std::move(undefinedParameter);
+        }
 
         auto constructorParameters = std::vector<Parameter>{};
         constructorParameters.emplace_back(ImplicitThisName, specialization.toReference());
         appendSpecializedParameters(constructorParameters, templateConstructorParameters, typeParameters, typeArguments);
 
         auto fieldTypes = std::vector<Type>{};
-        for (const auto& field : templateFields)
+        for (size_t position = 0; position < templateFields.size(); ++position)
         {
-            fieldTypes.push_back(specializeType(field.type(), typeParameters, typeArguments));
+            if (std::ranges::find(selfContainingFields, position) != selfContainingFields.end())
+            {
+                fieldTypes.push_back(Type::Undefined());
+            }
+            else
+            {
+                fieldTypes.push_back(specializeType(templateFields[position].type(), typeParameters, typeArguments));
+            }
         }
 
         auto& definition = getTypeDefinition(specialization);

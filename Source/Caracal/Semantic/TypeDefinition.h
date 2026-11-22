@@ -38,6 +38,8 @@ namespace Caracal
         Type templateType{ Type::Undefined() };
         NodeIndex diagnosticLocationNode{};
         std::vector<Type> bodyNodeTypes;
+        std::vector<size_t> selfContainingFields;
+        std::vector<size_t> selfContainingConstructorParameters;
         bool hasMembers = false;
     };
 

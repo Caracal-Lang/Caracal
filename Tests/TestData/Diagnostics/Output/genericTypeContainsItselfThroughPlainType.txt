@@ -1,0 +1,12 @@
+ Error T0110 A type cannot contain itself
+     ,-[Diagnostics/Input/genericTypeContainsItselfThroughPlainType.cara:9:5]
+   6 | type Node'T(value: T, holder: Holder)
+   7 | {
+   8 |     value := value
+   9 |     holder := holder
+     .     ------
+     .        `-- 'holder' makes 'Node'i32' contain itself.
+  10 | }
+  11 | 
+     `----
+  Fix: Use a dynamic array, such as '[Holder; _]'.

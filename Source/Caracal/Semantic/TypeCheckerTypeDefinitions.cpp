@@ -369,6 +369,91 @@ namespace Caracal
         constructorDefinition.setReturnTypes(std::vector<Type>{});
     }
 
+    [[nodiscard]] static Type TemplateOfFieldType(const SemanticContext& context, Type fieldType) noexcept
+    {
+        while (fieldType.kind() == TypeKind::FixedArray && !fieldType.isReference())
+        {
+            fieldType = context.getArrayElementType(fieldType);
+        }
+        if (fieldType.isReference())
+        {
+            return Type::Undefined();
+        }
+
+        return context.templateOf(fieldType);
+    }
+
+    // if First'T is checked before Second'T, a cycle of the 2 produces an error at the field of Second'T
+    void TypeChecker::reportTemplateFieldsThatContainTheirType(Type templateType, const std::vector<Parameter>& constructorParameters, const std::unordered_set<i32>& checkedTemplates)
+    {
+        const auto& templateDefinition = m_module.getTypeDefinition(templateType);
+        const auto typeName = m_module.specializationName(templateDefinition.name(), m_module.genericTypeData(templateDefinition).typeParameters);
+        auto selfContainingFields = std::vector<size_t>{};
+        const auto& fields = templateDefinition.fields();
+        for (size_t position = 0; position < fields.size(); ++position)
+        {
+            const auto fieldTemplate = TemplateOfFieldType(m_module, fields[position].type());
+            auto visitedTemplates = std::unordered_set<i32>{};
+            if (fieldTemplate == Type::Undefined() || !templateFieldsReach(fieldTemplate, templateType, checkedTemplates, visitedTemplates))
+            {
+                continue;
+            }
+
+            selfContainingFields.push_back(position);
+            const auto location = TypeFieldLocation(m_compilationContext, templateDefinition, fields[position]);
+            if (location.has_value())
+            {
+                m_diagnostics.addTypeContainsItselfError(
+                    unitFor(templateDefinition.definitionNode()).source,
+                    location.value(),
+                    fields[position].name(),
+                    typeName,
+                    formatTypeName(m_module, fields[position].type()));
+            }
+        }
+
+        if (selfContainingFields.empty())
+        {
+            return;
+        }
+
+        auto selfContainingConstructorParameters = std::vector<size_t>{};
+        for (size_t position = 0; position < constructorParameters.size(); ++position)
+        {
+            const auto parameterTemplate = TemplateOfFieldType(m_module, constructorParameters[position].type());
+            auto visitedTemplates = std::unordered_set<i32>{};
+            if (parameterTemplate != Type::Undefined() && templateFieldsReach(parameterTemplate, templateType, checkedTemplates, visitedTemplates))
+            {
+                selfContainingConstructorParameters.push_back(position);
+            }
+        }
+
+        m_module.setSelfContainingMembers(m_module.getTypeDefinition(templateType), std::move(selfContainingFields), std::move(selfContainingConstructorParameters));
+    }
+
+    bool TypeChecker::templateFieldsReach(Type fromTemplate, Type targetTemplate, const std::unordered_set<i32>& checkedTemplates, std::unordered_set<i32>& visitedTemplates)
+    {
+        if (fromTemplate == targetTemplate)
+        {
+            return true;
+        }
+        if (!checkedTemplates.contains(fromTemplate.id()) || !visitedTemplates.insert(fromTemplate.id()).second)
+        {
+            return false;
+        }
+
+        for (const auto& field : m_module.getTypeDefinition(fromTemplate).fields())
+        {
+            const auto fieldTemplate = TemplateOfFieldType(m_module, field.type());
+            if (fieldTemplate != Type::Undefined() && templateFieldsReach(fieldTemplate, targetTemplate, checkedTemplates, visitedTemplates))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     void TypeChecker::reportTypesThatContainThemselves()
     {
         std::unordered_set<i32> finishedTypes;

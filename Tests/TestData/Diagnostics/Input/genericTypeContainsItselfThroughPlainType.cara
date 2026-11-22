@@ -1,0 +1,10 @@
+type Holder(node: Node'i32)
+{
+    node := node
+}
+
+type Node'T(value: T, holder: Holder)
+{
+    value := value
+    holder := holder
+}

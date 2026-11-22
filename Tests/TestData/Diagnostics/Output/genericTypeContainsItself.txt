@@ -1,0 +1,13 @@
+ Error T0110 A type cannot contain itself
+    ,-[Diagnostics/Input/genericTypeContainsItself.cara:4:5]
+  1 | type Node'T(value: T, next: Node'T)
+  2 | {
+  3 |     value := value
+  4 |     next := next
+    .     ----
+    .       `-- 'next' makes 'Node'T' contain itself.
+  5 | }
+  6 | 
+  7 | def first(node: Node'i32) i32
+    `----
+  Fix: Use a dynamic array, such as '[Node'T; _]'.

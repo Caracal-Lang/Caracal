@@ -203,6 +203,8 @@ namespace Caracal
         void typeCheckPendingSpecializations();
         [[nodiscard]] Type typeCheckGenericTypeName(const CompilationUnit& unit, u32 index, Type templateType);
         void addConstructorsOfAwaitingTypeSpecializations(NodeIndex diagnosticLocationNode);
+        void reportTemplateFieldsThatContainTheirType(Type templateType, const std::vector<Parameter>& constructorParameters, const std::unordered_set<i32>& checkedTemplates);
+        [[nodiscard]] bool templateFieldsReach(Type fromTemplate, Type targetTemplate, const std::unordered_set<i32>& checkedTemplates, std::unordered_set<i32>& visitedTemplates);
         void typeCheckTypeSpecializationConstructor(Type constructorType);
         void typeCheckTypeSpecializationMethod(Type methodType);
         [[nodiscard]] NodeIndex beginTypeSpecializationCheck(Type specialization);

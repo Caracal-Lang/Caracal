@@ -1,0 +1,5 @@
+type Node'T(value: T, next: Node'Node'T)
+{
+    value := value
+    next := next
+}

@@ -16,6 +16,7 @@ namespace Caracal
     void TypeChecker::typeCheckGenericTypeMembers()
     {
         CARACAL_ZONE_NAMED("check.genericTypeMembers");
+        auto checkedTemplates = std::unordered_set<i32>{};
         for (const auto declaration : m_genericTypeDeclarations)
         {
             const auto& unit = unitFor(declaration);
@@ -55,6 +56,8 @@ namespace Caracal
 
             popScope(true);
             m_typeArguments.clear();
+            checkedTemplates.insert(templateType.id());
+            reportTemplateFieldsThatContainTheirType(templateType, constructorParameters, checkedTemplates);
             m_module.setTemplateMembers(m_module.getTypeDefinition(templateType), std::move(constructorParameters));
             addConstructorsOfAwaitingTypeSpecializations(NodeIndex{});
         }
