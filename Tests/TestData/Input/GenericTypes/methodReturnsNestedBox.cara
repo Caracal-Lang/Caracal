@@ -1,0 +1,21 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def wrap() Box'Box'T
+    {
+        return Box'Box'T.new(Box'T.new(.value));
+    }
+
+    def take(other: Box'Box'T) T
+    {
+        return other.value.value;
+    }
+}
+
+def wrapAndTake() i32
+{
+    box := Box'i32.new(7);
+    wrapped := box.wrap();
+    return wrapped.value.value %+ box.take(wrapped);
+}

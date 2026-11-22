@@ -667,9 +667,9 @@ namespace Caracal
         auto receiver = ValueRef{};
         if (!stubParameters.empty() && stubParameters.front().type().toBaseType().kind() == TypeKind::Type)
         {
-            const auto& receiverDefinition = m_module.getTypeDefinition(stubParameters.front().type().toBaseType());
-            beginTestType = tryGetOverload(receiverDefinition.tryGetMethodOverloadSet(TestBeginMethodName));
-            endTestType = tryGetOverload(receiverDefinition.tryGetMethodOverloadSet(TestEndMethodName));
+            const auto receiverType = stubParameters.front().type().toBaseType();
+            beginTestType = tryGetOverload(m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(receiverType), TestBeginMethodName));
+            endTestType = tryGetOverload(m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(receiverType), TestEndMethodName));
             receiver = m_emitter.addressOfLocal(internName(stubParameters.front().name()));
         }
 
@@ -968,13 +968,13 @@ namespace Caracal
         {
             const auto nameExpressionIndex = NodeLayout::subtreeBegin(unit.nodeBuffer, inner);
             const auto methodName = nameOf(unit, nameExpressionIndex);
-            const auto* overloadSet = typeDefinition.tryGetMethodOverloadSet(methodName);
+            const auto* overloadSet = m_module.tryGetMethodOverloadSet(typeDefinition, methodName);
             if (overloadSet == nullptr || overloadSet->overloads.empty())
             {
                 m_diagnostics.addUnknownMethodError(
                     unit.source,
                     ExpressionSourceLocation(m_compilationContext, unit, inner),
-                    typeDefinition.name(),
+                    m_module.getTypeDefinition(m_currentType).name(),
                     std::string(methodName));
 
                 return recordType(unit, index, Type::Undefined());

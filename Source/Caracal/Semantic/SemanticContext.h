@@ -107,6 +107,7 @@ namespace Caracal
         [[nodiscard]] bool containsTypeParameter(std::span<const Type> types) const noexcept;
         [[nodiscard]] std::vector<Type> getTypeSpecializationsReadyForConstructor() noexcept;
         void createTypeSpecializationMembers(Type specialization) noexcept;
+        [[nodiscard]] const OverloadSet* tryGetMethodOverloadSet(const TypeDefinition& definition, std::string_view methodName) noexcept;
         [[nodiscard]] FunctionDefinition& createFunction(
             std::string_view name,
             std::vector<Parameter> parameters,
@@ -165,6 +166,7 @@ namespace Caracal
 
         [[nodiscard]] Type specializeType(Type type, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
         [[nodiscard]] Type specializeTypeSpecialization(Type typeSpecialization, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
+        void fillTypeSpecializationMethodStubs(Type specialization, std::string_view methodName) noexcept;
         void appendSpecializedParameters(std::vector<Parameter>& parameters, std::span<const Parameter> templateParameters, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
         [[nodiscard]] std::vector<Type> specializeTypes(std::span<const Type> types, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
         [[nodiscard]] std::string specializationName(const std::string& templateName, const std::vector<Type>& typeArguments) const;

@@ -310,7 +310,7 @@ namespace Caracal
                         const auto nameExpressionIndex = NodeLayout::subtreeBegin(buffer, binaryLayout.right);
                         const auto name = std::string(nameOf(unit, nameExpressionIndex));
 
-                        const auto* overloadSet = typeDefinition.tryGetMethodOverloadSet(name);
+                        const auto* overloadSet = m_module.tryGetMethodOverloadSet(typeDefinition, name);
                         auto methodType = Type::Undefined();
                         if (overloadSet != nullptr && !overloadSet->overloads.empty())
                         {
@@ -425,7 +425,7 @@ namespace Caracal
                             m_diagnostics.addUnknownMethodError(
                                 unit.source,
                                 ExpressionSourceLocation(m_compilationContext, unit, binaryLayout.right),
-                                typeDefinition.name(),
+                                m_module.getTypeDefinition(leftType).name(),
                                 name);
                             return Type::Undefined();
                         }

@@ -995,7 +995,6 @@ namespace Caracal
         const auto& templateData = genericTypeData(getTypeDefinition(templateType));
         const auto typeParameters = templateData.typeParameters;
         const auto templateConstructorParameters = templateData.constructorParameters;
-        const auto templateMethods = templateData.methods;
 
         auto constructorParameters = std::vector<Parameter>{};
         constructorParameters.emplace_back(ImplicitThisName, specialization.toReference());
@@ -1017,9 +1016,42 @@ namespace Caracal
         auto& constructor = createConstructor(definition, std::move(constructorParameters));
         constructor.setReturnTypes(std::vector<Type>{});
 
+        // each method is a stub with no parameters and no return types until a lookup of its name
+        const auto templateMethods = genericTypeData(getTypeDefinition(templateType)).methods;
         for (const auto templateMethodType : templateMethods)
         {
             const auto templateMethod = getFunctionDefinition(templateMethodType);
+            auto& method = createMethod(getTypeDefinition(specialization), ToMethodModifier(templateMethod.functionType()), templateMethod.name(), {}, {});
+            method.setDefinitionNode(templateMethod.definitionNode());
+            setSpecialization(method, templateMethodType, typeArguments);
+            m_genericFunctionData.back().isStub = true;
+        }
+
+        m_genericTypeData[dataIndex].hasMembers = true;
+    }
+
+    void SemanticContext::fillTypeSpecializationMethodStubs(Type specialization, std::string_view methodName) noexcept
+    {
+        const auto* overloadSet = getTypeDefinition(specialization).tryGetMethodOverloadSet(methodName);
+        if (overloadSet == nullptr)
+        {
+            return;
+        }
+
+        const auto overloads = overloadSet->overloads;
+        const auto& specializationData = genericTypeData(getTypeDefinition(specialization));
+        const auto typeArguments = specializationData.typeArguments;
+        const auto typeParameters = genericTypeData(getTypeDefinition(specializationData.templateType)).typeParameters;
+        for (const auto methodType : overloads)
+        {
+            const auto genericDataIndex = getFunctionDefinition(methodType).genericDataIndex();
+            if (genericDataIndex < 0 || !m_genericFunctionData[static_cast<size_t>(genericDataIndex)].isStub)
+            {
+                continue;
+            }
+
+            m_genericFunctionData[static_cast<size_t>(genericDataIndex)].isStub = false;
+            const auto templateMethod = getFunctionDefinition(m_genericFunctionData[static_cast<size_t>(genericDataIndex)].templateType);
             const auto isStatic = templateMethod.functionType() == FunctionType::StaticMethod;
             auto parameters = std::vector<Parameter>{};
             auto templateParameters = std::span<const Parameter>{ templateMethod.parameters() };
@@ -1032,12 +1064,23 @@ namespace Caracal
             appendSpecializedParameters(parameters, templateParameters, typeParameters, typeArguments);
             auto returnTypes = specializeTypes(templateMethod.returnTypes(), typeParameters, typeArguments);
 
-            auto& method = createMethod(getTypeDefinition(specialization), ToMethodModifier(templateMethod.functionType()), templateMethod.name(), std::move(parameters), std::move(returnTypes));
-            method.setDefinitionNode(templateMethod.definitionNode());
-            setSpecialization(method, templateMethodType, typeArguments);
+            auto& method = getFunctionDefinition(methodType);
+            method.setParameters(std::move(parameters));
+            method.setReturnTypes(std::move(returnTypes));
+        }
+    }
+
+    const OverloadSet* SemanticContext::tryGetMethodOverloadSet(const TypeDefinition& definition, std::string_view methodName) noexcept
+    {
+        const auto* overloadSet = definition.tryGetMethodOverloadSet(methodName);
+        if (overloadSet == nullptr || !definition.isSpecialization())
+        {
+            return overloadSet;
         }
 
-        m_genericTypeData[dataIndex].hasMembers = true;
+        const auto type = definition.type();
+        fillTypeSpecializationMethodStubs(type, methodName);
+        return getTypeDefinition(type).tryGetMethodOverloadSet(methodName);
     }
 
     TypeDefinition& SemanticContext::createBuiltinTypeFromDescription(std::string_view name, const BuiltinTypeDescription& description) noexcept

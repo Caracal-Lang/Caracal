@@ -47,6 +47,7 @@ namespace Caracal
         std::vector<Type> typeArguments;
         Type templateType{ Type::Undefined() };
         std::vector<Type> bodyNodeTypes;
+        bool isStub = false;
     };
 
     class FunctionDefinition

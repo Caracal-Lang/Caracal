@@ -404,7 +404,7 @@ namespace Caracal
                 {
                     const auto methodNameIndex = NodeLayout::subtreeBegin(unit.nodeBuffer, callLayout.right);
                     auto methodType = Type::Undefined();
-                    if (const auto* methodSet = m_module.getTypeDefinition(receiverType).tryGetMethodOverloadSet(nameOf(unit, methodNameIndex));
+                    if (const auto* methodSet = m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(receiverType), nameOf(unit, methodNameIndex));
                         methodSet != nullptr && !methodSet->overloads.empty())
                     {
                         const auto diagnosticCount = m_diagnostics.diagnostics().size();
