@@ -1,0 +1,10 @@
+ Warning T0044 Unused parameter
+    ,-[Diagnostics/Input/genericUnusedParameterCalled.cara:1:23]
+  1 | def first'T(value: T, unused: T) T
+    .                       ---------
+    .                           `-- Parameter 'unused' is never used
+  2 | {
+  3 |     return value;
+  4 | }
+    `----
+  Fix: Remove this parameter, rename it to '_', or use its value.

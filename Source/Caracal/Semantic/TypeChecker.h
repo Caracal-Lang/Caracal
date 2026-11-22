@@ -111,6 +111,19 @@ namespace Caracal
             SourceTextSharedPtr source;
         };
 
+        struct SourcePosition
+        {
+            const SourceText* source = nullptr;
+            i32 startIndex = -1;
+
+            bool operator==(const SourcePosition&) const = default;
+        };
+
+        struct SourcePositionHash
+        {
+            [[nodiscard]] size_t operator()(const SourcePosition& position) const noexcept;
+        };
+
         struct LexicalBinding
         {
             Type type;
@@ -432,6 +445,7 @@ namespace Caracal
         std::vector<PendingSpecialization> m_pendingSpecializations;
         std::unordered_set<i32> m_pendingSpecializationIds;
         std::unordered_set<size_t> m_tooDeepChainStarts;
+        std::unordered_set<SourcePosition, SourcePositionHash> m_reportedUnusedVariables;
         std::optional<size_t> m_checkedPendingIndex;
 
         std::vector<u32> m_pendingAnnotations;

@@ -146,6 +146,11 @@ namespace Caracal
         return m_scopeFrames.size() == 1;
     }
 
+    size_t TypeChecker::SourcePositionHash::operator()(const SourcePosition& position) const noexcept
+    {
+        return std::hash<const SourceText*>{}(position.source) ^ (static_cast<size_t>(static_cast<u32>(position.startIndex)) * 1000003u);
+    }
+
     void TypeChecker::emitUnusedVariableWarnings(const ScopeFrame& frame)
     {
         if (m_diagnostics.hasErrors())
@@ -164,6 +169,12 @@ namespace Caracal
             }
 
             if (binding.kind != VariableBindingKind::LocalVariable && binding.kind != VariableBindingKind::LocalConstant && binding.kind != VariableBindingKind::Parameter)
+            {
+                continue;
+            }
+
+            // generic bodies are checked once for each specialization, and each position gets 1 warning
+            if (!m_reportedUnusedVariables.insert(SourcePosition{ binding.source.get(), binding.location->startIndex }).second)
             {
                 continue;
             }

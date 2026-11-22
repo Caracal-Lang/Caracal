@@ -1,0 +1,12 @@
+ Warning T0042 Unused local variable
+    ,-[Diagnostics/Input/genericUnusedLocalInTwoSpecializations.cara:3:5]
+  1 | def first'T(value: T) T
+  2 | {
+  3 |     extra := 1;
+    .     -----
+    .       `-- Local variable 'extra' is never used
+  4 |     return value;
+  5 | }
+  6 | 
+    `----
+  Fix: Remove this variable, rename it to '_', or use its value.
