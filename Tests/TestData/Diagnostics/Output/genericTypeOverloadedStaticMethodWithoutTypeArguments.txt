@@ -1,0 +1,13 @@
+ Error T0127 Type arguments missing
+     ,-[Diagnostics/Input/genericTypeOverloadedStaticMethodWithoutTypeArguments.cara:19:12]
+  16 | 
+  17 | def makeBox() i32
+  18 | {
+  19 |     box := Box.make(5);
+     .            ---
+     .             `-- 'Box' needs 1 type argument
+  20 |     return box.value;
+  21 | }
+  22 | 
+     `----
+  Fix: Write the type arguments after the type name, as in Box'i32.

@@ -214,8 +214,8 @@ namespace Caracal
         [[nodiscard]] bool typeCheckArgumentsForInference(const CompilationUnit& unit, u32 callIndex, std::vector<u32>& argumentValues, std::vector<Type>& argumentTypes);
         [[nodiscard]] InferenceCallee functionInferenceCallee(Type templateType);
         [[nodiscard]] std::vector<Type> inferTypeArguments(const CompilationUnit& unit, u32 callIndex, const InferenceCallee& callee, std::span<const u32> argumentValues, std::span<const Type> argumentTypes, bool reportsErrors);
-        [[nodiscard]] bool isConstructorCallOfGenericType(const CompilationUnit& unit, u32 receiver, u32 member) const;
-        [[nodiscard]] Type typeCheckInferredConstructorReceiver(const CompilationUnit& unit, u32 index, u32 receiver, u32 call);
+        [[nodiscard]] bool isStaticCallOfGenericType(const CompilationUnit& unit, u32 receiver, u32 member) const;
+        [[nodiscard]] Type typeCheckInferredStaticCallReceiver(const CompilationUnit& unit, u32 index, u32 receiver, u32 call);
         [[nodiscard]] Type candidateForRanking(const CompilationUnit& unit, u32 callIndex, Type candidate, size_t argumentsStart, std::span<const Type> typesWithoutContext);
         void reportGenericParameterDefaultValues(const CompilationUnit& unit, const std::vector<Parameter>& parameters, const std::vector<u32>& parameterNodes);
         void typeCheckFunctionDefaultValues(const CompilationUnit& unit, u32 index);

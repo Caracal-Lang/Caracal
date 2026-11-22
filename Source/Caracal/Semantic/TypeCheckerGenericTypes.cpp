@@ -97,13 +97,12 @@ namespace Caracal
         return m_module.getOrCreateTypeSpecialization(templateType, std::move(typeArguments), NodeIndex{ unit.fileId, index });
     }
 
-    bool TypeChecker::isConstructorCallOfGenericType(const CompilationUnit& unit, u32 receiver, u32 member) const
+    bool TypeChecker::isStaticCallOfGenericType(const CompilationUnit& unit, u32 receiver, u32 member) const
     {
         const auto& buffer = unit.nodeBuffer;
         if (m_genericTypeDeclarations.empty()
             || buffer.kind(member) != NodeKind::FunctionCallExpression
             || buffer.kind(receiver) != NodeKind::NameExpression
-            || nameOf(unit, NodeLayout::subtreeBegin(buffer, member)) != "new"
             || tryGetBinding(nameIdOf(unit, receiver)) != nullptr)
         {
             return false;
@@ -116,10 +115,29 @@ namespace Caracal
         }
 
         const auto& definition = m_module.getTypeDefinition(type);
-        return definition.isTemplate() && m_module.genericTypeData(definition).hasMembers;
+        if (!definition.isTemplate() || !m_module.genericTypeData(definition).hasMembers)
+        {
+            return false;
+        }
+
+        const auto memberName = nameOf(unit, NodeLayout::subtreeBegin(buffer, member));
+        if (memberName == "new")
+        {
+            return true;
+        }
+
+        // static methods with 2 or more overloads dont allow inference yet
+        const auto* overloadSet = definition.tryGetMethodOverloadSet(memberName);
+        if (overloadSet == nullptr || overloadSet->overloads.size() != 1)
+        {
+            return false;
+        }
+
+        const auto* method = m_module.tryGetFunctionDefinition(overloadSet->overloads.front());
+        return method != nullptr && method->functionType() == FunctionType::StaticMethod;
     }
 
-    Type TypeChecker::typeCheckInferredConstructorReceiver(const CompilationUnit& unit, u32 index, u32 receiver, u32 call)
+    Type TypeChecker::typeCheckInferredStaticCallReceiver(const CompilationUnit& unit, u32 index, u32 receiver, u32 call)
     {
         const auto templateType = m_module.tryGetTypeByName(nameOf(unit, receiver));
         auto argumentValues = std::vector<u32>{};
@@ -129,12 +147,24 @@ namespace Caracal
             return Type::Undefined();
         }
 
+        const auto memberName = std::string(nameOf(unit, NodeLayout::subtreeBegin(unit.nodeBuffer, call)));
         const auto& templateDefinition = m_module.getTypeDefinition(templateType);
         const auto& templateData = m_module.genericTypeData(templateDefinition);
-        auto callee = InferenceCallee{ templateDefinition.name(), "new", templateData.typeParameters, {} };
-        for (const auto& parameter : templateData.constructorParameters)
+        auto callee = InferenceCallee{ templateDefinition.name(), memberName, templateData.typeParameters, {} };
+        if (memberName == "new")
         {
-            callee.parameterTypes.push_back(parameter.type().toBaseType());
+            for (const auto& parameter : templateData.constructorParameters)
+            {
+                callee.parameterTypes.push_back(parameter.type().toBaseType());
+            }
+        }
+        else
+        {
+            const auto methodType = templateDefinition.tryGetMethodOverloadSet(memberName)->overloads.front();
+            for (const auto& parameter : m_module.getFunctionDefinition(methodType).parameters())
+            {
+                callee.parameterTypes.push_back(parameter.type().toBaseType());
+            }
         }
 
         auto typeArguments = inferTypeArguments(unit, index, callee, argumentValues, argumentTypes, true);

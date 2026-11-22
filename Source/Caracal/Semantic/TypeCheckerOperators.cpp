@@ -244,9 +244,9 @@ namespace Caracal
                 receiverContext.wantsAddress = true;
                 receiverContext.receiverPosition = !context.wantsAddress || context.receiverPosition;
                 auto checkedLeft = CheckedValue{ Type::Undefined() };
-                if (isConstructorCallOfGenericType(unit, binaryLayout.left, binaryLayout.right))
+                if (isStaticCallOfGenericType(unit, binaryLayout.left, binaryLayout.right))
                 {
-                    checkedLeft = CheckedValue{ typeCheckInferredConstructorReceiver(unit, index, binaryLayout.left, binaryLayout.right) };
+                    checkedLeft = CheckedValue{ typeCheckInferredStaticCallReceiver(unit, index, binaryLayout.left, binaryLayout.right) };
                     if (checkedLeft.type == Type::Undefined())
                     {
                         return recordType(unit, index, Type::Undefined());
