@@ -245,6 +245,7 @@ namespace Caracal
         [[nodiscard]] Type typeCheckInferredStaticCallReceiver(const CompilationUnit& unit, u32 index, u32 receiver, u32 call);
         [[nodiscard]] RankingCandidate candidateForRanking(const CompilationUnit& unit, u32 callIndex, Type candidate, size_t argumentsStart, std::span<const Type> typesWithoutContext);
         [[nodiscard]] Type calleeOfSelectedCandidate(const RankingCandidate& selected);
+        [[nodiscard]] Type methodOfTypeSpecialization(Type templateMethod, const std::vector<Type>& typeArguments);
         void reportGenericParameterDefaultValues(const CompilationUnit& unit, const std::vector<Parameter>& parameters, const std::vector<u32>& parameterNodes);
         void typeCheckFunctionDefaultValues(const CompilationUnit& unit, u32 index);
         void typeCheckTypeSignature(const CompilationUnit& unit, u32 index);

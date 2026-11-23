@@ -1,0 +1,12 @@
+ Error T0112 This call matches more than one overload
+     ,-[Diagnostics/Input/genericTypeAmbiguousStaticFactory.cara:20:16]
+  17 | 
+  18 | def makeBox() Box'i32
+  19 | {
+  20 |     return Box.make(1, 2);
+     .                ----------
+     .                     `-- 'make' has more than one equally good overload for these arguments
+  21 | }
+  22 | 
+     `----
+  Fix: Rename one of the generic functions or change its parameters.

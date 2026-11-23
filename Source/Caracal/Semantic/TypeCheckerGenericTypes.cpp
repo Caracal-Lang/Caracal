@@ -6,6 +6,7 @@
 #include <Caracal/Syntax/NodeLayout.h>
 #include <Caracal/Syntax/NodeSpans.h>
 
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -99,6 +100,27 @@ namespace Caracal
         return m_module.getOrCreateTypeSpecialization(templateType, std::move(typeArguments));
     }
 
+    [[nodiscard]] static OverloadSet StaticMethodOverloadSet(const SemanticContext& module, const TypeDefinition& definition, std::string_view methodName)
+    {
+        auto staticMethods = OverloadSet{};
+        const auto* overloadSet = definition.tryGetMethodOverloadSet(methodName);
+        if (overloadSet == nullptr)
+        {
+            return staticMethods;
+        }
+
+        for (const auto method : overloadSet->overloads)
+        {
+            const auto* methodDefinition = module.tryGetFunctionDefinition(method);
+            if (methodDefinition != nullptr && methodDefinition->functionType() == FunctionType::StaticMethod)
+            {
+                staticMethods.overloads.push_back(method);
+            }
+        }
+
+        return staticMethods;
+    }
+
     bool TypeChecker::isStaticCallOfGenericType(const CompilationUnit& unit, u32 receiver, u32 member) const
     {
         const auto& buffer = unit.nodeBuffer;
@@ -128,20 +150,27 @@ namespace Caracal
             return true;
         }
 
-        // static methods with 2 or more overloads dont allow inference yet
-        const auto* overloadSet = definition.tryGetMethodOverloadSet(memberName);
-        if (overloadSet == nullptr || overloadSet->overloads.size() != 1)
-        {
-            return false;
-        }
-
-        const auto* method = m_module.tryGetFunctionDefinition(overloadSet->overloads.front());
-        return method != nullptr && method->functionType() == FunctionType::StaticMethod;
+        return !StaticMethodOverloadSet(m_module, definition, memberName).overloads.empty();
     }
 
     Type TypeChecker::typeCheckInferredStaticCallReceiver(const CompilationUnit& unit, u32 index, u32 receiver, u32 call)
     {
         const auto templateType = m_module.tryGetTypeByName(nameOf(unit, receiver));
+        const auto memberNameIndex = NodeLayout::subtreeBegin(unit.nodeBuffer, call);
+        const auto memberName = std::string(nameOf(unit, memberNameIndex));
+        const auto staticMethods = StaticMethodOverloadSet(m_module, m_module.getTypeDefinition(templateType), memberName);
+        if (staticMethods.isOverloaded())
+        {
+            // the receiver is the parent type of the selected method, Box'i32 for Box'i32.make
+            const auto methodType = resolveOverload(unit, call, memberNameIndex, staticMethods);
+            if (methodType == Type::Undefined())
+            {
+                return Type::Undefined();
+            }
+
+            return recordType(unit, receiver, m_module.getFunctionDefinition(methodType).parentType());
+        }
+
         auto argumentValues = std::vector<u32>{};
         auto argumentTypes = std::vector<Type>{};
         if (!typeCheckArgumentsForInference(unit, call, argumentValues, argumentTypes))
@@ -149,7 +178,6 @@ namespace Caracal
             return Type::Undefined();
         }
 
-        const auto memberName = std::string(nameOf(unit, NodeLayout::subtreeBegin(unit.nodeBuffer, call)));
         const auto& templateDefinition = m_module.getTypeDefinition(templateType);
         const auto& templateData = m_module.genericTypeData(templateDefinition);
         auto callee = InferenceCallee{ templateDefinition.name(), memberName, templateData.typeParameters, {} };
@@ -162,8 +190,7 @@ namespace Caracal
         }
         else
         {
-            const auto methodType = templateDefinition.tryGetMethodOverloadSet(memberName)->overloads.front();
-            for (const auto& parameter : m_module.getFunctionDefinition(methodType).parameters())
+            for (const auto& parameter : m_module.getFunctionDefinition(staticMethods.firstOverload()).parameters())
             {
                 callee.parameterTypes.push_back(parameter.type().toBaseType());
             }

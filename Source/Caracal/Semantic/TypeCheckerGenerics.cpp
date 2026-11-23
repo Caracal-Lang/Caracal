@@ -480,7 +480,42 @@ namespace Caracal
             return selected.overload;
         }
 
+        const auto parentType = m_module.getFunctionDefinition(selected.overload).parentType();
+        if (parentType != Type::Undefined() && m_module.getTypeDefinition(parentType).isTemplate())
+        {
+            return methodOfTypeSpecialization(selected.overload, selected.typeArguments);
+        }
+
         return specializationOf(selected.overload, selected.typeArguments);
+    }
+
+    // Box'i32.make for Box'T.make with T = i32
+    // Box'i32.wrap'bool for Box'T.wrap'U with T = i32 and U = bool
+    Type TypeChecker::methodOfTypeSpecialization(Type templateMethod, const std::vector<Type>& typeArguments)
+    {
+        const auto templateType = m_module.getFunctionDefinition(templateMethod).parentType();
+        const auto methodName = m_module.getFunctionDefinition(templateMethod).name();
+        const auto typeParameterCount = static_cast<std::ptrdiff_t>(m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters.size());
+        const auto specialization = m_module.getOrCreateTypeSpecialization(
+            templateType,
+            std::vector<Type>(typeArguments.begin(), typeArguments.begin() + typeParameterCount));
+        const auto* overloadSet = m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(specialization), methodName);
+        for (const auto method : overloadSet->overloads)
+        {
+            const auto& methodDefinition = m_module.getFunctionDefinition(method);
+            if (m_module.genericFunctionData(methodDefinition).templateType != templateMethod)
+            {
+                continue;
+            }
+            if (!methodDefinition.isTemplate())
+            {
+                return method;
+            }
+
+            return specializationOf(method, std::vector<Type>(typeArguments.begin() + typeParameterCount, typeArguments.end()));
+        }
+
+        return Type::Undefined();
     }
 
     Type TypeChecker::specializationOf(Type templateType, const std::vector<Type>& typeArguments)
