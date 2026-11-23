@@ -350,6 +350,7 @@ namespace Caracal
             {
                 const auto& calleeReturns = m_module.getFunctionDefinition(calleeType).returnTypes();
                 if (calleeReturns.size() == 1 && !calleeReturns.front().isReference()
+                    && !m_module.containsTypeParameter(calleeReturns.front())
                     && (calleeReturns.front().kind() == TypeKind::Type
                         || calleeReturns.front().kind() == TypeKind::FixedArray
                         || calleeReturns.front().kind() == TypeKind::DynamicArray))
@@ -415,6 +416,7 @@ namespace Caracal
                     {
                         const auto& methodReturns = m_module.getFunctionDefinition(methodType).returnTypes();
                         if (methodReturns.size() == 1 && !methodReturns.front().isReference()
+                            && !m_module.containsTypeParameter(methodReturns.front())
                             && (methodReturns.front().kind() == TypeKind::Type
                                 || methodReturns.front().kind() == TypeKind::FixedArray
                                 || methodReturns.front().kind() == TypeKind::DynamicArray))

@@ -1,0 +1,90 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%"Box'i64" = type { i64 }
+%Counter = type { i32 }
+%"Box'i32" = type { i32 }
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i64 @"readBoxes$"() {
+entry:
+  %made = alloca %"Box'i64", align 8
+  %counter = alloca %Counter, align 8
+  %boxed = alloca %"Box'i64", align 8
+  %constructed = alloca %"Box'i32", align 8
+  %small = alloca %"Box'i32", align 8
+  %rewrapped = alloca %"Box'i64", align 8
+  %call = call %"Box'i64" @"makeBox'i64$i64"(i64 7)
+  store %"Box'i64" %call, ptr %made, align 8
+  call void @"Counter.new$ref.Counter,i32"(ptr %counter, i32 3)
+  %call1 = call %"Box'i64" @"Counter.boxed'i64$ref.Counter,i64"(ptr %counter, i64 8)
+  store %"Box'i64" %call1, ptr %boxed, align 8
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed, i32 5)
+  %load = load %"Box'i32", ptr %constructed, align 4
+  store %"Box'i32" %load, ptr %small, align 4
+  %call2 = call %"Box'i64" @"Box'i32.rewrap'i64$ref.Box'i32,i64"(ptr %small, i64 9)
+  store %"Box'i64" %call2, ptr %rewrapped, align 8
+  %value = getelementptr inbounds nuw %"Box'i64", ptr %made, i32 0, i32 0
+  %load3 = load i64, ptr %value, align 8
+  %value4 = getelementptr inbounds nuw %"Box'i64", ptr %boxed, i32 0, i32 0
+  %load5 = load i64, ptr %value4, align 8
+  %add = add i64 %load3, %load5
+  %value6 = getelementptr inbounds nuw %"Box'i64", ptr %rewrapped, i32 0, i32 0
+  %load7 = load i64, ptr %value6, align 8
+  %add8 = add i64 %add, %load7
+  ret i64 %add8
+}
+
+define void @"Counter.new$ref.Counter,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %count = getelementptr inbounds nuw %Counter, ptr %0, i32 0, i32 0
+  store i32 %1, ptr %count, align 4
+  ret void
+}
+
+define void @"Box'i64.new$ref.Box'i64,i64"(ptr nonnull %0, i64 %1) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'i64", ptr %0, i32 0, i32 0
+  store i64 %1, ptr %value, align 8
+  ret void
+}
+
+define %"Box'i64" @"makeBox'i64$i64"(i64 %0) {
+entry:
+  %constructed = alloca %"Box'i64", align 8
+  call void @"Box'i64.new$ref.Box'i64,i64"(ptr %constructed, i64 %0)
+  %load = load %"Box'i64", ptr %constructed, align 8
+  ret %"Box'i64" %load
+}
+
+define %"Box'i64" @"Counter.boxed'i64$ref.Counter,i64"(ptr nonnull %0, i64 %1) {
+entry:
+  %constructed = alloca %"Box'i64", align 8
+  call void @"Box'i64.new$ref.Box'i64,i64"(ptr %constructed, i64 %1)
+  %load = load %"Box'i64", ptr %constructed, align 8
+  ret %"Box'i64" %load
+}
+
+define void @"Box'i32.new$ref.Box'i32,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %0, i32 0, i32 0
+  store i32 %1, ptr %value, align 4
+  ret void
+}
+
+define %"Box'i64" @"Box'i32.rewrap'i64$ref.Box'i32,i64"(ptr nonnull %0, i64 %1) {
+entry:
+  %constructed = alloca %"Box'i64", align 8
+  call void @"Box'i64.new$ref.Box'i64,i64"(ptr %constructed, i64 %1)
+  %load = load %"Box'i64", ptr %constructed, align 8
+  ret %"Box'i64" %load
+}

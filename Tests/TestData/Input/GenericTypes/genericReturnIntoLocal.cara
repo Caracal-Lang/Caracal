@@ -1,0 +1,34 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def rewrap'U(other: U) Box'U
+    {
+        return Box'U.new(other);
+    }
+}
+
+type Counter(count: i32)
+{
+    count := count
+
+    def boxed'T(value: T) Box'T
+    {
+        return Box'T.new(value);
+    }
+}
+
+def makeBox'T(value: T) Box'T
+{
+    return Box'T.new(value);
+}
+
+def readBoxes() i64
+{
+    made := makeBox'i64(7'i64);
+    counter := Counter.new(3);
+    boxed := counter.boxed'i64(8'i64);
+    small := Box'i32.new(5);
+    rewrapped := small.rewrap'i64(9'i64);
+    return made.value %+ boxed.value %+ rewrapped.value;
+}
