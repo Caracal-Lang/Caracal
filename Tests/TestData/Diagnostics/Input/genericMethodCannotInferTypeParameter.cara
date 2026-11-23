@@ -1,0 +1,20 @@
+type Counter(count: i32)
+{
+    count := count
+
+    def zeroOf'T() i32
+    {
+        return 0;
+    }
+
+    def zeroInside() i32
+    {
+        return .zeroOf();
+    }
+}
+
+def callZero() i32
+{
+    counter := Counter.new(3);
+    return counter.zeroOf();
+}

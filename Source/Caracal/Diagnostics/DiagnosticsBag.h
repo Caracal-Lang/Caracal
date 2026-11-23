@@ -174,7 +174,7 @@ namespace Caracal
         void addCallMatchesMoreThanOneOverloadError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, bool areGenericFunctions);
         void addWrongNumberOfTypeArgumentsError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, size_t typeParameterCount, size_t typeArgumentCount);
         void addTypeArgumentsOnNonGenericFunctionError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName);
-        void addCannotInferTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& calleeName, const std::string& memberName, const std::string& typeParameterName, size_t typeParameterCount);
+        void addCannotInferTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& calleeName, const std::string& memberName, const std::string& receiverText, const std::string& typeParameterName, size_t typeParameterCount);
         void addTypeArgumentsOnNonGenericTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName);
         void addTypeArgumentsMissingError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName, size_t typeParameterCount);
         void addFieldTypeDependsOnTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName, const std::string& typeParameterName, const std::string& initializerText);
@@ -185,7 +185,7 @@ namespace Caracal
         void addGenericParameterDefaultValueError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& parameterName, const std::string& typeParameterName);
         void addReferenceTypeArgumentError(const SourceTextSharedPtr& source, const SourceLocation& location);
         void addGenericCallsNestedTooDeeplyError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, size_t limit, const SourceTextSharedPtr& firstSource, const SourceLocation& firstLocation);
-        void addConflictingTypeInferenceError(const SourceTextSharedPtr& source, const SourceLocation& location, const SourceLocation& firstLocation, const std::string& calleeName, const std::string& memberName, const std::string& typeParameterName, const std::string& firstType, const std::string& secondType);
+        void addConflictingTypeInferenceError(const SourceTextSharedPtr& source, const SourceLocation& location, const SourceLocation& firstLocation, const std::string& calleeName, const std::string& memberName, const std::string& receiverText, const std::string& typeParameterName, const std::string& firstType, const std::string& secondType);
         void addCompilerCalledFunctionHasOverloadsError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, const SourceTextSharedPtr& otherSource, std::optional<SourceLocation> otherLocation);
         void addExternOverloadsShareSymbolError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, const std::string& symbolName, const SourceTextSharedPtr& otherSource, std::optional<SourceLocation> otherLocation);
 

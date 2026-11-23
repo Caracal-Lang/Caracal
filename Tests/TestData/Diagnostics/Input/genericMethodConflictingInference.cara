@@ -1,0 +1,17 @@
+type Counter(count: i32)
+{
+    count := count
+
+    def addBoth'T(first: T, second: T) T
+    {
+        return first %+ second;
+    }
+}
+
+def callAdd() i32
+{
+    counter := Counter.new(3);
+    small: i8 = 2;
+    big: i32 = 3;
+    return counter.addBoth(small, big);
+}

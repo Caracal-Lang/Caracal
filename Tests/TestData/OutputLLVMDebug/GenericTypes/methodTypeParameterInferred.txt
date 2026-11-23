@@ -1,0 +1,126 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%Counter = type { i32 }
+%"Box'i32" = type { i32 }
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @"checkInferred$"() {
+entry:
+  %counter = alloca %Counter, align 8
+  %constructed = alloca %"Box'i32", align 8
+  %box = alloca %"Box'i32", align 8
+  call void @"Counter.new$ref.Counter,i32"(ptr %counter, i32 3)
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed, i32 5)
+  %load = load %"Box'i32", ptr %constructed, align 4
+  store %"Box'i32" %load, ptr %box, align 4
+  %call = call i1 @"Counter.isAbove'i32$ref.Counter,i32"(ptr %counter, i32 2)
+  br i1 %call, label %and.rhs, label %and.merge
+
+and.rhs:                                          ; preds = %entry
+  %call7 = call i1 @"Counter.isAbove'i32$ref.Counter,i32"(ptr %counter, i32 2)
+  br label %and.merge
+
+and.merge:                                        ; preds = %and.rhs, %entry
+  %phi = phi i1 [ %call, %entry ], [ %call7, %and.rhs ]
+  br i1 %phi, label %and.rhs1, label %and.merge2
+
+and.rhs1:                                         ; preds = %and.merge
+  %call8 = call i1 @"Counter.isAboveTwo$ref.Counter"(ptr %counter)
+  br label %and.merge2
+
+and.merge2:                                       ; preds = %and.rhs1, %and.merge
+  %phi9 = phi i1 [ %phi, %and.merge ], [ %call8, %and.rhs1 ]
+  br i1 %phi9, label %and.rhs3, label %and.merge4
+
+and.rhs3:                                         ; preds = %and.merge2
+  %call10 = call i1 @"Box'i32.map'bool$ref.Box'i32,bool"(ptr %box, i1 true)
+  br label %and.merge4
+
+and.merge4:                                       ; preds = %and.rhs3, %and.merge2
+  %phi11 = phi i1 [ %phi9, %and.merge2 ], [ %call10, %and.rhs3 ]
+  br i1 %phi11, label %and.rhs5, label %and.merge6
+
+and.rhs5:                                         ; preds = %and.merge4
+  %call12 = call i1 @"Box'i32.map'bool$ref.Box'i32,bool"(ptr %box, i1 true)
+  br label %and.merge6
+
+and.merge6:                                       ; preds = %and.rhs5, %and.merge4
+  %phi13 = phi i1 [ %phi11, %and.merge4 ], [ %call12, %and.rhs5 ]
+  br i1 %phi13, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %and.merge6
+  %call14 = call i32 @"Counter.describe'u8$ref.Counter,u8"(ptr %counter, i8 7)
+  %call15 = call i32 @"Box'i32.keepIfAbove'i32$ref.Box'i32,i32,i32,i32"(ptr %box, i32 2, i32 1, i32 0)
+  %add = add i32 %call14, %call15
+  ret i32 %add
+
+if.continuation:                                  ; preds = %and.merge6
+  ret i32 0
+}
+
+define i32 @"Counter.describe$ref.Counter,bool,i32"(ptr nonnull %0, i1 %1, i32 %2) {
+entry:
+  ret i32 %2
+}
+
+define i1 @"Counter.isAboveTwo$ref.Counter"(ptr nonnull %0) {
+entry:
+  %call = call i1 @"Counter.isAbove'i32$ref.Counter,i32"(ptr %0, i32 2)
+  ret i1 %call
+}
+
+define void @"Counter.new$ref.Counter,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %count = getelementptr inbounds nuw %Counter, ptr %0, i32 0, i32 0
+  store i32 %1, ptr %count, align 4
+  ret void
+}
+
+define void @"Box'i32.new$ref.Box'i32,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %0, i32 0, i32 0
+  store i32 %1, ptr %value, align 4
+  ret void
+}
+
+define i1 @"Counter.isAbove'i32$ref.Counter,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %count = getelementptr inbounds nuw %Counter, ptr %0, i32 0, i32 0
+  %load = load i32, ptr %count, align 4
+  %greater_than = icmp sgt i32 %load, %1
+  ret i1 %greater_than
+}
+
+define i1 @"Box'i32.map'bool$ref.Box'i32,bool"(ptr nonnull %0, i1 %1) {
+entry:
+  ret i1 %1
+}
+
+define i32 @"Counter.describe'u8$ref.Counter,u8"(ptr nonnull %0, i8 %1) {
+entry:
+  ret i32 1
+}
+
+define i32 @"Box'i32.keepIfAbove'i32$ref.Box'i32,i32,i32,i32"(ptr nonnull %0, i32 %1, i32 %2, i32 %3) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %0, i32 0, i32 0
+  %load = load i32, ptr %value, align 4
+  %greater_than = icmp sgt i32 %load, %1
+  br i1 %greater_than, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %entry
+  ret i32 %2
+
+if.continuation:                                  ; preds = %entry
+  ret i32 %3
+}

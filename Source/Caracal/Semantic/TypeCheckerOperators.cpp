@@ -327,8 +327,7 @@ namespace Caracal
                                 methodType = resolveMethodCallee(unit, binaryLayout.right, nameExpressionIndex, *overloadSet, isTypeNameExpression(unit, binaryLayout.left));
                                 if (methodType != Type::Undefined() && m_module.getFunctionDefinition(methodType).isTemplate())
                                 {
-                                    reportMethodTemplateWithoutTypeArguments(unit, binaryLayout.right, methodType);
-                                    return Type::Undefined();
+                                    methodType = inferMethodTemplateCallee(unit, binaryLayout.right, methodType, binaryLayout.left);
                                 }
                             }
                             if (methodType == Type::Undefined())

@@ -1,0 +1,56 @@
+type Counter(count: i32)
+{
+    count := count
+
+    def isAbove'T(limit: T) bool
+    {
+        return .count > limit;
+    }
+
+    def describe'T(value: T) i32
+    {
+        _ = value;
+        return 1;
+    }
+
+    def describe(value: bool, extra: i32) i32
+    {
+        _ = value;
+        return extra;
+    }
+
+    def isAboveTwo() bool
+    {
+        return .isAbove(2);
+    }
+}
+
+type Box'T(value: T)
+{
+    value := value
+
+    def map'U(other: U) U
+    {
+        return other;
+    }
+
+    def keepIfAbove'U(limit: T, kept: U, fallback: U) U
+    {
+        if .value > limit
+        {
+            return kept;
+        }
+        return fallback;
+    }
+}
+
+def checkInferred() i32
+{
+    counter := Counter.new(3);
+    box := Box'i32.new(5);
+    if counter.isAbove(2) and counter.isAbove'i32(2) and counter.isAboveTwo() and box.map(true) and box.map'bool(true)
+    {
+        return counter.describe(7'u8) %+ box.keepIfAbove(2, 1, 0);
+    }
+    return 0;
+}

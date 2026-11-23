@@ -2397,8 +2397,12 @@ namespace Caracal
     }
 
     // f'i32(...) for a generic function, Box'i32.new(...) for a member of a generic type
-    [[nodiscard]] static std::string TypeArgumentsFix(const std::string& calleeName, const std::string& memberName, const std::string& typeArguments)
+    [[nodiscard]] static std::string TypeArgumentsFix(const std::string& calleeName, const std::string& memberName, const std::string& receiverText, const std::string& typeArguments)
     {
+        if (!receiverText.empty())
+        {
+            return "Write the type arguments after the method name, as in " + receiverText + calleeName + "'" + typeArguments + "(...).";
+        }
         if (memberName.empty())
         {
             return "Write the type arguments after the function name, as in " + calleeName + "'" + typeArguments + "(...).";
@@ -2412,6 +2416,7 @@ namespace Caracal
         const SourceLocation& location,
         const std::string& calleeName,
         const std::string& memberName,
+        const std::string& receiverText,
         const std::string& typeParameterName,
         size_t typeParameterCount)
     {
@@ -2420,7 +2425,7 @@ namespace Caracal
             DiagnosticKind::T0118_CannotInferTypeParameter,
             source,
             location,
-            TypeArgumentsFix(calleeName, memberName, ExampleTypeArguments(typeParameterCount)));
+            TypeArgumentsFix(calleeName, memberName, receiverText, ExampleTypeArguments(typeParameterCount)));
         diagnostic.addPrimaryLabel(location, "The call has no type for '" + typeParameterName + "' of '" + calleeName + "'");
 
         m_diagnostics.push_back(std::move(diagnostic));
@@ -2572,6 +2577,7 @@ namespace Caracal
         const SourceLocation& firstLocation,
         const std::string& calleeName,
         const std::string& memberName,
+        const std::string& receiverText,
         const std::string& typeParameterName,
         const std::string& firstType,
         const std::string& secondType)
@@ -2581,7 +2587,7 @@ namespace Caracal
             DiagnosticKind::T0124_ConflictingTypeInference,
             source,
             location,
-            TypeArgumentsFix(calleeName, memberName, firstType));
+            TypeArgumentsFix(calleeName, memberName, receiverText, firstType));
         diagnostic.addPrimaryLabel(location, "'" + typeParameterName + "' is '" + secondType + "' here");
         diagnostic.addSecondaryLabel(firstLocation, "'" + typeParameterName + "' is '" + firstType + "' here");
 

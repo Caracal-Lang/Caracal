@@ -116,17 +116,33 @@ namespace Caracal
         return specialization;
     }
 
-    void TypeChecker::reportMethodTemplateWithoutTypeArguments(const CompilationUnit& unit, u32 callIndex, Type methodType)
+    Type TypeChecker::inferMethodTemplateCallee(const CompilationUnit& unit, u32 callIndex, Type methodTemplate, u32 receiverIndex)
     {
-        const auto& methodDefinition = m_module.getFunctionDefinition(methodType);
-        const auto& typeParameters = m_module.genericFunctionData(methodDefinition).typeParameters;
-        m_diagnostics.addCannotInferTypeParameterError(
-            unit.source,
-            ExpressionSourceLocation(m_compilationContext, unit, callIndex),
-            methodDefinition.name(),
-            {},
-            std::string(m_module.getNameByType(typeParameters.front())),
-            typeParameters.size());
+        auto argumentValues = std::vector<u32>{};
+        auto argumentTypes = std::vector<Type>{};
+        if (!typeCheckArgumentsForInference(unit, callIndex, argumentValues, argumentTypes))
+        {
+            return Type::Undefined();
+        }
+
+        auto callee = functionInferenceCallee(methodTemplate);
+        // receiverIndex is invalid in methods
+        if (receiverIndex != InvalidNodeIndex)
+        {
+            const auto location = NodeSpans::expressionSourceLocation(unit.nodeBuffer, m_compilationContext.tokenBuffer(unit.fileId), receiverIndex);
+            callee.receiverText = unit.source->text.substr(
+                static_cast<size_t>(location.startIndex),
+                static_cast<size_t>(location.endIndex - location.startIndex));
+        }
+        callee.receiverText += ".";
+
+        const auto typeArguments = inferTypeArguments(unit, callIndex, callee, argumentValues, argumentTypes, true);
+        if (typeArguments.empty())
+        {
+            return Type::Undefined();
+        }
+
+        return specializationOf(methodTemplate, typeArguments);
     }
 
     void TypeChecker::reportInvalidTypeParameters(const CompilationUnit& unit, u32 typeParametersNode)
@@ -333,9 +349,15 @@ namespace Caracal
     {
         const auto& templateDefinition = m_module.getFunctionDefinition(templateType);
         auto callee = InferenceCallee{ templateDefinition.name(), {}, m_module.genericFunctionData(templateDefinition).typeParameters, {} };
-        for (const auto& parameter : templateDefinition.parameters())
+        const auto& parameters = templateDefinition.parameters();
+        size_t firstArgumentParameter = 0;
+        if (templateDefinition.hasImplicitThis())
         {
-            callee.parameterTypes.push_back(parameter.type().toBaseType());
+            firstArgumentParameter = 1;
+        }
+        for (size_t position = firstArgumentParameter; position < parameters.size(); ++position)
+        {
+            callee.parameterTypes.push_back(parameters[position].type().toBaseType());
         }
 
         return callee;
@@ -387,6 +409,7 @@ namespace Caracal
                                 ExpressionSourceLocation(m_compilationContext, unit, bindingArguments[typeParameterPosition]),
                                 callee.name,
                                 callee.memberName,
+                                callee.receiverText,
                                 std::string(m_module.getNameByType(typeParameters[typeParameterPosition])),
                                 formatTypeName(m_module, typeArgument),
                                 formatTypeName(m_module, binding.typeArgument));
@@ -411,6 +434,7 @@ namespace Caracal
                         ExpressionSourceLocation(m_compilationContext, unit, callIndex),
                         callee.name,
                         callee.memberName,
+                        callee.receiverText,
                         std::string(m_module.getNameByType(typeParameters[position])),
                         typeParameters.size());
                 }

@@ -82,6 +82,7 @@ namespace Caracal
             std::string memberName;
             std::vector<Type> typeParameters;
             std::vector<Type> parameterTypes;
+            std::string receiverText{};
         };
 
         struct PendingSpecialization
@@ -213,7 +214,7 @@ namespace Caracal
         void addTypeParameterBindings(const CompilationUnit& unit, u32 typeParametersNode, const std::vector<Type>& types);
         [[nodiscard]] CheckedValue typeCheckGenericFunctionCall(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet, const ExpressionContext& context);
         [[nodiscard]] Type resolveGenericCallee(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet);
-        void reportMethodTemplateWithoutTypeArguments(const CompilationUnit& unit, u32 callIndex, Type methodType);
+        [[nodiscard]] Type inferMethodTemplateCallee(const CompilationUnit& unit, u32 callIndex, Type methodTemplate, u32 receiverIndex);
         [[nodiscard]] Type specializationOf(Type templateType, const std::vector<Type>& typeArguments);
         void addPendingSpecialization(Type specialization, NodeIndex diagnosticLocationNode);
         void typeCheckPendingSpecializations();
