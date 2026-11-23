@@ -245,7 +245,7 @@ FunctionDefinitionStatement: {
             Lexeme: i32
         }
     }
-    BlockNode(4): {
+    BlockNode(6): {
         VariableDeclaration: {
             Type: undefined
             Left: {
@@ -390,6 +390,82 @@ FunctionDefinitionStatement: {
                 }
             }
         }
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: fromTemplate
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: Box
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: wrap
+                            }
+                            ArgumentsNode(2): {
+                                NumberLiteral: 8
+                                BoolLiteral: true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: explicitFromTemplate
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: Box
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: wrap
+                            }
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: bool
+                                }
+                            }
+                            ArgumentsNode(2): {
+                                NumberLiteral: 9
+                                BoolLiteral: true
+                            }
+                        }
+                    }
+                }
+            }
+        }
         ReturnStatement: {
             Type: undefined
             BinaryExpression: {
@@ -401,16 +477,64 @@ FunctionDefinitionStatement: {
                             BinaryExpression: {
                                 Type: undefined
                                 Left: {
-                                    NameExpression: {
+                                    BinaryExpression: {
                                         Type: undefined
-                                        Name: explicit
+                                        Left: {
+                                            BinaryExpression: {
+                                                Type: undefined
+                                                Left: {
+                                                    NameExpression: {
+                                                        Type: undefined
+                                                        Name: explicit
+                                                    }
+                                                }
+                                                Operation: MemberAccess
+                                                Right: {
+                                                    NameExpression: {
+                                                        Type: undefined
+                                                        Name: value
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Operation: AdditionWrapping
+                                        Right: {
+                                            BinaryExpression: {
+                                                Type: undefined
+                                                Left: {
+                                                    NameExpression: {
+                                                        Type: undefined
+                                                        Name: inferred
+                                                    }
+                                                }
+                                                Operation: MemberAccess
+                                                Right: {
+                                                    NameExpression: {
+                                                        Type: undefined
+                                                        Name: value
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 }
-                                Operation: MemberAccess
+                                Operation: AdditionWrapping
                                 Right: {
-                                    NameExpression: {
+                                    BinaryExpression: {
                                         Type: undefined
-                                        Name: value
+                                        Left: {
+                                            NameExpression: {
+                                                Type: undefined
+                                                Name: picked
+                                            }
+                                        }
+                                        Operation: MemberAccess
+                                        Right: {
+                                            NameExpression: {
+                                                Type: undefined
+                                                Name: value
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -422,7 +546,7 @@ FunctionDefinitionStatement: {
                                 Left: {
                                     NameExpression: {
                                         Type: undefined
-                                        Name: inferred
+                                        Name: fromTemplate
                                     }
                                 }
                                 Operation: MemberAccess
@@ -443,7 +567,7 @@ FunctionDefinitionStatement: {
                         Left: {
                             NameExpression: {
                                 Type: undefined
-                                Name: picked
+                                Name: explicitFromTemplate
                             }
                         }
                         Operation: MemberAccess

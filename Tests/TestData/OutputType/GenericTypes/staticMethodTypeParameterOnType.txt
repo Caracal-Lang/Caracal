@@ -1,0 +1,386 @@
+TypeDefinitionStatement: {
+    Type: Counter
+    Name: Counter
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: count
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(3): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: count
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: i32
+                    Name: count
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (T, T) -> T
+            Modifier: Static
+            MethodNameNode: {
+                MethodName: Counter.pick
+            }
+            TypeParametersNode(1): {
+                TypeParameterNode: {
+                    Type: T
+                    Name: T
+                }
+            }
+            ParametersNode(2): {
+                ParameterNode: {
+                    Name: first
+                    TypeNameNode: {
+                        Type: T
+                        Lexeme: T
+                    }
+                }
+                ParameterNode: {
+                    Name: second
+                    TypeNameNode: {
+                        Type: T
+                        Lexeme: T
+                    }
+                }
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: T
+                    Lexeme: T
+                }
+            }
+            BlockNode(2): {
+                AssignmentStatement: {
+                    Left: {
+                        Discard: _
+                    }
+                    Right: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: second
+                        }
+                    }
+                }
+                ReturnStatement: {
+                    Type: undefined
+                    NameExpression: {
+                        Type: undefined
+                        Name: first
+                    }
+                }
+            }
+            Specialization: {
+                Type: (i32, i32) -> i32
+                Name: Counter.pick'i32
+                BlockNode(2): {
+                    AssignmentStatement: {
+                        Left: {
+                            Discard: _
+                        }
+                        Right: {
+                            NameExpression: {
+                                Type: i32
+                                Name: second
+                            }
+                        }
+                    }
+                    ReturnStatement: {
+                        Type: i32
+                        NameExpression: {
+                            Type: i32
+                            Name: first
+                        }
+                    }
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (T) -> Counter
+            Modifier: Static
+            MethodNameNode: {
+                MethodName: Counter.make
+            }
+            TypeParametersNode(1): {
+                TypeParameterNode: {
+                    Type: T
+                    Name: T
+                }
+            }
+            ParametersNode(1): {
+                ParameterNode: {
+                    Name: value
+                    TypeNameNode: {
+                        Type: T
+                        Lexeme: T
+                    }
+                }
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: Counter
+                    Lexeme: Counter
+                }
+            }
+            BlockNode(2): {
+                AssignmentStatement: {
+                    Left: {
+                        Discard: _
+                    }
+                    Right: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: value
+                        }
+                    }
+                }
+                ReturnStatement: {
+                    Type: undefined
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: Counter
+                            }
+                        }
+                        Operation: MemberAccess
+                        Right: {
+                            FunctionCallExpression: {
+                                Type: undefined
+                                Function type: undefined
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: new
+                                }
+                                ArgumentsNode(1): {
+                                    NumberLiteral: 4
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Specialization: {
+                Type: (bool) -> Counter
+                Name: Counter.make'bool
+                BlockNode(2): {
+                    AssignmentStatement: {
+                        Left: {
+                            Discard: _
+                        }
+                        Right: {
+                            NameExpression: {
+                                Type: bool
+                                Name: value
+                            }
+                        }
+                    }
+                    ReturnStatement: {
+                        Type: Counter
+                        BinaryExpression: {
+                            Type: Counter
+                            Left: {
+                                NameExpression: {
+                                    Type: Counter
+                                    Name: Counter
+                                }
+                            }
+                            Operation: ConstructorCall
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: Counter
+                                    Function type: (ref Counter, i32) -> void
+                                    NameExpression: {
+                                        Type: (ref Counter, i32) -> void
+                                        Name: new
+                                    }
+                                    ArgumentsNode(1): {
+                                        NumberLiteral: 4
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: checkStatic
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(4): {
+        VariableDeclaration: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: explicit
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: i32
+                    Left: {
+                        NameExpression: {
+                            Type: Counter
+                            Name: Counter
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: i32
+                            Function type: (i32, i32) -> i32
+                            NameExpression: {
+                                Type: (i32, i32) -> i32
+                                Name: pick
+                            }
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: i32
+                                }
+                            }
+                            ArgumentsNode(2): {
+                                NumberLiteral: 1
+                                NumberLiteral: 2
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: inferred
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: i32
+                    Left: {
+                        NameExpression: {
+                            Type: Counter
+                            Name: Counter
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: i32
+                            Function type: (i32, i32) -> i32
+                            NameExpression: {
+                                Type: (i32, i32) -> i32
+                                Name: pick
+                            }
+                            ArgumentsNode(2): {
+                                NumberLiteral: 3
+                                NumberLiteral: 4
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: Counter
+            Left: {
+                NameExpression: {
+                    Type: Counter
+                    Name: made
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Counter
+                    Left: {
+                        NameExpression: {
+                            Type: Counter
+                            Name: Counter
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Counter
+                            Function type: (bool) -> Counter
+                            NameExpression: {
+                                Type: (bool) -> Counter
+                                Name: make
+                            }
+                            ArgumentsNode(1): {
+                                BoolLiteral: true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    BinaryExpression: {
+                        Type: i32
+                        Left: {
+                            NameExpression: {
+                                Type: i32
+                                Name: explicit
+                            }
+                        }
+                        Operation: AdditionWrapping
+                        Right: {
+                            NameExpression: {
+                                Type: i32
+                                Name: inferred
+                            }
+                        }
+                    }
+                }
+                Operation: AdditionWrapping
+                Right: {
+                    BinaryExpression: {
+                        Type: i32
+                        Left: {
+                            NameExpression: {
+                                Type: Counter
+                                Name: made
+                            }
+                        }
+                        Operation: MemberAccess
+                        Right: {
+                            NameExpression: {
+                                Type: i32
+                                Name: count
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

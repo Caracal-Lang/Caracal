@@ -1,0 +1,19 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def Box.tag'U(value: T) Box'T
+    {
+        return Box'T.new(value);
+    }
+}
+
+def tagSpecialization() Box'i32
+{
+    return Box'i32.tag(5);
+}
+
+def tagTemplate() Box'i32
+{
+    return Box.tag(6);
+}

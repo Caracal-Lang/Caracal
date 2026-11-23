@@ -1,0 +1,48 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%Counter = type { i32 }
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @"checkStatic$"() {
+entry:
+  %made = alloca %Counter, align 8
+  %call = call i32 @"Counter.pick'i32$i32,i32"(i32 1, i32 2)
+  %call1 = call i32 @"Counter.pick'i32$i32,i32"(i32 3, i32 4)
+  %call2 = call %Counter @"Counter.make'bool$bool"(i1 true)
+  store %Counter %call2, ptr %made, align 4
+  %add = add i32 %call, %call1
+  %count = getelementptr inbounds nuw %Counter, ptr %made, i32 0, i32 0
+  %load = load i32, ptr %count, align 4
+  %add3 = add i32 %add, %load
+  ret i32 %add3
+}
+
+define void @"Counter.new$ref.Counter,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %count = getelementptr inbounds nuw %Counter, ptr %0, i32 0, i32 0
+  store i32 %1, ptr %count, align 4
+  ret void
+}
+
+define i32 @"Counter.pick'i32$i32,i32"(i32 %0, i32 %1) {
+entry:
+  ret i32 %0
+}
+
+define %Counter @"Counter.make'bool$bool"(i1 %0) {
+entry:
+  %constructed = alloca %Counter, align 8
+  call void @"Counter.new$ref.Counter,i32"(ptr %constructed, i32 4)
+  %load = load %Counter, ptr %constructed, align 4
+  ret %Counter %load
+}
