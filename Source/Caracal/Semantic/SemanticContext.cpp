@@ -822,6 +822,17 @@ namespace Caracal
         return functionType;
     }
 
+    // the parameters of createSpecialization, with no function specialization
+    std::vector<Parameter> SemanticContext::specializedParameters(Type templateType, const std::vector<Type>& typeArguments) noexcept
+    {
+        // specializeType can create functions and move each FunctionDefinition
+        const auto templateDefinition = getFunctionDefinition(templateType);
+        const auto typeParameters = genericFunctionData(templateDefinition).typeParameters;
+        auto parameters = std::vector<Parameter>{};
+        appendSpecializedParameters(parameters, templateDefinition.parameters(), typeParameters, typeArguments);
+        return parameters;
+    }
+
     std::string SemanticContext::specializationName(const std::string& templateName, const std::vector<Type>& typeArguments) const
     {
         auto name = templateName + "'";

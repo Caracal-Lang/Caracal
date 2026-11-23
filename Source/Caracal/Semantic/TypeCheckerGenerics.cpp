@@ -445,7 +445,7 @@ namespace Caracal
         return typeArguments;
     }
 
-    Type TypeChecker::candidateForRanking(
+    RankingCandidate TypeChecker::candidateForRanking(
         const CompilationUnit& unit,
         u32 callIndex,
         Type candidate,
@@ -454,7 +454,7 @@ namespace Caracal
     {
         if (!m_module.getFunctionDefinition(candidate).isTemplate())
         {
-            return candidate;
+            return RankingCandidate{ candidate };
         }
 
         auto argumentValues = std::vector<u32>{};
@@ -463,13 +463,24 @@ namespace Caracal
             argumentValues.push_back(NodeLayout::argumentValue(unit.nodeBuffer, m_callArgumentStack[argumentsStart + position]));
         }
 
-        const auto typeArguments = inferTypeArguments(unit, callIndex, functionInferenceCallee(candidate), argumentValues, typesWithoutContext, false);
+        auto typeArguments = inferTypeArguments(unit, callIndex, functionInferenceCallee(candidate), argumentValues, typesWithoutContext, false);
         if (typeArguments.empty())
         {
-            return Type::Undefined();
+            return RankingCandidate{ Type::Undefined() };
         }
 
-        return specializationOf(candidate, typeArguments);
+        auto parameters = m_module.specializedParameters(candidate, typeArguments);
+        return RankingCandidate{ candidate, std::move(typeArguments), std::move(parameters) };
+    }
+
+    Type TypeChecker::calleeOfSelectedCandidate(const RankingCandidate& selected)
+    {
+        if (selected.typeArguments.empty())
+        {
+            return selected.overload;
+        }
+
+        return specializationOf(selected.overload, selected.typeArguments);
     }
 
     Type TypeChecker::specializationOf(Type templateType, const std::vector<Type>& typeArguments)

@@ -35,6 +35,13 @@ namespace Caracal
         Exact
     };
 
+    struct RankingCandidate
+    {
+        Type overload;
+        std::vector<Type> typeArguments{};
+        std::vector<Parameter> parameters{};
+    };
+
     class CARACAL_API TypeChecker
     {
     public:
@@ -203,8 +210,8 @@ namespace Caracal
         [[nodiscard]] Type resolveMethodCallee(const CompilationUnit& unit, u32 callIndex, u32 nameExpressionIndex, const OverloadSet& overloadSet, bool isStaticCall);
         [[nodiscard]] Type resolveOverload(const CompilationUnit& unit, u32 callIndex, u32 nameExpressionIndex, const OverloadSet& overloadSet);
         [[nodiscard]] Type selectOverload(const CompilationUnit& unit, u32 callIndex, u32 nameExpressionIndex, const OverloadSet& overloadSet);
-        [[nodiscard]] bool rankCandidate(const CompilationUnit& unit, u32 callIndex, Type candidate, size_t argumentsStart, std::span<const Type> typesWithoutContext, std::vector<ArgumentRank>& ranks);
-        [[nodiscard]] bool rankArgument(const CompilationUnit& unit, Type candidate, size_t parameterIndex, u32 argumentValue, Type typeWithoutContext, ArgumentRank& rank);
+        [[nodiscard]] bool rankCandidate(const CompilationUnit& unit, u32 callIndex, const RankingCandidate& candidate, size_t argumentsStart, std::span<const Type> typesWithoutContext, std::vector<ArgumentRank>& ranks);
+        [[nodiscard]] bool rankArgument(const CompilationUnit& unit, const RankingCandidate& candidate, size_t parameterIndex, u32 argumentValue, Type typeWithoutContext, ArgumentRank& rank);
         [[nodiscard]] bool acceptsVariadicArgument(const CompilationUnit& unit, u32 argumentValue, bool isExtern);
         [[nodiscard]] Type checkArgumentWithoutContext(const CompilationUnit& unit, u32 argumentValue, std::vector<Diagnostic>& argumentErrors);
         [[nodiscard]] Type checkArgumentWithoutEmission(const CompilationUnit& unit, u32 argumentValue, const ExpressionContext& context);
@@ -236,7 +243,8 @@ namespace Caracal
         [[nodiscard]] std::vector<Type> inferTypeArguments(const CompilationUnit& unit, u32 callIndex, const InferenceCallee& callee, std::span<const u32> argumentValues, std::span<const Type> argumentTypes, bool reportsErrors);
         [[nodiscard]] bool isStaticCallOfGenericType(const CompilationUnit& unit, u32 receiver, u32 member) const;
         [[nodiscard]] Type typeCheckInferredStaticCallReceiver(const CompilationUnit& unit, u32 index, u32 receiver, u32 call);
-        [[nodiscard]] Type candidateForRanking(const CompilationUnit& unit, u32 callIndex, Type candidate, size_t argumentsStart, std::span<const Type> typesWithoutContext);
+        [[nodiscard]] RankingCandidate candidateForRanking(const CompilationUnit& unit, u32 callIndex, Type candidate, size_t argumentsStart, std::span<const Type> typesWithoutContext);
+        [[nodiscard]] Type calleeOfSelectedCandidate(const RankingCandidate& selected);
         void reportGenericParameterDefaultValues(const CompilationUnit& unit, const std::vector<Parameter>& parameters, const std::vector<u32>& parameterNodes);
         void typeCheckFunctionDefaultValues(const CompilationUnit& unit, u32 index);
         void typeCheckTypeSignature(const CompilationUnit& unit, u32 index);

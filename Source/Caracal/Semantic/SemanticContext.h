@@ -95,6 +95,7 @@ namespace Caracal
         [[nodiscard]] const GenericFunctionData& genericFunctionData(const FunctionDefinition& definition) const noexcept;
         [[nodiscard]] Type tryGetSpecialization(Type templateType, const std::vector<Type>& typeArguments) const noexcept;
         [[nodiscard]] Type createSpecialization(Type templateType, std::vector<Type> typeArguments) noexcept;
+        [[nodiscard]] std::vector<Parameter> specializedParameters(Type templateType, const std::vector<Type>& typeArguments) noexcept;
         void setTypeParameters(TypeDefinition& definition, std::vector<Type> typeParameters) noexcept;
         [[nodiscard]] const GenericTypeData& genericTypeData(const TypeDefinition& definition) const noexcept;
         void setTemplateMembers(const TypeDefinition& definition, std::vector<Parameter> constructorParameters) noexcept;

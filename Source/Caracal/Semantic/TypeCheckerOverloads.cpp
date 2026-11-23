@@ -153,21 +153,38 @@ namespace Caracal
         return true;
     }
 
-    [[nodiscard]] static bool IsMoreConcreteSpecialization(const SemanticContext& module, Type candidate, Type other) noexcept
+    // Box'T.get for Box'i32.get, Undefined for non-generic functions
+    [[nodiscard]] static Type TemplateOfCandidate(const SemanticContext& module, const RankingCandidate& candidate) noexcept
     {
-        const auto* candidateDefinition = module.tryGetFunctionDefinition(candidate);
-        const auto* otherDefinition = module.tryGetFunctionDefinition(other);
-        if (!otherDefinition->isSpecialization())
+        if (!candidate.typeArguments.empty())
+        {
+            return candidate.overload;
+        }
+
+        const auto* definition = module.tryGetFunctionDefinition(candidate.overload);
+        if (!definition->isSpecialization())
+        {
+            return Type::Undefined();
+        }
+
+        return module.genericFunctionData(*definition).templateType;
+    }
+
+    [[nodiscard]] static bool IsMoreConcreteCandidate(const SemanticContext& module, const RankingCandidate& candidate, const RankingCandidate& other) noexcept
+    {
+        const auto otherTemplate = TemplateOfCandidate(module, other);
+        if (otherTemplate == Type::Undefined())
         {
             return false;
         }
-        if (!candidateDefinition->isSpecialization())
+        const auto candidateTemplate = TemplateOfCandidate(module, candidate);
+        if (candidateTemplate == Type::Undefined())
         {
             return true;
         }
 
-        const auto& candidateParameters = module.tryGetFunctionDefinition(module.genericFunctionData(*candidateDefinition).templateType)->parameters();
-        const auto& otherParameters = module.tryGetFunctionDefinition(module.genericFunctionData(*otherDefinition).templateType)->parameters();
+        const auto& candidateParameters = module.tryGetFunctionDefinition(candidateTemplate)->parameters();
+        const auto& otherParameters = module.tryGetFunctionDefinition(otherTemplate)->parameters();
         if (candidateParameters.size() != otherParameters.size())
         {
             return false;
@@ -191,7 +208,11 @@ namespace Caracal
         return isMoreConcreteForOne;
     }
 
-    [[nodiscard]] static Type TryGetBestSpecializationMatch(const SemanticContext& module, std::span<const Type> candidates, std::span<const ArgumentRank> ranks, size_t argumentCount) noexcept
+    [[nodiscard]] static const RankingCandidate* TryGetMostConcreteCandidate(
+        const SemanticContext& module,
+        std::span<const RankingCandidate> candidates,
+        std::span<const ArgumentRank> ranks,
+        size_t argumentCount) noexcept
     {
         for (size_t candidate = 0; candidate < candidates.size(); ++candidate)
         {
@@ -206,16 +227,16 @@ namespace Caracal
 
                 const auto otherRanks = ranks.subspan(other * argumentCount, argumentCount);
                 isBest = IsBetterCandidate(candidateRanks, otherRanks)
-                    || (std::ranges::equal(candidateRanks, otherRanks) && IsMoreConcreteSpecialization(module, candidates[candidate], candidates[other]));
+                    || (std::ranges::equal(candidateRanks, otherRanks) && IsMoreConcreteCandidate(module, candidates[candidate], candidates[other]));
             }
 
             if (isBest)
             {
-                return candidates[candidate];
+                return &candidates[candidate];
             }
         }
 
-        return Type::Undefined();
+        return nullptr;
     }
 
     TypeChecker::SuspendedEmissionScope::SuspendedEmissionScope(TypeChecker& typeChecker) noexcept
@@ -362,14 +383,14 @@ namespace Caracal
             typesWithoutContext.push_back(checkArgumentWithoutContext(unit, argumentValue, argumentErrors));
         }
 
-        auto viableCandidates = std::vector<Type>{};
+        auto viableCandidates = std::vector<RankingCandidate>{};
         auto ranks = std::vector<ArgumentRank>{};
         for (const auto member : overloadSet.overloads)
         {
-            const auto candidate = candidateForRanking(unit, callIndex, member, argumentsStart, typesWithoutContext);
-            if (candidate != Type::Undefined() && rankCandidate(unit, callIndex, candidate, argumentsStart, typesWithoutContext, ranks))
+            auto candidate = candidateForRanking(unit, callIndex, member, argumentsStart, typesWithoutContext);
+            if (candidate.overload != Type::Undefined() && rankCandidate(unit, callIndex, candidate, argumentsStart, typesWithoutContext, ranks))
             {
-                viableCandidates.push_back(candidate);
+                viableCandidates.push_back(std::move(candidate));
             }
         }
         m_callArgumentStack.resize(argumentsStart);
@@ -397,20 +418,20 @@ namespace Caracal
         {
             if (IsBestCandidate(ranks, argumentCount, candidate, viableCandidates.size()))
             {
-                return recordType(unit, nameExpressionIndex, viableCandidates[candidate]);
+                return recordType(unit, nameExpressionIndex, calleeOfSelectedCandidate(viableCandidates[candidate]));
             }
         }
 
-        const auto bestSpecializationMatch = TryGetBestSpecializationMatch(m_module, viableCandidates, ranks, argumentCount);
-        if (bestSpecializationMatch != Type::Undefined())
+        const auto* mostConcreteCandidate = TryGetMostConcreteCandidate(m_module, viableCandidates, ranks, argumentCount);
+        if (mostConcreteCandidate != nullptr)
         {
-            return recordType(unit, nameExpressionIndex, bestSpecializationMatch);
+            return recordType(unit, nameExpressionIndex, calleeOfSelectedCandidate(*mostConcreteCandidate));
         }
 
         auto areGenericFunctions = true;
-        for (const auto candidate : viableCandidates)
+        for (const auto& candidate : viableCandidates)
         {
-            if (!m_module.getFunctionDefinition(candidate).isSpecialization())
+            if (TemplateOfCandidate(m_module, candidate) == Type::Undefined())
             {
                 areGenericFunctions = false;
                 break;
@@ -426,12 +447,17 @@ namespace Caracal
         return Type::Undefined();
     }
 
-    bool TypeChecker::rankCandidate(const CompilationUnit& unit, u32 callIndex, Type candidate, size_t argumentsStart, std::span<const Type> typesWithoutContext, std::vector<ArgumentRank>& ranks)
+    bool TypeChecker::rankCandidate(const CompilationUnit& unit, u32 callIndex, const RankingCandidate& candidate, size_t argumentsStart, std::span<const Type> typesWithoutContext, std::vector<ArgumentRank>& ranks)
     {
         const auto argumentCount = typesWithoutContext.size();
         const auto orderedStart = m_orderedSlotStack.size();
         const auto diagnosticCount = m_diagnostics.diagnostics().size();
-        const auto& definition = m_module.getFunctionDefinition(candidate);
+        const auto& definition = m_module.getFunctionDefinition(candidate.overload);
+        const auto* parameters = &definition.parameters();
+        if (!candidate.typeArguments.empty())
+        {
+            parameters = &candidate.parameters;
+        }
         const auto isExtern = definition.isExtern();
         size_t parameterOffset = 0;
         if (definition.hasImplicitThis())
@@ -443,7 +469,7 @@ namespace Caracal
             unit,
             callIndex,
             std::span<const u32>{ m_callArgumentStack }.subspan(argumentsStart, argumentCount),
-            definition.parameters(),
+            *parameters,
             parameterOffset,
             definition.isVariadic(),
             definition.name(),
@@ -495,12 +521,20 @@ namespace Caracal
     }
 
     // false if the argument does not fit the parameter
-    bool TypeChecker::rankArgument(const CompilationUnit& unit, Type candidate, size_t parameterIndex, u32 argumentValue, Type typeWithoutContext, ArgumentRank& rank)
+    bool TypeChecker::rankArgument(const CompilationUnit& unit, const RankingCandidate& candidate, size_t parameterIndex, u32 argumentValue, Type typeWithoutContext, ArgumentRank& rank)
     {
         // a check of an argument can move the definition
-        const auto& parameter = m_module.getFunctionDefinition(candidate).parameters()[parameterIndex];
-        const auto parameterType = parameter.type();
-        const auto argumentContext = argumentContextFor(unit, parameter, argumentValue);
+        const Parameter* parameter = nullptr;
+        if (candidate.typeArguments.empty())
+        {
+            parameter = &m_module.getFunctionDefinition(candidate.overload).parameters()[parameterIndex];
+        }
+        else
+        {
+            parameter = &candidate.parameters[parameterIndex];
+        }
+        const auto parameterType = parameter->type();
+        const auto argumentContext = argumentContextFor(unit, *parameter, argumentValue);
         auto context = ExpressionContext{};
         context.contextualNumberType = argumentContext.contextualNumberType;
         context.wantsAddress = argumentContext.wantsAddress;

@@ -28,13 +28,13 @@ entry:
 }
 
 ; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
-define noundef i32 @"describe'i32$i32"(i32 %0) local_unnamed_addr #0 {
+define noundef i32 @"describe'bool$bool"(i1 %0) local_unnamed_addr #0 {
 entry:
   ret i32 2
 }
 
 ; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
-define noundef i32 @"describe'bool$bool"(i1 %0) local_unnamed_addr #0 {
+define noundef i32 @"describe'i32$i32"(i32 %0) local_unnamed_addr #0 {
 entry:
   ret i32 2
 }

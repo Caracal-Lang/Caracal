@@ -76,8 +76,8 @@ FunctionDefinitionStatement: {
         }
     }
     Specialization: {
-        Type: (i32) -> i32
-        Name: describe'i32
+        Type: (bool) -> i32
+        Name: describe'bool
         BlockNode(2): {
             AssignmentStatement: {
                 Left: {
@@ -85,7 +85,7 @@ FunctionDefinitionStatement: {
                 }
                 Right: {
                     NameExpression: {
-                        Type: i32
+                        Type: bool
                         Name: value
                     }
                 }
@@ -97,8 +97,8 @@ FunctionDefinitionStatement: {
         }
     }
     Specialization: {
-        Type: (bool) -> i32
-        Name: describe'bool
+        Type: (i32) -> i32
+        Name: describe'i32
         BlockNode(2): {
             AssignmentStatement: {
                 Left: {
@@ -106,7 +106,7 @@ FunctionDefinitionStatement: {
                 }
                 Right: {
                     NameExpression: {
-                        Type: bool
+                        Type: i32
                         Name: value
                     }
                 }
