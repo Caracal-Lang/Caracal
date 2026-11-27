@@ -59,6 +59,7 @@ namespace Caracal
             m_typeArguments.clear();
             checkedTemplates.insert(templateType.id());
             reportTemplateFieldsThatContainTheirType(templateType, constructorParameters, checkedTemplates);
+            reportTemplateFieldsThatNest(templateType, checkedTemplates);
             m_module.setTemplateMembers(m_module.getTypeDefinition(templateType), std::move(constructorParameters));
         }
     }

@@ -1989,7 +1989,7 @@ namespace Caracal
                 || definition.type().kind() == TypeKind::Builtin
                 || definition.type() == Type::Undefined()
                 || definition.isTemplate()
-                || definition.containsTypeParameter()
+                || definition.containsAnyTypeParameter()
                 || definition.isCheckOnly())
             {
                 continue;

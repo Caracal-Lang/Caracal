@@ -11,7 +11,9 @@
 #include <Caracal/Syntax/NodeSpans.h>
 
 #include <optional>
+#include <set>
 #include <string>
+#include <tuple>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -479,6 +481,195 @@ namespace Caracal
         }
 
         return false;
+    }
+
+    static void CollectTypeSpecializations(const SemanticContext& context, Type type, std::vector<Type>& specializations)
+    {
+        const auto baseType = type.toBaseType();
+        if (IsArrayKind(baseType.kind()))
+        {
+            CollectTypeSpecializations(context, context.getArrayElementType(baseType), specializations);
+            return;
+        }
+        if (baseType.kind() != TypeKind::Type || !context.getTypeDefinition(baseType).isSpecialization())
+        {
+            return;
+        }
+
+        specializations.push_back(baseType);
+        for (const auto typeArgument : context.genericTypeData(context.getTypeDefinition(baseType)).typeArguments)
+        {
+            CollectTypeSpecializations(context, typeArgument, specializations);
+        }
+    }
+
+    [[nodiscard]] static std::vector<TypeParameterPath> PathsThroughField(const SemanticContext& context, const TypeParameterPath& path, size_t fieldIndex)
+    {
+        const auto& definition = context.getTypeDefinition(path.templateType);
+        const auto typeParameter = context.genericTypeData(definition).typeParameters[path.parameterIndex];
+        auto specializations = std::vector<Type>{};
+        CollectTypeSpecializations(context, definition.fields()[fieldIndex].type(), specializations);
+
+        auto paths = std::vector<TypeParameterPath>{};
+        for (const auto specialization : specializations)
+        {
+            const auto& typeArguments = context.genericTypeData(context.getTypeDefinition(specialization)).typeArguments;
+            for (size_t position = 0; position < typeArguments.size(); ++position)
+            {
+                if (!context.containsTypeParameter(typeArguments[position], typeParameter))
+                {
+                    continue;
+                }
+
+                auto longerPath = TypeParameterPath{ context.templateOf(specialization), position, path.specializations, path.nestedArgument };
+                longerPath.specializations.push_back(specialization);
+                if (!longerPath.nestedArgument.has_value() && typeArguments[position] != typeParameter)
+                {
+                    longerPath.nestedArgument = NestedTypeArgument{ path.templateType, fieldIndex, specialization, position, typeParameter };
+                }
+                paths.push_back(std::move(longerPath));
+            }
+        }
+        return paths;
+    }
+
+    // returns U and [T; 2] for the names T and U of Pair'T,U and the path Pair'U,[T; 2]
+    [[nodiscard]] static std::vector<std::string> ReplaceTypeParametersAlongPath(const SemanticContext& context, const std::vector<Type>& specializations, Type startTemplate, std::vector<std::string> names)
+    {
+        auto typeParameters = context.genericTypeData(context.getTypeDefinition(startTemplate)).typeParameters;
+        for (const auto specialization : specializations)
+        {
+            auto nextNames = std::vector<std::string>{};
+            for (const auto typeArgument : context.genericTypeData(context.getTypeDefinition(specialization)).typeArguments)
+            {
+                nextNames.push_back(context.nameWithReplacedTypeParameters(typeArgument, typeParameters, names));
+            }
+            names = std::move(nextNames);
+            typeParameters = context.genericTypeData(context.getTypeDefinition(context.templateOf(specialization))).typeParameters;
+        }
+        return names;
+    }
+
+    // if First'T is checked before Second'T, a cycle of the 2 produces an error at the field of Second'T
+    void TypeChecker::reportTemplateFieldsThatNest(Type templateType, const std::unordered_set<i32>& checkedTemplates)
+    {
+        const auto& templateData = m_module.genericTypeData(m_module.getTypeDefinition(templateType));
+        const auto parameterCount = templateData.typeParameters.size();
+        const auto selfContainingFields = templateData.selfContainingFields;
+        const auto fieldCount = m_module.getTypeDefinition(templateType).fields().size();
+        auto nestingFields = std::vector<size_t>{};
+        for (size_t position = 0; position < fieldCount; ++position)
+        {
+            if (std::ranges::find(selfContainingFields, position) != selfContainingFields.end())
+            {
+                continue;
+            }
+
+            auto nests = false;
+            for (size_t parameterIndex = 0; parameterIndex < parameterCount && !nests; ++parameterIndex)
+            {
+                const auto emptyPath = TypeParameterPath{ templateType, parameterIndex };
+                for (const auto& path : PathsThroughField(m_module, emptyPath, position))
+                {
+                    auto visitedPaths = std::set<std::tuple<i32, size_t, bool>>{};
+                    const auto cycle = tryFindNestingCycle(path, templateType, parameterIndex, checkedTemplates, visitedPaths);
+                    if (cycle.has_value())
+                    {
+                        reportTypeArgumentsNest(templateType, position, cycle.value());
+                        nests = true;
+                        break;
+                    }
+                }
+            }
+            if (nests)
+            {
+                nestingFields.push_back(position);
+            }
+        }
+
+        if (!nestingFields.empty())
+        {
+            m_module.setNestingFields(m_module.getTypeDefinition(templateType), std::move(nestingFields));
+        }
+    }
+
+    void TypeChecker::reportTypeArgumentsNest(Type templateType, size_t fieldIndex, const TypeParameterPath& cycle)
+    {
+        const auto& templateDefinition = m_module.getTypeDefinition(templateType);
+        const auto& field = templateDefinition.fields()[fieldIndex];
+        const auto location = TypeFieldLocation(m_compilationContext, templateDefinition, field);
+        if (!location.has_value())
+        {
+            return;
+        }
+
+        auto parameterNames = std::vector<std::string>{};
+        for (const auto typeParameter : m_module.genericTypeData(templateDefinition).typeParameters)
+        {
+            parameterNames.emplace_back(m_module.getNameByType(typeParameter));
+        }
+        const auto argumentNames = ReplaceTypeParametersAlongPath(m_module, cycle.specializations, templateType, parameterNames);
+        const auto nextArgumentNames = ReplaceTypeParametersAlongPath(m_module, cycle.specializations, templateType, argumentNames);
+        const auto& nestedArgument = cycle.nestedArgument.value();
+        const auto& nestingTemplateDefinition = m_module.getTypeDefinition(nestedArgument.templateType);
+        const auto& nestingField = nestingTemplateDefinition.fields()[nestedArgument.fieldIndex];
+        const auto& nestedDefinition = m_module.getTypeDefinition(m_module.templateOf(nestedArgument.specialization));
+        const auto& nestedArguments = m_module.genericTypeData(m_module.getTypeDefinition(nestedArgument.specialization)).typeArguments;
+
+        auto nesting = TypeArgumentsNesting{};
+        nesting.fieldName = field.name();
+        nesting.neededTypeName = SemanticContext::specializationName(templateDefinition.name(), argumentNames);
+        nesting.nextTypeName = SemanticContext::specializationName(templateDefinition.name(), nextArgumentNames);
+        if (cycle.specializations.size() > 1)
+        {
+            nesting.throughTypeName = formatTypeName(m_module, cycle.specializations.front());
+        }
+        nesting.nestedTemplateName = nestedDefinition.name();
+        nesting.typeParameterName = std::string(m_module.getNameByType(nestedArgument.typeParameter));
+        nesting.nestedArgumentName = formatTypeName(m_module, nestedArguments[nestedArgument.argumentIndex]);
+        auto unnestedArgumentNames = std::vector<std::string>{};
+        for (const auto typeArgument : nestedArguments)
+        {
+            unnestedArgumentNames.push_back(formatTypeName(m_module, typeArgument));
+        }
+        unnestedArgumentNames[nestedArgument.argumentIndex] = nesting.typeParameterName;
+        nesting.unnestedTypeName = SemanticContext::specializationName(nestedDefinition.name(), unnestedArgumentNames);
+        if (nestedArgument.templateType != templateType || nestedArgument.fieldIndex != fieldIndex)
+        {
+            nesting.nestingFieldName = nestingField.name();
+            nesting.nestingSource = unitFor(nestingTemplateDefinition.definitionNode()).source;
+            nesting.nestingLocation = TypeFieldLocation(m_compilationContext, nestingTemplateDefinition, nestingField);
+        }
+
+        m_diagnostics.addTypeArgumentsNestWithoutEndError(unitFor(templateDefinition.definitionNode()).source, location.value(), nesting);
+    }
+
+    std::optional<TypeParameterPath> TypeChecker::tryFindNestingCycle(const TypeParameterPath& path, Type targetTemplate, size_t targetParameter, const std::unordered_set<i32>& checkedTemplates, std::set<std::tuple<i32, size_t, bool>>& visitedPaths)
+    {
+        if (path.templateType == targetTemplate && path.parameterIndex == targetParameter && path.nestedArgument.has_value())
+        {
+            return path;
+        }
+        if (!checkedTemplates.contains(path.templateType.id())
+            || !visitedPaths.insert(std::tuple{ path.templateType.id(), path.parameterIndex, path.nestedArgument.has_value() }).second)
+        {
+            return std::nullopt;
+        }
+
+        const auto fieldCount = m_module.getTypeDefinition(path.templateType).fields().size();
+        for (size_t fieldIndex = 0; fieldIndex < fieldCount; ++fieldIndex)
+        {
+            for (const auto& longerPath : PathsThroughField(m_module, path, fieldIndex))
+            {
+                auto cycle = tryFindNestingCycle(longerPath, targetTemplate, targetParameter, checkedTemplates, visitedPaths);
+                if (cycle.has_value())
+                {
+                    return cycle;
+                }
+            }
+        }
+
+        return std::nullopt;
     }
 
     void TypeChecker::reportTypesThatContainThemselves()

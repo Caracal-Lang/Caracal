@@ -318,7 +318,7 @@ namespace Caracal
         for (size_t position = 0; position < parameterNodes.size(); ++position)
         {
             if (NodeLayout::parameter(unit.nodeBuffer, parameterNodes[position]).hasDefaultValue
-                && !m_module.containsTypeParameter(parameters[position].type()))
+                && !m_module.containsAnyTypeParameter(parameters[position].type()))
             {
                 typeCheckDefaultValue(unit, parameterNodes[position], parameters[position].type(), std::span<const Parameter>(parameters.data(), position));
             }

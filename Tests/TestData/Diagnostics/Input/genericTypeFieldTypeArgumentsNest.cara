@@ -1,0 +1,18 @@
+type Tree'T(value: T)
+{
+    value := value
+    children: [Tree'[T; 2]; _] = [...]
+}
+
+type Forest'T(value: T)
+{
+    value := value
+    trees: [Forest'T; _] = [...]
+}
+
+def makeTrees() i32
+{
+    tree := Tree'i32.new(5);
+    forest := Forest'i32.new(7);
+    return tree.value %+ forest.value;
+}

@@ -39,6 +39,7 @@ namespace Caracal
         std::vector<Type> bodyNodeTypes;
         std::vector<size_t> selfContainingFields;
         std::vector<size_t> selfContainingConstructorParameters;
+        std::vector<size_t> nestingFields;
         bool hasMembers = false;
         bool constructorIsStub = false;
     };
@@ -73,8 +74,8 @@ namespace Caracal
         void setDefinitionNode(NodeIndex definitionNode) noexcept { m_definitionNode = definitionNode; }
         [[nodiscard]] bool isTemplate() const noexcept { return m_genericKind == GenericKind::Template; }
         [[nodiscard]] bool isSpecialization() const noexcept { return m_genericKind == GenericKind::Specialization; }
-        [[nodiscard]] bool containsTypeParameter() const noexcept { return m_containsTypeParameter; }
-        void setContainsTypeParameter() noexcept { m_containsTypeParameter = true; }
+        [[nodiscard]] bool containsAnyTypeParameter() const noexcept { return m_containsAnyTypeParameter; }
+        void setContainsAnyTypeParameter() noexcept { m_containsAnyTypeParameter = true; }
         [[nodiscard]] bool isCheckOnly() const noexcept { return m_isCheckOnly; }
         void setCheckOnly() noexcept { m_isCheckOnly = true; }
         [[nodiscard]] i32 genericDataIndex() const noexcept { return m_genericDataIndex; }
@@ -94,7 +95,7 @@ namespace Caracal
         NodeIndex m_definitionNode{};
         GenericKind m_genericKind{ GenericKind::None };
         i32 m_genericDataIndex{ -1 };
-        bool m_containsTypeParameter{ false };
+        bool m_containsAnyTypeParameter{ false };
         bool m_isCheckOnly{ false };
     };
 

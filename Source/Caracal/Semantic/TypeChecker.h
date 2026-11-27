@@ -17,9 +17,11 @@
 
 #include <memory>
 #include <optional>
+#include <set>
 #include <span>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -33,6 +35,23 @@ namespace Caracal
         Widened,
         Contextual,
         Exact
+    };
+
+    struct NestedTypeArgument
+    {
+        Type templateType{ Type::Undefined() };
+        size_t fieldIndex = 0;
+        Type specialization{ Type::Undefined() };
+        size_t argumentIndex = 0;
+        Type typeParameter{ Type::Undefined() };
+    };
+
+    struct TypeParameterPath
+    {
+        Type templateType{ Type::Undefined() };
+        size_t parameterIndex = 0;
+        std::vector<Type> specializations{};
+        std::optional<NestedTypeArgument> nestedArgument{};
     };
 
     struct RankingCandidate
@@ -228,6 +247,9 @@ namespace Caracal
         [[nodiscard]] Type typeCheckGenericTypeName(const CompilationUnit& unit, u32 index, Type templateType);
         void reportTemplateFieldsThatContainTheirType(Type templateType, const std::vector<Parameter>& constructorParameters, const std::unordered_set<i32>& checkedTemplates);
         [[nodiscard]] bool templateFieldsReach(Type fromTemplate, Type targetTemplate, const std::unordered_set<i32>& checkedTemplates, std::unordered_set<i32>& visitedTemplates);
+        void reportTemplateFieldsThatNest(Type templateType, const std::unordered_set<i32>& checkedTemplates);
+        [[nodiscard]] std::optional<TypeParameterPath> tryFindNestingCycle(const TypeParameterPath& path, Type targetTemplate, size_t targetParameter, const std::unordered_set<i32>& checkedTemplates, std::set<std::tuple<i32, size_t, bool>>& visitedPaths);
+        void reportTypeArgumentsNest(Type templateType, size_t fieldIndex, const TypeParameterPath& cycle);
         void typeCheckTypeSpecializationConstructor(Type constructorType);
         void typeCheckTypeSpecializationMethod(Type methodType);
         [[nodiscard]] NodeIndex beginTypeSpecializationCheck(Type specialization);

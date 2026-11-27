@@ -1,0 +1,21 @@
+ Error T0130 Type arguments nest without end
+     ,-[Diagnostics/Input/genericTypeFieldTypeArgumentsNestInCycle.cara:10:5]
+   1 | type First'T(value: T)
+   2 | {
+   3 |     value := value
+   4 |     seconds: [Second'[T; 2]; _] = [...]
+     .     -------
+     .        `-- 'T' becomes '[T; 2]' here
+   5 | }
+   6 | 
+   7 | type Second'T(value: T)
+   8 | {
+   9 |     value := value
+  10 |     firsts: [First'T; _] = [...]
+     .     ------
+     .        `-- 'firsts' needs 'Second'[T; 2]' through 'First'T', then 'Second'[[T; 2]; 2]', and so on
+  11 | }
+  12 | 
+  13 | def makeFirst() i32
+     `----
+  Fix: Give 'Second' the type argument 'T' itself in 'seconds'.

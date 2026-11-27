@@ -140,6 +140,7 @@ namespace Caracal
         T0127_TypeArgumentsMissing,
         T0128_FieldTypeDependsOnTypeParameter,
         T0129_MethodTypeParameterHidesTypeParameter,
+        T0130_TypeArgumentsNestWithoutEnd,
 
         // Literal diagnostics
         T0041_NumberLiteralOutOfRange,

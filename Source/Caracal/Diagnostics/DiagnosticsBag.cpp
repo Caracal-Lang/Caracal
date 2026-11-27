@@ -2512,6 +2512,49 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
+    void DiagnosticsBag::addTypeArgumentsNestWithoutEndError(
+        const SourceTextSharedPtr& source,
+        const SourceLocation& location,
+        const TypeArgumentsNesting& nesting)
+    {
+        auto fix = std::string{};
+        if (nesting.nestingFieldName.empty())
+        {
+            fix = "Give '" + nesting.nestedTemplateName + "' the type argument '" + nesting.typeParameterName + "' itself, as in '" + nesting.unnestedTypeName + "'.";
+        }
+        else
+        {
+            fix = "Give '" + nesting.nestedTemplateName + "' the type argument '" + nesting.typeParameterName + "' itself in '" + nesting.nestingFieldName + "'.";
+        }
+
+        auto label = "'" + nesting.fieldName + "' needs '" + nesting.neededTypeName + "'";
+        if (!nesting.throughTypeName.empty())
+        {
+            label += " through '" + nesting.throughTypeName + "'";
+        }
+        label += ", then '" + nesting.nextTypeName + "', and so on";
+
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0130_TypeArgumentsNestWithoutEnd,
+            source,
+            location,
+            fix);
+        diagnostic.addPrimaryLabel(location, label);
+
+        const auto nestingLabel = "'" + nesting.typeParameterName + "' becomes '" + nesting.nestedArgumentName + "' here";
+        AddPreviousDeclarationLabel(
+            diagnostic,
+            source,
+            nesting.nestingSource,
+            nesting.nestingLocation,
+            "Nesting of '" + nesting.typeParameterName + "'",
+            nestingLabel + ".",
+            nestingLabel);
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
     void DiagnosticsBag::addTypeParameterWithNameOfTypeError(
         const SourceTextSharedPtr& source,
         const SourceLocation& location,

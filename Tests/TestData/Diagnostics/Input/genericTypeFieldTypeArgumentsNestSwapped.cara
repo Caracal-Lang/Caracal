@@ -1,0 +1,12 @@
+type Pair'T,U(first: T, second: U)
+{
+    first := first
+    second := second
+    swapped: [Pair'U,[T; 2]; _] = [...]
+}
+
+def makePair() i32
+{
+    pair := Pair'i32,bool.new(1, true);
+    return pair.first;
+}

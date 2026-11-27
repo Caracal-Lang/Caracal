@@ -768,8 +768,8 @@ namespace Caracal
         }
 
         const auto& specializationDefinition = m_module.getFunctionDefinition(specialization);
-        if (m_module.containsTypeParameter(m_module.genericFunctionData(specializationDefinition).typeArguments)
-            || m_module.containsTypeParameter(specializationDefinition.parentType()))
+        if (m_module.containsAnyTypeParameter(m_module.genericFunctionData(specializationDefinition).typeArguments)
+            || m_module.containsAnyTypeParameter(specializationDefinition.parentType()))
         {
             return;
         }

@@ -307,18 +307,11 @@ namespace Caracal
     }
 
     [[nodiscard]] static std::string BuildArrayTypeName(
-        const SemanticContext& module,
         TypeKind arrayKind,
-        Type elementType,
+        const std::string& elementName,
         i32 length,
         bool immutableSlice)
     {
-        auto elementName = std::string(module.getNameByType(elementType));
-        if (elementType.isReference())
-        {
-            elementName = "ref " + elementName;
-        }
-
         auto name = "[" + elementName;
         if (immutableSlice)
         {
@@ -380,7 +373,12 @@ namespace Caracal
 
         auto arrayId = m_nextId += VariantCount;
         auto arrayType = Type{ arrayId, arrayKind };
-        m_typeNames.try_emplace(arrayId, BuildArrayTypeName(*this, arrayKind, elementType, length, immutableSlice));
+        auto elementName = std::string(getNameByType(elementType));
+        if (elementType.isReference())
+        {
+            elementName = "ref " + elementName;
+        }
+        m_typeNames.try_emplace(arrayId, BuildArrayTypeName(arrayKind, elementName, length, immutableSlice));
         m_arrayTypesByKey.emplace(key, arrayType);
         m_arrayTypeInfoById.try_emplace(arrayId, ArrayTypeInfo{ elementType, length, immutableSlice });
         m_arrayTypes.push_back(arrayType);
@@ -673,11 +671,6 @@ namespace Caracal
         return Type::Undefined();
     }
 
-    [[nodiscard]] static bool IsArrayKind(TypeKind kind) noexcept
-    {
-        return kind == TypeKind::FixedArray || kind == TypeKind::DynamicArray || kind == TypeKind::Slice;
-    }
-
     // for example T turns into i32, ref T turns into ref i32
     // [T; 4] for i32 becomes [i32; 4]
     Type SemanticContext::specializeType(
@@ -708,7 +701,7 @@ namespace Caracal
                 specialized = getOrCreateArrayType(baseType.kind(), specializedElement, getArrayLength(baseType), isImmutableSlice(baseType));
             }
         }
-        else if (baseType.kind() == TypeKind::Type && getTypeDefinition(baseType).containsTypeParameter())
+        else if (baseType.kind() == TypeKind::Type && getTypeDefinition(baseType).containsAnyTypeParameter())
         {
             specialized = specializeTypeSpecialization(baseType, typeParameters, typeArguments);
         }
@@ -835,16 +828,63 @@ namespace Caracal
 
     std::string SemanticContext::specializationName(const std::string& templateName, const std::vector<Type>& typeArguments) const
     {
+        auto typeArgumentNames = std::vector<std::string>{};
+        for (const auto typeArgument : typeArguments)
+        {
+            typeArgumentNames.emplace_back(getNameByType(typeArgument));
+        }
+
+        return specializationName(templateName, typeArgumentNames);
+    }
+
+    std::string SemanticContext::specializationName(const std::string& templateName, const std::vector<std::string>& typeArgumentNames)
+    {
         auto name = templateName + "'";
-        for (size_t position = 0; position < typeArguments.size(); ++position)
+        for (size_t position = 0; position < typeArgumentNames.size(); ++position)
         {
             if (position > 0)
             {
                 name += ",";
             }
-            name += getNameByType(typeArguments[position]);
+            name += typeArgumentNames[position];
         }
 
+        return name;
+    }
+
+    std::string SemanticContext::nameWithReplacedTypeParameters(Type type, const std::vector<Type>& typeParameters, const std::vector<std::string>& typeArgumentNames) const
+    {
+        const auto baseType = type.toBaseType();
+        const auto typeParameter = std::ranges::find(typeParameters, baseType);
+        auto name = std::string{};
+        if (typeParameter != typeParameters.end())
+        {
+            name = typeArgumentNames[static_cast<size_t>(typeParameter - typeParameters.begin())];
+        }
+        else if (IsArrayKind(baseType.kind()))
+        {
+            const auto elementName = nameWithReplacedTypeParameters(getArrayElementType(baseType), typeParameters, typeArgumentNames);
+            name = BuildArrayTypeName(baseType.kind(), elementName, getArrayLength(baseType), isImmutableSlice(baseType));
+        }
+        else if (baseType.kind() == TypeKind::Type && getTypeDefinition(baseType).isSpecialization())
+        {
+            const auto& data = genericTypeData(getTypeDefinition(baseType));
+            auto argumentNames = std::vector<std::string>{};
+            for (const auto typeArgument : data.typeArguments)
+            {
+                argumentNames.push_back(nameWithReplacedTypeParameters(typeArgument, typeParameters, typeArgumentNames));
+            }
+            name = specializationName(getTypeDefinition(data.templateType).name(), argumentNames);
+        }
+        else
+        {
+            name = std::string(getNameByType(baseType));
+        }
+
+        if (type.isReference())
+        {
+            name = "ref " + name;
+        }
         return name;
     }
 
@@ -886,6 +926,11 @@ namespace Caracal
         data.selfContainingConstructorParameters = std::move(constructorParameterPositions);
     }
 
+    void SemanticContext::setNestingFields(const TypeDefinition& definition, std::vector<size_t> fieldPositions) noexcept
+    {
+        m_genericTypeData[static_cast<size_t>(definition.genericDataIndex())].nestingFields = std::move(fieldPositions);
+    }
+
     void SemanticContext::addTemplateMethod(const TypeDefinition& definition, Type method) noexcept
     {
         m_genericTypeData[static_cast<size_t>(definition.genericDataIndex())].methods.push_back(method);
@@ -908,7 +953,7 @@ namespace Caracal
         const auto templateDataIndex = static_cast<size_t>(templateDefinition.genericDataIndex());
         const auto name = specializationName(templateDefinition.name(), typeArguments);
         auto genericSpecialization = CreateGenericSpecialization(templateType, typeArguments);
-        const auto typeArgumentsContainTypeParameter = containsTypeParameter(typeArguments);
+        const auto typeArgumentsContainTypeParameter = containsAnyTypeParameter(typeArguments);
 
         auto& data = m_genericTypeData.emplace_back();
         data.templateType = templateType;
@@ -919,7 +964,7 @@ namespace Caracal
         definition.setGenericData(GenericKind::Specialization, static_cast<i32>(m_genericTypeData.size() - 1));
         if (typeArgumentsContainTypeParameter)
         {
-            definition.setContainsTypeParameter();
+            definition.setContainsAnyTypeParameter();
         }
         const auto specialization = definition.type();
         m_typeSpecializations.emplace(std::move(genericSpecialization), specialization);
@@ -985,7 +1030,7 @@ namespace Caracal
         return genericTypeData(definition).templateType;
     }
 
-    bool SemanticContext::containsTypeParameter(Type type) const noexcept
+    bool SemanticContext::containsAnyTypeParameter(Type type) const noexcept
     {
         const auto baseType = type.toBaseType();
         if (baseType.kind() == TypeKind::TypeParameter)
@@ -994,26 +1039,53 @@ namespace Caracal
         }
         if (IsArrayKind(baseType.kind()))
         {
-            return containsTypeParameter(getArrayElementType(baseType));
+            return containsAnyTypeParameter(getArrayElementType(baseType));
         }
         if (baseType.kind() == TypeKind::Type)
         {
-            return getTypeDefinition(baseType).containsTypeParameter();
+            return getTypeDefinition(baseType).containsAnyTypeParameter();
         }
 
         return false;
     }
 
-    bool SemanticContext::containsTypeParameter(std::span<const Type> types) const noexcept
+    bool SemanticContext::containsAnyTypeParameter(std::span<const Type> types) const noexcept
     {
         for (const auto type : types)
         {
-            if (containsTypeParameter(type))
+            if (containsAnyTypeParameter(type))
             {
                 return true;
             }
         }
 
+        return false;
+    }
+
+    // T, [T; 2] and Box'T contain T
+    bool SemanticContext::containsTypeParameter(Type type, Type typeParameter) const noexcept
+    {
+        const auto baseType = type.toBaseType();
+        if (baseType == typeParameter)
+        {
+            return true;
+        }
+        if (IsArrayKind(baseType.kind()))
+        {
+            return containsTypeParameter(getArrayElementType(baseType), typeParameter);
+        }
+        if (baseType.kind() != TypeKind::Type || !getTypeDefinition(baseType).isSpecialization())
+        {
+            return false;
+        }
+
+        for (const auto typeArgument : genericTypeData(getTypeDefinition(baseType)).typeArguments)
+        {
+            if (containsTypeParameter(typeArgument, typeParameter))
+            {
+                return true;
+            }
+        }
         return false;
     }
 
@@ -1036,11 +1108,13 @@ namespace Caracal
         const auto& templateData = genericTypeData(getTypeDefinition(templateType));
         const auto typeParameters = templateData.typeParameters;
         const auto selfContainingFields = templateData.selfContainingFields;
+        const auto nestingFields = templateData.nestingFields;
 
         auto fieldTypes = std::vector<Type>{};
         for (size_t position = 0; position < templateFields.size(); ++position)
         {
-            if (std::ranges::find(selfContainingFields, position) != selfContainingFields.end())
+            if (std::ranges::find(selfContainingFields, position) != selfContainingFields.end()
+                || std::ranges::find(nestingFields, position) != nestingFields.end())
             {
                 fieldTypes.push_back(Type::Undefined());
             }

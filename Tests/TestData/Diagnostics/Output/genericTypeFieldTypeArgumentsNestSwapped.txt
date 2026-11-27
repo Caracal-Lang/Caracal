@@ -1,0 +1,13 @@
+ Error T0130 Type arguments nest without end
+    ,-[Diagnostics/Input/genericTypeFieldTypeArgumentsNestSwapped.cara:5:5]
+  2 | {
+  3 |     first := first
+  4 |     second := second
+  5 |     swapped: [Pair'U,[T; 2]; _] = [...]
+    .     -------
+    .        `-- 'swapped' needs 'Pair'[T; 2],[U; 2]' through 'Pair'U,[T; 2]', then 'Pair'[[T; 2]; 2],[[U; 2]; 2]', and so on
+  6 | }
+  7 | 
+  8 | def makePair() i32
+    `----
+  Fix: Give 'Pair' the type argument 'T' itself, as in 'Pair'U,T'.

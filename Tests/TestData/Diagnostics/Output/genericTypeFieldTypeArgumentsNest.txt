@@ -1,0 +1,13 @@
+ Error T0130 Type arguments nest without end
+    ,-[Diagnostics/Input/genericTypeFieldTypeArgumentsNest.cara:4:5]
+  1 | type Tree'T(value: T)
+  2 | {
+  3 |     value := value
+  4 |     children: [Tree'[T; 2]; _] = [...]
+    .     --------
+    .         `-- 'children' needs 'Tree'[T; 2]', then 'Tree'[[T; 2]; 2]', and so on
+  5 | }
+  6 | 
+  7 | type Forest'T(value: T)
+    `----
+  Fix: Give 'Tree' the type argument 'T' itself, as in 'Tree'T'.

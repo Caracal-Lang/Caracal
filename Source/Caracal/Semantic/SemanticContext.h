@@ -105,12 +105,16 @@ namespace Caracal
         [[nodiscard]] Type getOrCreateTypeSpecialization(Type templateType, std::vector<Type> typeArguments) noexcept;
         [[nodiscard]] Type createCheckOnlySpecialization(Type templateType) noexcept;
         [[nodiscard]] std::vector<Type> typeSpecializationsOf(Type templateType) const;
-        [[nodiscard]] bool containsTypeParameter(Type type) const noexcept;
-        [[nodiscard]] bool containsTypeParameter(std::span<const Type> types) const noexcept;
+        [[nodiscard]] bool containsAnyTypeParameter(Type type) const noexcept;
+        [[nodiscard]] bool containsAnyTypeParameter(std::span<const Type> types) const noexcept;
+        [[nodiscard]] bool containsTypeParameter(Type type, Type typeParameter) const noexcept;
         [[nodiscard]] Type templateOf(Type type) const noexcept;
         void createTypeSpecializationMembers(Type specialization) noexcept;
         void setSelfContainingMembers(const TypeDefinition& definition, std::vector<size_t> fieldPositions, std::vector<size_t> constructorParameterPositions) noexcept;
+        void setNestingFields(const TypeDefinition& definition, std::vector<size_t> fieldPositions) noexcept;
         [[nodiscard]] std::string specializationName(const std::string& templateName, const std::vector<Type>& typeArguments) const;
+        [[nodiscard]] static std::string specializationName(const std::string& templateName, const std::vector<std::string>& typeArgumentNames);
+        [[nodiscard]] std::string nameWithReplacedTypeParameters(Type type, const std::vector<Type>& typeParameters, const std::vector<std::string>& typeArgumentNames) const;
         [[nodiscard]] const OverloadSet* tryGetMethodOverloadSet(const TypeDefinition& definition, std::string_view methodName) noexcept;
         [[nodiscard]] FunctionDefinition& createFunction(
             std::string_view name,

@@ -11,6 +11,23 @@
 
 namespace Caracal
 {
+    // the texts of T0130 for children: [Tree'[T; 2]; _] in Tree'T
+    // nestingFieldName is the field where T becomes [T; 2], or empty if it is fieldName
+    struct TypeArgumentsNesting
+    {
+        std::string fieldName;
+        std::string neededTypeName;
+        std::string throughTypeName;
+        std::string nextTypeName;
+        std::string nestedTemplateName;
+        std::string typeParameterName;
+        std::string nestedArgumentName;
+        std::string nestingFieldName;
+        std::string unnestedTypeName;
+        SourceTextSharedPtr nestingSource;
+        std::optional<SourceLocation> nestingLocation;
+    };
+
     class CARACAL_API DiagnosticsBag
     {
     public:
@@ -179,6 +196,7 @@ namespace Caracal
         void addTypeArgumentsMissingError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName, size_t typeParameterCount);
         void addFieldTypeDependsOnTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName, const std::string& typeParameterName, const std::string& initializerText);
         void addDuplicateTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeParameterName, const SourceLocation& firstLocation);
+        void addTypeArgumentsNestWithoutEndError(const SourceTextSharedPtr& source, const SourceLocation& location, const TypeArgumentsNesting& nesting);
         void addMethodTypeParameterHidesTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeParameterName, const std::string& typeName, const SourceLocation& typeParameterLocation);
         void addTypeParameterWithNameOfTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeParameterName);
         void addExternGenericFunctionError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName);
