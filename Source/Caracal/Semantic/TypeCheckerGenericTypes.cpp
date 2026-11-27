@@ -2,6 +2,7 @@
 
 #include <Caracal/Profiling.h>
 #include <Caracal/ScopedValue.h>
+#include <Caracal/Semantic/OperatorRegistration.h>
 #include <Caracal/Semantic/TypeCheckerInternal.h>
 #include <Caracal/Syntax/NodeLayout.h>
 #include <Caracal/Syntax/NodeSpans.h>
@@ -279,6 +280,40 @@ namespace Caracal
             m_emitter.endFunction();
         }
         popScope(false);
+    }
+
+    // Box'T.equals for == and Box'T.notEquals for !=
+    const OperatorSignature* TypeChecker::tryRegisterSpecializationOperatorMethod(Type type, BinaryOperatorKind operation)
+    {
+        const auto methodName = methodNameOfOperator(operation);
+        if (methodName.empty() || !type.isBaseType() || type.kind() != TypeKind::Type || !m_module.getTypeDefinition(type).isSpecialization())
+        {
+            return nullptr;
+        }
+
+        const auto* overloadSet = m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(type), methodName);
+        if (overloadSet == nullptr)
+        {
+            return nullptr;
+        }
+
+        const auto methods = overloadSet->overloads;
+        for (const auto method : methods)
+        {
+            const auto& definition = m_module.getFunctionDefinition(method);
+            if (definition.functionType() != FunctionType::StaticMethod || definition.isTemplate())
+            {
+                continue;
+            }
+
+            auto& typeDefinition = m_module.getTypeDefinition(type);
+            if (tryAddOperatorMethod(typeDefinition, type, method, operation, m_module))
+            {
+                return typeDefinition.tryGetOperatorSignature(operation);
+            }
+        }
+
+        return nullptr;
     }
 
     // binds the type parameters of the template to the type arguments of the specialization

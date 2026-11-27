@@ -1,0 +1,824 @@
+TypeDefinitionStatement: {
+    Type: Box
+    Name: Box
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+    }
+    BlockNode(3): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (Box'T, Box'T) -> bool
+            Modifier: Static
+            MethodNameNode: {
+                MethodName: Box.equals
+            }
+            ParametersNode(2): {
+                ParameterNode: {
+                    Name: left
+                    TypeNameNode: {
+                        Type: Box'T
+                        Lexeme: Box
+                        TypeArgumentsNode(1): {
+                            TypeNameNode: {
+                                Type: T
+                                Lexeme: T
+                            }
+                        }
+                    }
+                }
+                ParameterNode: {
+                    Name: right
+                    TypeNameNode: {
+                        Type: Box'T
+                        Lexeme: Box
+                        TypeArgumentsNode(1): {
+                            TypeNameNode: {
+                                Type: T
+                                Lexeme: T
+                            }
+                        }
+                    }
+                }
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: bool
+                    Lexeme: bool
+                }
+            }
+            BlockNode(1): {
+                ReturnStatement: {
+                    Type: undefined
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: left
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: value
+                                    }
+                                }
+                            }
+                        }
+                        Operation: Equal
+                        Right: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: right
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: value
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (Box'T, Box'T) -> bool
+            Modifier: Static
+            MethodNameNode: {
+                MethodName: Box.notEquals
+            }
+            ParametersNode(2): {
+                ParameterNode: {
+                    Name: left
+                    TypeNameNode: {
+                        Type: Box'T
+                        Lexeme: Box
+                        TypeArgumentsNode(1): {
+                            TypeNameNode: {
+                                Type: T
+                                Lexeme: T
+                            }
+                        }
+                    }
+                }
+                ParameterNode: {
+                    Name: right
+                    TypeNameNode: {
+                        Type: Box'T
+                        Lexeme: Box
+                        TypeArgumentsNode(1): {
+                            TypeNameNode: {
+                                Type: T
+                                Lexeme: T
+                            }
+                        }
+                    }
+                }
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: bool
+                    Lexeme: bool
+                }
+            }
+            BlockNode(1): {
+                ReturnStatement: {
+                    Type: undefined
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: left
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: value
+                                    }
+                                }
+                            }
+                        }
+                        Operation: NotEqual
+                        Right: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: right
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: value
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Box'i32
+        Name: Box'i32
+        BlockNode(3): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+            }
+            MethodDefinitionStatement: {
+                Type: (Box'i32, Box'i32) -> bool
+                Modifier: Static
+                MethodNameNode: {
+                    MethodName: Box.equals
+                }
+                ParametersNode(2): {
+                    ParameterNode: {
+                        Name: left
+                        TypeNameNode: {
+                            Type: Box'i32
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: T
+                                }
+                            }
+                        }
+                    }
+                    ParameterNode: {
+                        Name: right
+                        TypeNameNode: {
+                            Type: Box'i32
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: T
+                                }
+                            }
+                        }
+                    }
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: bool
+                        Lexeme: bool
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: bool
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: i32
+                                    Left: {
+                                        NameExpression: {
+                                            Type: Box'i32
+                                            Name: left
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: i32
+                                            Name: value
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                BinaryExpression: {
+                                    Type: i32
+                                    Left: {
+                                        NameExpression: {
+                                            Type: Box'i32
+                                            Name: right
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: i32
+                                            Name: value
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            MethodDefinitionStatement: {
+                Type: undefined
+                Modifier: Static
+                MethodNameNode: {
+                    MethodName: Box.notEquals
+                }
+                ParametersNode(2): {
+                    ParameterNode: {
+                        Name: left
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: T
+                                }
+                            }
+                        }
+                    }
+                    ParameterNode: {
+                        Name: right
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: T
+                                }
+                            }
+                        }
+                    }
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: bool
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: left
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: value
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: NotEqual
+                            Right: {
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: right
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: value
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Box'bool
+        Name: Box'bool
+        BlockNode(3): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: bool
+                        Name: value
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: bool
+                        Name: value
+                    }
+                }
+            }
+            MethodDefinitionStatement: {
+                Type: undefined
+                Modifier: Static
+                MethodNameNode: {
+                    MethodName: Box.equals
+                }
+                ParametersNode(2): {
+                    ParameterNode: {
+                        Name: left
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: T
+                                }
+                            }
+                        }
+                    }
+                    ParameterNode: {
+                        Name: right
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: T
+                                }
+                            }
+                        }
+                    }
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: bool
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: left
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: value
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: right
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: value
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            MethodDefinitionStatement: {
+                Type: (Box'bool, Box'bool) -> bool
+                Modifier: Static
+                MethodNameNode: {
+                    MethodName: Box.notEquals
+                }
+                ParametersNode(2): {
+                    ParameterNode: {
+                        Name: left
+                        TypeNameNode: {
+                            Type: Box'bool
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: bool
+                                    Lexeme: T
+                                }
+                            }
+                        }
+                    }
+                    ParameterNode: {
+                        Name: right
+                        TypeNameNode: {
+                            Type: Box'bool
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: bool
+                                    Lexeme: T
+                                }
+                            }
+                        }
+                    }
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: bool
+                        Lexeme: bool
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: bool
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        NameExpression: {
+                                            Type: Box'bool
+                                            Name: left
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: bool
+                                            Name: value
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: NotEqual
+                            Right: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        NameExpression: {
+                                            Type: Box'bool
+                                            Name: right
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: bool
+                                            Name: value
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: compareBoxes
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(6): {
+        VariableDeclaration: {
+            Type: Box'i32
+            Left: {
+                NameExpression: {
+                    Type: Box'i32
+                    Name: a
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Box'i32
+                    Left: {
+                        TypeNameNode: {
+                            Type: Box'i32
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: i32
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box'i32
+                            Function type: (ref Box'i32, i32) -> void
+                            NameExpression: {
+                                Type: (ref Box'i32, i32) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 1
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: Box'i32
+            Left: {
+                NameExpression: {
+                    Type: Box'i32
+                    Name: b
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Box'i32
+                    Left: {
+                        TypeNameNode: {
+                            Type: Box'i32
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: i32
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box'i32
+                            Function type: (ref Box'i32, i32) -> void
+                            NameExpression: {
+                                Type: (ref Box'i32, i32) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 1
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: Box'bool
+            Left: {
+                NameExpression: {
+                    Type: Box'bool
+                    Name: c
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Box'bool
+                    Left: {
+                        TypeNameNode: {
+                            Type: Box'bool
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: bool
+                                    Lexeme: bool
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box'bool
+                            Function type: (ref Box'bool, bool) -> void
+                            NameExpression: {
+                                Type: (ref Box'bool, bool) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                BoolLiteral: true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: Box'bool
+            Left: {
+                NameExpression: {
+                    Type: Box'bool
+                    Name: d
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Box'bool
+                    Left: {
+                        TypeNameNode: {
+                            Type: Box'bool
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: bool
+                                    Lexeme: bool
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box'bool
+                            Function type: (ref Box'bool, bool) -> void
+                            NameExpression: {
+                                Type: (ref Box'bool, bool) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                BoolLiteral: false
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                NameExpression: {
+                                    Type: Box'i32
+                                    Name: a
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                NameExpression: {
+                                    Type: Box'i32
+                                    Name: b
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                NameExpression: {
+                                    Type: Box'bool
+                                    Name: c
+                                }
+                            }
+                            Operation: NotEqual
+                            Right: {
+                                NameExpression: {
+                                    Type: Box'bool
+                                    Name: d
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 1
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

@@ -809,7 +809,11 @@ namespace Caracal
                     lookupType = m_module.getEnumDefinition(lookupType).baseType();
                 }
 
-                const auto* operatorSignature = m_module.tryGetOperatorSignature(lookupType, operation);
+                auto* operatorSignature = m_module.tryGetOperatorSignature(lookupType, operation);
+                if (operatorSignature == nullptr)
+                {
+                    operatorSignature = tryRegisterSpecializationOperatorMethod(lookupType, operation);
+                }
                 if (operatorSignature == nullptr)
                 {
                     const auto* expectedOperands = "numeric operands";
@@ -862,6 +866,11 @@ namespace Caracal
 
                 if (!isShortCircuitOperator && operatorSignature->callee != Type::Undefined())
                 {
+                    if (m_module.getFunctionDefinition(operatorSignature->callee).isSpecialization())
+                    {
+                        addPendingSpecialization(operatorSignature->callee, NodeIndex{ unit.fileId, index });
+                    }
+
                     // runtime operators call their backing function by value
                     m_emitter.recordCalledPreludeFunction(operatorSignature->callee);
                     if (leftValue.id() >= 0 && rightValue.id() >= 0)

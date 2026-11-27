@@ -1,0 +1,101 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%"Box'i32" = type { i32 }
+%"Box'bool" = type { i1 }
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @"compareBoxes$"() {
+entry:
+  %constructed = alloca %"Box'i32", align 8
+  %a = alloca %"Box'i32", align 8
+  %constructed1 = alloca %"Box'i32", align 8
+  %b = alloca %"Box'i32", align 8
+  %constructed2 = alloca %"Box'bool", align 8
+  %c = alloca %"Box'bool", align 8
+  %constructed3 = alloca %"Box'bool", align 8
+  %d = alloca %"Box'bool", align 8
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed, i32 1)
+  %load = load %"Box'i32", ptr %constructed, align 4
+  store %"Box'i32" %load, ptr %a, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed1, i32 1)
+  %load4 = load %"Box'i32", ptr %constructed1, align 4
+  store %"Box'i32" %load4, ptr %b, align 4
+  call void @"Box'bool.new$ref.Box'bool,bool"(ptr %constructed2, i1 true)
+  %load5 = load %"Box'bool", ptr %constructed2, align 1
+  store %"Box'bool" %load5, ptr %c, align 1
+  call void @"Box'bool.new$ref.Box'bool,bool"(ptr %constructed3, i1 false)
+  %load6 = load %"Box'bool", ptr %constructed3, align 1
+  store %"Box'bool" %load6, ptr %d, align 1
+  %load7 = load %"Box'i32", ptr %a, align 4
+  %load8 = load %"Box'i32", ptr %b, align 4
+  %call = call i1 @"Box'i32.equals$Box'i32,Box'i32"(%"Box'i32" %load7, %"Box'i32" %load8)
+  br i1 %call, label %and.rhs, label %and.merge
+
+and.rhs:                                          ; preds = %entry
+  %load9 = load %"Box'bool", ptr %c, align 1
+  %load10 = load %"Box'bool", ptr %d, align 1
+  %call11 = call i1 @"Box'bool.notEquals$Box'bool,Box'bool"(%"Box'bool" %load9, %"Box'bool" %load10)
+  br label %and.merge
+
+and.merge:                                        ; preds = %and.rhs, %entry
+  %phi = phi i1 [ %call, %entry ], [ %call11, %and.rhs ]
+  br i1 %phi, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %and.merge
+  ret i32 1
+
+if.continuation:                                  ; preds = %and.merge
+  ret i32 0
+}
+
+define void @"Box'i32.new$ref.Box'i32,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %0, i32 0, i32 0
+  store i32 %1, ptr %value, align 4
+  ret void
+}
+
+define i1 @"Box'i32.equals$Box'i32,Box'i32"(%"Box'i32" %0, %"Box'i32" %1) {
+entry:
+  %left = alloca %"Box'i32", align 8
+  %right = alloca %"Box'i32", align 8
+  store %"Box'i32" %0, ptr %left, align 4
+  store %"Box'i32" %1, ptr %right, align 4
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %left, i32 0, i32 0
+  %load = load i32, ptr %value, align 4
+  %value1 = getelementptr inbounds nuw %"Box'i32", ptr %right, i32 0, i32 0
+  %load2 = load i32, ptr %value1, align 4
+  %equal = icmp eq i32 %load, %load2
+  ret i1 %equal
+}
+
+define void @"Box'bool.new$ref.Box'bool,bool"(ptr nonnull %0, i1 %1) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'bool", ptr %0, i32 0, i32 0
+  store i1 %1, ptr %value, align 1
+  ret void
+}
+
+define i1 @"Box'bool.notEquals$Box'bool,Box'bool"(%"Box'bool" %0, %"Box'bool" %1) {
+entry:
+  %left = alloca %"Box'bool", align 8
+  %right = alloca %"Box'bool", align 8
+  store %"Box'bool" %0, ptr %left, align 1
+  store %"Box'bool" %1, ptr %right, align 1
+  %value = getelementptr inbounds nuw %"Box'bool", ptr %left, i32 0, i32 0
+  %load = load i1, ptr %value, align 1
+  %value1 = getelementptr inbounds nuw %"Box'bool", ptr %right, i32 0, i32 0
+  %load2 = load i1, ptr %value1, align 1
+  %not_equal = icmp ne i1 %load, %load2
+  ret i1 %not_equal
+}

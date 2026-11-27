@@ -265,6 +265,7 @@ namespace Caracal
         [[nodiscard]] std::vector<Type> inferTypeArguments(const CompilationUnit& unit, u32 callIndex, const InferenceCallee& callee, std::span<const u32> argumentValues, std::span<const Type> argumentTypes, bool reportsErrors);
         [[nodiscard]] bool isStaticCallOfGenericType(const CompilationUnit& unit, u32 receiver, u32 member) const;
         [[nodiscard]] Type typeCheckInferredStaticCallReceiver(const CompilationUnit& unit, u32 index, u32 receiver, u32 call);
+        [[nodiscard]] const OperatorSignature* tryRegisterSpecializationOperatorMethod(Type type, BinaryOperatorKind operation);
         [[nodiscard]] RankingCandidate candidateForRanking(const CompilationUnit& unit, u32 callIndex, Type candidate, size_t argumentsStart, std::span<const Type> typesWithoutContext);
         [[nodiscard]] Type calleeOfSelectedCandidate(const RankingCandidate& selected);
         [[nodiscard]] Type methodOfTypeSpecialization(Type templateMethod, const std::vector<Type>& typeArguments);
