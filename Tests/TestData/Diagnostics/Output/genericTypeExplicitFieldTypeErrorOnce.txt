@@ -1,0 +1,13 @@
+ Error T0007 Unknown name
+    ,-[Diagnostics/Input/genericTypeExplicitFieldTypeErrorOnce.cara:5:18]
+  2 | {
+  3 |     value := value
+  4 |     copy: T = value
+  5 |     count: i32 = z
+    .                  -
+    .                  `-- Unknown name 'z'
+  6 | }
+  7 | 
+  8 | def useBoth() i32
+    `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.

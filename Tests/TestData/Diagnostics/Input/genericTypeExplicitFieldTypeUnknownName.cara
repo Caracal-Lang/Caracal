@@ -1,0 +1,5 @@
+type Box'T(value: T)
+{
+    value := value
+    count: i32 = z
+}

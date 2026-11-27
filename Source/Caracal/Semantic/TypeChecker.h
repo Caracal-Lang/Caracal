@@ -309,7 +309,8 @@ namespace Caracal
         void typeCheckGenericFunctionDeclaration(NodeIndex declaration);
         void typeCheckMethodTemplateDeclarations();
         void typeCheckMethodDeclaration(Type templateMethod, Type method);
-        void recordDeclarationErrors(Type templateType, size_t diagnosticCount);
+        void typeCheckFieldInitializerDeclarations(Type templateType, Type checkOnlySpecialization);
+        [[nodiscard]] bool hasErrorSince(size_t diagnosticCount) const;
         void checkArgumentsOfUnresolvedCall(const CompilationUnit& unit, u32 callIndex);
         void typeCheckTestDefinitions();
         void typeCheckTestsStub();
@@ -477,6 +478,7 @@ namespace Caracal
         SpecializationNodeTypes m_specializationNodeTypes;
         bool m_isDeclarationCheck{ false };
         std::unordered_set<i32> m_genericFunctionsWithDeclarationErrors;
+        std::unordered_set<i32> m_genericTypesWithFieldDeclarationErrors;
         u32 m_suspendedEmissionDepth = 0;
         std::vector<ValueRef> m_callArgumentValues;
         std::vector<u32> m_addressTakenScratch;

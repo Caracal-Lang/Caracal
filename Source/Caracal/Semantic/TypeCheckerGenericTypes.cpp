@@ -219,9 +219,13 @@ namespace Caracal
             NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.constructorParameters, parameterNodes);
         }
 
+        const auto emitsBody = !m_isDeclarationCheck;
         pushScope(ScopeKind::Type);
-        m_emitter.setAddressTakenLocals({});
-        m_emitter.beginFunction(m_module.getFunctionDefinition(constructorType), nameLine(unit, templateNode.index));
+        if (emitsBody)
+        {
+            m_emitter.setAddressTakenLocals({});
+            m_emitter.beginFunction(m_module.getFunctionDefinition(constructorType), nameLine(unit, templateNode.index));
+        }
         const auto parameters = m_module.getFunctionDefinition(constructorType).parameters();
         for (size_t position = 0; position < parameters.size(); ++position)
         {
@@ -231,7 +235,10 @@ namespace Caracal
             {
                 addVariableBinding(nameId, parameters[position].type(), nameLocation(unit, parameterNodes[position - 1]), unit.source, VariableBindingKind::Parameter);
             }
-            m_emitter.emitParameter(nameId, static_cast<i32>(position), parameters[position]);
+            if (emitsBody)
+            {
+                m_emitter.emitParameter(nameId, static_cast<i32>(position), parameters[position]);
+            }
         }
 
         auto fieldIndex = 0;
@@ -241,6 +248,13 @@ namespace Caracal
         {
             if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::TypeFieldDeclaration)
             {
+                continue;
+            }
+
+            // typeCheckTemplateFieldDeclaration checks a field without an explicit type
+            if (m_isDeclarationCheck && !NodeLayout::declaration(unit.nodeBuffer, bodyStatement).hasExplicitType)
+            {
+                ++fieldIndex;
                 continue;
             }
 
@@ -259,7 +273,10 @@ namespace Caracal
             ++fieldIndex;
         }
 
-        m_emitter.endFunction();
+        if (emitsBody)
+        {
+            m_emitter.endFunction();
+        }
         popScope(false);
     }
 

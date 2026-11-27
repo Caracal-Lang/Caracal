@@ -944,7 +944,10 @@ namespace Caracal
 
         recordType(unit, declarationLayout.left, fieldType);
         recordType(unit, index, fieldType);
-        emitTypeFieldInitializer(unit, index, specialization, fieldIndex, fieldType, checkedFieldRight);
+        if (!m_isDeclarationCheck)
+        {
+            emitTypeFieldInitializer(unit, index, specialization, fieldIndex, fieldType, checkedFieldRight);
+        }
     }
 
     void TypeChecker::emitTypeFieldInitializer(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex, Type fieldType, const CheckedValue& checkedFieldRight)

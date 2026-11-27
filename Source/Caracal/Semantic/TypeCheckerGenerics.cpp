@@ -567,23 +567,26 @@ namespace Caracal
         m_isDeclarationCheck = true;
         typeCheckFunctionBody(unit, declaration.index, declarationSignature);
         m_isDeclarationCheck = false;
-        recordDeclarationErrors(templateType, diagnosticCount);
+        if (hasErrorSince(diagnosticCount))
+        {
+            m_genericFunctionsWithDeclarationErrors.insert(templateType.id());
+        }
 
         m_typeArguments.clear();
         m_specializationNodeTypes.types.clear();
     }
 
-    void TypeChecker::recordDeclarationErrors(Type templateType, size_t diagnosticCount)
+    bool TypeChecker::hasErrorSince(size_t diagnosticCount) const
     {
         const auto& diagnostics = m_diagnostics.diagnostics();
         for (auto position = diagnosticCount; position < diagnostics.size(); ++position)
         {
             if (diagnostics[position].level() == DiagnosticLevel::Error)
             {
-                m_genericFunctionsWithDeclarationErrors.insert(templateType.id());
-                return;
+                return true;
             }
         }
+        return false;
     }
 
     // true for Box'i32.map'bool, false for Box'i32.get
@@ -624,6 +627,22 @@ namespace Caracal
         return templateType;
     }
 
+    [[nodiscard]] static bool HasFieldWithExplicitType(const CompilationUnit& unit, u32 typeIndex)
+    {
+        const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, typeIndex);
+        auto bodyStatements = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+        for (const auto bodyStatement : bodyStatements)
+        {
+            if (unit.nodeBuffer.kind(bodyStatement) == NodeKind::TypeFieldDeclaration
+                && NodeLayout::declaration(unit.nodeBuffer, bodyStatement).hasExplicitType)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     void TypeChecker::typeCheckMethodTemplateDeclarations()
     {
         CARACAL_ZONE_NAMED("check.methodTemplateDeclarations");
@@ -636,12 +655,17 @@ namespace Caracal
             }
 
             const auto templateMethods = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).methods;
-            if (templateMethods.empty())
+            const auto hasFieldWithExplicitType = HasFieldWithExplicitType(unitFor(declaration), declaration.index);
+            if (templateMethods.empty() && !hasFieldWithExplicitType)
             {
                 continue;
             }
 
             const auto checkOnlySpecialization = m_module.createCheckOnlySpecialization(templateType);
+            if (hasFieldWithExplicitType)
+            {
+                typeCheckFieldInitializerDeclarations(templateType, checkOnlySpecialization);
+            }
             const auto typeParameterCount = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters.size();
             for (const auto templateMethod : templateMethods)
             {
@@ -697,7 +721,31 @@ namespace Caracal
             typeCheckFunctionSpecialization(method);
         }
         m_isDeclarationCheck = false;
-        recordDeclarationErrors(templateMethod, diagnosticCount);
+        if (hasErrorSince(diagnosticCount))
+        {
+            m_genericFunctionsWithDeclarationErrors.insert(templateMethod.id());
+        }
+        m_typeArguments.clear();
+        m_specializationNodeTypes.types.clear();
+    }
+
+    void TypeChecker::typeCheckFieldInitializerDeclarations(Type templateType, Type checkOnlySpecialization)
+    {
+        const auto* constructors = m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(checkOnlySpecialization), "new");
+        if (constructors == nullptr || constructors->overloads.empty())
+        {
+            return;
+        }
+
+        m_unresolvedOverloadCalls.clear();
+        const auto diagnosticCount = m_diagnostics.diagnostics().size();
+        m_isDeclarationCheck = true;
+        typeCheckTypeSpecializationConstructor(constructors->firstOverload());
+        m_isDeclarationCheck = false;
+        if (hasErrorSince(diagnosticCount))
+        {
+            m_genericTypesWithFieldDeclarationErrors.insert(templateType.id());
+        }
         m_typeArguments.clear();
         m_specializationNodeTypes.types.clear();
     }
@@ -806,6 +854,10 @@ namespace Caracal
             const auto isSpecializedOnlyByItsType = IsSpecializedOnlyByItsType(m_module, definition);
             const auto isConstructor = definition.functionType() == FunctionType::SynthesizedConstructor;
             if (m_genericFunctionsWithDeclarationErrors.contains(CheckedTemplateOf(m_module, definition).id()))
+            {
+                continue;
+            }
+            if (isConstructor && m_genericTypesWithFieldDeclarationErrors.contains(m_module.templateOf(parentType).id()))
             {
                 continue;
             }
