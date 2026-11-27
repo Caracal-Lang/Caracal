@@ -281,6 +281,8 @@ namespace Caracal
                 return "T0129";
             case DiagnosticKind::T0130_TypeArgumentsNestWithoutEnd:
                 return "T0130";
+            case DiagnosticKind::T0131_GenericBuiltinType:
+                return "T0131";
             case DiagnosticKind::T0076_MemberAccessInDefaultParameter:
                 return "T0076";
             case DiagnosticKind::T0077_PrivateMethodCallOutsideType:
@@ -658,6 +660,8 @@ namespace Caracal
                 return "Method type parameter hides a type parameter";
             case DiagnosticKind::T0130_TypeArgumentsNestWithoutEnd:
                 return "Type arguments nest without end";
+            case DiagnosticKind::T0131_GenericBuiltinType:
+                return "A builtin type cannot have type parameters";
             case DiagnosticKind::T0076_MemberAccessInDefaultParameter:
                 return "Member access is not allowed for default parameters";
             case DiagnosticKind::T0077_PrivateMethodCallOutsideType:

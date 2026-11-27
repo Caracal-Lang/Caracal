@@ -1,5 +1,6 @@
 #include <Caracal/Semantic/TypeChecker.h>
 
+#include <Caracal/Constants.h>
 #include <Caracal/Profiling.h>
 #include <Caracal/ScopedValue.h>
 #include <Caracal/Semantic/OperatorRegistration.h>
@@ -25,6 +26,12 @@ namespace Caracal
             const auto templateType = typeOfNode(declaration);
             const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, declaration.index);
             const auto typeParameters = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters;
+            
+            auto annotations = std::vector<u32>{};
+            NodeLayout::collectAnnotationsBefore(unit.nodeBuffer, declaration.index, annotations);
+            std::erase_if(annotations, [this, &unit](u32 annotation) { return nameOf(unit, annotation) == BuiltinAnnotationName; });
+            validateTypeAnnotation(unit, declaration.index, annotations);
+            
             bindTypeParameters(unit, typeLayout.typeParameters, typeParameters);
 
             pushScope(ScopeKind::Type);

@@ -1,0 +1,7 @@
+type Box'T(value: T)
+{
+    value := value
+
+    #extern(symbol = "box_get")
+    def get() T {}
+}

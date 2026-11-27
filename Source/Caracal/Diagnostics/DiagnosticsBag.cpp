@@ -2512,6 +2512,19 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
+    void DiagnosticsBag::addGenericBuiltinTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0131_GenericBuiltinType,
+            source,
+            location,
+            "Remove the type parameters or the builtin annotation.");
+        diagnostic.addPrimaryLabel(location, "Builtin type '" + typeName + "' has type parameters");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
     void DiagnosticsBag::addTypeArgumentsNestWithoutEndError(
         const SourceTextSharedPtr& source,
         const SourceLocation& location,

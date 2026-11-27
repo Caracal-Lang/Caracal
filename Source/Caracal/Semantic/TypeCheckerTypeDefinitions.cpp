@@ -1309,6 +1309,18 @@ namespace Caracal
         }
 
         validateStaticMethodTypeName(unit, methodIndex, m_module.getTypeDefinition(templateType));
+
+        auto annotations = std::vector<u32>{};
+        collectMethodAnnotationsBefore(unit, methodIndex, m_module.getTypeDefinition(templateType), annotations);
+        auto symbolName = std::optional<std::string>{};
+        auto isRequiredExtern = false;
+        if (validateCallableAnnotations(unit, annotations, symbolName, isRequiredExtern))
+        {
+            const auto& templateDefinition = m_module.getTypeDefinition(templateType);
+            const auto typeName = m_module.specializationName(templateDefinition.name(), m_module.genericTypeData(templateDefinition).typeParameters);
+            m_diagnostics.addExternGenericFunctionError(unit.source, nameLocation(unit, methodLayout.methodName), typeName + "." + methodName);
+        }
+
         m_module.addTemplateMethod(m_module.getTypeDefinition(templateType), methodType);
     }
 

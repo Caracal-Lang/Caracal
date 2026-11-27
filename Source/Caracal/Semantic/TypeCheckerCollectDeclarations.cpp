@@ -242,8 +242,13 @@ namespace Caracal
     {
         if (pendingAnnotationsContain(unit, BuiltinAnnotationName))
         {
-            collectBuiltinTypeDeclaration(unit, index);
-            return;
+            if (!NodeLayout::typeDefinition(unit.nodeBuffer, index).hasTypeParameters)
+            {
+                collectBuiltinTypeDeclaration(unit, index);
+                return;
+            }
+
+            m_diagnostics.addGenericBuiltinTypeError(unit.source, nameLocation(unit, index), std::string(nameOf(unit, index)));
         }
 
         const auto typeName = nameOf(unit, index);

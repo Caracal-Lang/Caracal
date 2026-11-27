@@ -1,0 +1,23 @@
+ Error T0001 Unknown annotation
+    ,-[Diagnostics/Input/genericTypeUnknownAnnotation.cara:1:1]
+  1 | #nonsense
+    . ---------
+    .     `-- Unknown annotation '#nonsense'
+  2 | type Box'T(value: T)
+  3 | {
+  4 |     value := value
+    `----
+  Fix: Rename this annotation to a supported one, or remove it.
+ Error T0001 Unknown annotation
+    ,-[Diagnostics/Input/genericTypeUnknownAnnotation.cara:6:5]
+  3 | {
+  4 |     value := value
+  5 | 
+  6 |     #alsoNonsense
+    .     -------------
+    .           `-- Unknown annotation '#alsoNonsense'
+  7 |     def get() T
+  8 |     {
+  9 |         return .value;
+    `----
+  Fix: Rename this annotation to #extern, or remove it from the function.

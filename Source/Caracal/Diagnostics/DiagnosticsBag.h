@@ -196,6 +196,7 @@ namespace Caracal
         void addTypeArgumentsMissingError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName, size_t typeParameterCount);
         void addFieldTypeDependsOnTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName, const std::string& typeParameterName, const std::string& initializerText);
         void addDuplicateTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeParameterName, const SourceLocation& firstLocation);
+        void addGenericBuiltinTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName);
         void addTypeArgumentsNestWithoutEndError(const SourceTextSharedPtr& source, const SourceLocation& location, const TypeArgumentsNesting& nesting);
         void addMethodTypeParameterHidesTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeParameterName, const std::string& typeName, const SourceLocation& typeParameterLocation);
         void addTypeParameterWithNameOfTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeParameterName);

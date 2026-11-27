@@ -1,0 +1,12 @@
+ Error T0121 Extern generic function
+    ,-[Diagnostics/Input/genericTypeExternMethod.cara:6:9]
+  3 |     value := value
+  4 | 
+  5 |     #extern(symbol = "box_get")
+  6 |     def get() T {}
+    .         ---
+    .          `-- Extern function 'Box'T.get' has type parameters
+  7 | }
+  8 | 
+    `----
+  Fix: Remove the type parameters or the extern annotation.
