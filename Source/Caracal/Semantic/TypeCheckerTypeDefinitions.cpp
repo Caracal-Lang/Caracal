@@ -1070,7 +1070,7 @@ namespace Caracal
                 break;
             }
         }
-        if (typeParameter == Type::Undefined())
+        if (typeParameter == Type::Undefined() || keepErrorsThatDoNotDependOnTypeParameters(unit, declarationLayout.right, diagnosticCount))
         {
             return;
         }
@@ -1086,6 +1086,51 @@ namespace Caracal
             std::string(nameOf(unit, declarationLayout.left)),
             std::string(m_module.getNameByType(typeParameter)),
             std::string(initializerText));
+    }
+
+    bool TypeChecker::keepErrorsThatDoNotDependOnTypeParameters(const CompilationUnit& unit, u32 expression, size_t diagnosticCount)
+    {
+        const auto typeArguments = m_typeArguments;
+        for (auto& typeArgument : m_typeArguments)
+        {
+            typeArgument.second = Type::Undefined();
+        }
+
+        auto namesWithTypeParameters = std::vector<u32>{};
+        for (auto position = static_cast<size_t>(m_scopeFrames.back().boundNamesStart); position < m_boundNames.size(); ++position)
+        {
+            const auto nameId = m_boundNames[position];
+            if (m_module.containsAnyTypeParameter(m_bindingsByName[nameId].back().type))
+            {
+                namesWithTypeParameters.push_back(nameId);
+            }
+        }
+
+        const auto checkCount = m_diagnostics.diagnostics().size();
+        pushScope(ScopeKind::Type);
+        for (const auto nameId : namesWithTypeParameters)
+        {
+            addVariableBinding(nameId, Type::Undefined(), std::nullopt, nullptr, VariableBindingKind::Parameter);
+        }
+        resetSpecializationNodeTypes(unit, expression);
+        {
+            const ScopedValue<bool> declarationCheckScope{ m_isDeclarationCheck, true };
+            static_cast<void>(typeCheckExpression(unit, expression, ExpressionContext{}));
+        }
+        m_specializationNodeTypes.types.clear();
+        popScope(false);
+        m_typeArguments = typeArguments;
+
+        if (!hasErrorSince(checkCount))
+        {
+            m_diagnostics.removeDiagnosticsAfter(checkCount);
+            return false;
+        }
+
+        auto errors = m_diagnostics.takeDiagnosticsAfter(checkCount);
+        m_diagnostics.removeDiagnosticsAfter(diagnosticCount);
+        m_diagnostics.addDiagnostics(std::move(errors));
+        return true;
     }
 
     void TypeChecker::typeCheckSpecializationFieldDeclaration(const CompilationUnit& unit, u32 index, Type specialization, i32 fieldIndex)
