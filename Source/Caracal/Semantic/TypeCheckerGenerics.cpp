@@ -567,19 +567,23 @@ namespace Caracal
         m_isDeclarationCheck = true;
         typeCheckFunctionBody(unit, declaration.index, declarationSignature);
         m_isDeclarationCheck = false;
+        recordDeclarationErrors(templateType, diagnosticCount);
 
+        m_typeArguments.clear();
+        m_specializationNodeTypes.types.clear();
+    }
+
+    void TypeChecker::recordDeclarationErrors(Type templateType, size_t diagnosticCount)
+    {
         const auto& diagnostics = m_diagnostics.diagnostics();
         for (auto position = diagnosticCount; position < diagnostics.size(); ++position)
         {
             if (diagnostics[position].level() == DiagnosticLevel::Error)
             {
                 m_genericFunctionsWithDeclarationErrors.insert(templateType.id());
-                break;
+                return;
             }
         }
-
-        m_typeArguments.clear();
-        m_specializationNodeTypes.types.clear();
     }
 
     // true for Box'i32.map'bool, false for Box'i32.get
@@ -601,6 +605,23 @@ namespace Caracal
         return parentType.kind() == TypeKind::Type
             && module.getTypeDefinition(parentType).isSpecialization()
             && !SpecializesMethodTypeParameters(module, definition);
+    }
+
+    [[nodiscard]] static Type CheckedTemplateOf(const SemanticContext& module, const FunctionDefinition& definition) noexcept
+    {
+        const auto templateType = module.genericFunctionData(definition).templateType;
+        const auto* templateDefinition = module.tryGetFunctionDefinition(templateType);
+        if (templateDefinition == nullptr)
+        {
+            return templateType;
+        }
+
+        const auto stubTemplate = module.genericFunctionData(*templateDefinition).templateType;
+        if (stubTemplate != Type::Undefined())
+        {
+            return stubTemplate;
+        }
+        return templateType;
     }
 
     void TypeChecker::typeCheckMethodTemplateDeclarations()
@@ -631,7 +652,7 @@ namespace Caracal
                     std::vector<Type>(methodTypeParameterCount, Type::Undefined()));
                 if (method != Type::Undefined())
                 {
-                    typeCheckMethodDeclaration(method);
+                    typeCheckMethodDeclaration(templateMethod, method);
                 }
             }
         }
@@ -657,14 +678,15 @@ namespace Caracal
                 }
 
                 const auto typeParameterCount = m_module.genericFunctionData(m_module.getFunctionDefinition(methodTemplate)).typeParameters.size();
-                typeCheckMethodDeclaration(specializationOf(methodTemplate, std::vector<Type>(typeParameterCount, Type::Undefined())));
+                typeCheckMethodDeclaration(methodTemplate, specializationOf(methodTemplate, std::vector<Type>(typeParameterCount, Type::Undefined())));
             }
         }
     }
 
-    void TypeChecker::typeCheckMethodDeclaration(Type method)
+    void TypeChecker::typeCheckMethodDeclaration(Type templateMethod, Type method)
     {
         m_unresolvedOverloadCalls.clear();
+        const auto diagnosticCount = m_diagnostics.diagnostics().size();
         m_isDeclarationCheck = true;
         if (IsSpecializedOnlyByItsType(m_module, m_module.getFunctionDefinition(method)))
         {
@@ -675,6 +697,7 @@ namespace Caracal
             typeCheckFunctionSpecialization(method);
         }
         m_isDeclarationCheck = false;
+        recordDeclarationErrors(templateMethod, diagnosticCount);
         m_typeArguments.clear();
         m_specializationNodeTypes.types.clear();
     }
@@ -782,7 +805,7 @@ namespace Caracal
             const auto parentType = definition.parentType();
             const auto isSpecializedOnlyByItsType = IsSpecializedOnlyByItsType(m_module, definition);
             const auto isConstructor = definition.functionType() == FunctionType::SynthesizedConstructor;
-            if (!isSpecializedOnlyByItsType && m_genericFunctionsWithDeclarationErrors.contains(m_module.genericFunctionData(definition).templateType.id()))
+            if (m_genericFunctionsWithDeclarationErrors.contains(CheckedTemplateOf(m_module, definition).id()))
             {
                 continue;
             }

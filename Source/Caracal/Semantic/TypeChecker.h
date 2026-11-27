@@ -308,7 +308,8 @@ namespace Caracal
         void typeCheckFunctionDefinitions();
         void typeCheckGenericFunctionDeclaration(NodeIndex declaration);
         void typeCheckMethodTemplateDeclarations();
-        void typeCheckMethodDeclaration(Type method);
+        void typeCheckMethodDeclaration(Type templateMethod, Type method);
+        void recordDeclarationErrors(Type templateType, size_t diagnosticCount);
         void checkArgumentsOfUnresolvedCall(const CompilationUnit& unit, u32 callIndex);
         void typeCheckTestDefinitions();
         void typeCheckTestsStub();
