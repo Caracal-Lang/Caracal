@@ -1026,6 +1026,7 @@ namespace Caracal
         if (declarationLayout.hasExplicitType)
         {
             fieldType = typeCheckTypeNameNode(unit, declarationLayout.explicitType);
+            markVariableBindingsReadBy(unit, declarationLayout.right);
         }
         else
         {
@@ -1131,6 +1132,19 @@ namespace Caracal
         m_diagnostics.removeDiagnosticsAfter(diagnosticCount);
         m_diagnostics.addDiagnostics(std::move(errors));
         return true;
+    }
+
+    // marks the binding of the constructor parameters as read for value: T = value in generic types
+    void TypeChecker::markVariableBindingsReadBy(const CompilationUnit& unit, u32 expression)
+    {
+        const auto diagnosticCount = m_diagnostics.diagnostics().size();
+        resetSpecializationNodeTypes(unit, expression);
+        {
+            const ScopedValue<bool> declarationCheckScope{ m_isDeclarationCheck, true };
+            static_cast<void>(typeCheckExpression(unit, expression, ExpressionContext{}));
+        }
+        m_specializationNodeTypes.types.clear();
+        m_diagnostics.removeDiagnosticsAfter(diagnosticCount);
     }
 
     void TypeChecker::typeCheckSpecializationFieldDeclaration(const CompilationUnit& unit, u32 index, Type specialization, i32 fieldIndex)
