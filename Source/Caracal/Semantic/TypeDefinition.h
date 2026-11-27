@@ -75,6 +75,8 @@ namespace Caracal
         [[nodiscard]] bool isSpecialization() const noexcept { return m_genericKind == GenericKind::Specialization; }
         [[nodiscard]] bool containsTypeParameter() const noexcept { return m_containsTypeParameter; }
         void setContainsTypeParameter() noexcept { m_containsTypeParameter = true; }
+        [[nodiscard]] bool isCheckOnly() const noexcept { return m_isCheckOnly; }
+        void setCheckOnly() noexcept { m_isCheckOnly = true; }
         [[nodiscard]] i32 genericDataIndex() const noexcept { return m_genericDataIndex; }
         void setGenericData(GenericKind genericKind, i32 genericDataIndex) noexcept
         {
@@ -93,6 +95,7 @@ namespace Caracal
         GenericKind m_genericKind{ GenericKind::None };
         i32 m_genericDataIndex{ -1 };
         bool m_containsTypeParameter{ false };
+        bool m_isCheckOnly{ false };
     };
 
     static_assert(std::is_nothrow_move_constructible_v<TypeDefinition>, "a growing std::vector would copy every TypeDefinition");

@@ -1,0 +1,288 @@
+TypeDefinitionStatement: {
+    Type: Box
+    Name: Box
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+    }
+    BlockNode(3): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (ref Box) -> T
+            Modifier: Public
+            MethodNameNode: {
+                MethodName: get
+            }
+            ParametersNode(0): {
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: T
+                    Lexeme: T
+                }
+            }
+            BlockNode(1): {
+                ReturnStatement: {
+                    Type: undefined
+                    MemberAccessExpression: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: value
+                        }
+                    }
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (ref Box, T, T) -> T
+            Modifier: Public
+            MethodNameNode: {
+                MethodName: add
+            }
+            ParametersNode(2): {
+                ParameterNode: {
+                    Name: x
+                    TypeNameNode: {
+                        Type: T
+                        Lexeme: T
+                    }
+                }
+                ParameterNode: {
+                    Name: y
+                    TypeNameNode: {
+                        Type: T
+                        Lexeme: T
+                    }
+                }
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: T
+                    Lexeme: T
+                }
+            }
+            BlockNode(1): {
+                ReturnStatement: {
+                    Type: undefined
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: x
+                            }
+                        }
+                        Operation: AdditionWrapping
+                        Right: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: y
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Box'bool
+        Name: Box'bool
+        BlockNode(3): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: bool
+                        Name: value
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: bool
+                        Name: value
+                    }
+                }
+            }
+            MethodDefinitionStatement: {
+                Type: (ref Box'bool) -> bool
+                Modifier: Public
+                MethodNameNode: {
+                    MethodName: get
+                }
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: bool
+                        Lexeme: T
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: bool
+                        MemberAccessExpression: {
+                            NameExpression: {
+                                Type: bool
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+            MethodDefinitionStatement: {
+                Type: undefined
+                Modifier: Public
+                MethodNameNode: {
+                    MethodName: add
+                }
+                ParametersNode(2): {
+                    ParameterNode: {
+                        Name: x
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: T
+                        }
+                    }
+                    ParameterNode: {
+                        Name: y
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: T
+                        }
+                    }
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: T
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: x
+                                }
+                            }
+                            Operation: AdditionWrapping
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: y
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> bool
+    Name: boxGet
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: bool
+            Lexeme: bool
+        }
+    }
+    BlockNode(2): {
+        VariableDeclaration: {
+            Type: Box'bool
+            Left: {
+                NameExpression: {
+                    Type: Box'bool
+                    Name: b
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Box'bool
+                    Left: {
+                        TypeNameNode: {
+                            Type: Box'bool
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: bool
+                                    Lexeme: bool
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box'bool
+                            Function type: (ref Box'bool, bool) -> void
+                            NameExpression: {
+                                Type: (ref Box'bool, bool) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                BoolLiteral: true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: bool
+            BinaryExpression: {
+                Type: bool
+                Left: {
+                    NameExpression: {
+                        Type: Box'bool
+                        Name: b
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: bool
+                        Function type: (ref Box'bool) -> bool
+                        NameExpression: {
+                            Type: (ref Box'bool) -> bool
+                            Name: get
+                        }
+                        ArgumentsNode(0): {
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

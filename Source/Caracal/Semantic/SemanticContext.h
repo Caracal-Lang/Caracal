@@ -103,6 +103,7 @@ namespace Caracal
         [[nodiscard]] Type tryGetTypeSpecialization(Type templateType, const std::vector<Type>& typeArguments) const noexcept;
         [[nodiscard]] Type createTypeSpecialization(Type templateType, std::vector<Type> typeArguments) noexcept;
         [[nodiscard]] Type getOrCreateTypeSpecialization(Type templateType, std::vector<Type> typeArguments) noexcept;
+        [[nodiscard]] Type createCheckOnlySpecialization(Type templateType) noexcept;
         [[nodiscard]] std::vector<Type> typeSpecializationsOf(Type templateType) const;
         [[nodiscard]] bool containsTypeParameter(Type type) const noexcept;
         [[nodiscard]] bool containsTypeParameter(std::span<const Type> types) const noexcept;

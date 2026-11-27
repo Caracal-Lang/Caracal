@@ -1143,7 +1143,7 @@ namespace Caracal
             }
         }
 
-        const auto emitBody = !isExternMethod;
+        const auto emitBody = !isExternMethod && !m_isDeclarationCheck;
         if (emitBody)
         {
             m_emitter.setAddressTakenLocals(collectAddressTakenNameIds(unit, methodLayout.body));

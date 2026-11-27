@@ -944,6 +944,28 @@ namespace Caracal
         return specialization;
     }
 
+    // Box'T with Undefined for T
+    // a field of type T has the type Undefined
+    Type SemanticContext::createCheckOnlySpecialization(Type templateType) noexcept
+    {
+        const auto& templateDefinition = getTypeDefinition(templateType);
+        const auto definitionNode = templateDefinition.definitionNode();
+        const auto typeParameters = genericTypeData(templateDefinition).typeParameters;
+        const auto name = specializationName(templateDefinition.name(), typeParameters);
+
+        auto& data = m_genericTypeData.emplace_back();
+        data.templateType = templateType;
+        data.typeArguments = std::vector<Type>(typeParameters.size(), Type::Undefined());
+
+        auto& definition = createType(name);
+        definition.setDefinitionNode(definitionNode);
+        definition.setGenericData(GenericKind::Specialization, static_cast<i32>(m_genericTypeData.size() - 1));
+        definition.setCheckOnly();
+        const auto checkOnlySpecialization = definition.type();
+        createTypeSpecializationMembers(checkOnlySpecialization);
+        return checkOnlySpecialization;
+    }
+
     // T, [T; 2] and Box'T contain a type parameter
     // Box for Box'i32 and ref Box'i32, else Undefined
     Type SemanticContext::templateOf(Type type) const noexcept

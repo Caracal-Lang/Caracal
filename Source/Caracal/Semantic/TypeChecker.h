@@ -246,6 +246,7 @@ namespace Caracal
         [[nodiscard]] RankingCandidate candidateForRanking(const CompilationUnit& unit, u32 callIndex, Type candidate, size_t argumentsStart, std::span<const Type> typesWithoutContext);
         [[nodiscard]] Type calleeOfSelectedCandidate(const RankingCandidate& selected);
         [[nodiscard]] Type methodOfTypeSpecialization(Type templateMethod, const std::vector<Type>& typeArguments);
+        [[nodiscard]] Type specializedMethodOf(Type typeSpecialization, Type templateMethod, const std::vector<Type>& methodTypeArguments);
         void reportGenericParameterDefaultValues(const CompilationUnit& unit, const std::vector<Parameter>& parameters, const std::vector<u32>& parameterNodes);
         void typeCheckFunctionDefaultValues(const CompilationUnit& unit, u32 index);
         void typeCheckTypeSignature(const CompilationUnit& unit, u32 index);
@@ -306,6 +307,8 @@ namespace Caracal
         void reportFieldsThatContainTheirType(const TypeDefinition& definition, const TypeVisit* parent, std::unordered_set<i32>& finishedTypes);
         void typeCheckFunctionDefinitions();
         void typeCheckGenericFunctionDeclaration(NodeIndex declaration);
+        void typeCheckMethodTemplateDeclarations();
+        void typeCheckMethodDeclaration(Type method);
         void checkArgumentsOfUnresolvedCall(const CompilationUnit& unit, u32 callIndex);
         void typeCheckTestDefinitions();
         void typeCheckTestsStub();

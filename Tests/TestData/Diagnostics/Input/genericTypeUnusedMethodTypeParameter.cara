@@ -1,0 +1,9 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def map'U() U
+    {
+        return z;
+    }
+}

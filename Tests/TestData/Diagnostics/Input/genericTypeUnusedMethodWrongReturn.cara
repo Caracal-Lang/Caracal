@@ -1,0 +1,9 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def count() i32
+    {
+        return true;
+    }
+}

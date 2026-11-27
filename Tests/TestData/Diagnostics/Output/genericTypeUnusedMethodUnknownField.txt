@@ -1,0 +1,13 @@
+ Error T0007 Unknown name
+     ,-[Diagnostics/Input/genericTypeUnusedMethodUnknownField.cara:7:17]
+   4 | 
+   5 |     def get() T
+   6 |     {
+   7 |         return .valeu;
+     .                 -----
+     .                   `-- Unknown name 'valeu'
+   8 |     }
+   9 | }
+  10 | 
+     `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.

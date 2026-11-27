@@ -1,0 +1,9 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def describe() i32
+    {
+        return z;
+    }
+}

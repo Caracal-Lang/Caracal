@@ -494,12 +494,20 @@ namespace Caracal
     Type TypeChecker::methodOfTypeSpecialization(Type templateMethod, const std::vector<Type>& typeArguments)
     {
         const auto templateType = m_module.getFunctionDefinition(templateMethod).parentType();
-        const auto methodName = m_module.getFunctionDefinition(templateMethod).name();
         const auto typeParameterCount = static_cast<std::ptrdiff_t>(m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters.size());
         const auto specialization = m_module.getOrCreateTypeSpecialization(
             templateType,
             std::vector<Type>(typeArguments.begin(), typeArguments.begin() + typeParameterCount));
-        const auto* overloadSet = m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(specialization), methodName);
+        return specializedMethodOf(
+            specialization,
+            templateMethod,
+            std::vector<Type>(typeArguments.begin() + typeParameterCount, typeArguments.end()));
+    }
+
+    Type TypeChecker::specializedMethodOf(Type typeSpecialization, Type templateMethod, const std::vector<Type>& methodTypeArguments)
+    {
+        const auto methodName = m_module.getFunctionDefinition(templateMethod).name();
+        const auto* overloadSet = m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(typeSpecialization), methodName);
         for (const auto method : overloadSet->overloads)
         {
             const auto& methodDefinition = m_module.getFunctionDefinition(method);
@@ -512,7 +520,7 @@ namespace Caracal
                 return method;
             }
 
-            return specializationOf(method, std::vector<Type>(typeArguments.begin() + typeParameterCount, typeArguments.end()));
+            return specializationOf(method, methodTypeArguments);
         }
 
         return Type::Undefined();
@@ -570,6 +578,103 @@ namespace Caracal
             }
         }
 
+        m_typeArguments.clear();
+        m_specializationNodeTypes.types.clear();
+    }
+
+    // true for Box'i32.map'bool, false for Box'i32.get
+    [[nodiscard]] static bool SpecializesMethodTypeParameters(const SemanticContext& module, const FunctionDefinition& definition) noexcept
+    {
+        if (!definition.isSpecialization())
+        {
+            return false;
+        }
+
+        const auto* templateDefinition = module.tryGetFunctionDefinition(module.genericFunctionData(definition).templateType);
+        return templateDefinition != nullptr && templateDefinition->parentType() == definition.parentType();
+    }
+
+    // false for Box'i32.map'bool, true for Box'i32.get and Box'i32.new
+    [[nodiscard]] static bool IsSpecializedOnlyByItsType(const SemanticContext& module, const FunctionDefinition& definition) noexcept
+    {
+        const auto parentType = definition.parentType();
+        return parentType.kind() == TypeKind::Type
+            && module.getTypeDefinition(parentType).isSpecialization()
+            && !SpecializesMethodTypeParameters(module, definition);
+    }
+
+    void TypeChecker::typeCheckMethodTemplateDeclarations()
+    {
+        CARACAL_ZONE_NAMED("check.methodTemplateDeclarations");
+        for (const auto declaration : m_genericTypeDeclarations)
+        {
+            const auto templateType = typeOfNode(declaration);
+            if (templateType == Type::Undefined())
+            {
+                continue;
+            }
+
+            const auto templateMethods = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).methods;
+            if (templateMethods.empty())
+            {
+                continue;
+            }
+
+            const auto checkOnlySpecialization = m_module.createCheckOnlySpecialization(templateType);
+            const auto typeParameterCount = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters.size();
+            for (const auto templateMethod : templateMethods)
+            {
+                const auto methodTypeParameterCount = m_module.genericFunctionData(m_module.getFunctionDefinition(templateMethod)).typeParameters.size() - typeParameterCount;
+                const auto method = specializedMethodOf(
+                    checkOnlySpecialization,
+                    templateMethod,
+                    std::vector<Type>(methodTypeParameterCount, Type::Undefined()));
+                if (method != Type::Undefined())
+                {
+                    typeCheckMethodDeclaration(method);
+                }
+            }
+        }
+
+        for (const auto declaration : m_typeDeclarations)
+        {
+            const auto& unit = unitFor(declaration);
+            const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, declaration.index);
+            auto bodyStatements = std::vector<u32>{};
+            NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+            for (const auto bodyStatement : bodyStatements)
+            {
+                if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::MethodDefinitionStatement
+                    || !NodeLayout::methodDefinition(unit.nodeBuffer, bodyStatement).hasTypeParameters)
+                {
+                    continue;
+                }
+
+                const auto methodTemplate = typeOfNode(NodeIndex{ unit.fileId, bodyStatement });
+                if (methodTemplate == Type::Undefined() || !m_module.getFunctionDefinition(methodTemplate).isTemplate())
+                {
+                    continue;
+                }
+
+                const auto typeParameterCount = m_module.genericFunctionData(m_module.getFunctionDefinition(methodTemplate)).typeParameters.size();
+                typeCheckMethodDeclaration(specializationOf(methodTemplate, std::vector<Type>(typeParameterCount, Type::Undefined())));
+            }
+        }
+    }
+
+    void TypeChecker::typeCheckMethodDeclaration(Type method)
+    {
+        m_unresolvedOverloadCalls.clear();
+        m_isDeclarationCheck = true;
+        if (IsSpecializedOnlyByItsType(m_module, m_module.getFunctionDefinition(method)))
+        {
+            typeCheckTypeSpecializationMethod(method);
+        }
+        else
+        {
+            typeCheckFunctionSpecialization(method);
+        }
+        m_isDeclarationCheck = false;
         m_typeArguments.clear();
         m_specializationNodeTypes.types.clear();
     }
@@ -667,18 +772,6 @@ namespace Caracal
         }
     }
 
-    // true for specializations of methods with their own type parameters
-    [[nodiscard]] static bool HasTemplateInSameType(const SemanticContext& module, const FunctionDefinition& definition) noexcept
-    {
-        if (!definition.isSpecialization())
-        {
-            return false;
-        }
-
-        const auto* templateDefinition = module.tryGetFunctionDefinition(module.genericFunctionData(definition).templateType);
-        return templateDefinition != nullptr && templateDefinition->parentType() == definition.parentType();
-    }
-
     void TypeChecker::typeCheckPendingSpecializations()
     {
         CARACAL_ZONE_NAMED("check.pendingSpecializations");
@@ -687,11 +780,9 @@ namespace Caracal
             const auto specialization = m_pendingSpecializations[pendingIndex].specialization;
             const auto& definition = m_module.getFunctionDefinition(specialization);
             const auto parentType = definition.parentType();
-            const auto isTypeSpecializationMember = parentType.kind() == TypeKind::Type
-                && m_module.getTypeDefinition(parentType).isSpecialization()
-                && !HasTemplateInSameType(m_module, definition);
+            const auto isSpecializedOnlyByItsType = IsSpecializedOnlyByItsType(m_module, definition);
             const auto isConstructor = definition.functionType() == FunctionType::SynthesizedConstructor;
-            if (!isTypeSpecializationMember && m_genericFunctionsWithDeclarationErrors.contains(m_module.genericFunctionData(definition).templateType.id()))
+            if (!isSpecializedOnlyByItsType && m_genericFunctionsWithDeclarationErrors.contains(m_module.genericFunctionData(definition).templateType.id()))
             {
                 continue;
             }
@@ -699,7 +790,7 @@ namespace Caracal
             m_unresolvedOverloadCalls.clear();
             const auto diagnosticCount = m_diagnostics.diagnostics().size();
             m_checkedPendingIndex = pendingIndex;
-            if (!isTypeSpecializationMember)
+            if (!isSpecializedOnlyByItsType)
             {
                 typeCheckFunctionSpecialization(specialization);
             }
@@ -715,7 +806,7 @@ namespace Caracal
             addSpecializationCallLabels(diagnosticCount, pendingIndex);
             m_typeArguments.clear();
 
-            if (isTypeSpecializationMember)
+            if (isSpecializedOnlyByItsType)
             {
                 m_module.setBodyNodeTypes(m_module.getTypeDefinition(parentType), std::move(m_specializationNodeTypes.types));
             }

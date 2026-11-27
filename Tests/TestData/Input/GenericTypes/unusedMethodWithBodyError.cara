@@ -1,0 +1,20 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def get() T
+    {
+        return .value;
+    }
+
+    def add(x: T, y: T) T
+    {
+        return x %+ y;
+    }
+}
+
+def boxGet() bool
+{
+    b := Box'bool.new(true);
+    return b.get();
+}

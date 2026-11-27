@@ -79,6 +79,7 @@ namespace Caracal
         typeCheckFunctionDefinitions();
         typeCheckTestDefinitions();
         typeCheckTypeMethodDefinitions();
+        typeCheckMethodTemplateDeclarations();
         typeCheckPendingSpecializations();
 
         checkUninitializedInitConstants();

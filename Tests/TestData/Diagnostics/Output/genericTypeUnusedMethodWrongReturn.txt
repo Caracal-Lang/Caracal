@@ -1,0 +1,13 @@
+ Error T0020 Return type mismatch
+     ,-[Diagnostics/Input/genericTypeUnusedMethodWrongReturn.cara:7:16]
+   4 | 
+   5 |     def count() i32
+   6 |     {
+   7 |         return true;
+     .                ----
+     .                  `-- Cannot return 'bool' from a function with return type 'i32'
+   8 |     }
+   9 | }
+  10 | 
+     `----
+  Fix: Return a value of type 'i32' or change the function's return type.

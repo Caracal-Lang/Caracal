@@ -9,14 +9,5 @@
    8 |         return .value;
    9 |     }
   10 | }
-  12 | def getBoth() i32
-  13 | {
-  14 |     flag := Box'bool.new(true);
-  15 |     _ = flag.get();
-     .              -----
-     .                `-- Box'bool.get is called here
-  16 |     number := Box'i32.new(6);
-  17 |     return number.get();
-  18 | }
      `----
   Fix: Remove this variable, rename it to '_', or use its value.
