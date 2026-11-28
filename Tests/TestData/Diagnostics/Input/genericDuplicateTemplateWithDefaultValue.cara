@@ -1,0 +1,9 @@
+def keep'T(x: T, count: i32 = 2) T
+{
+    return x;
+}
+
+def keep'U(x: U, count: i32 = 2) U
+{
+    return x;
+}

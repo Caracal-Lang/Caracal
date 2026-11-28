@@ -1,0 +1,16 @@
+ Error T0113 This function cannot have overloads
+    ,-[Diagnostics/Input/overloadedMainWithDefaultValue.cara:5:5]
+  1 | def main() i32 {
+    .     ----
+    .       `-- Previous function declaration is here.
+  2 |     return 0;
+  3 | }
+  4 | 
+  5 | def main(code: i32 = 1) i32 {
+    .     ----
+    .       `-- The compiler calls 'main' by name
+  6 |     return code;
+  7 | }
+  8 | 
+    `----
+  Fix: Rename this function.

@@ -1,0 +1,16 @@
+ Error T0039 Duplicate function declaration
+    ,-[Diagnostics/Input/duplicateFunctionWithDefaultValue.cara:5:5]
+  1 | def read(value: i32 = 2) i32 {
+    .     ----
+    .       `-- Previous function declaration is here.
+  2 |     return value;
+  3 | }
+  4 | 
+  5 | def read(value: i32 = 2) i32 {
+    .     ----
+    .       `-- Function 'read' is already declared with these parameter types
+  6 |     return value;
+  7 | }
+  8 | 
+    `----
+  Fix: Change the parameter types, rename this function, or remove the duplicate declaration.

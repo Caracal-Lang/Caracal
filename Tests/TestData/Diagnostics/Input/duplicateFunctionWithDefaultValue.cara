@@ -1,0 +1,7 @@
+def read(value: i32 = 2) i32 {
+    return value;
+}
+
+def read(value: i32 = 2) i32 {
+    return value;
+}

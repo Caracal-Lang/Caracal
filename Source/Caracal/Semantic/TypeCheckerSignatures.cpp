@@ -368,8 +368,14 @@ namespace Caracal
 
     void TypeChecker::typeCheckFunctionDefaultValues(const CompilationUnit& unit, u32 index)
     {
+        const auto functionType = typeOfNode(NodeIndex{ unit.fileId, index });
+        if (functionType == Type::Undefined())
+        {
+            return;
+        }
+
         const auto functionLayout = NodeLayout::functionDefinition(unit.nodeBuffer, index);
-        const auto& parameters = m_module.getFunctionDefinition(typeOfNode(NodeIndex{ unit.fileId, index })).parameters();
+        const auto& parameters = m_module.getFunctionDefinition(functionType).parameters();
         auto parameterNodes = std::vector<u32>{};
         NodeLayout::collectChildren(unit.nodeBuffer, functionLayout.parameters, parameterNodes);
 
