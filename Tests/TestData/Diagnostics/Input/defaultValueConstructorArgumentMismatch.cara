@@ -1,0 +1,24 @@
+type Point(x: i32)
+{
+    x := x
+}
+
+def read(point: Point = Point.new(true)) i32
+{
+    return point.x;
+}
+
+type Holder(x: i32)
+{
+    x := x
+
+    def readLater(later: Later = Later.new(false)) i32
+    {
+        return later.x;
+    }
+}
+
+type Later(x: i32)
+{
+    x := x
+}

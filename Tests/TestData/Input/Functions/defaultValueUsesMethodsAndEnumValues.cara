@@ -1,0 +1,64 @@
+type Point(x: i32)
+{
+    x := x
+
+    def Point.make(value: i32) Point
+    {
+        return Point.new(value);
+    }
+
+    def shifted(amount: i32 = 1) i32
+    {
+        return .x %+ amount;
+    }
+}
+
+enum Color
+{
+    Red
+    Green
+}
+
+def readMade(point: Point = Point.make(2)) i32
+{
+    return point.x;
+}
+
+def readShifted(amount: i32 = Point.new(3).shifted()) i32
+{
+    return amount;
+}
+
+def readColor(color: Color = Color.Green) i32
+{
+    if color == Color.Green
+    {
+        return 5;
+    }
+    return 0;
+}
+
+type Holder(x: i32)
+{
+    x := x
+
+    def readLater(later: Later = Later.make(7)) i32
+    {
+        return later.x;
+    }
+}
+
+type Later(x: i32)
+{
+    x := x
+
+    def Later.make(value: i32) Later
+    {
+        return Later.new(value);
+    }
+}
+
+def defaultValueUsesMethodsAndEnumValues() i32
+{
+    return readMade() %+ readShifted() %+ readColor() %+ Holder.new(1).readLater();
+}

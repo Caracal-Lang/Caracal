@@ -1,0 +1,26 @@
+ Error T0016 Argument type mismatch
+    ,-[Diagnostics/Input/defaultValueConstructorArgumentMismatch.cara:6:35]
+  3 |     x := x
+  4 | }
+  5 | 
+  6 | def read(point: Point = Point.new(true)) i32
+    .                                   ----
+    .                                     `-- Argument 1 of 'new' expects 'i32', but got 'bool'
+  7 | {
+  8 |     return point.x;
+  9 | }
+    `----
+  Fix: Change the mismatched argument to match the parameter type.
+ Error T0016 Argument type mismatch
+     ,-[Diagnostics/Input/defaultValueConstructorArgumentMismatch.cara:15:44]
+  12 | {
+  13 |     x := x
+  14 | 
+  15 |     def readLater(later: Later = Later.new(false)) i32
+     .                                            -----
+     .                                              `-- Argument 1 of 'new' expects 'i32', but got 'bool'
+  16 |     {
+  17 |         return later.x;
+  18 |     }
+     `----
+  Fix: Change the mismatched argument to match the parameter type.

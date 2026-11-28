@@ -94,7 +94,7 @@ namespace Caracal
             {
                 if (unit.nodeBuffer.kind(bodyStatement) == NodeKind::MethodDefinitionStatement)
                 {
-                    typeCheckTemplateMethodDefaultValues(unit, bodyStatement);
+                    typeCheckMethodDefaultValues(unit, bodyStatement);
                 }
             }
 
@@ -122,38 +122,6 @@ namespace Caracal
                 addVariableBinding(nameId, parameters[position].type(), nameLocation(unit, parameterNodes[position]), unit.source, VariableBindingKind::Parameter);
             }
         }
-    }
-
-    void TypeChecker::typeCheckTemplateMethodDefaultValues(const CompilationUnit& unit, u32 methodIndex)
-    {
-        const auto methodType = typeOfNode(NodeIndex{ unit.fileId, methodIndex });
-        if (methodType == Type::Undefined())
-        {
-            return;
-        }
-
-        const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, methodIndex);
-        const auto& methodDefinition = m_module.getFunctionDefinition(methodType);
-        const auto typeBindingCount = m_typeArguments.size();
-        if (methodLayout.hasTypeParameters)
-        {
-            const auto& typeParameters = m_module.genericFunctionData(methodDefinition).typeParameters;
-            const auto methodTypeParameters = std::vector<Type>(typeParameters.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), typeParameters.end());
-            addTypeParameterBindings(unit, methodLayout.typeParameters, methodTypeParameters);
-        }
-
-        auto parameterNodes = std::vector<u32>{};
-        NodeLayout::collectChildren(unit.nodeBuffer, methodLayout.parameters, parameterNodes);
-        auto parameters = methodDefinition.parameters();
-        if (methodDefinition.functionType() != FunctionType::StaticMethod)
-        {
-            parameters.erase(parameters.begin());
-        }
-
-        pushScope(ScopeKind::Method);
-        typeCheckDefaultValues(unit, parameterNodes, parameters);
-        popScope(false);
-        m_typeArguments.erase(m_typeArguments.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), m_typeArguments.end());
     }
 
     Type TypeChecker::typeCheckGenericTypeName(const CompilationUnit& unit, u32 index, Type templateType)

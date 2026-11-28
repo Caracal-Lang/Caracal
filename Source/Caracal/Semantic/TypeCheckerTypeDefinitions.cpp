@@ -262,6 +262,43 @@ namespace Caracal
         }
     }
 
+    void TypeChecker::typeCheckTypeDefaultValues(const CompilationUnit& unit, u32 index)
+    {
+        const auto typeType = m_module.tryGetTypeByName(nameOf(unit, index));
+        const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
+        auto annotations = std::vector<u32>{};
+        NodeLayout::collectAnnotationsBefore(unit.nodeBuffer, index, annotations);
+        const auto isBuiltin = NodeLayout::annotationsContain(unit.nodeBuffer, m_compilationContext.tokenBuffer(unit.fileId), annotations, BuiltinAnnotationName);
+        if (!isBuiltin && typeLayout.hasConstructorParameters)
+        {
+            const auto constructorType = tryGetOverload(m_module.getTypeDefinition(typeType).tryGetMethodOverloadSet("new"));
+            auto parameters = m_module.getFunctionDefinition(constructorType).parameters();
+            parameters.erase(parameters.begin());
+            auto parameterNodes = std::vector<u32>{};
+            NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.constructorParameters, parameterNodes);
+
+            pushScope(ScopeKind::Type);
+            typeCheckDefaultValues(unit, parameterNodes, parameters);
+            popScope(false);
+        }
+
+        auto bodyStatements = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+        for (const auto bodyStatement : bodyStatements)
+        {
+            if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::MethodDefinitionStatement)
+            {
+                continue;
+            }
+
+            const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, bodyStatement);
+            if (!unit.nodeBuffer.methodNameIsNew(m_compilationContext.tokenBuffer(unit.fileId), methodLayout.methodName))
+            {
+                typeCheckMethodDefaultValues(unit, bodyStatement);
+            }
+        }
+    }
+
     void TypeChecker::typeCheckMethodSignature(const CompilationUnit& unit, u32 methodIndex, Type typeType)
     {
         const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, methodIndex);
@@ -280,7 +317,7 @@ namespace Caracal
         }
 
         pushScope(ScopeKind::Method);
-        auto parameters = typeCheckParametersNode(unit, methodLayout.parameters);
+        auto parameters = typeCheckParametersNode(unit, methodLayout.parameters, false);
         auto returns = typeCheckReturnTypesNode(unit, methodLayout.returnTypes);
         popScope(false);
         m_typeArguments.clear();
@@ -384,7 +421,7 @@ namespace Caracal
         if (typeLayout.hasConstructorParameters)
         {
             pushScope(ScopeKind::Type);
-            auto declaredConstructorParameters = typeCheckParametersNode(unit, typeLayout.constructorParameters);
+            auto declaredConstructorParameters = typeCheckParametersNode(unit, typeLayout.constructorParameters, false);
             popScope(false);
 
             constructorParameters.insert(

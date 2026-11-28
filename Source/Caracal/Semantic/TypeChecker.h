@@ -221,6 +221,7 @@ namespace Caracal
         void checkUninitializedInitConstants();
         void typeCheckFunctionSignatures();
         void typeCheckTypeSignatures();
+        void typeCheckSignatureDefaultValues();
         void reportInvalidOverloadSets();
         void removeInvalidOverloads(std::vector<NodeIndex>& declarations);
         [[nodiscard]] bool rejectInvalidOverload(NodeIndex declaration);
@@ -272,6 +273,8 @@ namespace Caracal
         [[nodiscard]] Type specializedMethodOf(Type typeSpecialization, Type templateMethod, const std::vector<Type>& methodTypeArguments);
         void reportGenericParameterDefaultValues(const CompilationUnit& unit, const std::vector<Parameter>& parameters, const std::vector<u32>& parameterNodes);
         void typeCheckFunctionDefaultValues(const CompilationUnit& unit, u32 index);
+        void typeCheckMethodDefaultValues(const CompilationUnit& unit, u32 methodIndex);
+        void typeCheckTypeDefaultValues(const CompilationUnit& unit, u32 index);
         void typeCheckTypeSignature(const CompilationUnit& unit, u32 index);
         void typeCheckMethodSignature(const CompilationUnit& unit, u32 methodIndex, Type typeType);
         void validateStaticMethodTypeName(const CompilationUnit& unit, u32 methodIndex, TypeDefinition& typeDefinition);
@@ -329,7 +332,6 @@ namespace Caracal
         void typeCheckGenericTypeSignatures();
         void typeCheckGenericTypeMembers();
         void typeCheckTemplateConstructorParameters(const CompilationUnit& unit, u32 parametersNode, const std::vector<Parameter>& parameters);
-        void typeCheckTemplateMethodDefaultValues(const CompilationUnit& unit, u32 methodIndex);
         void reportTypesThatContainThemselves();
         void reportFieldsThatContainTheirType(const TypeDefinition& definition, const TypeVisit* parent, std::unordered_set<i32>& finishedTypes);
         void typeCheckFunctionDefinitions();

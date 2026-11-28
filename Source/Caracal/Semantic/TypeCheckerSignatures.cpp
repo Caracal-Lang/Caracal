@@ -37,6 +37,11 @@ namespace Caracal
         }
 
         reportInvalidOverloadSets();
+    }
+
+    void TypeChecker::typeCheckSignatureDefaultValues()
+    {
+        CARACAL_ZONE_NAMED("check.signatureDefaultValues");
         for (const auto functionDeclaration : m_functionDeclarations)
         {
             const auto& unit = unitFor(functionDeclaration);
@@ -46,6 +51,11 @@ namespace Caracal
         {
             const auto& unit = unitFor(genericFunctionDeclaration);
             typeCheckFunctionDefaultValues(unit, genericFunctionDeclaration.index);
+        }
+        for (const auto typeDeclaration : m_typeDeclarations)
+        {
+            const auto& unit = unitFor(typeDeclaration);
+            typeCheckTypeDefaultValues(unit, typeDeclaration.index);
         }
     }
 
@@ -335,6 +345,38 @@ namespace Caracal
             }
         }
         popScope(false);
+    }
+
+    void TypeChecker::typeCheckMethodDefaultValues(const CompilationUnit& unit, u32 methodIndex)
+    {
+        const auto methodType = typeOfNode(NodeIndex{ unit.fileId, methodIndex });
+        if (methodType == Type::Undefined())
+        {
+            return;
+        }
+
+        const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, methodIndex);
+        const auto& methodDefinition = m_module.getFunctionDefinition(methodType);
+        const auto typeBindingCount = m_typeArguments.size();
+        if (methodLayout.hasTypeParameters)
+        {
+            const auto& typeParameters = m_module.genericFunctionData(methodDefinition).typeParameters;
+            const auto methodTypeParameters = std::vector<Type>(typeParameters.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), typeParameters.end());
+            addTypeParameterBindings(unit, methodLayout.typeParameters, methodTypeParameters);
+        }
+
+        auto parameterNodes = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, methodLayout.parameters, parameterNodes);
+        auto parameters = methodDefinition.parameters();
+        if (methodDefinition.functionType() != FunctionType::StaticMethod)
+        {
+            parameters.erase(parameters.begin());
+        }
+
+        pushScope(ScopeKind::Method);
+        typeCheckDefaultValues(unit, parameterNodes, parameters);
+        popScope(false);
+        m_typeArguments.erase(m_typeArguments.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), m_typeArguments.end());
     }
 
     std::vector<Parameter> TypeChecker::typeCheckParametersNode(const CompilationUnit& unit, u32 index, bool checksDefaultValues)

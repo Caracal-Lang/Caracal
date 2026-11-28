@@ -73,6 +73,7 @@ namespace Caracal
         copyTestsStubParameters();
         typeCheckTypeSignatures();
         typeCheckEnumDefinitions();
+        typeCheckSignatureDefaultValues();
         typeCheckGlobalConstants();
         typeCheckGenericTypeMembers();
         typeCheckTypeFieldDefinitions();
