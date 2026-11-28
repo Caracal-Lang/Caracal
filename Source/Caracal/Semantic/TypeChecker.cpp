@@ -68,11 +68,7 @@ namespace Caracal
         resolveWellKnownTypes();
         collectMethodDeclarations();
 
-        typeCheckGenericTypeSignatures();
-        typeCheckFunctionSignatures();
-        copyTestsStubParameters();
-        typeCheckTypeSignatures();
-        typeCheckEnumDefinitions();
+        typeCheckSignatures();
         typeCheckSignatureDefaultValues();
         typeCheckGlobalConstants();
         typeCheckGenericTypeMembers();

@@ -3,6 +3,7 @@
 #include <Caracal/Diagnostics/DiagnosticFormatting.h>
 #include <Caracal/Profiling.h>
 #include <Caracal/Semantic/NumberLiteralParsing.h>
+#include <Caracal/Semantic/SliceParameterPromotion.h>
 #include <Caracal/Semantic/TypeCheckerInternal.h>
 #include <Caracal/Syntax/NodeLayout.h>
 #include <Caracal/Syntax/NodeSpans.h>
@@ -23,21 +24,41 @@ namespace Caracal
         return NodeSpans::typeNameSpan(unit.nodeBuffer, context.tokenBuffer(unit.fileId), index);
     }
 
-    void TypeChecker::typeCheckFunctionSignatures()
+    void TypeChecker::typeCheckSignatures()
     {
-        CARACAL_ZONE_NAMED("check.functionSignatures");
-        for (const auto functionDeclaration : m_functionDeclarations)
+        CARACAL_ZONE_NAMED("check.signatures");
+        for (const auto& signatureDeclaration : m_signatureDeclarations)
         {
-            const auto& unit = unitFor(functionDeclaration);
-            typeCheckFunctionSignature(unit, functionDeclaration.index);
-        }
-        for (const auto genericFunctionDeclaration : m_genericFunctionDeclarations)
-        {
-            const auto& unit = unitFor(genericFunctionDeclaration);
-            typeCheckFunctionSignature(unit, genericFunctionDeclaration.index);
+            const auto& unit = unitFor(signatureDeclaration.declaration);
+            const auto index = signatureDeclaration.declaration.index;
+            switch (signatureDeclaration.kind)
+            {
+                case SignatureDeclarationKind::GenericType:
+                {
+                    typeCheckGenericTypeSignature(signatureDeclaration.declaration);
+                    break;
+                }
+                case SignatureDeclarationKind::Function:
+                {
+                    typeCheckFunctionSignature(unit, index);
+                    break;
+                }
+                case SignatureDeclarationKind::Type:
+                {
+                    typeCheckTypeSignature(unit, index);
+                    break;
+                }
+                case SignatureDeclarationKind::Enum:
+                {
+                    typeCheckEnumDefinitionStatement(unit, index);
+                    break;
+                }
+            }
         }
 
         reportInvalidOverloadSets();
+        copyTestsStubParameters();
+        promoteReadOnlySliceParameters(m_compilationContext, m_module, m_functionDeclarations, m_typeDeclarations);
     }
 
     void TypeChecker::typeCheckSignatureDefaultValues()

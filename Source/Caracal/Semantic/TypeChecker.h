@@ -124,6 +124,20 @@ namespace Caracal
             DefaultValueOwnerKind kind;
         };
 
+        enum class SignatureDeclarationKind
+        {
+            GenericType,
+            Function,
+            Type,
+            Enum,
+        };
+
+        struct SignatureDeclaration
+        {
+            NodeIndex declaration;
+            SignatureDeclarationKind kind;
+        };
+
         struct PendingSpecialization
         {
             Type specialization;
@@ -232,8 +246,7 @@ namespace Caracal
         void reportDuplicateTypeDeclaration(const CompilationUnit& unit, u32 index, std::string_view name, Type existingType);
         void resolveWellKnownTypes();
         void checkUninitializedInitConstants();
-        void typeCheckFunctionSignatures();
-        void typeCheckTypeSignatures();
+        void typeCheckSignatures();
         void typeCheckSignatureDefaultValues();
         void reportInvalidOverloadSets();
         void removeInvalidOverloads(std::vector<NodeIndex>& declarations);
@@ -341,9 +354,8 @@ namespace Caracal
         }
 
         void typeCheckGlobalConstants();
-        void typeCheckEnumDefinitions();
         void typeCheckTypeFieldDefinitions();
-        void typeCheckGenericTypeSignatures();
+        void typeCheckGenericTypeSignature(NodeIndex declaration);
         void typeCheckGenericTypeMembers();
         void typeCheckTemplateConstructorParameters(const CompilationUnit& unit, u32 parametersNode, const std::vector<Parameter>& parameters);
         void reportTypesThatContainThemselves();
@@ -509,6 +521,7 @@ namespace Caracal
         std::vector<NodeIndex> m_genericTypeDeclarations;
         std::vector<NodeIndex> m_enumDeclarations;
         std::vector<DefaultValueOwner> m_defaultValueOwners;
+        std::vector<SignatureDeclaration> m_signatureDeclarations;
         std::vector<std::pair<std::string_view, Type>> m_typeArguments;
         std::vector<PendingSpecialization> m_pendingSpecializations;
         std::unordered_set<i32> m_pendingSpecializationIds;

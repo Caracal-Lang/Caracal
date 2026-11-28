@@ -1,0 +1,29 @@
+enum Color : FirstUnknown
+{
+    Red
+}
+
+type Point(x: i32)
+{
+    x := x
+
+    def moved(by: SecondUnknown) i32
+    {
+        return .x;
+    }
+}
+
+def read(value: ThirdUnknown) i32
+{
+    return 0;
+}
+
+type Box'T(value: T)
+{
+    value := value
+
+    def scaled(by: FourthUnknown) T
+    {
+        return .value;
+    }
+}

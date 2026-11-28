@@ -5,7 +5,6 @@
 #include <Caracal/Profiling.h>
 #include <Caracal/ScopedValue.h>
 #include <Caracal/Semantic/OperatorRegistration.h>
-#include <Caracal/Semantic/SliceParameterPromotion.h>
 #include <Caracal/Semantic/TypeCheckerInternal.h>
 #include <Caracal/Syntax/NodeLayout.h>
 #include <Caracal/Syntax/NodeSpans.h>
@@ -181,18 +180,6 @@ namespace Caracal
         const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, typeDefinition.definitionNode().index);
         const auto bodyBegin = NodeLayout::subtreeBegin(unit.nodeBuffer, typeLayout.body);
         std::erase_if(annotations, [bodyBegin](u32 annotation) { return annotation < bodyBegin; });
-    }
-
-    void TypeChecker::typeCheckTypeSignatures()
-    {
-        CARACAL_ZONE_NAMED("check.typeSignatures");
-        for (const auto typeDeclaration : m_typeDeclarations)
-        {
-            const auto& unit = unitFor(typeDeclaration);
-            typeCheckTypeSignature(unit, typeDeclaration.index);
-        }
-
-        promoteReadOnlySliceParameters(m_compilationContext, m_module, m_functionDeclarations, m_typeDeclarations);
     }
 
     void TypeChecker::typeCheckTypeSignature(const CompilationUnit& unit, u32 index)

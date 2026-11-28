@@ -15,44 +15,40 @@
 namespace Caracal
 {
     // each specialization gets constructor and method stubs
-    void TypeChecker::typeCheckGenericTypeSignatures()
+    void TypeChecker::typeCheckGenericTypeSignature(NodeIndex declaration)
     {
-        CARACAL_ZONE_NAMED("check.genericTypeSignatures");
-        for (const auto declaration : m_genericTypeDeclarations)
+        const auto& unit = unitFor(declaration);
+        const auto templateType = typeOfNode(declaration);
+        const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, declaration.index);
+        const auto typeParameters = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters;
+
+        auto annotations = std::vector<u32>{};
+        NodeLayout::collectAnnotationsBefore(unit.nodeBuffer, declaration.index, annotations);
+        std::erase_if(annotations, [this, &unit](u32 annotation) { return nameOf(unit, annotation) == BuiltinAnnotationName; });
+        validateTypeAnnotation(unit, declaration.index, annotations);
+
+        bindTypeParameters(unit, typeLayout.typeParameters, typeParameters);
+
+        pushScope(ScopeKind::Type);
+        auto constructorParameters = std::vector<Parameter>{};
+        if (typeLayout.hasConstructorParameters)
         {
-            const auto& unit = unitFor(declaration);
-            const auto templateType = typeOfNode(declaration);
-            const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, declaration.index);
-            const auto typeParameters = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters;
-            
-            auto annotations = std::vector<u32>{};
-            NodeLayout::collectAnnotationsBefore(unit.nodeBuffer, declaration.index, annotations);
-            std::erase_if(annotations, [this, &unit](u32 annotation) { return nameOf(unit, annotation) == BuiltinAnnotationName; });
-            validateTypeAnnotation(unit, declaration.index, annotations);
-            
-            bindTypeParameters(unit, typeLayout.typeParameters, typeParameters);
-
-            pushScope(ScopeKind::Type);
-            auto constructorParameters = std::vector<Parameter>{};
-            if (typeLayout.hasConstructorParameters)
-            {
-                constructorParameters = typeCheckParametersNode(unit, typeLayout.constructorParameters, false);
-            }
-
-            auto bodyStatements = std::vector<u32>{};
-            NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
-            for (const auto bodyStatement : bodyStatements)
-            {
-                if (unit.nodeBuffer.kind(bodyStatement) == NodeKind::MethodDefinitionStatement)
-                {
-                    typeCheckTemplateMethodSignature(unit, bodyStatement, templateType);
-                }
-            }
-
-            popScope(false);
-            m_typeArguments.clear();
-            m_module.setTemplateSignatures(m_module.getTypeDefinition(templateType), std::move(constructorParameters));
+            constructorParameters = typeCheckParametersNode(unit, typeLayout.constructorParameters, false);
         }
+
+        auto bodyStatements = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+        for (const auto bodyStatement : bodyStatements)
+        {
+            if (unit.nodeBuffer.kind(bodyStatement) == NodeKind::MethodDefinitionStatement)
+            {
+                typeCheckTemplateMethodSignature(unit, bodyStatement, templateType);
+            }
+        }
+
+        popScope(false);
+        m_typeArguments.clear();
+        m_module.setTemplateSignatures(m_module.getTypeDefinition(templateType), std::move(constructorParameters));
     }
 
     void TypeChecker::typeCheckGenericTypeMembers()
