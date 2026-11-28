@@ -65,19 +65,19 @@ entry:
   ret i32 %load8
 }
 
-define void @"Box'i32.new$ref.Box'i32,i32"(ptr nonnull %0, i32 %1) {
-entry:
-  %value = getelementptr inbounds nuw %"Box'i32", ptr %0, i32 0, i32 0
-  store i32 %1, ptr %value, align 4
-  ret void
-}
-
 define void @"Pair'i32,bool.new$ref.Pair'i32,bool,i32,bool"(ptr nonnull %0, i32 %1, i1 %2) {
 entry:
   %first = getelementptr inbounds nuw %"Pair'i32,bool", ptr %0, i32 0, i32 0
   store i32 %1, ptr %first, align 4
   %second = getelementptr inbounds nuw %"Pair'i32,bool", ptr %0, i32 0, i32 1
   store i1 %2, ptr %second, align 1
+  ret void
+}
+
+define void @"Box'i32.new$ref.Box'i32,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %0, i32 0, i32 0
+  store i32 %1, ptr %value, align 4
   ret void
 }
 

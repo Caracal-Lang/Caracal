@@ -1,0 +1,255 @@
+TypeDefinitionStatement: {
+    Type: Outer
+    Name: Outer
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+    }
+    BlockNode(1): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: Inner'T
+                    Name: inner
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Inner'T
+                    Left: {
+                        TypeNameNode: {
+                            Type: Inner'T
+                            Lexeme: Inner
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: T
+                                    Lexeme: T
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Inner'T
+                            Function type: (ref Inner'T, T) -> void
+                            NameExpression: {
+                                Type: (ref Inner'T, T) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NameExpression: {
+                                    Type: T
+                                    Name: value
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Outer'i32
+        Name: Outer'i32
+        BlockNode(1): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: Inner'i32
+                        Name: inner
+                    }
+                }
+                Right: {
+                    BinaryExpression: {
+                        Type: Inner'i32
+                        Left: {
+                            TypeNameNode: {
+                                Type: Inner'i32
+                                Lexeme: Inner
+                                TypeArgumentsNode(1): {
+                                    TypeNameNode: {
+                                        Type: i32
+                                        Lexeme: T
+                                    }
+                                }
+                            }
+                        }
+                        Operation: ConstructorCall
+                        Right: {
+                            FunctionCallExpression: {
+                                Type: Inner'i32
+                                Function type: (ref Inner'i32, i32) -> void
+                                NameExpression: {
+                                    Type: (ref Inner'i32, i32) -> void
+                                    Name: new
+                                }
+                                ArgumentsNode(1): {
+                                    NameExpression: {
+                                        Type: i32
+                                        Name: value
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Inner
+    Name: Inner
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+    }
+    BlockNode(1): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Inner'i32
+        Name: Inner'i32
+        BlockNode(1): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: fieldConstructsLaterGenericType
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        VariableDeclaration: {
+            Type: Outer'i32
+            Left: {
+                NameExpression: {
+                    Type: Outer'i32
+                    Name: outer
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Outer'i32
+                    Left: {
+                        TypeNameNode: {
+                            Type: Outer'i32
+                            Lexeme: Outer
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: i32
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Outer'i32
+                            Function type: (ref Outer'i32, i32) -> void
+                            NameExpression: {
+                                Type: (ref Outer'i32, i32) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 3
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    BinaryExpression: {
+                        Type: Inner'i32
+                        Left: {
+                            NameExpression: {
+                                Type: Outer'i32
+                                Name: outer
+                            }
+                        }
+                        Operation: MemberAccess
+                        Right: {
+                            NameExpression: {
+                                Type: Inner'i32
+                                Name: inner
+                            }
+                        }
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+            }
+        }
+    }
+}

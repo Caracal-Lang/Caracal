@@ -280,6 +280,7 @@ namespace Caracal
         [[nodiscard]] Type typeCheckArrayTypeNameNode(const CompilationUnit& unit, u32 index);
         [[nodiscard]] std::vector<Parameter> typeCheckParametersNode(const CompilationUnit& unit, u32 index, bool checksDefaultValues = true);
         void typeCheckDefaultValue(const CompilationUnit& unit, u32 parameterIndex, Type parameterType, std::span<const Parameter> earlierParameters);
+        void typeCheckDefaultValues(const CompilationUnit& unit, std::span<const u32> parameterNodes, std::span<const Parameter> parameters);
         [[nodiscard]] bool emitsTestsOf(const CompilationUnit& unit) const noexcept;
         void typeCheckSourceTextDefault(const CompilationUnit& unit, u32 defaultIndex, std::span<const Parameter> earlierParameters);
         [[nodiscard]] std::vector<Type> typeCheckReturnTypesNode(const CompilationUnit& unit, u32 index);
@@ -325,7 +326,10 @@ namespace Caracal
         void typeCheckGlobalConstants();
         void typeCheckEnumDefinitions();
         void typeCheckTypeFieldDefinitions();
+        void typeCheckGenericTypeSignatures();
         void typeCheckGenericTypeMembers();
+        void typeCheckTemplateConstructorParameters(const CompilationUnit& unit, u32 parametersNode, const std::vector<Parameter>& parameters);
+        void typeCheckTemplateMethodDefaultValues(const CompilationUnit& unit, u32 methodIndex);
         void reportTypesThatContainThemselves();
         void reportFieldsThatContainTheirType(const TypeDefinition& definition, const TypeVisit* parent, std::unordered_set<i32>& finishedTypes);
         void typeCheckFunctionDefinitions();
@@ -383,6 +387,8 @@ namespace Caracal
         [[nodiscard]] CheckedValue finishResolvedMethodCall(const CompilationUnit& unit, u32 index, u32 callIndex, u32 nameExpressionIndex, Type methodType, const ExpressionContext& context, std::optional<ValueRef> implicitArgument = std::nullopt);
         [[nodiscard]] bool typeCheckCallArguments(const CompilationUnit& unit, u32 callIndex, Type functionType, const ExpressionContext& context, ValueRef& emittedCallValue, std::optional<FoldValue>& emittedCallFold, std::optional<ValueRef> implicitArgument = std::nullopt);
 
+        [[nodiscard]] u32 constructorCallReceiver(const CompilationUnit& unit, u32 strippedIndex) const;
+        [[nodiscard]] bool isGenericTypeConstructorCall(const CompilationUnit& unit, u32 strippedIndex) const;
         [[nodiscard]] Type tryResolveConstructedType(const CompilationUnit& unit, u32 strippedIndex);
         void pushConstructorDestination(const CompilationUnit& unit, u32 constructorExpression, ValueRef address, bool loadResult);
         [[nodiscard]] ValueRef memberReceiverAddress(const CompilationUnit& unit, u32 leftIndex);

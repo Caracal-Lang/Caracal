@@ -535,6 +535,11 @@ namespace Caracal
                         pushedGlobalConstruction = true;
                     }
                 }
+                else if (isGenericTypeConstructorCall(unit, NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right)))
+                {
+                    m_emitter.resumeGlobalInitEffects();
+                    resumedGlobalInit = true;
+                }
                 else if (const auto stripped = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
                     (unit.nodeBuffer.kind(stripped) == NodeKind::ArrayLiteral || unit.nodeBuffer.kind(stripped) == NodeKind::NameExpression)
                     && initializerNeedsGlobalInit(unit, stripped))
@@ -676,6 +681,12 @@ namespace Caracal
                             else if (strippedKind == NodeKind::NameExpression && rightType != Type::Undefined())
                             {
                                 // v :: o with a global object, the value was read in .global_init
+                                const auto destination = m_emitter.beginGlobalInitConstruction(name, rightType);
+                                m_emitter.emitStoreValue(checkedRight.value, destination, rightType);
+                                m_emitter.suspendGlobalInit();
+                            }
+                            else if (rightType != Type::Undefined() && isGenericTypeConstructorCall(unit, strippedRight))
+                            {
                                 const auto destination = m_emitter.beginGlobalInitConstruction(name, rightType);
                                 m_emitter.emitStoreValue(checkedRight.value, destination, rightType);
                                 m_emitter.suspendGlobalInit();

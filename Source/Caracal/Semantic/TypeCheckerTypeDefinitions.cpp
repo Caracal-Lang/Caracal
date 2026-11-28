@@ -1282,7 +1282,7 @@ namespace Caracal
 
         const auto modifier = unit.nodeBuffer.methodModifier(tokens, methodLayout.methodName);
         pushScope(ScopeKind::Method);
-        auto parameters = typeCheckParametersNode(unit, methodLayout.parameters);
+        auto parameters = typeCheckParametersNode(unit, methodLayout.parameters, false);
         auto returnTypes = typeCheckReturnTypesNode(unit, methodLayout.returnTypes);
         popScope(false);
         m_typeArguments.erase(m_typeArguments.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), m_typeArguments.end());

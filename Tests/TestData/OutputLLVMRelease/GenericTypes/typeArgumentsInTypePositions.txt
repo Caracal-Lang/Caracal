@@ -33,18 +33,18 @@ entry:
 }
 
 ; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write)
-define void @"Box'i32.new$ref.Box'i32,i32"(ptr nonnull writeonly captures(none) initializes((0, 4)) %0, i32 %1) local_unnamed_addr #2 {
-entry:
-  store i32 %1, ptr %0, align 4
-  ret void
-}
-
-; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write)
 define void @"Pair'i32,bool.new$ref.Pair'i32,bool,i32,bool"(ptr nonnull writeonly captures(none) initializes((0, 5)) %0, i32 %1, i1 %2) local_unnamed_addr #2 {
 entry:
   store i32 %1, ptr %0, align 4
   %second = getelementptr inbounds nuw i8, ptr %0, i64 4
   store i1 %2, ptr %second, align 1
+  ret void
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write)
+define void @"Box'i32.new$ref.Box'i32,i32"(ptr nonnull writeonly captures(none) initializes((0, 4)) %0, i32 %1) local_unnamed_addr #2 {
+entry:
+  store i32 %1, ptr %0, align 4
   ret void
 }
 

@@ -40,7 +40,8 @@ namespace Caracal
         std::vector<size_t> selfContainingFields;
         std::vector<size_t> selfContainingConstructorParameters;
         std::vector<size_t> nestingFields;
-        bool hasMembers = false;
+        bool hasSignatures = false;
+        bool hasFields = false;
         bool constructorIsStub = false;
     };
 

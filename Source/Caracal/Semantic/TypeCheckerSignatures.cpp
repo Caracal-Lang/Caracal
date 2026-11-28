@@ -307,6 +307,17 @@ namespace Caracal
         }
     }
 
+    void TypeChecker::typeCheckDefaultValues(const CompilationUnit& unit, std::span<const u32> parameterNodes, std::span<const Parameter> parameters)
+    {
+        for (size_t position = 0; position < parameterNodes.size(); ++position)
+        {
+            if (NodeLayout::parameter(unit.nodeBuffer, parameterNodes[position]).hasDefaultValue)
+            {
+                typeCheckDefaultValue(unit, parameterNodes[position], parameters[position].type(), parameters.first(position));
+            }
+        }
+    }
+
     void TypeChecker::typeCheckFunctionDefaultValues(const CompilationUnit& unit, u32 index)
     {
         const auto functionLayout = NodeLayout::functionDefinition(unit.nodeBuffer, index);

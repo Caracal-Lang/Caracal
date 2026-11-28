@@ -1,0 +1,45 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%"Outer'i32" = type { %"Inner'i32" }
+%"Inner'i32" = type { i32 }
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @"fieldConstructsLaterGenericType$"() {
+entry:
+  %constructed = alloca %"Outer'i32", align 8
+  %outer = alloca %"Outer'i32", align 8
+  call void @"Outer'i32.new$ref.Outer'i32,i32"(ptr %constructed, i32 3)
+  %load = load %"Outer'i32", ptr %constructed, align 4
+  store %"Outer'i32" %load, ptr %outer, align 4
+  %inner = getelementptr inbounds nuw %"Outer'i32", ptr %outer, i32 0, i32 0
+  %value = getelementptr inbounds nuw %"Inner'i32", ptr %inner, i32 0, i32 0
+  %load1 = load i32, ptr %value, align 4
+  ret i32 %load1
+}
+
+define void @"Inner'i32.new$ref.Inner'i32,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %value = getelementptr inbounds nuw %"Inner'i32", ptr %0, i32 0, i32 0
+  store i32 %1, ptr %value, align 4
+  ret void
+}
+
+define void @"Outer'i32.new$ref.Outer'i32,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %constructed = alloca %"Inner'i32", align 8
+  call void @"Inner'i32.new$ref.Inner'i32,i32"(ptr %constructed, i32 %1)
+  %load = load %"Inner'i32", ptr %constructed, align 4
+  %inner = getelementptr inbounds nuw %"Outer'i32", ptr %0, i32 0, i32 0
+  store %"Inner'i32" %load, ptr %inner, align 4
+  ret void
+}

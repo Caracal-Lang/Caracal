@@ -98,7 +98,8 @@ namespace Caracal
         [[nodiscard]] std::vector<Parameter> specializedParameters(Type templateType, const std::vector<Type>& typeArguments) noexcept;
         void setTypeParameters(TypeDefinition& definition, std::vector<Type> typeParameters) noexcept;
         [[nodiscard]] const GenericTypeData& genericTypeData(const TypeDefinition& definition) const noexcept;
-        void setTemplateMembers(const TypeDefinition& definition, std::vector<Parameter> constructorParameters) noexcept;
+        void setTemplateSignatures(const TypeDefinition& definition, std::vector<Parameter> constructorParameters) noexcept;
+        void setTemplateFields(const TypeDefinition& definition) noexcept;
         void addTemplateMethod(const TypeDefinition& definition, Type method) noexcept;
         [[nodiscard]] Type tryGetTypeSpecialization(Type templateType, const std::vector<Type>& typeArguments) const noexcept;
         [[nodiscard]] Type createTypeSpecialization(Type templateType, std::vector<Type> typeArguments) noexcept;
@@ -109,7 +110,8 @@ namespace Caracal
         [[nodiscard]] bool containsAnyTypeParameter(std::span<const Type> types) const noexcept;
         [[nodiscard]] bool containsTypeParameter(Type type, Type typeParameter) const noexcept;
         [[nodiscard]] Type templateOf(Type type) const noexcept;
-        void createTypeSpecializationMembers(Type specialization) noexcept;
+        void createTypeSpecializationStubs(Type specialization) noexcept;
+        void createTypeSpecializationFields(Type specialization) noexcept;
         void setSelfContainingMembers(const TypeDefinition& definition, std::vector<size_t> fieldPositions, std::vector<size_t> constructorParameterPositions) noexcept;
         void setNestingFields(const TypeDefinition& definition, std::vector<size_t> fieldPositions) noexcept;
         [[nodiscard]] std::string specializationName(const std::string& templateName, const std::vector<Type>& typeArguments) const;

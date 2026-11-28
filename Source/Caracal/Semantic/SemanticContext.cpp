@@ -906,16 +906,28 @@ namespace Caracal
         return m_genericTypeData[static_cast<size_t>(definition.genericDataIndex())];
     }
 
-    void SemanticContext::setTemplateMembers(const TypeDefinition& definition, std::vector<Parameter> constructorParameters) noexcept
+    void SemanticContext::setTemplateSignatures(const TypeDefinition& definition, std::vector<Parameter> constructorParameters) noexcept
     {
         const auto dataIndex = static_cast<size_t>(definition.genericDataIndex());
         m_genericTypeData[dataIndex].constructorParameters = std::move(constructorParameters);
-        m_genericTypeData[dataIndex].hasMembers = true;
+        m_genericTypeData[dataIndex].hasSignatures = true;
 
         const auto specializations = m_genericTypeData[dataIndex].specializations;
         for (const auto specialization : specializations)
         {
-            createTypeSpecializationMembers(specialization);
+            createTypeSpecializationStubs(specialization);
+        }
+    }
+
+    void SemanticContext::setTemplateFields(const TypeDefinition& definition) noexcept
+    {
+        const auto dataIndex = static_cast<size_t>(definition.genericDataIndex());
+        m_genericTypeData[dataIndex].hasFields = true;
+
+        const auto specializations = m_genericTypeData[dataIndex].specializations;
+        for (const auto specialization : specializations)
+        {
+            createTypeSpecializationFields(specialization);
         }
     }
 
@@ -982,9 +994,15 @@ namespace Caracal
         }
 
         const auto specialization = createTypeSpecialization(templateType, std::move(typeArguments));
-        if (genericTypeData(getTypeDefinition(templateType)).hasMembers)
+        const auto& templateData = genericTypeData(getTypeDefinition(templateType));
+        const auto hasSignatures = templateData.hasSignatures;
+        if (templateData.hasFields)
         {
-            createTypeSpecializationMembers(specialization);
+            createTypeSpecializationFields(specialization);
+        }
+        if (hasSignatures)
+        {
+            createTypeSpecializationStubs(specialization);
         }
         return specialization;
     }
@@ -1007,7 +1025,8 @@ namespace Caracal
         definition.setGenericData(GenericKind::Specialization, static_cast<i32>(m_genericTypeData.size() - 1));
         definition.setCheckOnly();
         const auto checkOnlySpecialization = definition.type();
-        createTypeSpecializationMembers(checkOnlySpecialization);
+        createTypeSpecializationFields(checkOnlySpecialization);
+        createTypeSpecializationStubs(checkOnlySpecialization);
         return checkOnlySpecialization;
     }
 
@@ -1094,10 +1113,10 @@ namespace Caracal
         return genericTypeData(getTypeDefinition(templateType)).specializations;
     }
 
-    void SemanticContext::createTypeSpecializationMembers(Type specialization) noexcept
+    void SemanticContext::createTypeSpecializationFields(Type specialization) noexcept
     {
         const auto dataIndex = static_cast<size_t>(getTypeDefinition(specialization).genericDataIndex());
-        if (m_genericTypeData[dataIndex].hasMembers)
+        if (m_genericTypeData[dataIndex].hasFields)
         {
             return;
         }
@@ -1131,8 +1150,23 @@ namespace Caracal
             definition.addField(fieldTypes[position], field.name(), field.index(), field.isConstant());
         }
 
+        m_genericTypeData[dataIndex].hasFields = true;
+    }
+
+    void SemanticContext::createTypeSpecializationStubs(Type specialization) noexcept
+    {
+        const auto dataIndex = static_cast<size_t>(getTypeDefinition(specialization).genericDataIndex());
+        if (m_genericTypeData[dataIndex].hasSignatures)
+        {
+            return;
+        }
+
+        const auto templateType = m_genericTypeData[dataIndex].templateType;
+        const auto typeArguments = m_genericTypeData[dataIndex].typeArguments;
+        const auto typeParameters = genericTypeData(getTypeDefinition(templateType)).typeParameters;
+
         // the constructor is a stub with no parameters until a lookup of new
-        auto& constructor = createConstructor(definition, {});
+        auto& constructor = createConstructor(getTypeDefinition(specialization), {});
         constructor.setReturnTypes(std::vector<Type>{});
         m_genericTypeData[dataIndex].constructorIsStub = true;
 
@@ -1154,7 +1188,7 @@ namespace Caracal
             }
         }
 
-        m_genericTypeData[dataIndex].hasMembers = true;
+        m_genericTypeData[dataIndex].hasSignatures = true;
     }
 
     void SemanticContext::fillTypeSpecializationConstructorStub(Type specialization) noexcept

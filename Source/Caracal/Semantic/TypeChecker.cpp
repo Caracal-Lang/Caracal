@@ -68,6 +68,7 @@ namespace Caracal
         resolveWellKnownTypes();
         collectMethodDeclarations();
 
+        typeCheckGenericTypeSignatures();
         typeCheckFunctionSignatures();
         copyTestsStubParameters();
         typeCheckTypeSignatures();
@@ -252,24 +253,42 @@ namespace Caracal
         return false;
     }
 
-    Type TypeChecker::tryResolveConstructedType(const CompilationUnit& unit, u32 strippedIndex)
+    u32 TypeChecker::constructorCallReceiver(const CompilationUnit& unit, u32 strippedIndex) const
     {
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         if (unit.nodeBuffer.kind(strippedIndex) != NodeKind::BinaryExpression
             || !unit.nodeBuffer.isMemberAccessBinary(tokens, strippedIndex))
         {
-            return Type::Undefined();
+            return InvalidNodeIndex;
         }
 
         const auto binaryLayout = NodeLayout::binary(unit.nodeBuffer, strippedIndex);
-        if (unit.nodeBuffer.kind(binaryLayout.right) != NodeKind::FunctionCallExpression)
+        if (unit.nodeBuffer.kind(binaryLayout.right) != NodeKind::FunctionCallExpression
+            || nameOf(unit, NodeLayout::subtreeBegin(unit.nodeBuffer, binaryLayout.right)) != "new")
         {
-            return Type::Undefined();
+            return InvalidNodeIndex;
         }
 
-        const auto left = NodeLayout::stripGroupings(unit.nodeBuffer, binaryLayout.left);
-        if (unit.nodeBuffer.kind(left) != NodeKind::NameExpression
-            || nameOf(unit, NodeLayout::subtreeBegin(unit.nodeBuffer, binaryLayout.right)) != "new")
+        return NodeLayout::stripGroupings(unit.nodeBuffer, binaryLayout.left);
+    }
+
+    // Box'i32.new(1) and Box.new(1) of Box'T
+    bool TypeChecker::isGenericTypeConstructorCall(const CompilationUnit& unit, u32 strippedIndex) const
+    {
+        const auto receiver = constructorCallReceiver(unit, strippedIndex);
+        if (receiver == InvalidNodeIndex)
+        {
+            return false;
+        }
+
+        const auto type = m_module.tryGetTypeByName(nameOf(unit, receiver));
+        return type.kind() == TypeKind::Type && m_module.getTypeDefinition(type).isTemplate();
+    }
+
+    Type TypeChecker::tryResolveConstructedType(const CompilationUnit& unit, u32 strippedIndex)
+    {
+        const auto left = constructorCallReceiver(unit, strippedIndex);
+        if (left == InvalidNodeIndex || unit.nodeBuffer.kind(left) != NodeKind::NameExpression)
         {
             return Type::Undefined();
         }
