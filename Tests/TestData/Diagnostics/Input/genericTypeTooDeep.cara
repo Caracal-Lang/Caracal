@@ -1,0 +1,16 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def wrap() i32
+    {
+        outer := Box'Box'T.new(Box'T.new(.value));
+        return outer.wrap();
+    }
+}
+
+def start() i32
+{
+    box := Box'i32.new(1);
+    return box.wrap();
+}

@@ -1,0 +1,13 @@
+ Error T0127 Type arguments missing
+    ,-[Diagnostics/Input/genericTypeArgumentsMissing.cara:6:13]
+  3 |     value := value
+  4 | }
+  5 | 
+  6 | def read(b: Box) i32
+    .             ---
+    .              `-- 'Box' needs 1 type argument
+  7 | {
+  8 |     return 0;
+  9 | }
+    `----
+  Fix: Write the type arguments after the type name, as in Box'i32.

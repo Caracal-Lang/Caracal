@@ -11,6 +11,23 @@
 
 namespace Caracal
 {
+    // the texts of T0130 for children: [Tree'[T; 2]; _] in Tree'T
+    // nestingFieldName is the field where T becomes [T; 2], or empty if it is fieldName
+    struct TypeArgumentsNesting
+    {
+        std::string fieldName;
+        std::string neededTypeName;
+        std::string throughTypeName;
+        std::string nextTypeName;
+        std::string nestedTemplateName;
+        std::string typeParameterName;
+        std::string nestedArgumentName;
+        std::string nestingFieldName;
+        std::string unnestedTypeName;
+        SourceTextSharedPtr nestingSource;
+        std::optional<SourceLocation> nestingLocation;
+    };
+
     class CARACAL_API DiagnosticsBag
     {
     public:
@@ -44,6 +61,8 @@ namespace Caracal
         void addTestNameNotInQuotesError(const SourceTextSharedPtr& source, const SourceLocation& location);
         void addUnknownAnnotationExpressionError(const SourceTextSharedPtr& source, const SourceLocation& location);
         void addMissingCallError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& calleeText);
+        void addEmptyTypeArgumentsError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
+        void addEmptyTypeParametersError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
 
         // Annotation diagnostics
         void addDanglingAnnotationError(const SourceTextSharedPtr& source, const SourceLocation& location);
@@ -172,14 +191,20 @@ namespace Caracal
         void addCallMatchesMoreThanOneOverloadError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, bool areGenericFunctions);
         void addWrongNumberOfTypeArgumentsError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, size_t typeParameterCount, size_t typeArgumentCount);
         void addTypeArgumentsOnNonGenericFunctionError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName);
-        void addCannotInferTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, const std::string& typeParameterName, size_t typeParameterCount);
+        void addCannotInferTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& calleeName, const std::string& memberName, const std::string& receiverText, const std::string& typeParameterName, size_t typeParameterCount);
+        void addTypeArgumentsOnNonGenericTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName);
+        void addTypeArgumentsMissingError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName, size_t typeParameterCount);
+        void addFieldTypeDependsOnTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName, const std::string& typeParameterName, const std::string& initializerText);
         void addDuplicateTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeParameterName, const SourceLocation& firstLocation);
+        void addGenericBuiltinTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName);
+        void addTypeArgumentsNestWithoutEndError(const SourceTextSharedPtr& source, const SourceLocation& location, const TypeArgumentsNesting& nesting);
+        void addMethodTypeParameterHidesTypeParameterError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeParameterName, const std::string& typeName, const SourceLocation& typeParameterLocation);
         void addTypeParameterWithNameOfTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeParameterName);
         void addExternGenericFunctionError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName);
         void addGenericParameterDefaultValueError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& parameterName, const std::string& typeParameterName);
         void addReferenceTypeArgumentError(const SourceTextSharedPtr& source, const SourceLocation& location);
         void addGenericCallsNestedTooDeeplyError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, size_t limit, const SourceTextSharedPtr& firstSource, const SourceLocation& firstLocation);
-        void addConflictingTypeInferenceError(const SourceTextSharedPtr& source, const SourceLocation& location, const SourceLocation& firstLocation, const std::string& functionName, const std::string& typeParameterName, const std::string& firstType, const std::string& secondType);
+        void addConflictingTypeInferenceError(const SourceTextSharedPtr& source, const SourceLocation& location, const SourceLocation& firstLocation, const std::string& calleeName, const std::string& memberName, const std::string& receiverText, const std::string& typeParameterName, const std::string& firstType, const std::string& secondType);
         void addCompilerCalledFunctionHasOverloadsError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, const SourceTextSharedPtr& otherSource, std::optional<SourceLocation> otherLocation);
         void addExternOverloadsShareSymbolError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, const std::string& symbolName, const SourceTextSharedPtr& otherSource, std::optional<SourceLocation> otherLocation);
 

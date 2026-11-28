@@ -5,13 +5,14 @@
 #include <Caracal/Profiling.h>
 #include <Caracal/ScopedValue.h>
 #include <Caracal/Semantic/OperatorRegistration.h>
-#include <Caracal/Semantic/SliceParameterPromotion.h>
 #include <Caracal/Semantic/TypeCheckerInternal.h>
 #include <Caracal/Syntax/NodeLayout.h>
 #include <Caracal/Syntax/NodeSpans.h>
 
 #include <optional>
+#include <set>
 #include <string>
+#include <tuple>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -135,6 +136,18 @@ namespace Caracal
                 auto& methodDefinition = m_module.createMethod(typeDefinition, modifier, std::string(methodName), std::move(declarationParameters), std::vector<Type>());
                 methodDefinition.setDefinitionNode(NodeIndex{ unit.fileId, bodyStatement });
                 m_module.setNodeType(NodeIndex{ unit.fileId, bodyStatement }, methodDefinition.type());
+                if (methodLayout.hasTypeParameters)
+                {
+                    auto typeParameters = std::vector<Type>{};
+                    NodeLayout::collectChildren(unit.nodeBuffer, methodLayout.typeParameters, m_childrenScratch);
+                    for (const auto typeParameterIndex : m_childrenScratch)
+                    {
+                        const auto typeParameter = m_module.createTypeParameter(nameOf(unit, typeParameterIndex));
+                        m_module.setNodeType(NodeIndex{ unit.fileId, typeParameterIndex }, typeParameter);
+                        typeParameters.push_back(typeParameter);
+                    }
+                    m_module.setTypeParameters(methodDefinition, std::move(typeParameters));
+                }
             }
 
             if (isBuiltin)
@@ -169,18 +182,6 @@ namespace Caracal
         std::erase_if(annotations, [bodyBegin](u32 annotation) { return annotation < bodyBegin; });
     }
 
-    void TypeChecker::typeCheckTypeSignatures()
-    {
-        CARACAL_ZONE_NAMED("check.typeSignatures");
-        for (const auto typeDeclaration : m_typeDeclarations)
-        {
-            const auto& unit = unitFor(typeDeclaration);
-            typeCheckTypeSignature(unit, typeDeclaration.index);
-        }
-
-        promoteReadOnlySliceParameters(m_compilationContext, m_module, m_functionDeclarations, m_typeDeclarations);
-    }
-
     void TypeChecker::typeCheckTypeSignature(const CompilationUnit& unit, u32 index)
     {
         const auto typeType = m_module.tryGetTypeByName(nameOf(unit, index));
@@ -193,7 +194,6 @@ namespace Caracal
         NodeLayout::collectAnnotationsBefore(unit.nodeBuffer, index, annotations);
         validateTypeAnnotation(unit, index, annotations);
 
-        auto& typeDefinition = m_module.getTypeDefinition(typeType);
         const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
         const auto isBuiltin = NodeLayout::annotationsContain(unit.nodeBuffer, m_compilationContext.tokenBuffer(unit.fileId), annotations, BuiltinAnnotationName);
         if (isBuiltin)
@@ -208,7 +208,7 @@ namespace Caracal
         }
         else
         {
-            typeCheckConstructorSignature(unit, index, typeDefinition, typeType);
+            typeCheckConstructorSignature(unit, index, typeType);
         }
 
         auto bodyStatements = std::vector<u32>{};
@@ -231,44 +231,65 @@ namespace Caracal
                 continue;
             }
 
-            typeCheckMethodSignature(unit, bodyStatement, typeDefinition, typeType);
-            if (!isBuiltin && rejectInvalidMethodOverload(unit, bodyStatement, typeDefinition))
+            typeCheckMethodSignature(unit, bodyStatement, typeType);
+            if (!isBuiltin && rejectInvalidMethodOverload(unit, bodyStatement, m_module.getTypeDefinition(typeType)))
             {
                 continue;
             }
 
             if (isBuiltin)
             {
-                validateBuiltinMethod(m_compilationContext, unit, bodyStatement, typeDefinition, typeType, m_module, m_diagnostics);
+                validateBuiltinMethod(m_compilationContext, unit, bodyStatement, m_module.getTypeDefinition(typeType), typeType, m_module, m_diagnostics);
             }
             else
             {
-                validateStaticMethodTypeName(unit, bodyStatement, typeDefinition);
-                registerOperatorMethod(m_compilationContext, unit, bodyStatement, typeDefinition, typeType, m_module);
+                validateStaticMethodTypeName(unit, bodyStatement, m_module.getTypeDefinition(typeType));
+                registerOperatorMethod(m_compilationContext, unit, bodyStatement, m_module.getTypeDefinition(typeType), typeType, m_module);
             }
         }
     }
 
-    void TypeChecker::typeCheckMethodSignature(const CompilationUnit& unit, u32 methodIndex, TypeDefinition& typeDefinition, Type typeType)
+    void TypeChecker::typeCheckConstructorDefaultValues(const CompilationUnit& unit, u32 typeIndex)
+    {
+        const auto typeType = m_module.tryGetTypeByName(nameOf(unit, typeIndex));
+        const auto constructorType = tryGetOverload(m_module.getTypeDefinition(typeType).tryGetMethodOverloadSet("new"));
+        auto parameters = m_module.getFunctionDefinition(constructorType).parameters();
+        parameters.erase(parameters.begin());
+        auto parameterNodes = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, NodeLayout::typeDefinition(unit.nodeBuffer, typeIndex).constructorParameters, parameterNodes);
+
+        pushScope(ScopeKind::Type);
+        typeCheckDefaultValues(unit, parameterNodes, parameters);
+        popScope(false);
+    }
+
+    void TypeChecker::typeCheckMethodSignature(const CompilationUnit& unit, u32 methodIndex, Type typeType)
     {
         const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, methodIndex);
         const auto methodName = nameOf(unit, methodLayout.methodName);
-
-        pushScope(ScopeKind::Method);
-        auto parameters = typeCheckParametersNode(unit, methodLayout.parameters);
-        auto returns = typeCheckReturnTypesNode(unit, methodLayout.returnTypes);
-        popScope(false);
-
         auto methodType = typeOfNode(NodeIndex{ unit.fileId, methodIndex });
         if (methodType == Type::Undefined())
         {
             TODO("This shouldn't happen");
         }
 
+        if (methodLayout.hasTypeParameters)
+        {
+            reportInvalidTypeParameters(unit, methodLayout.typeParameters);
+            const auto typeParameters = m_module.genericFunctionData(m_module.getFunctionDefinition(methodType)).typeParameters;
+            bindTypeParameters(unit, methodLayout.typeParameters, typeParameters);
+        }
+
+        pushScope(ScopeKind::Method);
+        auto parameters = typeCheckParametersNode(unit, methodLayout.parameters, false);
+        auto returns = typeCheckReturnTypesNode(unit, methodLayout.returnTypes);
+        popScope(false);
+        m_typeArguments.clear();
+
         auto& methodDefinition = m_module.getFunctionDefinition(methodType);
 
         auto annotations = std::vector<u32>{};
-        collectMethodAnnotationsBefore(unit, methodIndex, typeDefinition, annotations);
+        collectMethodAnnotationsBefore(unit, methodIndex, m_module.getTypeDefinition(typeType), annotations);
 
         std::optional<std::string> symbolName;
         auto isRequiredExtern = false;
@@ -304,12 +325,21 @@ namespace Caracal
                 ParameterSpan(m_compilationContext, unit, parameterNodes.back()),
                 std::string(methodName));
         }
+        if (methodLayout.hasTypeParameters)
+        {
+            reportGenericParameterDefaultValues(unit, parameters, parameterNodes);
+            if (isExtern)
+            {
+                m_diagnostics.addExternGenericFunctionError(unit.source, nameLocation(unit, methodLayout.methodName), std::string(methodName));
+            }
+        }
 
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         if (unit.nodeBuffer.methodModifier(tokens, methodLayout.methodName) != MethodModifier::Static)
         {
             parameters.insert(parameters.begin(), Parameter{ ImplicitThisName, typeType.toReference() });
         }
+        addDefaultValueOwner(unit, methodIndex, DefaultValueOwnerKind::Method, parameters);
         methodDefinition.setParameters(std::move(parameters));
         methodDefinition.setReturnTypes(std::move(returns));
         methodDefinition.setIsVariadic(isVariadic);
@@ -341,9 +371,9 @@ namespace Caracal
             std::string(nameOf(unit, methodLayout.methodName)));
     }
 
-    void TypeChecker::typeCheckConstructorSignature(const CompilationUnit& unit, u32 typeIndex, TypeDefinition& typeDefinition, Type typeType)
+    void TypeChecker::typeCheckConstructorSignature(const CompilationUnit& unit, u32 typeIndex, Type typeType)
     {
-        auto constructorType = tryGetOverload(typeDefinition.tryGetMethodOverloadSet("new"));
+        auto constructorType = tryGetOverload(m_module.getTypeDefinition(typeType).tryGetMethodOverloadSet("new"));
         if (constructorType == Type::Undefined())
         {
             TODO("This shouldn't happen");
@@ -356,8 +386,9 @@ namespace Caracal
         if (typeLayout.hasConstructorParameters)
         {
             pushScope(ScopeKind::Type);
-            auto declaredConstructorParameters = typeCheckParametersNode(unit, typeLayout.constructorParameters);
+            auto declaredConstructorParameters = typeCheckParametersNode(unit, typeLayout.constructorParameters, false);
             popScope(false);
+            addDefaultValueOwner(unit, typeIndex, DefaultValueOwnerKind::Constructor, declaredConstructorParameters);
 
             constructorParameters.insert(
                 constructorParameters.end(),
@@ -368,6 +399,280 @@ namespace Caracal
         auto& constructorDefinition = m_module.getFunctionDefinition(constructorType);
         constructorDefinition.setParameters(std::move(constructorParameters));
         constructorDefinition.setReturnTypes(std::vector<Type>{});
+    }
+
+    [[nodiscard]] static Type TemplateOfFieldType(const SemanticContext& context, Type fieldType) noexcept
+    {
+        while (fieldType.kind() == TypeKind::FixedArray && !fieldType.isReference())
+        {
+            fieldType = context.getArrayElementType(fieldType);
+        }
+        if (fieldType.isReference())
+        {
+            return Type::Undefined();
+        }
+
+        return context.templateOf(fieldType);
+    }
+
+    // if First'T is checked before Second'T, a cycle of the 2 produces an error at the field of Second'T
+    void TypeChecker::reportTemplateFieldsThatContainTheirType(Type templateType, const std::vector<Parameter>& constructorParameters, const std::unordered_set<i32>& checkedTemplates)
+    {
+        const auto& templateDefinition = m_module.getTypeDefinition(templateType);
+        const auto typeName = m_module.specializationName(templateDefinition.name(), m_module.genericTypeData(templateDefinition).typeParameters);
+        auto selfContainingFields = std::vector<size_t>{};
+        const auto& fields = templateDefinition.fields();
+        for (size_t position = 0; position < fields.size(); ++position)
+        {
+            const auto fieldTemplate = TemplateOfFieldType(m_module, fields[position].type());
+            auto visitedTemplates = std::unordered_set<i32>{};
+            if (fieldTemplate == Type::Undefined() || !templateFieldsReach(fieldTemplate, templateType, checkedTemplates, visitedTemplates))
+            {
+                continue;
+            }
+
+            selfContainingFields.push_back(position);
+            const auto location = TypeFieldLocation(m_compilationContext, templateDefinition, fields[position]);
+            if (location.has_value())
+            {
+                m_diagnostics.addTypeContainsItselfError(
+                    unitFor(templateDefinition.definitionNode()).source,
+                    location.value(),
+                    fields[position].name(),
+                    typeName,
+                    formatTypeName(m_module, fields[position].type()));
+            }
+        }
+
+        if (selfContainingFields.empty())
+        {
+            return;
+        }
+
+        auto selfContainingConstructorParameters = std::vector<size_t>{};
+        for (size_t position = 0; position < constructorParameters.size(); ++position)
+        {
+            const auto parameterTemplate = TemplateOfFieldType(m_module, constructorParameters[position].type());
+            auto visitedTemplates = std::unordered_set<i32>{};
+            if (parameterTemplate != Type::Undefined() && templateFieldsReach(parameterTemplate, templateType, checkedTemplates, visitedTemplates))
+            {
+                selfContainingConstructorParameters.push_back(position);
+            }
+        }
+
+        m_module.setSelfContainingMembers(m_module.getTypeDefinition(templateType), std::move(selfContainingFields), std::move(selfContainingConstructorParameters));
+    }
+
+    bool TypeChecker::templateFieldsReach(Type fromTemplate, Type targetTemplate, const std::unordered_set<i32>& checkedTemplates, std::unordered_set<i32>& visitedTemplates)
+    {
+        if (fromTemplate == targetTemplate)
+        {
+            return true;
+        }
+        if (!checkedTemplates.contains(fromTemplate.id()) || !visitedTemplates.insert(fromTemplate.id()).second)
+        {
+            return false;
+        }
+
+        for (const auto& field : m_module.getTypeDefinition(fromTemplate).fields())
+        {
+            const auto fieldTemplate = TemplateOfFieldType(m_module, field.type());
+            if (fieldTemplate != Type::Undefined() && templateFieldsReach(fieldTemplate, targetTemplate, checkedTemplates, visitedTemplates))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    static void CollectTypeSpecializations(const SemanticContext& context, Type type, std::vector<Type>& specializations)
+    {
+        const auto baseType = type.toBaseType();
+        if (IsArrayKind(baseType.kind()))
+        {
+            CollectTypeSpecializations(context, context.getArrayElementType(baseType), specializations);
+            return;
+        }
+        if (baseType.kind() != TypeKind::Type || !context.getTypeDefinition(baseType).isSpecialization())
+        {
+            return;
+        }
+
+        specializations.push_back(baseType);
+        for (const auto typeArgument : context.genericTypeData(context.getTypeDefinition(baseType)).typeArguments)
+        {
+            CollectTypeSpecializations(context, typeArgument, specializations);
+        }
+    }
+
+    [[nodiscard]] static std::vector<TypeParameterPath> PathsThroughField(const SemanticContext& context, const TypeParameterPath& path, size_t fieldIndex)
+    {
+        const auto& definition = context.getTypeDefinition(path.templateType);
+        const auto typeParameter = context.genericTypeData(definition).typeParameters[path.parameterIndex];
+        auto specializations = std::vector<Type>{};
+        CollectTypeSpecializations(context, definition.fields()[fieldIndex].type(), specializations);
+
+        auto paths = std::vector<TypeParameterPath>{};
+        for (const auto specialization : specializations)
+        {
+            const auto& typeArguments = context.genericTypeData(context.getTypeDefinition(specialization)).typeArguments;
+            for (size_t position = 0; position < typeArguments.size(); ++position)
+            {
+                if (!context.containsTypeParameter(typeArguments[position], typeParameter))
+                {
+                    continue;
+                }
+
+                auto longerPath = TypeParameterPath{ context.templateOf(specialization), position, path.specializations, path.nestedArgument };
+                longerPath.specializations.push_back(specialization);
+                if (!longerPath.nestedArgument.has_value() && typeArguments[position] != typeParameter)
+                {
+                    longerPath.nestedArgument = NestedTypeArgument{ path.templateType, fieldIndex, specialization, position, typeParameter };
+                }
+                paths.push_back(std::move(longerPath));
+            }
+        }
+        return paths;
+    }
+
+    // returns U and [T; 2] for the names T and U of Pair'T,U and the path Pair'U,[T; 2]
+    [[nodiscard]] static std::vector<std::string> ReplaceTypeParametersAlongPath(const SemanticContext& context, const std::vector<Type>& specializations, Type startTemplate, std::vector<std::string> names)
+    {
+        auto typeParameters = context.genericTypeData(context.getTypeDefinition(startTemplate)).typeParameters;
+        for (const auto specialization : specializations)
+        {
+            auto nextNames = std::vector<std::string>{};
+            for (const auto typeArgument : context.genericTypeData(context.getTypeDefinition(specialization)).typeArguments)
+            {
+                nextNames.push_back(context.nameWithReplacedTypeParameters(typeArgument, typeParameters, names));
+            }
+            names = std::move(nextNames);
+            typeParameters = context.genericTypeData(context.getTypeDefinition(context.templateOf(specialization))).typeParameters;
+        }
+        return names;
+    }
+
+    // if First'T is checked before Second'T, a cycle of the 2 produces an error at the field of Second'T
+    void TypeChecker::reportTemplateFieldsThatNest(Type templateType, const std::unordered_set<i32>& checkedTemplates)
+    {
+        const auto& templateData = m_module.genericTypeData(m_module.getTypeDefinition(templateType));
+        const auto parameterCount = templateData.typeParameters.size();
+        const auto selfContainingFields = templateData.selfContainingFields;
+        const auto fieldCount = m_module.getTypeDefinition(templateType).fields().size();
+        auto nestingFields = std::vector<size_t>{};
+        for (size_t position = 0; position < fieldCount; ++position)
+        {
+            if (std::ranges::find(selfContainingFields, position) != selfContainingFields.end())
+            {
+                continue;
+            }
+
+            auto nests = false;
+            for (size_t parameterIndex = 0; parameterIndex < parameterCount && !nests; ++parameterIndex)
+            {
+                const auto emptyPath = TypeParameterPath{ templateType, parameterIndex };
+                for (const auto& path : PathsThroughField(m_module, emptyPath, position))
+                {
+                    auto visitedPaths = std::set<std::tuple<i32, size_t, bool>>{};
+                    const auto cycle = tryFindNestingCycle(path, templateType, parameterIndex, checkedTemplates, visitedPaths);
+                    if (cycle.has_value())
+                    {
+                        reportTypeArgumentsNest(templateType, position, cycle.value());
+                        nests = true;
+                        break;
+                    }
+                }
+            }
+            if (nests)
+            {
+                nestingFields.push_back(position);
+            }
+        }
+
+        if (!nestingFields.empty())
+        {
+            m_module.setNestingFields(m_module.getTypeDefinition(templateType), std::move(nestingFields));
+        }
+    }
+
+    void TypeChecker::reportTypeArgumentsNest(Type templateType, size_t fieldIndex, const TypeParameterPath& cycle)
+    {
+        const auto& templateDefinition = m_module.getTypeDefinition(templateType);
+        const auto& field = templateDefinition.fields()[fieldIndex];
+        const auto location = TypeFieldLocation(m_compilationContext, templateDefinition, field);
+        if (!location.has_value())
+        {
+            return;
+        }
+
+        auto parameterNames = std::vector<std::string>{};
+        for (const auto typeParameter : m_module.genericTypeData(templateDefinition).typeParameters)
+        {
+            parameterNames.emplace_back(m_module.getNameByType(typeParameter));
+        }
+        const auto argumentNames = ReplaceTypeParametersAlongPath(m_module, cycle.specializations, templateType, parameterNames);
+        const auto nextArgumentNames = ReplaceTypeParametersAlongPath(m_module, cycle.specializations, templateType, argumentNames);
+        const auto& nestedArgument = cycle.nestedArgument.value();
+        const auto& nestingTemplateDefinition = m_module.getTypeDefinition(nestedArgument.templateType);
+        const auto& nestingField = nestingTemplateDefinition.fields()[nestedArgument.fieldIndex];
+        const auto& nestedDefinition = m_module.getTypeDefinition(m_module.templateOf(nestedArgument.specialization));
+        const auto& nestedArguments = m_module.genericTypeData(m_module.getTypeDefinition(nestedArgument.specialization)).typeArguments;
+
+        auto nesting = TypeArgumentsNesting{};
+        nesting.fieldName = field.name();
+        nesting.neededTypeName = SemanticContext::specializationName(templateDefinition.name(), argumentNames);
+        nesting.nextTypeName = SemanticContext::specializationName(templateDefinition.name(), nextArgumentNames);
+        if (cycle.specializations.size() > 1)
+        {
+            nesting.throughTypeName = formatTypeName(m_module, cycle.specializations.front());
+        }
+        nesting.nestedTemplateName = nestedDefinition.name();
+        nesting.typeParameterName = std::string(m_module.getNameByType(nestedArgument.typeParameter));
+        nesting.nestedArgumentName = formatTypeName(m_module, nestedArguments[nestedArgument.argumentIndex]);
+        auto unnestedArgumentNames = std::vector<std::string>{};
+        for (const auto typeArgument : nestedArguments)
+        {
+            unnestedArgumentNames.push_back(formatTypeName(m_module, typeArgument));
+        }
+        unnestedArgumentNames[nestedArgument.argumentIndex] = nesting.typeParameterName;
+        nesting.unnestedTypeName = SemanticContext::specializationName(nestedDefinition.name(), unnestedArgumentNames);
+        if (nestedArgument.templateType != templateType || nestedArgument.fieldIndex != fieldIndex)
+        {
+            nesting.nestingFieldName = nestingField.name();
+            nesting.nestingSource = unitFor(nestingTemplateDefinition.definitionNode()).source;
+            nesting.nestingLocation = TypeFieldLocation(m_compilationContext, nestingTemplateDefinition, nestingField);
+        }
+
+        m_diagnostics.addTypeArgumentsNestWithoutEndError(unitFor(templateDefinition.definitionNode()).source, location.value(), nesting);
+    }
+
+    std::optional<TypeParameterPath> TypeChecker::tryFindNestingCycle(const TypeParameterPath& path, Type targetTemplate, size_t targetParameter, const std::unordered_set<i32>& checkedTemplates, std::set<std::tuple<i32, size_t, bool>>& visitedPaths)
+    {
+        if (path.templateType == targetTemplate && path.parameterIndex == targetParameter && path.nestedArgument.has_value())
+        {
+            return path;
+        }
+        if (!checkedTemplates.contains(path.templateType.id())
+            || !visitedPaths.insert(std::tuple{ path.templateType.id(), path.parameterIndex, path.nestedArgument.has_value() }).second)
+        {
+            return std::nullopt;
+        }
+
+        const auto fieldCount = m_module.getTypeDefinition(path.templateType).fields().size();
+        for (size_t fieldIndex = 0; fieldIndex < fieldCount; ++fieldIndex)
+        {
+            for (const auto& longerPath : PathsThroughField(m_module, path, fieldIndex))
+            {
+                auto cycle = tryFindNestingCycle(longerPath, targetTemplate, targetParameter, checkedTemplates, visitedPaths);
+                if (cycle.has_value())
+                {
+                    return cycle;
+                }
+            }
+        }
+
+        return std::nullopt;
     }
 
     void TypeChecker::reportTypesThatContainThemselves()
@@ -488,8 +793,7 @@ namespace Caracal
             pushScope(ScopeKind::Type);
 
             const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
-            auto& typeDefinition = m_module.getTypeDefinition(typeType);
-            const auto constructorType = tryGetOverload(typeDefinition.tryGetMethodOverloadSet("new"));
+            const auto constructorType = tryGetOverload(m_module.getTypeDefinition(typeType).tryGetMethodOverloadSet("new"));
             const auto emitConstructor = constructorType != Type::Undefined();
             if (typeLayout.hasConstructorParameters)
             {
@@ -523,11 +827,11 @@ namespace Caracal
                 if (m_options.recordsSourceLocations)
                 {
                     const ScopedValue<SourceLine> sourceLineScope{ m_emitter.currentSourceLine(), statementLine(unit, bodyStatement) };
-                    typeCheckTypeFieldDeclaration(unit, bodyStatement, typeDefinition, fieldIndex);
+                    typeCheckTypeFieldDeclaration(unit, bodyStatement, typeType, fieldIndex);
                 }
                 else
                 {
-                    typeCheckTypeFieldDeclaration(unit, bodyStatement, typeDefinition, fieldIndex);
+                    typeCheckTypeFieldDeclaration(unit, bodyStatement, typeType, fieldIndex);
                 }
 
                 recordLoweringFailure(unit, bodyStatement, failedBeforeField);
@@ -624,7 +928,7 @@ namespace Caracal
                     continue;
                 }
 
-                if (typeOfNode(NodeIndex{ unit.fileId, bodyStatement }) == Type::Undefined())
+                if (typeOfNode(NodeIndex{ unit.fileId, bodyStatement }) == Type::Undefined() || methodLayout.hasTypeParameters)
                 {
                     continue;
                 }
@@ -636,20 +940,20 @@ namespace Caracal
         }
     }
 
-    void TypeChecker::typeCheckTypeFieldDeclaration(const CompilationUnit& unit, u32 index, TypeDefinition& typeDefinition, i32 fieldIndex)
+    void TypeChecker::typeCheckTypeFieldDeclaration(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex)
     {
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
 
         const auto fieldName = nameOf(unit, declarationLayout.left);
-        const auto& existingField = typeDefinition.tryGetFieldByName(fieldName);
+        const auto& existingField = m_module.getTypeDefinition(typeType).tryGetFieldByName(fieldName);
         if (existingField.type() != Type::Undefined())
         {
             m_diagnostics.addDuplicateTypeFieldDeclarationError(
                 unit.source,
                 nameLocation(unit, declarationLayout.left),
                 std::string(fieldName),
-                TypeFieldLocation(m_compilationContext, typeDefinition, existingField));
+                TypeFieldLocation(m_compilationContext, m_module.getTypeDefinition(typeType), existingField));
             return;
         }
 
@@ -701,20 +1005,220 @@ namespace Caracal
         recordType(unit, declarationLayout.left, fieldType);
         recordType(unit, index, fieldType);
 
-        typeDefinition.addField(fieldType, std::string(fieldName), fieldIndex, unit.nodeBuffer.isConstantTypeField(tokens, index));
+        m_module.getTypeDefinition(typeType).addField(fieldType, std::string(fieldName), fieldIndex, unit.nodeBuffer.isConstantTypeField(tokens, index));
+        emitTypeFieldInitializer(unit, index, typeType, fieldIndex, fieldType, checkedFieldRight);
+    }
 
+    void TypeChecker::typeCheckTemplateFieldDeclaration(const CompilationUnit& unit, u32 index, Type templateType, i32 fieldIndex)
+    {
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
+        const auto fieldName = nameOf(unit, declarationLayout.left);
+        const auto& existingField = m_module.getTypeDefinition(templateType).tryGetFieldByName(fieldName);
+        if (existingField.type() != Type::Undefined())
+        {
+            m_diagnostics.addDuplicateTypeFieldDeclarationError(
+                unit.source,
+                nameLocation(unit, declarationLayout.left),
+                std::string(fieldName),
+                TypeFieldLocation(m_compilationContext, m_module.getTypeDefinition(templateType), existingField));
+            return;
+        }
+
+        auto fieldType = Type::Undefined();
+        if (declarationLayout.hasExplicitType)
+        {
+            fieldType = typeCheckTypeNameNode(unit, declarationLayout.explicitType);
+            markVariableBindingsReadBy(unit, declarationLayout.right);
+        }
+        else
+        {
+            const auto diagnosticCount = m_diagnostics.diagnostics().size();
+            fieldType = typeCheckExpression(unit, declarationLayout.right, ExpressionContext{}).type;
+            if (fieldType == Type::Undefined() && m_diagnostics.diagnostics().size() > diagnosticCount)
+            {
+                reportFieldTypeDependsOnTypeParameter(unit, index, diagnosticCount);
+                return;
+            }
+        }
+
+        if (fieldType == Type::Undefined())
+        {
+            return;
+        }
+
+        // ownership rule: we dont allow storing references or slices in types
+        if (fieldType.isReference() || fieldType.kind() == TypeKind::Slice)
+        {
+            m_diagnostics.addReferenceOrSliceFieldError(
+                unit.source,
+                nameLocation(unit, declarationLayout.left));
+        }
+
+        recordType(unit, declarationLayout.left, fieldType);
+        recordType(unit, index, fieldType);
+        m_module.getTypeDefinition(templateType).addField(fieldType, std::string(fieldName), fieldIndex, unit.nodeBuffer.isConstantTypeField(tokens, index));
+    }
+
+    // doubled := value %+ value fails on T for now
+    void TypeChecker::reportFieldTypeDependsOnTypeParameter(const CompilationUnit& unit, u32 index, size_t diagnosticCount)
+    {
+        const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
+        auto typeParameter = Type::Undefined();
+        for (auto node = NodeLayout::subtreeBegin(unit.nodeBuffer, declarationLayout.right); node <= declarationLayout.right; ++node)
+        {
+            const auto nodeType = typeOfNode(NodeIndex{ unit.fileId, node }).toBaseType();
+            if (nodeType.kind() == TypeKind::TypeParameter)
+            {
+                typeParameter = nodeType;
+                break;
+            }
+        }
+        if (typeParameter == Type::Undefined() || keepErrorsThatDoNotDependOnTypeParameters(unit, declarationLayout.right, diagnosticCount))
+        {
+            return;
+        }
+
+        const auto location = NodeSpans::expressionLocation(unit.nodeBuffer, m_compilationContext.tokenBuffer(unit.fileId), declarationLayout.right);
+        const auto initializerText = unit.source->text.substr(
+            static_cast<size_t>(location.startIndex),
+            static_cast<size_t>(location.endIndex - location.startIndex));
+        m_diagnostics.removeDiagnosticsAfter(diagnosticCount);
+        m_diagnostics.addFieldTypeDependsOnTypeParameterError(
+            unit.source,
+            location,
+            std::string(nameOf(unit, declarationLayout.left)),
+            std::string(m_module.getNameByType(typeParameter)),
+            std::string(initializerText));
+    }
+
+    bool TypeChecker::keepErrorsThatDoNotDependOnTypeParameters(const CompilationUnit& unit, u32 expression, size_t diagnosticCount)
+    {
+        const auto typeArguments = m_typeArguments;
+        for (auto& typeArgument : m_typeArguments)
+        {
+            typeArgument.second = Type::Undefined();
+        }
+
+        auto namesWithTypeParameters = std::vector<u32>{};
+        for (auto position = static_cast<size_t>(m_scopeFrames.back().boundNamesStart); position < m_boundNames.size(); ++position)
+        {
+            const auto nameId = m_boundNames[position];
+            if (m_module.containsAnyTypeParameter(m_bindingsByName[nameId].back().type))
+            {
+                namesWithTypeParameters.push_back(nameId);
+            }
+        }
+
+        const auto checkCount = m_diagnostics.diagnostics().size();
+        pushScope(ScopeKind::Type);
+        for (const auto nameId : namesWithTypeParameters)
+        {
+            addVariableBinding(nameId, Type::Undefined(), std::nullopt, nullptr, VariableBindingKind::Parameter);
+        }
+        resetSpecializationNodeTypes(unit, expression);
+        {
+            const ScopedValue<bool> declarationCheckScope{ m_isDeclarationCheck, true };
+            static_cast<void>(typeCheckExpression(unit, expression, ExpressionContext{}));
+        }
+        m_specializationNodeTypes.types.clear();
+        popScope(false);
+        m_typeArguments = typeArguments;
+
+        if (!hasErrorSince(checkCount))
+        {
+            m_diagnostics.removeDiagnosticsAfter(checkCount);
+            return false;
+        }
+
+        auto errors = m_diagnostics.takeDiagnosticsAfter(checkCount);
+        m_diagnostics.removeDiagnosticsAfter(diagnosticCount);
+        m_diagnostics.addDiagnostics(std::move(errors));
+        return true;
+    }
+
+    // marks the binding of the constructor parameters as read for value: T = value in generic types
+    void TypeChecker::markVariableBindingsReadBy(const CompilationUnit& unit, u32 expression)
+    {
+        const auto diagnosticCount = m_diagnostics.diagnostics().size();
+        resetSpecializationNodeTypes(unit, expression);
+        {
+            const ScopedValue<bool> declarationCheckScope{ m_isDeclarationCheck, true };
+            static_cast<void>(typeCheckExpression(unit, expression, ExpressionContext{}));
+        }
+        m_specializationNodeTypes.types.clear();
+        m_diagnostics.removeDiagnosticsAfter(diagnosticCount);
+    }
+
+    void TypeChecker::typeCheckSpecializationFieldDeclaration(const CompilationUnit& unit, u32 index, Type specialization, i32 fieldIndex)
+    {
+        auto fieldType = Type::Undefined();
+        for (const auto& field : m_module.getTypeDefinition(specialization).fields())
+        {
+            if (field.index() == fieldIndex)
+            {
+                fieldType = field.type();
+                break;
+            }
+        }
+        if (fieldType == Type::Undefined())
+        {
+            return;
+        }
+
+        const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
+        if (declarationLayout.hasExplicitType)
+        {
+            // records the explicit type, like i32 for T
+            static_cast<void>(typeCheckTypeNameNode(unit, declarationLayout.explicitType));
+        }
+
+        auto context = ExpressionContext{};
+        context.contextualNumberType = contextualTypeForExpectedType(fieldType);
+        const auto checkedFieldRight = typeCheckExpression(unit, declarationLayout.right, context);
+        const auto expressionType = checkedFieldRight.type;
+        if (expressionType == Type::Undefined())
+        {
+            return;
+        }
+        if (!isAssignableTo(expressionType, fieldType))
+        {
+            const auto location = NodeSpans::expressionLocation(unit.nodeBuffer, m_compilationContext.tokenBuffer(unit.fileId), declarationLayout.right);
+            if (!tryAddArrayLengthMismatchError(unit, location, fieldType, expressionType))
+            {
+                m_diagnostics.addTypeFieldInitializerMismatchError(
+                    unit.source,
+                    location,
+                    formatTypeName(m_module, fieldType),
+                    formatTypeName(m_module, expressionType));
+            }
+            return;
+        }
+
+        recordType(unit, declarationLayout.left, fieldType);
+        recordType(unit, index, fieldType);
+        if (!m_isDeclarationCheck)
+        {
+            emitTypeFieldInitializer(unit, index, specialization, fieldIndex, fieldType, checkedFieldRight);
+        }
+    }
+
+    void TypeChecker::emitTypeFieldInitializer(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex, Type fieldType, const CheckedValue& checkedFieldRight)
+    {
         const auto thisAddress = m_emitter.addressOfLocal(m_thisNameId);
         if (thisAddress.id() < 0)
         {
             return;
         }
 
+        const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
+        const auto expressionType = checkedFieldRight.type;
         const auto strippedField = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
         if (unit.nodeBuffer.kind(strippedField) == NodeKind::ArrayLiteral
             && (fieldType.kind() == TypeKind::FixedArray || fieldType.kind() == TypeKind::DynamicArray))
         {
             // an array literal fills the field directly
-            const auto fieldAddress = m_emitter.emitFieldAddress(thisAddress, typeDefinition.type(), fieldIndex, fieldType);
+            const auto fieldAddress = m_emitter.emitFieldAddress(thisAddress, typeType, fieldIndex, fieldType);
             emitCapturedArrayLiteral(unit, strippedField, fieldAddress, fieldType);
             return;
         }
@@ -725,29 +1229,164 @@ namespace Caracal
             // an owning array field deep copies its source
             // string reserves the nul byte its c string view relies on
             const auto sourceAddress = dynamicArraySourceAddress(unit, strippedField, fieldType);
-            const auto reserveNulByte = typeDefinition.type() == m_module.wellKnown().string;
+            const auto reserveNulByte = typeType == m_module.wellKnown().string;
             fieldValue = m_emitter.emitArrayCopy(sourceAddress, fieldType, reserveNulByte);
         }
         else
         {
             fieldValue = copyValueIfNeeded(unit, strippedField, fieldValue, fieldType);
         }
-        const auto fieldAddress = m_emitter.emitFieldAddress(thisAddress, typeDefinition.type(), fieldIndex, fieldType);
+        const auto fieldAddress = m_emitter.emitFieldAddress(thisAddress, typeType, fieldIndex, fieldType);
         m_emitter.emitStoreValue(fieldValue, fieldAddress, fieldType);
+    }
+
+    void TypeChecker::typeCheckTemplateMethodSignature(const CompilationUnit& unit, u32 methodIndex, Type templateType)
+    {
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, methodIndex);
+        const auto methodName = std::string(nameOf(unit, methodLayout.methodName));
+        const auto templateNode = m_module.getTypeDefinition(templateType).definitionNode();
+        if (unit.nodeBuffer.methodNameIsNew(tokens, methodLayout.methodName))
+        {
+            const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, templateNode.index);
+            auto constructorLocation = nameLocation(unit, templateNode.index);
+            if (typeLayout.hasConstructorParameters)
+            {
+                constructorLocation = ParametersNodeSpan(m_compilationContext, unit, typeLayout.constructorParameters);
+            }
+
+            m_diagnostics.addTypeDotNewDeclarationError(
+                unit.source,
+                nameLocation(unit, methodLayout.methodName),
+                constructorLocation,
+                std::string(nameOf(unit, templateNode.index)));
+            return;
+        }
+
+        // generic type method has the type parameters of its type, T in def get() T of Box'T
+        // a method template also has its own, T and U in def map'U() of Box'T
+        auto typeParameters = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters;
+        const auto typeBindingCount = m_typeArguments.size();
+        if (methodLayout.hasTypeParameters)
+        {
+            reportInvalidTypeParameters(unit, methodLayout.typeParameters);
+            reportMethodTypeParametersThatHideTypeParameters(unit, methodLayout.typeParameters, templateType);
+            auto methodTypeParameters = std::vector<Type>{};
+            NodeLayout::collectChildren(unit.nodeBuffer, methodLayout.typeParameters, m_childrenScratch);
+            for (const auto typeParameterIndex : m_childrenScratch)
+            {
+                const auto typeParameter = m_module.createTypeParameter(nameOf(unit, typeParameterIndex));
+                m_module.setNodeType(NodeIndex{ unit.fileId, typeParameterIndex }, typeParameter);
+                methodTypeParameters.push_back(typeParameter);
+            }
+            addTypeParameterBindings(unit, methodLayout.typeParameters, methodTypeParameters);
+            typeParameters.insert(typeParameters.end(), methodTypeParameters.begin(), methodTypeParameters.end());
+        }
+
+        const auto modifier = unit.nodeBuffer.methodModifier(tokens, methodLayout.methodName);
+        pushScope(ScopeKind::Method);
+        auto parameters = typeCheckParametersNode(unit, methodLayout.parameters, false);
+        auto returnTypes = typeCheckReturnTypesNode(unit, methodLayout.returnTypes);
+        popScope(false);
+        m_typeArguments.erase(m_typeArguments.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), m_typeArguments.end());
+        if (methodLayout.hasTypeParameters)
+        {
+            auto parameterNodes = std::vector<u32>{};
+            NodeLayout::collectChildren(unit.nodeBuffer, methodLayout.parameters, parameterNodes);
+            reportGenericParameterDefaultValues(unit, parameters, parameterNodes);
+        }
+        if (modifier != MethodModifier::Static)
+        {
+            parameters.insert(parameters.begin(), Parameter{ ImplicitThisName, templateType.toReference() });
+        }
+
+        const auto methodNode = NodeIndex{ unit.fileId, methodIndex };
+        auto& methodDefinition = m_module.createMethod(m_module.getTypeDefinition(templateType), modifier, methodName, std::move(parameters), std::move(returnTypes));
+        methodDefinition.setDefinitionNode(methodNode);
+        const auto methodType = methodDefinition.type();
+        m_module.setNodeType(methodNode, methodType);
+        m_module.setTypeParameters(m_module.getFunctionDefinition(methodType), std::move(typeParameters));
+        if (rejectInvalidMethodOverload(unit, methodIndex, m_module.getTypeDefinition(templateType)))
+        {
+            return;
+        }
+
+        validateStaticMethodTypeName(unit, methodIndex, m_module.getTypeDefinition(templateType));
+
+        auto annotations = std::vector<u32>{};
+        collectMethodAnnotationsBefore(unit, methodIndex, m_module.getTypeDefinition(templateType), annotations);
+        auto symbolName = std::optional<std::string>{};
+        auto isRequiredExtern = false;
+        if (validateCallableAnnotations(unit, annotations, symbolName, isRequiredExtern))
+        {
+            const auto& templateDefinition = m_module.getTypeDefinition(templateType);
+            const auto typeName = m_module.specializationName(templateDefinition.name(), m_module.genericTypeData(templateDefinition).typeParameters);
+            m_diagnostics.addExternGenericFunctionError(unit.source, nameLocation(unit, methodLayout.methodName), typeName + "." + methodName);
+        }
+
+        m_module.addTemplateMethod(m_module.getTypeDefinition(templateType), methodType);
+    }
+
+    void TypeChecker::typeCheckTypeSpecializationMethod(Type methodType)
+    {
+        const auto& methodDefinition = m_module.getFunctionDefinition(methodType);
+        const auto specialization = methodDefinition.parentType();
+        const auto methodNode = methodDefinition.definitionNode();
+        const auto& unit = unitFor(beginTypeSpecializationCheck(specialization));
+
+        const ScopedValue<Type> currentTypeScope{ m_currentType, specialization };
+        pushScope(ScopeKind::Type);
+        bindFieldsOf(unit, specialization);
+
+        // records the types of the signature nodes, as i32 for T
+        recordType(unit, methodNode.index, methodType);
+        const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, methodNode.index);
+        auto signatureNodes = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, methodLayout.parameters, signatureNodes);
+        for (const auto parameterNode : signatureNodes)
+        {
+            static_cast<void>(typeCheckTypeNameNode(unit, NodeLayout::parameter(unit.nodeBuffer, parameterNode).typeName));
+        }
+        NodeLayout::collectChildren(unit.nodeBuffer, methodLayout.returnTypes, signatureNodes);
+        for (const auto returnTypeNode : signatureNodes)
+        {
+            static_cast<void>(typeCheckTypeNameNode(unit, returnTypeNode));
+        }
+
+        typeCheckMethodBody(unit, methodNode.index, methodType);
+        popScope(false);
+    }
+
+    void TypeChecker::bindFieldsOf(const CompilationUnit& unit, Type type)
+    {
+        for (const auto& fieldDefinition : m_module.getTypeDefinition(type).fields())
+        {
+            addVariableBinding(
+                internName(fieldDefinition.name()),
+                fieldDefinition.type(),
+                TypeFieldLocation(m_compilationContext, m_module.getTypeDefinition(type), fieldDefinition),
+                unit.source,
+                VariableBindingKind::Field);
+        }
     }
 
     void TypeChecker::typeCheckMethodDefinitionStatement(const CompilationUnit& unit, u32 index)
     {
-        CARACAL_ZONE_NAMED("check.methodBody");
-        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
-        const ScopedValue<Type> returnTypeScope{ m_currentReturnType, Type::Void() };
-        const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, index);
-
         const auto methodType = typeOfNode(NodeIndex{ unit.fileId, index });
         if (methodType == Type::Undefined())
         {
             TODO("This shouldn't happen");
         }
+
+        typeCheckMethodBody(unit, index, methodType);
+    }
+
+    void TypeChecker::typeCheckMethodBody(const CompilationUnit& unit, u32 index, Type methodType)
+    {
+        CARACAL_ZONE_NAMED("check.methodBody");
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const ScopedValue<Type> returnTypeScope{ m_currentReturnType, Type::Void() };
+        const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, index);
 
         const auto isStatic = unit.nodeBuffer.methodHasTypeName(tokens, methodLayout.methodName);
         if (isStatic)
@@ -772,7 +1411,7 @@ namespace Caracal
             }
         }
 
-        const auto emitBody = !isExternMethod;
+        const auto emitBody = !isExternMethod && !m_isDeclarationCheck;
         if (emitBody)
         {
             m_emitter.setAddressTakenLocals(collectAddressTakenNameIds(unit, methodLayout.body));

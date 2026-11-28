@@ -1,0 +1,144 @@
+enum Color : u8
+    Red = 0
+    Green = 1
+
+type Point
+    x: i32
+
+type Holder
+    x: i32
+
+type Later
+    x: i32
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define readMade$Point(%0: Point "point") i32
+block entry(0):
+    %0 = parameter 0 : Point "point"
+    %slot0 = allocate_local : Point "point"
+    %1 = address_of %slot0 : ref Point
+    store_value %0, %1 : Point
+    %2 = address_of_field %1.0 : ref i32 "x"
+    %3 = load_value %2 : i32
+    return %3
+
+define readShifted$i32(%0: i32 "amount") i32
+block entry(0):
+    %0 = parameter 0 : i32 "amount"
+    return %0
+
+define readColor$Color(%0: Color "color") i32
+block entry(0):
+    %0 = parameter 0 : Color "color"
+    %1 = const Color.Green (= 1) : Color
+    %2 = equal %0, %1 : bool
+    branch if %2, if.true(1), if.continuation(2)
+block if.true(1):
+    %3 = const 5 : i32
+    return %3
+block if.continuation(2):
+    %4 = const 0 : i32
+    return %4
+
+define defaultValueUsesMethodsAndEnumValues$() i32
+block entry(0):
+    %slot0 = allocate_local : Point "constructed"
+    %slot1 = allocate_local : Point "temp"
+    %slot2 = allocate_local : Holder "constructed"
+    %slot3 = allocate_local : Holder "temp"
+    %0 = const 2 : i32
+    %1 = call Point.make$i32(%0) : Point
+    %2 = call readMade$Point(%1) : i32
+    %3 = address_of %slot0 : ref Point
+    %4 = const 3 : i32
+    call Point.new$ref.Point,i32(%3, %4)
+    %5 = load_value %3 : Point
+    %6 = address_of %slot1 : ref Point
+    store_value %5, %6 : Point
+    %7 = const 1 : i32
+    %8 = call Point.shifted$ref.Point,i32(%6, %7) : i32
+    %9 = call readShifted$i32(%8) : i32
+    %10 = add %2, %9 : i32
+    %11 = const Color.Green (= 1) : Color
+    %12 = call readColor$Color(%11) : i32
+    %13 = add %10, %12 : i32
+    %14 = address_of %slot2 : ref Holder
+    %15 = const 1 : i32
+    call Holder.new$ref.Holder,i32(%14, %15)
+    %16 = load_value %14 : Holder
+    %17 = address_of %slot3 : ref Holder
+    store_value %16, %17 : Holder
+    %18 = const 7 : i32
+    %19 = call Later.make$i32(%18) : Later
+    %20 = call Holder.readLater$ref.Holder,Later(%17, %19) : i32
+    %21 = add %13, %20 : i32
+    return %21
+
+define Point.make$i32(%0: i32 "value") Point
+block entry(0):
+    %0 = parameter 0 : i32 "value"
+    %slot0 = allocate_local : Point "constructed"
+    %1 = address_of %slot0 : ref Point
+    call Point.new$ref.Point,i32(%1, %0)
+    %2 = load_value %1 : Point
+    return %2
+
+define Point.shifted$ref.Point,i32(%0: ref Point ".this", %1: i32 "amount") i32
+block entry(0):
+    %0 = parameter 0 : ref Point ".this"
+    %1 = parameter 1 : i32 "amount"
+    %2 = address_of_field %0.0 : ref i32 "x"
+    %3 = load_value %2 : i32
+    %4 = add %3, %1 : i32
+    return %4
+
+define Point.new$ref.Point,i32(%0: ref Point ".this", %1: i32 "x") void
+block entry(0):
+    %0 = parameter 0 : ref Point ".this"
+    %1 = parameter 1 : i32 "x"
+    %2 = address_of_field %0.0 : ref i32 "x"
+    store_value %1, %2 : i32
+    return
+
+define Holder.readLater$ref.Holder,Later(%0: ref Holder ".this", %1: Later "later") i32
+block entry(0):
+    %0 = parameter 0 : ref Holder ".this"
+    %1 = parameter 1 : Later "later"
+    %slot0 = allocate_local : Later "later"
+    %2 = address_of %slot0 : ref Later
+    store_value %1, %2 : Later
+    %3 = address_of_field %2.0 : ref i32 "x"
+    %4 = load_value %3 : i32
+    return %4
+
+define Holder.new$ref.Holder,i32(%0: ref Holder ".this", %1: i32 "x") void
+block entry(0):
+    %0 = parameter 0 : ref Holder ".this"
+    %1 = parameter 1 : i32 "x"
+    %2 = address_of_field %0.0 : ref i32 "x"
+    store_value %1, %2 : i32
+    return
+
+define Later.make$i32(%0: i32 "value") Later
+block entry(0):
+    %0 = parameter 0 : i32 "value"
+    %slot0 = allocate_local : Later "constructed"
+    %1 = address_of %slot0 : ref Later
+    call Later.new$ref.Later,i32(%1, %0)
+    %2 = load_value %1 : Later
+    return %2
+
+define Later.new$ref.Later,i32(%0: ref Later ".this", %1: i32 "x") void
+block entry(0):
+    %0 = parameter 0 : ref Later ".this"
+    %1 = parameter 1 : i32 "x"
+    %2 = address_of_field %0.0 : ref i32 "x"
+    store_value %1, %2 : i32
+    return

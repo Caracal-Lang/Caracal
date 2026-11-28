@@ -1,0 +1,11 @@
+#nonsense
+type Box'T(value: T)
+{
+    value := value
+
+    #alsoNonsense
+    def get() T
+    {
+        return .value;
+    }
+}

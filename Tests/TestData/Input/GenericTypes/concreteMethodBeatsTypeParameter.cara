@@ -1,0 +1,23 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def set(x: T) i32
+    {
+        _ = x;
+        return 1;
+    }
+
+    def set(x: i32) i32
+    {
+        _ = x;
+        return 2;
+    }
+}
+
+def boxSets() i32
+{
+    flag := Box'bool.new(true);
+    number := Box'i32.new(5);
+    return flag.set(true) %+ number.set(9) %+ number.set(9);
+}

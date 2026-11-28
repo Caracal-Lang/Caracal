@@ -1,0 +1,27 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def Box.equals(left: Box'T, right: Box'T) bool
+    {
+        return left.value == right.value;
+    }
+
+    def Box.notEquals(left: Box'T, right: Box'T) bool
+    {
+        return left.value != right.value;
+    }
+}
+
+def compareBoxes() i32
+{
+    a := Box'i32.new(1);
+    b := Box'i32.new(1);
+    c := Box'bool.new(true);
+    d := Box'bool.new(false);
+    if a == b and c != d
+    {
+        return 1;
+    }
+    return 0;
+}

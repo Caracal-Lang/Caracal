@@ -1,0 +1,20 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def get() T
+    {
+        return .value;
+    }
+
+    def twice() T
+    {
+        return .get() %+ .get();
+    }
+}
+
+def boxTwice() i32
+{
+    b := Box'i32.new(4);
+    return b.twice();
+}

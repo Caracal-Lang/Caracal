@@ -1,0 +1,238 @@
+TypeDefinitionStatement: {
+    Type: Counter
+    Name: Counter
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: count
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(3): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: count
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: i32
+                    Name: count
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (ref Counter, i32) -> i32
+            Modifier: Public
+            MethodNameNode: {
+                MethodName: describe
+            }
+            ParametersNode(1): {
+                ParameterNode: {
+                    Name: value
+                    TypeNameNode: {
+                        Type: i32
+                        Lexeme: i32
+                    }
+                }
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: i32
+                    Lexeme: i32
+                }
+            }
+            BlockNode(1): {
+                ReturnStatement: {
+                    Type: i32
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (ref Counter, T) -> i32
+            Modifier: Public
+            MethodNameNode: {
+                MethodName: describe
+            }
+            TypeParametersNode(1): {
+                TypeParameterNode: {
+                    Type: T
+                    Name: T
+                }
+            }
+            ParametersNode(1): {
+                ParameterNode: {
+                    Name: value
+                    TypeNameNode: {
+                        Type: T
+                        Lexeme: T
+                    }
+                }
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: i32
+                    Lexeme: i32
+                }
+            }
+            BlockNode(2): {
+                AssignmentStatement: {
+                    Left: {
+                        Discard: _
+                    }
+                    Right: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: value
+                        }
+                    }
+                }
+                ReturnStatement: {
+                    Type: undefined
+                    NumberLiteral: 100
+                }
+            }
+            Specialization: {
+                Type: (ref Counter, bool) -> i32
+                Name: Counter.describe'bool
+                BlockNode(2): {
+                    AssignmentStatement: {
+                        Left: {
+                            Discard: _
+                        }
+                        Right: {
+                            NameExpression: {
+                                Type: bool
+                                Name: value
+                            }
+                        }
+                    }
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 100
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: describeBoth
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        VariableDeclaration: {
+            Type: Counter
+            Left: {
+                NameExpression: {
+                    Type: Counter
+                    Name: counter
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Counter
+                    Left: {
+                        NameExpression: {
+                            Type: Counter
+                            Name: Counter
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Counter
+                            Function type: (ref Counter, i32) -> void
+                            NameExpression: {
+                                Type: (ref Counter, i32) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 3
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    BinaryExpression: {
+                        Type: i32
+                        Left: {
+                            NameExpression: {
+                                Type: Counter
+                                Name: counter
+                            }
+                        }
+                        Operation: MemberAccess
+                        Right: {
+                            FunctionCallExpression: {
+                                Type: i32
+                                Function type: (ref Counter, i32) -> i32
+                                NameExpression: {
+                                    Type: (ref Counter, i32) -> i32
+                                    Name: describe
+                                }
+                                ArgumentsNode(1): {
+                                    NumberLiteral: 5
+                                }
+                            }
+                        }
+                    }
+                }
+                Operation: AdditionWrapping
+                Right: {
+                    BinaryExpression: {
+                        Type: i32
+                        Left: {
+                            NameExpression: {
+                                Type: Counter
+                                Name: counter
+                            }
+                        }
+                        Operation: MemberAccess
+                        Right: {
+                            FunctionCallExpression: {
+                                Type: i32
+                                Function type: (ref Counter, bool) -> i32
+                                NameExpression: {
+                                    Type: (ref Counter, bool) -> i32
+                                    Name: describe
+                                }
+                                TypeArgumentsNode(1): {
+                                    TypeNameNode: {
+                                        Type: bool
+                                        Lexeme: bool
+                                    }
+                                }
+                                ArgumentsNode(1): {
+                                    BoolLiteral: true
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

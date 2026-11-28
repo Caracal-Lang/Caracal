@@ -1,0 +1,13 @@
+ Error T0007 Unknown name
+     ,-[Diagnostics/Input/genericTypeUnusedMethodUnknownName.cara:7:16]
+   4 | 
+   5 |     def describe() i32
+   6 |     {
+   7 |         return z;
+     .                -
+     .                `-- Unknown name 'z'
+   8 |     }
+   9 | }
+  10 | 
+     `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.

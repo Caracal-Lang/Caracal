@@ -1,0 +1,10 @@
+ Warning T0044 Unused parameter
+    ,-[Diagnostics/Input/genericTypeExplicitFieldUsesParameter.cara:1:22]
+  1 | type Box'T(value: T, extra: i32)
+    .                      -----
+    .                        `-- Parameter 'extra' is never used
+  2 | {
+  3 |     value: T = value
+  4 | }
+    `----
+  Fix: Remove this parameter, rename it to '_', or use its value.

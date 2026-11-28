@@ -1,0 +1,88 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%Point = type { i32 }
+%Later = type { i32 }
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i32 @"readMade$Point"(%Point %0) local_unnamed_addr #0 {
+entry:
+  %.fca.0.extract = extractvalue %Point %0, 0
+  ret i32 %.fca.0.extract
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i32 @"readShifted$i32"(i32 returned %0) local_unnamed_addr #0 {
+entry:
+  ret i32 %0
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define range(i32 0, 6) i32 @"readColor$Color"(i8 %0) local_unnamed_addr #0 {
+entry:
+  %equal = icmp eq i8 %0, 1
+  %. = select i1 %equal, i32 5, i32 0
+  ret i32 %.
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define noundef i32 @"defaultValueUsesMethodsAndEnumValues$"() local_unnamed_addr #0 {
+entry:
+  ret i32 18
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define %Point @"Point.make$i32"(i32 %0) local_unnamed_addr #0 {
+entry:
+  %load.fca.0.insert = insertvalue %Point poison, i32 %0, 0
+  ret %Point %load.fca.0.insert
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: read)
+define i32 @"Point.shifted$ref.Point,i32"(ptr nonnull readonly captures(none) %0, i32 %1) local_unnamed_addr #1 {
+entry:
+  %load = load i32, ptr %0, align 4
+  %add = add i32 %load, %1
+  ret i32 %add
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write)
+define void @"Point.new$ref.Point,i32"(ptr nonnull writeonly captures(none) initializes((0, 4)) %0, i32 %1) local_unnamed_addr #2 {
+entry:
+  store i32 %1, ptr %0, align 4
+  ret void
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i32 @"Holder.readLater$ref.Holder,Later"(ptr nonnull readnone captures(none) %0, %Later %1) local_unnamed_addr #0 {
+entry:
+  %.fca.0.extract = extractvalue %Later %1, 0
+  ret i32 %.fca.0.extract
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write)
+define void @"Holder.new$ref.Holder,i32"(ptr nonnull writeonly captures(none) initializes((0, 4)) %0, i32 %1) local_unnamed_addr #2 {
+entry:
+  store i32 %1, ptr %0, align 4
+  ret void
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define %Later @"Later.make$i32"(i32 %0) local_unnamed_addr #0 {
+entry:
+  %load.fca.0.insert = insertvalue %Later poison, i32 %0, 0
+  ret %Later %load.fca.0.insert
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write)
+define void @"Later.new$ref.Later,i32"(ptr nonnull writeonly captures(none) initializes((0, 4)) %0, i32 %1) local_unnamed_addr #2 {
+entry:
+  store i32 %1, ptr %0, align 4
+  ret void
+}
+
+attributes #0 = { mustprogress nofree norecurse nosync nounwind willreturn memory(none) }
+attributes #1 = { mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: read) }
+attributes #2 = { mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write) }

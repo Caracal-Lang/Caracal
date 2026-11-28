@@ -1,0 +1,12 @@
+ Error T0110 A type cannot contain itself
+    ,-[Diagnostics/Input/genericTypeContainsItselfThroughNesting.cara:4:5]
+  1 | type Node'T(value: T, next: Node'Node'T)
+  2 | {
+  3 |     value := value
+  4 |     next := next
+    .     ----
+    .       `-- 'next' makes 'Node'T' contain itself.
+  5 | }
+  6 | 
+    `----
+  Fix: Use a dynamic array, such as '[Node'Node'T; _]'.

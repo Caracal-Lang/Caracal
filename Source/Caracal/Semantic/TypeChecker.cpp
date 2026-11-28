@@ -68,16 +68,16 @@ namespace Caracal
         resolveWellKnownTypes();
         collectMethodDeclarations();
 
-        typeCheckFunctionSignatures();
-        copyTestsStubParameters();
-        typeCheckTypeSignatures();
-        typeCheckEnumDefinitions();
+        typeCheckSignatures();
+        typeCheckSignatureDefaultValues();
         typeCheckGlobalConstants();
+        typeCheckGenericTypeMembers();
         typeCheckTypeFieldDefinitions();
         reportTypesThatContainThemselves();
         typeCheckFunctionDefinitions();
         typeCheckTestDefinitions();
         typeCheckTypeMethodDefinitions();
+        typeCheckMethodTemplateDeclarations();
         typeCheckPendingSpecializations();
 
         checkUninitializedInitConstants();
@@ -250,30 +250,54 @@ namespace Caracal
         return false;
     }
 
-    Type TypeChecker::tryResolveConstructedType(const CompilationUnit& unit, u32 strippedIndex)
+    u32 TypeChecker::constructorCallReceiver(const CompilationUnit& unit, u32 strippedIndex) const
     {
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         if (unit.nodeBuffer.kind(strippedIndex) != NodeKind::BinaryExpression
             || !unit.nodeBuffer.isMemberAccessBinary(tokens, strippedIndex))
         {
-            return Type::Undefined();
+            return InvalidNodeIndex;
         }
 
         const auto binaryLayout = NodeLayout::binary(unit.nodeBuffer, strippedIndex);
-        if (unit.nodeBuffer.kind(binaryLayout.right) != NodeKind::FunctionCallExpression)
+        if (unit.nodeBuffer.kind(binaryLayout.right) != NodeKind::FunctionCallExpression
+            || nameOf(unit, NodeLayout::subtreeBegin(unit.nodeBuffer, binaryLayout.right)) != "new")
         {
-            return Type::Undefined();
+            return InvalidNodeIndex;
         }
 
-        const auto left = NodeLayout::stripGroupings(unit.nodeBuffer, binaryLayout.left);
-        if (unit.nodeBuffer.kind(left) != NodeKind::NameExpression
-            || nameOf(unit, NodeLayout::subtreeBegin(unit.nodeBuffer, binaryLayout.right)) != "new")
+        return NodeLayout::stripGroupings(unit.nodeBuffer, binaryLayout.left);
+    }
+
+    // Box'i32.new(1) and Box.new(1) of Box'T
+    bool TypeChecker::isGenericTypeConstructorCall(const CompilationUnit& unit, u32 strippedIndex) const
+    {
+        const auto receiver = constructorCallReceiver(unit, strippedIndex);
+        if (receiver == InvalidNodeIndex)
+        {
+            return false;
+        }
+
+        const auto type = m_module.tryGetTypeByName(nameOf(unit, receiver));
+        return type.kind() == TypeKind::Type && m_module.getTypeDefinition(type).isTemplate();
+    }
+
+    Type TypeChecker::tryResolveConstructedType(const CompilationUnit& unit, u32 strippedIndex)
+    {
+        const auto left = constructorCallReceiver(unit, strippedIndex);
+        if (left == InvalidNodeIndex || unit.nodeBuffer.kind(left) != NodeKind::NameExpression)
         {
             return Type::Undefined();
         }
 
         const auto type = m_module.tryGetTypeByName(nameOf(unit, left));
         if (type.kind() != TypeKind::Type)
+        {
+            return Type::Undefined();
+        }
+
+        // Box.new(5) for type Box'T gets its type only after inference
+        if (!m_genericTypeDeclarations.empty() && m_module.getTypeDefinition(type).isTemplate())
         {
             return Type::Undefined();
         }
@@ -660,9 +684,9 @@ namespace Caracal
         auto receiver = ValueRef{};
         if (!stubParameters.empty() && stubParameters.front().type().toBaseType().kind() == TypeKind::Type)
         {
-            const auto& receiverDefinition = m_module.getTypeDefinition(stubParameters.front().type().toBaseType());
-            beginTestType = tryGetOverload(receiverDefinition.tryGetMethodOverloadSet(TestBeginMethodName));
-            endTestType = tryGetOverload(receiverDefinition.tryGetMethodOverloadSet(TestEndMethodName));
+            const auto receiverType = stubParameters.front().type().toBaseType();
+            beginTestType = tryGetOverload(m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(receiverType), TestBeginMethodName));
+            endTestType = tryGetOverload(m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(receiverType), TestEndMethodName));
             receiver = m_emitter.addressOfLocal(internName(stubParameters.front().name()));
         }
 
@@ -827,6 +851,10 @@ namespace Caracal
             {
                 return recordType(unit, index, Type::Discard());
             }
+            case NodeKind::TypeNameNode:
+            {
+                return typeCheckTypeNameNode(unit, index);
+            }
             default:
             {
                 TODO("Missing Expression!!");
@@ -908,6 +936,17 @@ namespace Caracal
 
         const auto name = nameOf(unit, index);
         auto type = m_module.tryGetTypeByName(name);
+        if (!m_genericTypeDeclarations.empty()
+            && type.kind() == TypeKind::Type
+            && m_module.getTypeDefinition(type).isTemplate())
+        {
+            m_diagnostics.addTypeArgumentsMissingError(
+                unit.source,
+                nameLocation(unit, index),
+                std::string(name),
+                m_module.genericTypeData(m_module.getTypeDefinition(type)).typeParameters.size());
+            return Type::Undefined();
+        }
         if (type != Type::Undefined())
         {
             return recordType(unit, index, type);
@@ -946,19 +985,31 @@ namespace Caracal
         {
             const auto nameExpressionIndex = NodeLayout::subtreeBegin(unit.nodeBuffer, inner);
             const auto methodName = nameOf(unit, nameExpressionIndex);
-            const auto* overloadSet = typeDefinition.tryGetMethodOverloadSet(methodName);
+            const auto* overloadSet = m_module.tryGetMethodOverloadSet(typeDefinition, methodName);
             if (overloadSet == nullptr || overloadSet->overloads.empty())
             {
                 m_diagnostics.addUnknownMethodError(
                     unit.source,
                     ExpressionSourceLocation(m_compilationContext, unit, inner),
-                    typeDefinition.name(),
+                    m_module.getTypeDefinition(m_currentType).name(),
                     std::string(methodName));
 
                 return recordType(unit, index, Type::Undefined());
             }
 
-            const auto methodType = resolveMethodCallee(unit, inner, nameExpressionIndex, *overloadSet, false);
+            auto methodType = Type::Undefined();
+            if (NodeLayout::functionCallHasTypeArguments(unit.nodeBuffer, inner))
+            {
+                methodType = resolveGenericCallee(unit, inner, NodeLayout::functionCallTypeArguments(unit.nodeBuffer, inner), *overloadSet);
+            }
+            else
+            {
+                methodType = resolveMethodCallee(unit, inner, nameExpressionIndex, *overloadSet, false);
+                if (methodType != Type::Undefined() && m_module.getFunctionDefinition(methodType).isTemplate())
+                {
+                    methodType = inferMethodTemplateCallee(unit, inner, methodType, InvalidNodeIndex);
+                }
+            }
             if (methodType == Type::Undefined())
             {
                 return recordType(unit, index, Type::Undefined());
@@ -970,7 +1021,7 @@ namespace Caracal
                     unit.source,
                     ExpressionSourceLocation(m_compilationContext, unit, inner),
                     std::string(methodName),
-                    typeDefinition.name());
+                    m_module.getTypeDefinition(m_currentType).name());
 
                 return recordType(unit, index, Type::Undefined());
             }

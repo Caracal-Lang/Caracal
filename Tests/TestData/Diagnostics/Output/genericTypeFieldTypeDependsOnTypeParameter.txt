@@ -1,0 +1,12 @@
+ Error T0128 Field type depends on a type parameter
+    ,-[Diagnostics/Input/genericTypeFieldTypeDependsOnTypeParameter.cara:4:16]
+  1 | type Box'T(value: T)
+  2 | {
+  3 |     value := value
+  4 |     doubled := value %+ value
+    .                --------------
+    .                       `-- The type of 'doubled' depends on an operation on 'T'
+  5 | }
+  6 | 
+    `----
+  Fix: Declare the type of the field, as in doubled: T = value %+ value.

@@ -1,0 +1,9 @@
+def first'T(value: T, unused: T) T
+{
+    return value;
+}
+
+def callFirst() i32
+{
+    return first(4, 5);
+}

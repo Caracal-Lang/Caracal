@@ -1,0 +1,16 @@
+ Error T0129 Method type parameter hides a type parameter
+    ,-[Diagnostics/Input/genericTypeMethodTypeParameterHidesTypeParameter.cara:5:13]
+  1 | type Box'T(value: T)
+    .          -
+    .          `-- The type parameter 'T' of 'Box' is here
+  2 | {
+  3 |     value := value
+  4 | 
+  5 |     def get'T(other: T) T
+    .             -
+    .             `-- 'T' is already a type parameter of 'Box'
+  6 |     {
+  7 |         return other;
+  8 |     }
+    `----
+  Fix: Rename the type parameter of the method.

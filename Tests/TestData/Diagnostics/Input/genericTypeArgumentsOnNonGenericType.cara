@@ -1,0 +1,9 @@
+type Box(value: i32)
+{
+    value := value
+}
+
+def read(b: Box'i32) i32
+{
+    return b.value;
+}

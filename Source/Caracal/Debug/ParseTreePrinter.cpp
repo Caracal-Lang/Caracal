@@ -335,11 +335,30 @@ namespace Caracal
             m_builder.appendIndentedLine("}");
         }
 
+        void appendTypeArgumentsDisplayName(std::string& name, u32 typeArgumentsIndex)
+        {
+            auto typeArguments = std::vector<u32>{};
+            NodeLayout::collectChildren(m_buffer, typeArgumentsIndex, typeArguments);
+            name.push_back('\'');
+            for (size_t position = 0; position < typeArguments.size(); ++position)
+            {
+                if (position > 0)
+                {
+                    name.push_back(',');
+                }
+                appendArrayDisplayName(name, typeArguments[position]);
+            }
+        }
+
         void appendArrayDisplayName(std::string& name, u32 index)
         {
             if (m_buffer.kind(index) != NodeKind::ArrayTypeNameNode)
             {
                 name.append(lexeme(m_buffer.mainToken(index)));
+                if (m_buffer.subtreeSize(index) > 1)
+                {
+                    appendTypeArgumentsDisplayName(name, NodeLayout::lastChild(index));
+                }
                 return;
             }
 
@@ -381,6 +400,10 @@ namespace Caracal
             if (m_buffer.isReference(m_tokens, index))
             {
                 m_builder.appendIndentedLine("Ref: true");
+            }
+            if (m_buffer.subtreeSize(index) > 1)
+            {
+                printTypeArguments(NodeLayout::lastChild(index));
             }
             m_builder.popIndentation();
             m_builder.appendIndentedLine("}");
@@ -784,7 +807,7 @@ namespace Caracal
                 }
 
                 const auto& genericData = m_module->genericFunctionData(definition);
-                if (genericData.templateType != templateType || genericData.bodyNodeTypes.empty())
+                if (!isSpecializationOf(genericData, templateType) || genericData.bodyNodeTypes.empty())
                 {
                     continue;
                 }
@@ -802,6 +825,19 @@ namespace Caracal
                 m_builder.popIndentation();
                 m_builder.appendIndentedLine("}");
             }
+        }
+
+        [[nodiscard]] bool isSpecializationOf(const GenericFunctionData& genericData, Type templateType) const
+        {
+            if (genericData.templateType == templateType)
+            {
+                return true;
+            }
+
+            const auto* templateDefinition = m_module->tryGetFunctionDefinition(genericData.templateType);
+            return templateDefinition != nullptr
+                && templateDefinition->isTemplate()
+                && m_module->genericFunctionData(*templateDefinition).templateType == templateType;
         }
 
         void printTestDefinitionStatement(u32 index)
@@ -949,14 +985,50 @@ namespace Caracal
                 .appendIndented("Name: ")
                 .appendLine(lexeme(m_buffer.mainToken(index)));
             printPendingAnnotations();
+            if (typeLayout.hasTypeParameters)
+            {
+                printTypeParameters(typeLayout.typeParameters);
+            }
             if (typeLayout.hasConstructorParameters)
             {
                 printParameters(typeLayout.constructorParameters);
             }
             printBlock(typeLayout.body);
+            printTypeSpecializations(typeOf(index), typeLayout.body);
 
             m_builder.popIndentation();
             m_builder.appendIndentedLine("}");
+        }
+
+        void printTypeSpecializations(Type templateType, u32 body)
+        {
+            if (m_module == nullptr)
+            {
+                return;
+            }
+
+            for (const auto specialization : m_module->typeSpecializationsOf(templateType))
+            {
+                const auto& definition = m_module->getTypeDefinition(specialization);
+                const auto& genericData = m_module->genericTypeData(definition);
+                if (genericData.bodyNodeTypes.empty())
+                {
+                    continue;
+                }
+
+                m_builder.appendIndentedLine("Specialization: {");
+                m_builder.pushIndentation();
+                WriteIndentedTypeName(m_builder, m_module, definition.type());
+                m_builder
+                    .appendIndented("Name: ")
+                    .appendLine(definition.name());
+                m_specializationNodeTypes = &genericData.bodyNodeTypes;
+                m_specializationFirstIndex = NodeLayout::subtreeBegin(m_buffer, body);
+                printBlock(body);
+                m_specializationNodeTypes = nullptr;
+                m_builder.popIndentation();
+                m_builder.appendIndentedLine("}");
+            }
         }
 
         void printMethodDefinitionStatement(u32 index)
@@ -994,9 +1066,17 @@ namespace Caracal
             printMethodName(methodLayout.methodName);
 
             printPendingAnnotations();
+            if (methodLayout.hasTypeParameters)
+            {
+                printTypeParameters(methodLayout.typeParameters);
+            }
             printParameters(methodLayout.parameters);
             printReturnTypes(methodLayout.returnTypes);
             printBlock(methodLayout.body);
+            if (methodLayout.hasTypeParameters && m_specializationNodeTypes == nullptr)
+            {
+                printSpecializations(typeOf(index), methodLayout.body);
+            }
 
             m_builder.popIndentation();
             m_builder.appendIndentedLine("}");

@@ -17,9 +17,11 @@
 
 #include <memory>
 #include <optional>
+#include <set>
 #include <span>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -33,6 +35,30 @@ namespace Caracal
         Widened,
         Contextual,
         Exact
+    };
+
+    struct NestedTypeArgument
+    {
+        Type templateType{ Type::Undefined() };
+        size_t fieldIndex = 0;
+        Type specialization{ Type::Undefined() };
+        size_t argumentIndex = 0;
+        Type typeParameter{ Type::Undefined() };
+    };
+
+    struct TypeParameterPath
+    {
+        Type templateType{ Type::Undefined() };
+        size_t parameterIndex = 0;
+        std::vector<Type> specializations{};
+        std::optional<NestedTypeArgument> nestedArgument{};
+    };
+
+    struct RankingCandidate
+    {
+        Type overload;
+        std::vector<Type> typeArguments{};
+        std::vector<Parameter> parameters{};
     };
 
     class CARACAL_API TypeChecker
@@ -76,10 +102,46 @@ namespace Caracal
             std::vector<Type> types;
         };
 
+        struct InferenceCallee
+        {
+            std::string name;
+            std::string memberName;
+            std::vector<Type> typeParameters;
+            std::vector<Type> parameterTypes;
+            std::string receiverText{};
+        };
+
+        enum class DefaultValueOwnerKind
+        {
+            Function,
+            Constructor,
+            Method,
+        };
+
+        struct DefaultValueOwner
+        {
+            NodeIndex declaration;
+            DefaultValueOwnerKind kind;
+        };
+
+        enum class SignatureDeclarationKind
+        {
+            GenericType,
+            Function,
+            Type,
+            Enum,
+        };
+
+        struct SignatureDeclaration
+        {
+            NodeIndex declaration;
+            SignatureDeclarationKind kind;
+        };
+
         struct PendingSpecialization
         {
             Type specialization;
-            NodeIndex call;
+            NodeIndex diagnosticLocationNode;
             std::optional<size_t> callerIndex;
             size_t depth;
         };
@@ -101,6 +163,19 @@ namespace Caracal
         {
             SourceLocation location;
             SourceTextSharedPtr source;
+        };
+
+        struct SourcePosition
+        {
+            const SourceText* source = nullptr;
+            i32 startIndex = -1;
+
+            bool operator==(const SourcePosition&) const = default;
+        };
+
+        struct SourcePositionHash
+        {
+            [[nodiscard]] size_t operator()(const SourcePosition& position) const noexcept;
         };
 
         struct LexicalBinding
@@ -171,8 +246,8 @@ namespace Caracal
         void reportDuplicateTypeDeclaration(const CompilationUnit& unit, u32 index, std::string_view name, Type existingType);
         void resolveWellKnownTypes();
         void checkUninitializedInitConstants();
-        void typeCheckFunctionSignatures();
-        void typeCheckTypeSignatures();
+        void typeCheckSignatures();
+        void typeCheckSignatureDefaultValues();
         void reportInvalidOverloadSets();
         void removeInvalidOverloads(std::vector<NodeIndex>& declarations);
         [[nodiscard]] bool rejectInvalidOverload(NodeIndex declaration);
@@ -181,33 +256,61 @@ namespace Caracal
         [[nodiscard]] Type resolveMethodCallee(const CompilationUnit& unit, u32 callIndex, u32 nameExpressionIndex, const OverloadSet& overloadSet, bool isStaticCall);
         [[nodiscard]] Type resolveOverload(const CompilationUnit& unit, u32 callIndex, u32 nameExpressionIndex, const OverloadSet& overloadSet);
         [[nodiscard]] Type selectOverload(const CompilationUnit& unit, u32 callIndex, u32 nameExpressionIndex, const OverloadSet& overloadSet);
-        [[nodiscard]] bool rankCandidate(const CompilationUnit& unit, u32 callIndex, Type candidate, size_t argumentsStart, std::span<const Type> typesWithoutContext, std::vector<ArgumentRank>& ranks);
-        [[nodiscard]] bool rankArgument(const CompilationUnit& unit, Type candidate, size_t parameterIndex, u32 argumentValue, Type typeWithoutContext, ArgumentRank& rank);
+        [[nodiscard]] bool rankCandidate(const CompilationUnit& unit, u32 callIndex, const RankingCandidate& candidate, size_t argumentsStart, std::span<const Type> typesWithoutContext, std::vector<ArgumentRank>& ranks);
+        [[nodiscard]] bool rankArgument(const CompilationUnit& unit, const RankingCandidate& candidate, size_t parameterIndex, u32 argumentValue, Type typeWithoutContext, ArgumentRank& rank);
         [[nodiscard]] bool acceptsVariadicArgument(const CompilationUnit& unit, u32 argumentValue, bool isExtern);
         [[nodiscard]] Type checkArgumentWithoutContext(const CompilationUnit& unit, u32 argumentValue, std::vector<Diagnostic>& argumentErrors);
         [[nodiscard]] Type checkArgumentWithoutEmission(const CompilationUnit& unit, u32 argumentValue, const ExpressionContext& context);
         [[nodiscard]] bool isUnresolvedOverloadCall(NodeIndex call) const noexcept;
         void typeCheckFunctionSignature(const CompilationUnit& unit, u32 index);
         void bindTypeParameters(const CompilationUnit& unit, u32 typeParametersNode, const std::vector<Type>& types);
+        void addTypeParameterBindings(const CompilationUnit& unit, u32 typeParametersNode, const std::vector<Type>& types);
         [[nodiscard]] CheckedValue typeCheckGenericFunctionCall(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet, const ExpressionContext& context);
+        [[nodiscard]] Type resolveGenericCallee(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet);
+        [[nodiscard]] Type inferMethodTemplateCallee(const CompilationUnit& unit, u32 callIndex, Type methodTemplate, u32 receiverIndex);
         [[nodiscard]] Type specializationOf(Type templateType, const std::vector<Type>& typeArguments);
-        void addPendingSpecialization(Type specialization, NodeIndex call);
+        void addPendingSpecialization(Type specialization, NodeIndex diagnosticLocationNode);
         void typeCheckPendingSpecializations();
+        [[nodiscard]] Type typeCheckGenericTypeName(const CompilationUnit& unit, u32 index, Type templateType);
+        void reportTemplateFieldsThatContainTheirType(Type templateType, const std::vector<Parameter>& constructorParameters, const std::unordered_set<i32>& checkedTemplates);
+        [[nodiscard]] bool templateFieldsReach(Type fromTemplate, Type targetTemplate, const std::unordered_set<i32>& checkedTemplates, std::unordered_set<i32>& visitedTemplates);
+        void reportTemplateFieldsThatNest(Type templateType, const std::unordered_set<i32>& checkedTemplates);
+        [[nodiscard]] std::optional<TypeParameterPath> tryFindNestingCycle(const TypeParameterPath& path, Type targetTemplate, size_t targetParameter, const std::unordered_set<i32>& checkedTemplates, std::set<std::tuple<i32, size_t, bool>>& visitedPaths);
+        void reportTypeArgumentsNest(Type templateType, size_t fieldIndex, const TypeParameterPath& cycle);
+        void typeCheckTypeSpecializationConstructor(Type constructorType);
+        void typeCheckTypeSpecializationMethod(Type methodType);
+        [[nodiscard]] NodeIndex beginTypeSpecializationCheck(Type specialization);
+        void typeCheckFunctionSpecialization(Type specialization);
+        void bindFieldsOf(const CompilationUnit& unit, Type type);
+        void resetSpecializationNodeTypes(const CompilationUnit& unit, u32 body);
         void addSpecializationCallLabels(size_t diagnosticCount, size_t pendingIndex);
         void reportInvalidTypeParameters(const CompilationUnit& unit, u32 typeParametersNode);
+        void reportMethodTypeParametersThatHideTypeParameters(const CompilationUnit& unit, u32 methodTypeParametersNode, Type templateType);
         [[nodiscard]] CheckedValue typeCheckInferredGenericFunctionCall(const CompilationUnit& unit, u32 index, Type templateType, const ExpressionContext& context);
-        [[nodiscard]] std::vector<Type> inferTypeArguments(const CompilationUnit& unit, u32 callIndex, Type templateType, std::span<const u32> argumentValues, std::span<const Type> argumentTypes, bool reportsErrors);
-        [[nodiscard]] Type candidateForRanking(const CompilationUnit& unit, u32 callIndex, Type candidate, size_t argumentsStart, std::span<const Type> typesWithoutContext);
+        [[nodiscard]] bool typeCheckArgumentsForInference(const CompilationUnit& unit, u32 callIndex, std::vector<u32>& argumentValues, std::vector<Type>& argumentTypes);
+        [[nodiscard]] InferenceCallee functionInferenceCallee(Type templateType);
+        [[nodiscard]] std::vector<Type> inferTypeArguments(const CompilationUnit& unit, u32 callIndex, const InferenceCallee& callee, std::span<const u32> argumentValues, std::span<const Type> argumentTypes, bool reportsErrors);
+        [[nodiscard]] bool isStaticCallOfGenericType(const CompilationUnit& unit, u32 receiver, u32 member) const;
+        [[nodiscard]] Type typeCheckInferredStaticCallReceiver(const CompilationUnit& unit, u32 index, u32 receiver, u32 call);
+        [[nodiscard]] const OperatorSignature* tryRegisterSpecializationOperatorMethod(Type type, BinaryOperatorKind operation);
+        [[nodiscard]] RankingCandidate candidateForRanking(const CompilationUnit& unit, u32 callIndex, Type candidate, size_t argumentsStart, std::span<const Type> typesWithoutContext);
+        [[nodiscard]] Type calleeOfSelectedCandidate(const RankingCandidate& selected);
+        [[nodiscard]] Type methodOfTypeSpecialization(Type templateMethod, const std::vector<Type>& typeArguments);
+        [[nodiscard]] Type specializedMethodOf(Type typeSpecialization, Type templateMethod, const std::vector<Type>& methodTypeArguments);
         void reportGenericParameterDefaultValues(const CompilationUnit& unit, const std::vector<Parameter>& parameters, const std::vector<u32>& parameterNodes);
         void typeCheckFunctionDefaultValues(const CompilationUnit& unit, u32 index);
+        void typeCheckMethodDefaultValues(const CompilationUnit& unit, u32 methodIndex);
+        void typeCheckConstructorDefaultValues(const CompilationUnit& unit, u32 typeIndex);
+        void addDefaultValueOwner(const CompilationUnit& unit, u32 index, DefaultValueOwnerKind kind, std::span<const Parameter> parameters);
         void typeCheckTypeSignature(const CompilationUnit& unit, u32 index);
-        void typeCheckMethodSignature(const CompilationUnit& unit, u32 methodIndex, TypeDefinition& typeDefinition, Type typeType);
+        void typeCheckMethodSignature(const CompilationUnit& unit, u32 methodIndex, Type typeType);
         void validateStaticMethodTypeName(const CompilationUnit& unit, u32 methodIndex, TypeDefinition& typeDefinition);
-        void typeCheckConstructorSignature(const CompilationUnit& unit, u32 typeIndex, TypeDefinition& typeDefinition, Type typeType);
+        void typeCheckConstructorSignature(const CompilationUnit& unit, u32 typeIndex, Type typeType);
         [[nodiscard]] Type typeCheckTypeNameNode(const CompilationUnit& unit, u32 index);
         [[nodiscard]] Type typeCheckArrayTypeNameNode(const CompilationUnit& unit, u32 index);
         [[nodiscard]] std::vector<Parameter> typeCheckParametersNode(const CompilationUnit& unit, u32 index, bool checksDefaultValues = true);
         void typeCheckDefaultValue(const CompilationUnit& unit, u32 parameterIndex, Type parameterType, std::span<const Parameter> earlierParameters);
+        void typeCheckDefaultValues(const CompilationUnit& unit, std::span<const u32> parameterNodes, std::span<const Parameter> parameters);
         [[nodiscard]] bool emitsTestsOf(const CompilationUnit& unit) const noexcept;
         void typeCheckSourceTextDefault(const CompilationUnit& unit, u32 defaultIndex, std::span<const Parameter> earlierParameters);
         [[nodiscard]] std::vector<Type> typeCheckReturnTypesNode(const CompilationUnit& unit, u32 index);
@@ -251,12 +354,18 @@ namespace Caracal
         }
 
         void typeCheckGlobalConstants();
-        void typeCheckEnumDefinitions();
         void typeCheckTypeFieldDefinitions();
+        void typeCheckGenericTypeSignature(NodeIndex declaration);
+        void typeCheckGenericTypeMembers();
+        void typeCheckTemplateConstructorParameters(const CompilationUnit& unit, u32 parametersNode, const std::vector<Parameter>& parameters);
         void reportTypesThatContainThemselves();
         void reportFieldsThatContainTheirType(const TypeDefinition& definition, const TypeVisit* parent, std::unordered_set<i32>& finishedTypes);
         void typeCheckFunctionDefinitions();
         void typeCheckGenericFunctionDeclaration(NodeIndex declaration);
+        void typeCheckMethodTemplateDeclarations();
+        void typeCheckMethodDeclaration(Type templateMethod, Type method);
+        void typeCheckFieldInitializerDeclarations(Type templateType, Type checkOnlySpecialization);
+        [[nodiscard]] bool hasErrorSince(size_t diagnosticCount) const;
         void checkArgumentsOfUnresolvedCall(const CompilationUnit& unit, u32 callIndex);
         void typeCheckTestDefinitions();
         void typeCheckTestsStub();
@@ -277,8 +386,16 @@ namespace Caracal
         void typeCheckTestDefinitionStatement(const CompilationUnit& unit, u32 index);
         void emitTestsStubBody();
         void typeCheckEnumDefinitionStatement(const CompilationUnit& unit, u32 index);
-        void typeCheckTypeFieldDeclaration(const CompilationUnit& unit, u32 index, TypeDefinition& typeDefinition, i32 fieldIndex);
+        void typeCheckTypeFieldDeclaration(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex);
+        void emitTypeFieldInitializer(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex, Type fieldType, const CheckedValue& checkedFieldRight);
+        void typeCheckTemplateFieldDeclaration(const CompilationUnit& unit, u32 index, Type templateType, i32 fieldIndex);
+        [[nodiscard]] bool keepErrorsThatDoNotDependOnTypeParameters(const CompilationUnit& unit, u32 expression, size_t diagnosticCount);
+        void markVariableBindingsReadBy(const CompilationUnit& unit, u32 expression);
+        void reportFieldTypeDependsOnTypeParameter(const CompilationUnit& unit, u32 index, size_t diagnosticCount);
+        void typeCheckSpecializationFieldDeclaration(const CompilationUnit& unit, u32 index, Type specialization, i32 fieldIndex);
         void typeCheckMethodDefinitionStatement(const CompilationUnit& unit, u32 index);
+        void typeCheckMethodBody(const CompilationUnit& unit, u32 index, Type methodType);
+        void typeCheckTemplateMethodSignature(const CompilationUnit& unit, u32 methodIndex, Type templateType);
         void typeCheckIfStatement(const CompilationUnit& unit, u32 index);
         void typeCheckTrailingIfStatement(const CompilationUnit& unit, u32 index);
         void typeCheckWhileStatement(const CompilationUnit& unit, u32 index);
@@ -298,6 +415,8 @@ namespace Caracal
         [[nodiscard]] CheckedValue finishResolvedMethodCall(const CompilationUnit& unit, u32 index, u32 callIndex, u32 nameExpressionIndex, Type methodType, const ExpressionContext& context, std::optional<ValueRef> implicitArgument = std::nullopt);
         [[nodiscard]] bool typeCheckCallArguments(const CompilationUnit& unit, u32 callIndex, Type functionType, const ExpressionContext& context, ValueRef& emittedCallValue, std::optional<FoldValue>& emittedCallFold, std::optional<ValueRef> implicitArgument = std::nullopt);
 
+        [[nodiscard]] u32 constructorCallReceiver(const CompilationUnit& unit, u32 strippedIndex) const;
+        [[nodiscard]] bool isGenericTypeConstructorCall(const CompilationUnit& unit, u32 strippedIndex) const;
         [[nodiscard]] Type tryResolveConstructedType(const CompilationUnit& unit, u32 strippedIndex);
         void pushConstructorDestination(const CompilationUnit& unit, u32 constructorExpression, ValueRef address, bool loadResult);
         [[nodiscard]] ValueRef memberReceiverAddress(const CompilationUnit& unit, u32 leftIndex);
@@ -399,10 +518,15 @@ namespace Caracal
         NodeIndex m_testsStubDeclaration{};
         std::optional<NodeIndex> m_firstLoweringFailure;
         std::vector<NodeIndex> m_typeDeclarations;
+        std::vector<NodeIndex> m_genericTypeDeclarations;
         std::vector<NodeIndex> m_enumDeclarations;
+        std::vector<DefaultValueOwner> m_defaultValueOwners;
+        std::vector<SignatureDeclaration> m_signatureDeclarations;
         std::vector<std::pair<std::string_view, Type>> m_typeArguments;
         std::vector<PendingSpecialization> m_pendingSpecializations;
         std::unordered_set<i32> m_pendingSpecializationIds;
+        std::unordered_set<size_t> m_tooDeepChainStarts;
+        std::unordered_set<SourcePosition, SourcePositionHash> m_reportedUnusedVariables;
         std::optional<size_t> m_checkedPendingIndex;
 
         std::vector<u32> m_pendingAnnotations;
@@ -415,6 +539,7 @@ namespace Caracal
         SpecializationNodeTypes m_specializationNodeTypes;
         bool m_isDeclarationCheck{ false };
         std::unordered_set<i32> m_genericFunctionsWithDeclarationErrors;
+        std::unordered_set<i32> m_genericTypesWithFieldDeclarationErrors;
         u32 m_suspendedEmissionDepth = 0;
         std::vector<ValueRef> m_callArgumentValues;
         std::vector<u32> m_addressTakenScratch;

@@ -350,6 +350,7 @@ namespace Caracal
             {
                 const auto& calleeReturns = m_module.getFunctionDefinition(calleeType).returnTypes();
                 if (calleeReturns.size() == 1 && !calleeReturns.front().isReference()
+                    && !m_module.containsAnyTypeParameter(calleeReturns.front())
                     && (calleeReturns.front().kind() == TypeKind::Type
                         || calleeReturns.front().kind() == TypeKind::FixedArray
                         || calleeReturns.front().kind() == TypeKind::DynamicArray))
@@ -404,7 +405,7 @@ namespace Caracal
                 {
                     const auto methodNameIndex = NodeLayout::subtreeBegin(unit.nodeBuffer, callLayout.right);
                     auto methodType = Type::Undefined();
-                    if (const auto* methodSet = m_module.getTypeDefinition(receiverType).tryGetMethodOverloadSet(nameOf(unit, methodNameIndex));
+                    if (const auto* methodSet = m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(receiverType), nameOf(unit, methodNameIndex));
                         methodSet != nullptr && !methodSet->overloads.empty())
                     {
                         const auto diagnosticCount = m_diagnostics.diagnostics().size();
@@ -415,6 +416,7 @@ namespace Caracal
                     {
                         const auto& methodReturns = m_module.getFunctionDefinition(methodType).returnTypes();
                         if (methodReturns.size() == 1 && !methodReturns.front().isReference()
+                            && !m_module.containsAnyTypeParameter(methodReturns.front())
                             && (methodReturns.front().kind() == TypeKind::Type
                                 || methodReturns.front().kind() == TypeKind::FixedArray
                                 || methodReturns.front().kind() == TypeKind::DynamicArray))
@@ -532,6 +534,11 @@ namespace Caracal
                         pushConstructorDestination(unit, declarationLayout.right, destination, false);
                         pushedGlobalConstruction = true;
                     }
+                }
+                else if (isGenericTypeConstructorCall(unit, NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right)))
+                {
+                    m_emitter.resumeGlobalInitEffects();
+                    resumedGlobalInit = true;
                 }
                 else if (const auto stripped = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
                     (unit.nodeBuffer.kind(stripped) == NodeKind::ArrayLiteral || unit.nodeBuffer.kind(stripped) == NodeKind::NameExpression)
@@ -674,6 +681,12 @@ namespace Caracal
                             else if (strippedKind == NodeKind::NameExpression && rightType != Type::Undefined())
                             {
                                 // v :: o with a global object, the value was read in .global_init
+                                const auto destination = m_emitter.beginGlobalInitConstruction(name, rightType);
+                                m_emitter.emitStoreValue(checkedRight.value, destination, rightType);
+                                m_emitter.suspendGlobalInit();
+                            }
+                            else if (rightType != Type::Undefined() && isGenericTypeConstructorCall(unit, strippedRight))
+                            {
                                 const auto destination = m_emitter.beginGlobalInitConstruction(name, rightType);
                                 m_emitter.emitStoreValue(checkedRight.value, destination, rightType);
                                 m_emitter.suspendGlobalInit();

@@ -1,0 +1,15 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def twice() T
+    {
+        return .value %+ .value;
+    }
+}
+
+def flagTwice() bool
+{
+    flag := Box'bool.new(true);
+    return flag.twice();
+}

@@ -59,6 +59,8 @@ namespace Caracal
                 return "P0020";
             case DiagnosticKind::P0021_MissingCall:
                 return "P0021";
+            case DiagnosticKind::P0022_EmptyTypeList:
+                return "P0022";
 
             // Annotation diagnostics
             case DiagnosticKind::T0001_UnknownAnnotation:
@@ -269,6 +271,18 @@ namespace Caracal
                 return "T0124";
             case DiagnosticKind::T0125_GenericCallsNestedTooDeeply:
                 return "T0125";
+            case DiagnosticKind::T0126_TypeArgumentsOnNonGenericType:
+                return "T0126";
+            case DiagnosticKind::T0127_TypeArgumentsMissing:
+                return "T0127";
+            case DiagnosticKind::T0128_FieldTypeDependsOnTypeParameter:
+                return "T0128";
+            case DiagnosticKind::T0129_MethodTypeParameterHidesTypeParameter:
+                return "T0129";
+            case DiagnosticKind::T0130_TypeArgumentsNestWithoutEnd:
+                return "T0130";
+            case DiagnosticKind::T0131_GenericBuiltinType:
+                return "T0131";
             case DiagnosticKind::T0076_MemberAccessInDefaultParameter:
                 return "T0076";
             case DiagnosticKind::T0077_PrivateMethodCallOutsideType:
@@ -386,6 +400,8 @@ namespace Caracal
                 return "Unknown annotation expression";
             case DiagnosticKind::P0021_MissingCall:
                 return "Missing call";
+            case DiagnosticKind::P0022_EmptyTypeList:
+                return "Empty type list";
 
             // Annotation diagnostics
             case DiagnosticKind::T0001_UnknownAnnotation:
@@ -634,6 +650,18 @@ namespace Caracal
                 return "Conflicting type inference";
             case DiagnosticKind::T0125_GenericCallsNestedTooDeeply:
                 return "Generic calls nested too deeply";
+            case DiagnosticKind::T0126_TypeArgumentsOnNonGenericType:
+                return "Type arguments on a non-generic type";
+            case DiagnosticKind::T0127_TypeArgumentsMissing:
+                return "Type arguments missing";
+            case DiagnosticKind::T0128_FieldTypeDependsOnTypeParameter:
+                return "Field type depends on a type parameter";
+            case DiagnosticKind::T0129_MethodTypeParameterHidesTypeParameter:
+                return "Method type parameter hides a type parameter";
+            case DiagnosticKind::T0130_TypeArgumentsNestWithoutEnd:
+                return "Type arguments nest without end";
+            case DiagnosticKind::T0131_GenericBuiltinType:
+                return "A builtin type cannot have type parameters";
             case DiagnosticKind::T0076_MemberAccessInDefaultParameter:
                 return "Member access is not allowed for default parameters";
             case DiagnosticKind::T0077_PrivateMethodCallOutsideType:

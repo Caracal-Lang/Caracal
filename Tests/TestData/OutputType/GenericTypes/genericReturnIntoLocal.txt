@@ -1,0 +1,858 @@
+TypeDefinitionStatement: {
+    Type: Box
+    Name: Box
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+    }
+    BlockNode(2): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (ref Box, U) -> Box'U
+            Modifier: Public
+            MethodNameNode: {
+                MethodName: rewrap
+            }
+            TypeParametersNode(1): {
+                TypeParameterNode: {
+                    Type: U
+                    Name: U
+                }
+            }
+            ParametersNode(1): {
+                ParameterNode: {
+                    Name: other
+                    TypeNameNode: {
+                        Type: U
+                        Lexeme: U
+                    }
+                }
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: Box'U
+                    Lexeme: Box
+                    TypeArgumentsNode(1): {
+                        TypeNameNode: {
+                            Type: U
+                            Lexeme: U
+                        }
+                    }
+                }
+            }
+            BlockNode(1): {
+                ReturnStatement: {
+                    Type: undefined
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: Box
+                                TypeArgumentsNode(1): {
+                                    TypeNameNode: {
+                                        Type: undefined
+                                        Lexeme: U
+                                    }
+                                }
+                            }
+                        }
+                        Operation: MemberAccess
+                        Right: {
+                            FunctionCallExpression: {
+                                Type: undefined
+                                Function type: undefined
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: new
+                                }
+                                ArgumentsNode(1): {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: other
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Specialization: {
+                Type: (ref Box'i32, i64) -> Box'i64
+                Name: Box'i32.rewrap'i64
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: Box'i64
+                        BinaryExpression: {
+                            Type: Box'i64
+                            Left: {
+                                TypeNameNode: {
+                                    Type: Box'i64
+                                    Lexeme: Box
+                                    TypeArgumentsNode(1): {
+                                        TypeNameNode: {
+                                            Type: i64
+                                            Lexeme: U
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: ConstructorCall
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: Box'i64
+                                    Function type: (ref Box'i64, i64) -> void
+                                    NameExpression: {
+                                        Type: (ref Box'i64, i64) -> void
+                                        Name: new
+                                    }
+                                    ArgumentsNode(1): {
+                                        NameExpression: {
+                                            Type: i64
+                                            Name: other
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Box'i64
+        Name: Box'i64
+        BlockNode(2): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: i64
+                        Name: value
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: i64
+                        Name: value
+                    }
+                }
+            }
+            MethodDefinitionStatement: {
+                Type: undefined
+                Modifier: Public
+                MethodNameNode: {
+                    MethodName: rewrap
+                }
+                TypeParametersNode(1): {
+                    TypeParameterNode: {
+                        Type: undefined
+                        Name: U
+                    }
+                }
+                ParametersNode(1): {
+                    ParameterNode: {
+                        Name: other
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: U
+                        }
+                    }
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: Box
+                        TypeArgumentsNode(1): {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: U
+                            }
+                        }
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: Box
+                                    TypeArgumentsNode(1): {
+                                        TypeNameNode: {
+                                            Type: undefined
+                                            Lexeme: U
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: undefined
+                                    Function type: undefined
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: new
+                                    }
+                                    ArgumentsNode(1): {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: other
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Box'i32
+        Name: Box'i32
+        BlockNode(2): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+            }
+            MethodDefinitionStatement: {
+                Type: undefined
+                Modifier: Public
+                MethodNameNode: {
+                    MethodName: rewrap
+                }
+                TypeParametersNode(1): {
+                    TypeParameterNode: {
+                        Type: undefined
+                        Name: U
+                    }
+                }
+                ParametersNode(1): {
+                    ParameterNode: {
+                        Name: other
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: U
+                        }
+                    }
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: Box
+                        TypeArgumentsNode(1): {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: U
+                            }
+                        }
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: Box
+                                    TypeArgumentsNode(1): {
+                                        TypeNameNode: {
+                                            Type: undefined
+                                            Lexeme: U
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: undefined
+                                    Function type: undefined
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: new
+                                    }
+                                    ArgumentsNode(1): {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: other
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Counter
+    Name: Counter
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: count
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(2): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: count
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: i32
+                    Name: count
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (ref Counter, T) -> Box'T
+            Modifier: Public
+            MethodNameNode: {
+                MethodName: boxed
+            }
+            TypeParametersNode(1): {
+                TypeParameterNode: {
+                    Type: T
+                    Name: T
+                }
+            }
+            ParametersNode(1): {
+                ParameterNode: {
+                    Name: value
+                    TypeNameNode: {
+                        Type: T
+                        Lexeme: T
+                    }
+                }
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: Box'T
+                    Lexeme: Box
+                    TypeArgumentsNode(1): {
+                        TypeNameNode: {
+                            Type: T
+                            Lexeme: T
+                        }
+                    }
+                }
+            }
+            BlockNode(1): {
+                ReturnStatement: {
+                    Type: undefined
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: Box
+                                TypeArgumentsNode(1): {
+                                    TypeNameNode: {
+                                        Type: undefined
+                                        Lexeme: T
+                                    }
+                                }
+                            }
+                        }
+                        Operation: MemberAccess
+                        Right: {
+                            FunctionCallExpression: {
+                                Type: undefined
+                                Function type: undefined
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: new
+                                }
+                                ArgumentsNode(1): {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: value
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Specialization: {
+                Type: (ref Counter, i64) -> Box'i64
+                Name: Counter.boxed'i64
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: Box'i64
+                        BinaryExpression: {
+                            Type: Box'i64
+                            Left: {
+                                TypeNameNode: {
+                                    Type: Box'i64
+                                    Lexeme: Box
+                                    TypeArgumentsNode(1): {
+                                        TypeNameNode: {
+                                            Type: i64
+                                            Lexeme: T
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: ConstructorCall
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: Box'i64
+                                    Function type: (ref Box'i64, i64) -> void
+                                    NameExpression: {
+                                        Type: (ref Box'i64, i64) -> void
+                                        Name: new
+                                    }
+                                    ArgumentsNode(1): {
+                                        NameExpression: {
+                                            Type: i64
+                                            Name: value
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (T) -> Box'T
+    Name: makeBox
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: Box'T
+            Lexeme: Box
+            TypeArgumentsNode(1): {
+                TypeNameNode: {
+                    Type: T
+                    Lexeme: T
+                }
+            }
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: undefined
+            BinaryExpression: {
+                Type: undefined
+                Left: {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: Box
+                        TypeArgumentsNode(1): {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: T
+                            }
+                        }
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: undefined
+                        Function type: undefined
+                        NameExpression: {
+                            Type: undefined
+                            Name: new
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: undefined
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: (i64) -> Box'i64
+        Name: makeBox'i64
+        BlockNode(1): {
+            ReturnStatement: {
+                Type: Box'i64
+                BinaryExpression: {
+                    Type: Box'i64
+                    Left: {
+                        TypeNameNode: {
+                            Type: Box'i64
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i64
+                                    Lexeme: T
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box'i64
+                            Function type: (ref Box'i64, i64) -> void
+                            NameExpression: {
+                                Type: (ref Box'i64, i64) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NameExpression: {
+                                    Type: i64
+                                    Name: value
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i64
+    Name: readBoxes
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i64
+            Lexeme: i64
+        }
+    }
+    BlockNode(6): {
+        VariableDeclaration: {
+            Type: Box'i64
+            Left: {
+                NameExpression: {
+                    Type: Box'i64
+                    Name: made
+                }
+            }
+            Right: {
+                FunctionCallExpression: {
+                    Type: Box'i64
+                    Function type: (i64) -> Box'i64
+                    NameExpression: {
+                        Type: (i64) -> Box'i64
+                        Name: makeBox
+                    }
+                    TypeArgumentsNode(1): {
+                        TypeNameNode: {
+                            Type: i64
+                            Lexeme: i64
+                        }
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 7
+                        TypeNameNode: {
+                            Type: i64
+                            Lexeme: i64
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: Counter
+            Left: {
+                NameExpression: {
+                    Type: Counter
+                    Name: counter
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Counter
+                    Left: {
+                        NameExpression: {
+                            Type: Counter
+                            Name: Counter
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Counter
+                            Function type: (ref Counter, i32) -> void
+                            NameExpression: {
+                                Type: (ref Counter, i32) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 3
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: Box'i64
+            Left: {
+                NameExpression: {
+                    Type: Box'i64
+                    Name: boxed
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Box'i64
+                    Left: {
+                        NameExpression: {
+                            Type: Counter
+                            Name: counter
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box'i64
+                            Function type: (ref Counter, i64) -> Box'i64
+                            NameExpression: {
+                                Type: (ref Counter, i64) -> Box'i64
+                                Name: boxed
+                            }
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i64
+                                    Lexeme: i64
+                                }
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 8
+                                TypeNameNode: {
+                                    Type: i64
+                                    Lexeme: i64
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: Box'i32
+            Left: {
+                NameExpression: {
+                    Type: Box'i32
+                    Name: small
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Box'i32
+                    Left: {
+                        TypeNameNode: {
+                            Type: Box'i32
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: i32
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box'i32
+                            Function type: (ref Box'i32, i32) -> void
+                            NameExpression: {
+                                Type: (ref Box'i32, i32) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 5
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: Box'i64
+            Left: {
+                NameExpression: {
+                    Type: Box'i64
+                    Name: rewrapped
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Box'i64
+                    Left: {
+                        NameExpression: {
+                            Type: Box'i32
+                            Name: small
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box'i64
+                            Function type: (ref Box'i32, i64) -> Box'i64
+                            NameExpression: {
+                                Type: (ref Box'i32, i64) -> Box'i64
+                                Name: rewrap
+                            }
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i64
+                                    Lexeme: i64
+                                }
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 9
+                                TypeNameNode: {
+                                    Type: i64
+                                    Lexeme: i64
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i64
+            BinaryExpression: {
+                Type: i64
+                Left: {
+                    BinaryExpression: {
+                        Type: i64
+                        Left: {
+                            BinaryExpression: {
+                                Type: i64
+                                Left: {
+                                    NameExpression: {
+                                        Type: Box'i64
+                                        Name: made
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    NameExpression: {
+                                        Type: i64
+                                        Name: value
+                                    }
+                                }
+                            }
+                        }
+                        Operation: AdditionWrapping
+                        Right: {
+                            BinaryExpression: {
+                                Type: i64
+                                Left: {
+                                    NameExpression: {
+                                        Type: Box'i64
+                                        Name: boxed
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    NameExpression: {
+                                        Type: i64
+                                        Name: value
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Operation: AdditionWrapping
+                Right: {
+                    BinaryExpression: {
+                        Type: i64
+                        Left: {
+                            NameExpression: {
+                                Type: Box'i64
+                                Name: rewrapped
+                            }
+                        }
+                        Operation: MemberAccess
+                        Right: {
+                            NameExpression: {
+                                Type: i64
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

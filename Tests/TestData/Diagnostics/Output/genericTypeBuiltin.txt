@@ -1,0 +1,11 @@
+ Error T0131 A builtin type cannot have type parameters
+    ,-[Diagnostics/Input/genericTypeBuiltin.cara:2:6]
+  1 | #builtin
+  2 | type Box'T(value: T)
+    .      ---
+    .       `-- Builtin type 'Box' has type parameters
+  3 | {
+  4 |     value := value
+  5 | }
+    `----
+  Fix: Remove the type parameters or the builtin annotation.

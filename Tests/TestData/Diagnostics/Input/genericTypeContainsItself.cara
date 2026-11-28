@@ -1,0 +1,10 @@
+type Node'T(value: T, next: Node'T)
+{
+    value := value
+    next := next
+}
+
+def first(node: Node'i32) i32
+{
+    return node.value;
+}

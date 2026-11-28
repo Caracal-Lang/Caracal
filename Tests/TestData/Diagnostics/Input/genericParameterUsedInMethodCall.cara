@@ -1,0 +1,16 @@
+def append'T(items: ref [T; _], value: T)
+{
+    items.add(value);
+}
+
+def appendFirst'T(items: ref [T; _], unused: T)
+{
+    items.add(items.at(0));
+}
+
+def appendTwo() i32
+{
+    numbers : [i32; _] = [1, ...];
+    append(ref numbers, 2);
+    return numbers.length;
+}

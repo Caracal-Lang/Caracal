@@ -1,0 +1,16 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def Box.make(value: T) Box'T
+    {
+        return Box'T.new(value);
+    }
+}
+
+def makeBoth() i32
+{
+    explicit := Box'i32.make(5);
+    inferred := Box.make(6);
+    return explicit.value %+ inferred.value;
+}

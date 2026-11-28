@@ -1,0 +1,21 @@
+type Box'T(value: T)
+{
+    value := value
+}
+
+def wrap'T(value: T) Box'T
+{
+    return Box'T.new(value);
+}
+
+def wrap'T(box: Box'T) Box'T
+{
+    return box;
+}
+
+def readWrapped() i32
+{
+    box := Box'i32.new(5);
+    same := wrap(box);
+    return same.value;
+}

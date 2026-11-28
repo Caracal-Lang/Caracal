@@ -1,0 +1,35 @@
+type Box'T(value: T)
+{
+    value := value
+}
+
+type Pair'T,U(first: T, second: U)
+{
+    first := first
+    second := second
+}
+
+def firstOf(pair: Pair'i32,bool, fallback: i32) i32
+{
+    _ = fallback;
+    return pair.first;
+}
+
+def makePair() Pair'i32,bool
+{
+    return Pair'i32,bool.new(1, true);
+}
+
+def readBox(box: ref Box'i32) i32
+{
+    return box.value;
+}
+
+def nestedBox() i32
+{
+    inner: Box'i32 = Box'i32.new(9);
+    outer := Box'Box'i32.new(inner);
+    boxes: [Box'i32; 2] = [inner, inner];
+    _ = boxes;
+    return outer.value.value;
+}

@@ -1,0 +1,13 @@
+ Warning T0042 Unused local variable
+     ,-[Diagnostics/Input/genericTypeUnusedLocalInTwoSpecializations.cara:7:9]
+   4 | 
+   5 |     def get() T
+   6 |     {
+   7 |         extra := 1;
+     .         -----
+     .           `-- Local variable 'extra' is never used
+   8 |         return .value;
+   9 |     }
+  10 | }
+     `----
+  Fix: Remove this variable, rename it to '_', or use its value.

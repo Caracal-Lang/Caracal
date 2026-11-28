@@ -1,0 +1,267 @@
+FunctionDefinitionStatement: {
+    Type: (T, U) -> T
+    Name: pick
+    TypeParametersNode(2): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+        TypeParameterNode: {
+            Type: U
+            Name: U
+        }
+    }
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: x
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+        ParameterNode: {
+            Name: y
+            TypeNameNode: {
+                Type: U
+                Lexeme: U
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: T
+            Lexeme: T
+        }
+    }
+    BlockNode(2): {
+        AssignmentStatement: {
+            Left: {
+                Discard: _
+            }
+            Right: {
+                NameExpression: {
+                    Type: undefined
+                    Name: y
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: undefined
+            NameExpression: {
+                Type: undefined
+                Name: x
+            }
+        }
+    }
+    Specialization: {
+        Type: (i32, bool) -> i32
+        Name: pick'i32,bool
+        BlockNode(2): {
+            AssignmentStatement: {
+                Left: {
+                    Discard: _
+                }
+                Right: {
+                    NameExpression: {
+                        Type: bool
+                        Name: y
+                    }
+                }
+            }
+            ReturnStatement: {
+                Type: i32
+                NameExpression: {
+                    Type: i32
+                    Name: x
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Pair
+    Name: Pair
+    TypeParametersNode(2): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+        TypeParameterNode: {
+            Type: U
+            Name: U
+        }
+    }
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: first
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+        ParameterNode: {
+            Name: second
+            TypeNameNode: {
+                Type: U
+                Lexeme: U
+            }
+        }
+    }
+    BlockNode(2): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: T
+                    Name: first
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: T
+                    Name: first
+                }
+            }
+        }
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: U
+                    Name: second
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: U
+                    Name: second
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Pair'i32,bool
+        Name: Pair'i32,bool
+        BlockNode(2): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: first
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: first
+                    }
+                }
+            }
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: bool
+                        Name: second
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: bool
+                        Name: second
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: useBoth
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        VariableDeclaration: {
+            Type: Pair'i32,bool
+            Left: {
+                NameExpression: {
+                    Type: Pair'i32,bool
+                    Name: pair
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Pair'i32,bool
+                    Left: {
+                        TypeNameNode: {
+                            Type: Pair'i32,bool
+                            Lexeme: Pair
+                            TypeArgumentsNode(2): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: i32
+                                }
+                                TypeNameNode: {
+                                    Type: bool
+                                    Lexeme: bool
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Pair'i32,bool
+                            Function type: (ref Pair'i32,bool, i32, bool) -> void
+                            NameExpression: {
+                                Type: (ref Pair'i32,bool, i32, bool) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(2): {
+                                FunctionCallExpression: {
+                                    Type: i32
+                                    Function type: (i32, bool) -> i32
+                                    NameExpression: {
+                                        Type: (i32, bool) -> i32
+                                        Name: pick
+                                    }
+                                    ArgumentsNode(2): {
+                                        NumberLiteral: 2
+                                        BoolLiteral: false
+                                    }
+                                }
+                                BoolLiteral: true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: Pair'i32,bool
+                        Name: pair
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: first
+                    }
+                }
+            }
+        }
+    }
+}

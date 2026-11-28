@@ -1,0 +1,9 @@
+type Counter(count: i32)
+{
+    count := count
+
+    def describe'T(value: T) i32
+    {
+        return z;
+    }
+}

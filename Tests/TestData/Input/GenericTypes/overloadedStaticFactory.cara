@@ -1,0 +1,43 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def Box.make(value: T) Box'T
+    {
+        return Box'T.new(value);
+    }
+
+    def Box.make(value: T, extra: T) Box'T
+    {
+        _ = extra;
+        return Box'T.new(value);
+    }
+
+    def Box.make(box: Box'T) Box'T
+    {
+        return box;
+    }
+
+    def Box.wrap(value: T) Box'T
+    {
+        return Box'T.new(value);
+    }
+
+    def Box.wrap'U(value: T, other: U) Box'T
+    {
+        _ = other;
+        return Box'T.new(value);
+    }
+}
+
+def makeBoxes() i32
+{
+    single := Box.make(5);
+    pair := Box.make(6, 7);
+    inner := Box'i32.new(8);
+    same := Box.make(inner);
+    explicit := Box'i32.make(9);
+    plain := Box.wrap(10);
+    wrapped := Box.wrap(11, true);
+    return single.value %+ pair.value %+ same.value %+ explicit.value %+ plain.value %+ wrapped.value;
+}

@@ -1,0 +1,17 @@
+type Box'T(value: T)
+{
+    value := value
+}
+
+origin :: Box'i32.new(5);
+inferred :: Box.new(2);
+
+def read(box: Box'i32 = Box'i32.new(1)) i32
+{
+    return box.value;
+}
+
+def constructorInGlobalAndDefault() i32
+{
+    return origin.value %+ inferred.value %+ read();
+}

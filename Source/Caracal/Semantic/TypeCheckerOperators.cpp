@@ -243,10 +243,26 @@ namespace Caracal
                 auto receiverContext = context;
                 receiverContext.wantsAddress = true;
                 receiverContext.receiverPosition = !context.wantsAddress || context.receiverPosition;
-                const auto checkedLeft = typeCheckExpression(unit, binaryLayout.left, receiverContext);
+                auto checkedLeft = CheckedValue{ Type::Undefined() };
+                if (isStaticCallOfGenericType(unit, binaryLayout.left, binaryLayout.right))
+                {
+                    checkedLeft = CheckedValue{ typeCheckInferredStaticCallReceiver(unit, index, binaryLayout.left, binaryLayout.right) };
+                    if (checkedLeft.type == Type::Undefined())
+                    {
+                        return recordType(unit, index, Type::Undefined());
+                    }
+                }
+                else
+                {
+                    checkedLeft = typeCheckExpression(unit, binaryLayout.left, receiverContext);
+                }
                 auto leftType = checkedLeft.type;
                 if (m_isDeclarationCheck && leftType == Type::Undefined())
                 {
+                    if (buffer.kind(binaryLayout.right) == NodeKind::FunctionCallExpression)
+                    {
+                        checkArgumentsOfUnresolvedCall(unit, binaryLayout.right);
+                    }
                     return recordType(unit, index, Type::Undefined());
                 }
                 if (leftType.kind() == TypeKind::Enum)
@@ -298,11 +314,22 @@ namespace Caracal
                         const auto nameExpressionIndex = NodeLayout::subtreeBegin(buffer, binaryLayout.right);
                         const auto name = std::string(nameOf(unit, nameExpressionIndex));
 
-                        const auto* overloadSet = typeDefinition.tryGetMethodOverloadSet(name);
+                        const auto* overloadSet = m_module.tryGetMethodOverloadSet(typeDefinition, name);
                         auto methodType = Type::Undefined();
                         if (overloadSet != nullptr && !overloadSet->overloads.empty())
                         {
-                            methodType = resolveMethodCallee(unit, binaryLayout.right, nameExpressionIndex, *overloadSet, isTypeNameExpression(unit, binaryLayout.left));
+                            if (NodeLayout::functionCallHasTypeArguments(buffer, binaryLayout.right))
+                            {
+                                methodType = resolveGenericCallee(unit, binaryLayout.right, NodeLayout::functionCallTypeArguments(buffer, binaryLayout.right), *overloadSet);
+                            }
+                            else
+                            {
+                                methodType = resolveMethodCallee(unit, binaryLayout.right, nameExpressionIndex, *overloadSet, isTypeNameExpression(unit, binaryLayout.left));
+                                if (methodType != Type::Undefined() && m_module.getFunctionDefinition(methodType).isTemplate())
+                                {
+                                    methodType = inferMethodTemplateCallee(unit, binaryLayout.right, methodType, binaryLayout.left);
+                                }
+                            }
                             if (methodType == Type::Undefined())
                             {
                                 return Type::Undefined();
@@ -312,6 +339,13 @@ namespace Caracal
                         if (methodType != Type::Undefined())
                         {
                             auto& methodDefinition = m_module.getFunctionDefinition(methodType);
+                            if (methodDefinition.isSpecialization()
+                                || (!m_genericTypeDeclarations.empty()
+                                    && methodDefinition.functionType() == FunctionType::SynthesizedConstructor
+                                    && m_module.getTypeDefinition(leftType).isSpecialization()))
+                            {
+                                addPendingSpecialization(methodType, NodeIndex{ unit.fileId, binaryLayout.right });
+                            }
                             if (methodDefinition.symbolName().has_value())
                             {
                                 m_module.markExternRequired(methodType);
@@ -332,7 +366,7 @@ namespace Caracal
                                     unit.source,
                                     ExpressionSourceLocation(m_compilationContext, unit, binaryLayout.right),
                                     name,
-                                    typeDefinition.name());
+                                    m_module.getTypeDefinition(leftType).name());
                                 return Type::Undefined();
                             }
 
@@ -342,7 +376,7 @@ namespace Caracal
                                     unit.source,
                                     ExpressionSourceLocation(m_compilationContext, unit, binaryLayout.right),
                                     name,
-                                    typeDefinition.name());
+                                    m_module.getTypeDefinition(leftType).name());
                                 return Type::Undefined();
                             }
 
@@ -409,7 +443,7 @@ namespace Caracal
                             m_diagnostics.addUnknownMethodError(
                                 unit.source,
                                 ExpressionSourceLocation(m_compilationContext, unit, binaryLayout.right),
-                                typeDefinition.name(),
+                                m_module.getTypeDefinition(leftType).name(),
                                 name);
                             return Type::Undefined();
                         }
@@ -583,7 +617,8 @@ namespace Caracal
                         return Type::Undefined();
                     }
                 }
-                else if (leftType.kind() == TypeKind::Builtin
+                else if (leftType != Type::Undefined()
+                    && leftType.kind() == TypeKind::Builtin
                     && buffer.kind(binaryLayout.right) == NodeKind::FunctionCallExpression)
                 {
                     const auto nameExpressionIndex = NodeLayout::subtreeBegin(buffer, binaryLayout.right);
@@ -774,7 +809,11 @@ namespace Caracal
                     lookupType = m_module.getEnumDefinition(lookupType).baseType();
                 }
 
-                const auto* operatorSignature = m_module.tryGetOperatorSignature(lookupType, operation);
+                auto* operatorSignature = m_module.tryGetOperatorSignature(lookupType, operation);
+                if (operatorSignature == nullptr)
+                {
+                    operatorSignature = tryRegisterSpecializationOperatorMethod(lookupType, operation);
+                }
                 if (operatorSignature == nullptr)
                 {
                     const auto* expectedOperands = "numeric operands";
@@ -827,6 +866,11 @@ namespace Caracal
 
                 if (!isShortCircuitOperator && operatorSignature->callee != Type::Undefined())
                 {
+                    if (m_module.getFunctionDefinition(operatorSignature->callee).isSpecialization())
+                    {
+                        addPendingSpecialization(operatorSignature->callee, NodeIndex{ unit.fileId, index });
+                    }
+
                     // runtime operators call their backing function by value
                     m_emitter.recordCalledPreludeFunction(operatorSignature->callee);
                     if (leftValue.id() >= 0 && rightValue.id() >= 0)

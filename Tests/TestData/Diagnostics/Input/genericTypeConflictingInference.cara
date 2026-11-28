@@ -1,0 +1,12 @@
+type Pair'T(first: T, second: T)
+{
+    first := first
+    second := second
+}
+
+def makePair() i32
+{
+    count := 1;
+    pair := Pair.new(count, true);
+    return pair.first;
+}

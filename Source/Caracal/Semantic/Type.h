@@ -21,6 +21,11 @@ namespace Caracal
         Slice
     };
 
+    [[nodiscard]] constexpr bool IsArrayKind(TypeKind kind) noexcept
+    {
+        return kind == TypeKind::FixedArray || kind == TypeKind::DynamicArray || kind == TypeKind::Slice;
+    }
+
     class CARACAL_API Type
     {
     public:

@@ -1,7 +1,6 @@
 #include <Caracal/Semantic/TypeChecker.h>
 
 #include <Caracal/Diagnostics/DiagnosticFormatting.h>
-#include <Caracal/Profiling.h>
 #include <Caracal/Semantic/TypeCheckerInternal.h>
 #include <Caracal/Syntax/NodeLayout.h>
 #include <Caracal/Syntax/NodeSpans.h>
@@ -96,16 +95,6 @@ namespace Caracal
     {
         return !IsIntegerType(module, baseType)
             || flagIndex < static_cast<size_t>(EnumValueBits(*module.tryGetBuiltinTypeDescription(baseType)));
-    }
-
-    void TypeChecker::typeCheckEnumDefinitions()
-    {
-        CARACAL_ZONE_NAMED("check.enumDefinitions");
-        for (const auto declaration : m_enumDeclarations)
-        {
-            const auto& unit = unitFor(declaration);
-            typeCheckEnumDefinitionStatement(unit, declaration.index);
-        }
     }
 
     void TypeChecker::typeCheckEnumDefinitionStatement(const CompilationUnit& unit, u32 index)

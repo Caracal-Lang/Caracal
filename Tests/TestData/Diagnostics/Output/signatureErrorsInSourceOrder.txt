@@ -1,0 +1,62 @@
+ Error T0009 Unknown type
+    ,-[Diagnostics/Input/signatureErrorsInSourceOrder.cara:1:14]
+  1 | enum Color : FirstUnknown
+    .              ------------
+    .                    `-- Unknown type 'FirstUnknown'
+  2 | {
+  3 |     Red
+  4 | }
+    `----
+  Fix: Declare this type before using it, or rename it to an existing type.
+ Error T0009 Unknown type
+     ,-[Diagnostics/Input/signatureErrorsInSourceOrder.cara:10:19]
+   7 | {
+   8 |     x := x
+   9 | 
+  10 |     def moved(by: SecondUnknown) i32
+     .                   -------------
+     .                         `-- Unknown type 'SecondUnknown'
+  11 |     {
+  12 |         return .x;
+  13 |     }
+     `----
+  Fix: Declare this type before using it, or rename it to an existing type.
+ Error T0009 Unknown type
+     ,-[Diagnostics/Input/signatureErrorsInSourceOrder.cara:16:17]
+  13 |     }
+  14 | }
+  15 | 
+  16 | def read(value: ThirdUnknown) i32
+     .                 ------------
+     .                       `-- Unknown type 'ThirdUnknown'
+  17 | {
+  18 |     return 0;
+  19 | }
+     `----
+  Fix: Declare this type before using it, or rename it to an existing type.
+ Error T0009 Unknown type
+     ,-[Diagnostics/Input/signatureErrorsInSourceOrder.cara:25:20]
+  22 | {
+  23 |     value := value
+  24 | 
+  25 |     def scaled(by: FourthUnknown) T
+     .                    -------------
+     .                          `-- Unknown type 'FourthUnknown'
+  26 |     {
+  27 |         return .value;
+  28 |     }
+     `----
+  Fix: Declare this type before using it, or rename it to an existing type.
+ Error T0009 Unknown type
+     ,-[Diagnostics/Input/signatureErrorsInSourceOrder.cara:25:20]
+  22 | {
+  23 |     value := value
+  24 | 
+  25 |     def scaled(by: FourthUnknown) T
+     .                    -------------
+     .                          `-- Unknown type 'FourthUnknown'
+  26 |     {
+  27 |         return .value;
+  28 |     }
+     `----
+  Fix: Declare this type before using it, or rename it to an existing type.

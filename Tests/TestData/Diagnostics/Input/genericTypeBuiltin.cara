@@ -1,0 +1,5 @@
+#builtin
+type Box'T(value: T)
+{
+    value := value
+}

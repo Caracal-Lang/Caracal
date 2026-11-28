@@ -1,0 +1,46 @@
+type Box'i32
+    value: i32
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define makeBoth$() i32
+block entry(0):
+    %slot0 = allocate_local : Box'i32 "explicit"
+    %slot1 = allocate_local : Box'i32 "inferred"
+    %0 = const 5 : i32
+    %1 = call Box'i32.make$i32(%0) : Box'i32
+    %2 = address_of %slot0 : ref Box'i32
+    store_value %1, %2 : Box'i32
+    %3 = const 6 : i32
+    %4 = call Box'i32.make$i32(%3) : Box'i32
+    %5 = address_of %slot1 : ref Box'i32
+    store_value %4, %5 : Box'i32
+    %6 = address_of_field %2.0 : ref i32 "value"
+    %7 = load_value %6 : i32
+    %8 = address_of_field %5.0 : ref i32 "value"
+    %9 = load_value %8 : i32
+    %10 = add %7, %9 : i32
+    return %10
+
+define Box'i32.new$ref.Box'i32,i32(%0: ref Box'i32 ".this", %1: i32 "value") void
+block entry(0):
+    %0 = parameter 0 : ref Box'i32 ".this"
+    %1 = parameter 1 : i32 "value"
+    %2 = address_of_field %0.0 : ref i32 "value"
+    store_value %1, %2 : i32
+    return
+
+define Box'i32.make$i32(%0: i32 "value") Box'i32
+block entry(0):
+    %0 = parameter 0 : i32 "value"
+    %slot0 = allocate_local : Box'i32 "constructed"
+    %1 = address_of %slot0 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%1, %0)
+    %2 = load_value %1 : Box'i32
+    return %2

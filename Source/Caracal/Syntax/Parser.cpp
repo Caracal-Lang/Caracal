@@ -1,4 +1,5 @@
 #include <Caracal/Constants.h>
+#include <Caracal/ScopedValue.h>
 #include <Caracal/Syntax/Parser.h>
 
 #include <algorithm>
@@ -526,6 +527,11 @@ namespace Caracal
         auto nameToken = advanceOnIdentifier();
         m_pendingAnnotations.clear();
 
+        if (currentToken().kind == TokenKind::SingleQuote)
+        {
+            parseTypeParametersNode();
+        }
+
         if (currentToken().kind == TokenKind::OpenParenthesis)
         {
             parseParametersNode(StatementScope::Type);
@@ -589,6 +595,11 @@ namespace Caracal
         const auto subtreeStart = m_nodeBuffer.nodeCount();
         auto keyword = advanceOnMatch(TokenKind::DefKeyword);
         const auto methodNameIndex = parseMethodNameNode();
+        if (currentToken().kind == TokenKind::SingleQuote)
+        {
+            parseTypeParametersNode();
+        }
+
         parseParametersNode(StatementScope::Method);
         parseReturnTypesNode();
 
@@ -930,7 +941,7 @@ namespace Caracal
             case TokenKind::TestKeyword:
             case TokenKind::NewKeyword:
             {
-                parseFunctionCallOrNameExpression(scope);
+                parsePrimaryNameExpression(scope);
                 return;
             }
             case TokenKind::TrueKeyword:
@@ -1050,6 +1061,19 @@ namespace Caracal
         appendNode(NodeKind::NameExpression, tokenIndexOf(nameToken));
     }
 
+    void Parser::parsePrimaryNameExpression(StatementScope scope)
+    {
+        const auto currentKind = currentToken().kind;
+        if (nextToken().kind == TokenKind::SingleQuote
+            && (currentKind == TokenKind::Identifier || currentKind == TokenKind::PrivateIdentifier))
+        {
+            parseTypeNameOrFunctionCallExpression(scope);
+            return;
+        }
+
+        parseFunctionCallOrNameExpression(scope);
+    }
+
     void Parser::parseFunctionCallOrNameExpression(StatementScope scope)
     {
         const auto currentKind = currentToken().kind;
@@ -1066,23 +1090,44 @@ namespace Caracal
         }
     }
 
+    void Parser::parseTypeNameOrFunctionCallExpression(StatementScope scope)
+    {
+        const auto subtreeStart = m_nodeBuffer.nodeCount();
+        parseNameExpression();
+        parseTypeArgumentsNode();
+        if (currentToken().kind == TokenKind::Dot)
+        {
+            const auto nameToken = m_nodeBuffer.mainToken(subtreeStart);
+            m_nodeBuffer.remove(subtreeStart);
+            append(NodeKind::TypeNameNode, nameToken, subtreeStart);
+            return;
+        }
+
+        parseRestOfFunctionCall(scope, subtreeStart);
+    }
+
     void Parser::parseFunctionCallExpression(StatementScope scope)
     {
         const auto subtreeStart = m_nodeBuffer.nodeCount();
         parseNameExpression();
-
         if (currentToken().kind == TokenKind::SingleQuote)
         {
             parseTypeArgumentsNode();
-            if (currentToken().kind != TokenKind::OpenParenthesis)
-            {
-                const auto nameToken = static_cast<i32>(m_nodeBuffer.mainToken(subtreeStart));
-                const auto location = tokenRangeLocation(nameToken, m_currentIndex - 1);
-                const auto calleeText = std::string_view(m_tokens.source()->text).substr(location.startIndex, location.endIndex - location.startIndex);
-                m_diagnostics.addMissingCallError(m_tokens.source(), location, std::string(calleeText));
-                append(NodeKind::FunctionCallExpression, tokenIndexOf(currentToken()), subtreeStart);
-                return;
-            }
+        }
+
+        parseRestOfFunctionCall(scope, subtreeStart);
+    }
+
+    void Parser::parseRestOfFunctionCall(StatementScope scope, u32 subtreeStart)
+    {
+        if (currentToken().kind != TokenKind::OpenParenthesis)
+        {
+            const auto nameToken = static_cast<i32>(m_nodeBuffer.mainToken(subtreeStart));
+            const auto location = tokenRangeLocation(nameToken, m_currentIndex - 1);
+            const auto calleeText = std::string_view(m_tokens.source()->text).substr(location.startIndex, location.endIndex - location.startIndex);
+            m_diagnostics.addMissingCallError(m_tokens.source(), location, std::string(calleeText));
+            append(NodeKind::FunctionCallExpression, tokenIndexOf(currentToken()), subtreeStart);
+            return;
         }
 
         auto openParenthesis = advanceOnMatch(TokenKind::OpenParenthesis);
@@ -1096,20 +1141,67 @@ namespace Caracal
     {
         const auto subtreeStart = m_nodeBuffer.nodeCount();
         auto singleQuote = advanceOnMatch(TokenKind::SingleQuote);
-        parseTypeNameNode();
-        while (currentToken().kind == TokenKind::Comma && StartsTypeName(nextToken().kind))
+        if (currentToken().kind == TokenKind::OpenParenthesis)
         {
-            advanceCurrentIndex();
+            const auto openParenthesis = advanceOnMatch(TokenKind::OpenParenthesis);
+            if (reportEmptyTypeList(singleQuote, openParenthesis, false))
+            {
+                append(NodeKind::TypeArgumentsNode, tokenIndexOf(singleQuote), subtreeStart);
+                return;
+            }
+
+            const ScopedValue<bool> parenthesesScope{ m_inTypeArgumentParentheses, true };
             parseTypeNameNode();
+            while (currentToken().kind == TokenKind::Comma)
+            {
+                advanceCurrentIndex();
+                parseTypeNameNode();
+            }
+            static_cast<void>(advanceOnMatch(TokenKind::CloseParenthesis));
+        }
+        else
+        {
+            parseTypeNameNode();
+            while (continuesTypeArguments())
+            {
+                advanceCurrentIndex();
+                parseTypeNameNode();
+            }
         }
 
         append(NodeKind::TypeArgumentsNode, tokenIndexOf(singleQuote), subtreeStart);
+    }
+
+    bool Parser::continuesTypeArguments()
+    {
+        // the comma in Pair'(Box'i32, bool) ends the type arguments of Box
+        if (m_inTypeArgumentParentheses)
+        {
+            return false;
+        }
+
+        // the comma in Pair'i32,bool continues the type arguments
+        if (currentToken().kind != TokenKind::Comma || !StartsTypeName(nextToken().kind))
+        {
+            return false;
+        }
+
+        // a comma before "name :" ends the type arguments in f(p: Box'i32, q: i32)
+        return !isIdentifierKind(nextToken().kind) || peek(2).kind != TokenKind::Colon;
     }
 
     void Parser::parseTypeParametersNode()
     {
         const auto subtreeStart = m_nodeBuffer.nodeCount();
         auto singleQuote = advanceOnMatch(TokenKind::SingleQuote);
+        const auto openParenthesis = tryMatchKind(TokenKind::OpenParenthesis);
+        const auto inParentheses = openParenthesis.has_value();
+        if (inParentheses && reportEmptyTypeList(singleQuote, openParenthesis.value(), true))
+        {
+            append(NodeKind::TypeParametersNode, tokenIndexOf(singleQuote), subtreeStart);
+            return;
+        }
+
         auto nameToken = advanceOnIdentifier();
         appendNode(NodeKind::TypeParameterNode, tokenIndexOf(nameToken));
         while (currentToken().kind == TokenKind::Comma)
@@ -1118,8 +1210,40 @@ namespace Caracal
             nameToken = advanceOnIdentifier();
             appendNode(NodeKind::TypeParameterNode, tokenIndexOf(nameToken));
         }
+        if (inParentheses)
+        {
+            static_cast<void>(advanceOnMatch(TokenKind::CloseParenthesis));
+        }
 
         append(NodeKind::TypeParametersNode, tokenIndexOf(singleQuote), subtreeStart);
+    }
+
+    // Box'() and def f'() report an empty type list
+    bool Parser::reportEmptyTypeList(const Token& singleQuote, const Token& openParenthesis, bool isTypeParameterList)
+    {
+        if (currentToken().kind != TokenKind::CloseParenthesis)
+        {
+            return false;
+        }
+
+        const auto nameToken = static_cast<i32>(tokenIndexOf(singleQuote)) - 1;
+        const auto nameLocation = tokenRangeLocation(nameToken, nameToken);
+        const auto name = std::string(std::string_view(m_tokens.source()->text).substr(nameLocation.startIndex, nameLocation.endIndex - nameLocation.startIndex));
+        const auto openIndex = static_cast<i32>(tokenIndexOf(openParenthesis));
+        const auto location = tokenRangeLocation(openIndex, openIndex + 1);
+        if (isTypeParameterList)
+        {
+            m_diagnostics.addEmptyTypeParametersError(m_tokens.source(), location, name);
+            appendNode(NodeKind::TypeParameterNode, tokenIndexOf(openParenthesis));
+        }
+        else
+        {
+            m_diagnostics.addEmptyTypeArgumentsError(m_tokens.source(), location, name);
+            appendNode(NodeKind::TypeNameNode, tokenIndexOf(openParenthesis));
+        }
+
+        advanceCurrentIndex();
+        return true;
     }
 
     void Parser::parseTypeNameNode()
@@ -1131,7 +1255,15 @@ namespace Caracal
             return;
         }
 
+        const auto subtreeStart = m_nodeBuffer.nodeCount();
         auto nameToken = advanceOnIdentifier();
+        if (currentToken().kind == TokenKind::SingleQuote)
+        {
+            parseTypeArgumentsNode();
+            append(NodeKind::TypeNameNode, tokenIndexOf(nameToken), subtreeStart);
+            return;
+        }
+
         appendNode(NodeKind::TypeNameNode, tokenIndexOf(nameToken));
     }
 

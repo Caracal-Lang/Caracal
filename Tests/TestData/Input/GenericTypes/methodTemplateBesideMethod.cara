@@ -1,0 +1,21 @@
+type Counter(count: i32)
+{
+    count := count
+
+    def describe(value: i32) i32
+    {
+        return value;
+    }
+
+    def describe'T(value: T) i32
+    {
+        _ = value;
+        return 100;
+    }
+}
+
+def describeBoth() i32
+{
+    counter := Counter.new(3);
+    return counter.describe(5) %+ counter.describe'bool(true);
+}

@@ -1,0 +1,88 @@
+type Box'i32
+    value: i32
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define wrapBoth$() i32
+block entry(0):
+    %slot0 = allocate_local : Box'i32 "explicit"
+    %slot1 = allocate_local : Box'i32 "inferred"
+    %slot2 = allocate_local : Box'i32 "picked"
+    %slot3 = allocate_local : Box'i32 "fromTemplate"
+    %slot4 = allocate_local : Box'i32 "explicitFromTemplate"
+    %0 = const 5 : i32
+    %1 = const true : bool
+    %2 = call Box'i32.wrap'bool$i32,bool(%0, %1) : Box'i32
+    %3 = address_of %slot0 : ref Box'i32
+    store_value %2, %3 : Box'i32
+    %4 = const 6 : i32
+    %5 = const true : bool
+    %6 = call Box'i32.wrap'bool$i32,bool(%4, %5) : Box'i32
+    %7 = address_of %slot1 : ref Box'i32
+    store_value %6, %7 : Box'i32
+    %8 = const 7 : i32
+    %9 = const false : bool
+    %10 = const 1 : u8
+    %11 = call Box'i32.pick'bool,u8$i32,bool,u8(%8, %9, %10) : Box'i32
+    %12 = address_of %slot2 : ref Box'i32
+    store_value %11, %12 : Box'i32
+    %13 = const 8 : i32
+    %14 = const true : bool
+    %15 = call Box'i32.wrap'bool$i32,bool(%13, %14) : Box'i32
+    %16 = address_of %slot3 : ref Box'i32
+    store_value %15, %16 : Box'i32
+    %17 = const 9 : i32
+    %18 = const true : bool
+    %19 = call Box'i32.wrap'bool$i32,bool(%17, %18) : Box'i32
+    %20 = address_of %slot4 : ref Box'i32
+    store_value %19, %20 : Box'i32
+    %21 = address_of_field %3.0 : ref i32 "value"
+    %22 = load_value %21 : i32
+    %23 = address_of_field %7.0 : ref i32 "value"
+    %24 = load_value %23 : i32
+    %25 = add %22, %24 : i32
+    %26 = address_of_field %12.0 : ref i32 "value"
+    %27 = load_value %26 : i32
+    %28 = add %25, %27 : i32
+    %29 = address_of_field %16.0 : ref i32 "value"
+    %30 = load_value %29 : i32
+    %31 = add %28, %30 : i32
+    %32 = address_of_field %20.0 : ref i32 "value"
+    %33 = load_value %32 : i32
+    %34 = add %31, %33 : i32
+    return %34
+
+define Box'i32.new$ref.Box'i32,i32(%0: ref Box'i32 ".this", %1: i32 "value") void
+block entry(0):
+    %0 = parameter 0 : ref Box'i32 ".this"
+    %1 = parameter 1 : i32 "value"
+    %2 = address_of_field %0.0 : ref i32 "value"
+    store_value %1, %2 : i32
+    return
+
+define Box'i32.wrap'bool$i32,bool(%0: i32 "value", %1: bool "other") Box'i32
+block entry(0):
+    %0 = parameter 0 : i32 "value"
+    %1 = parameter 1 : bool "other"
+    %slot0 = allocate_local : Box'i32 "constructed"
+    %2 = address_of %slot0 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%2, %0)
+    %3 = load_value %2 : Box'i32
+    return %3
+
+define Box'i32.pick'bool,u8$i32,bool,u8(%0: i32 "value", %1: bool "first", %2: u8 "second") Box'i32
+block entry(0):
+    %0 = parameter 0 : i32 "value"
+    %1 = parameter 1 : bool "first"
+    %2 = parameter 2 : u8 "second"
+    %slot0 = allocate_local : Box'i32 "constructed"
+    %3 = address_of %slot0 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%3, %0)
+    %4 = load_value %3 : Box'i32
+    return %4

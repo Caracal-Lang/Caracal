@@ -1,0 +1,26 @@
+type Box'T(value: T)
+{
+    value := value
+}
+
+type Pair'T,U(first: T, second: U)
+{
+    first := first
+    second := second
+}
+
+def firstValue(pair: Pair'(Box'i32, bool)) i32
+{
+    return pair.first.value;
+}
+
+def firstValueWithoutParentheses(pair: Pair'Box'(i32),bool) i32
+{
+    return pair.first.value;
+}
+
+def useNested() i32
+{
+    pair := Pair.new(Box'i32.new(2), true);
+    return firstValue(pair) %+ firstValueWithoutParentheses(pair);
+}

@@ -34,6 +34,7 @@ namespace Caracal
         P0019_TestNameNotInQuotes,
         P0020_UnknownAnnotationExpression,
         P0021_MissingCall,
+        P0022_EmptyTypeList,
 
         // Annotation diagnostics
         T0001_UnknownAnnotation,
@@ -133,6 +134,14 @@ namespace Caracal
         T0123_ReferenceTypeArgument,
         T0124_ConflictingTypeInference,
         T0125_GenericCallsNestedTooDeeply,
+
+        // Generic type diagnostics
+        T0126_TypeArgumentsOnNonGenericType,
+        T0127_TypeArgumentsMissing,
+        T0128_FieldTypeDependsOnTypeParameter,
+        T0129_MethodTypeParameterHidesTypeParameter,
+        T0130_TypeArgumentsNestWithoutEnd,
+        T0131_GenericBuiltinType,
 
         // Literal diagnostics
         T0041_NumberLiteralOutOfRange,

@@ -1,0 +1,11 @@
+def first'T(value: T) T
+{
+    extra := 1;
+    return value;
+}
+
+def callFirst() i32
+{
+    _ = first(true);
+    return first(4);
+}

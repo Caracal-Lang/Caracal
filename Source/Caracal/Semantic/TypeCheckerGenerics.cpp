@@ -2,6 +2,7 @@
 
 #include <Caracal/Diagnostics/DiagnosticFormatting.h>
 #include <Caracal/Profiling.h>
+#include <Caracal/ScopedValue.h>
 #include <Caracal/Semantic/SliceParameterPromotion.h>
 #include <Caracal/Semantic/TypeCheckerInternal.h>
 #include <Caracal/Syntax/NodeLayout.h>
@@ -23,6 +24,17 @@ namespace Caracal
         u32 typeArgumentsNode,
         const OverloadSet& overloadSet,
         const ExpressionContext& context)
+    {
+        const auto specialization = resolveGenericCallee(unit, index, typeArgumentsNode, overloadSet);
+        if (specialization == Type::Undefined())
+        {
+            return Type::Undefined();
+        }
+
+        return typeCheckResolvedFunctionCall(unit, index, specialization, context);
+    }
+
+    Type TypeChecker::resolveGenericCallee(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet)
     {
         auto typeArgumentNodes = std::vector<u32>{};
         NodeLayout::collectChildren(unit.nodeBuffer, typeArgumentsNode, typeArgumentNodes);
@@ -99,13 +111,38 @@ namespace Caracal
         if (specializations.isOverloaded())
         {
             specialization = selectOverload(unit, index, calleeIndex, specializations);
-            if (specialization == Type::Undefined())
-            {
-                return Type::Undefined();
-            }
         }
 
-        return typeCheckResolvedFunctionCall(unit, index, specialization, context);
+        return specialization;
+    }
+
+    Type TypeChecker::inferMethodTemplateCallee(const CompilationUnit& unit, u32 callIndex, Type methodTemplate, u32 receiverIndex)
+    {
+        auto argumentValues = std::vector<u32>{};
+        auto argumentTypes = std::vector<Type>{};
+        if (!typeCheckArgumentsForInference(unit, callIndex, argumentValues, argumentTypes))
+        {
+            return Type::Undefined();
+        }
+
+        auto callee = functionInferenceCallee(methodTemplate);
+        // receiverIndex is invalid in methods
+        if (receiverIndex != InvalidNodeIndex)
+        {
+            const auto location = NodeSpans::expressionSourceLocation(unit.nodeBuffer, m_compilationContext.tokenBuffer(unit.fileId), receiverIndex);
+            callee.receiverText = unit.source->text.substr(
+                static_cast<size_t>(location.startIndex),
+                static_cast<size_t>(location.endIndex - location.startIndex));
+        }
+        callee.receiverText += ".";
+
+        const auto typeArguments = inferTypeArguments(unit, callIndex, callee, argumentValues, argumentTypes, true);
+        if (typeArguments.empty())
+        {
+            return Type::Undefined();
+        }
+
+        return specializationOf(methodTemplate, typeArguments);
     }
 
     void TypeChecker::reportInvalidTypeParameters(const CompilationUnit& unit, u32 typeParametersNode)
@@ -139,6 +176,33 @@ namespace Caracal
         }
     }
 
+    void TypeChecker::reportMethodTypeParametersThatHideTypeParameters(const CompilationUnit& unit, u32 methodTypeParametersNode, Type templateType)
+    {
+        const auto& templateDefinition = m_module.getTypeDefinition(templateType);
+        const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, templateDefinition.definitionNode().index);
+        auto typeParameterNodes = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.typeParameters, typeParameterNodes);
+        auto methodTypeParameterNodes = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, methodTypeParametersNode, methodTypeParameterNodes);
+        for (const auto methodTypeParameterNode : methodTypeParameterNodes)
+        {
+            const auto name = nameOf(unit, methodTypeParameterNode);
+            for (const auto typeParameterNode : typeParameterNodes)
+            {
+                if (nameOf(unit, typeParameterNode) == name)
+                {
+                    m_diagnostics.addMethodTypeParameterHidesTypeParameterError(
+                        unit.source,
+                        nameLocation(unit, methodTypeParameterNode),
+                        std::string(name),
+                        templateDefinition.name(),
+                        nameLocation(unit, typeParameterNode));
+                    break;
+                }
+            }
+        }
+    }
+
     void TypeChecker::reportGenericParameterDefaultValues(const CompilationUnit& unit, const std::vector<Parameter>& parameters, const std::vector<u32>& parameterNodes)
     {
         for (size_t position = 0; position < parameters.size() && position < parameterNodes.size(); ++position)
@@ -156,27 +220,63 @@ namespace Caracal
         }
     }
 
-    [[nodiscard]] static std::optional<std::pair<size_t, Type>> MatchTypeParameter(
+    struct TypeParameterBinding
+    {
+        size_t typeParameterPosition;
+        Type typeArgument;
+    };
+
+    // T against i32 binds T = i32, even in [T; 2] and Box'T
+    // Pair'T,U against Pair'i32,bool gives 2 bindings
+    static void MatchTypeParameters(
         const SemanticContext& module,
         const std::vector<Type>& typeParameters,
         Type parameterType,
-        Type argumentType) noexcept
+        Type argumentType,
+        std::vector<TypeParameterBinding>& bindings) noexcept
     {
         const auto parameterBase = parameterType.toBaseType();
         const auto argumentValue = argumentType.toValue();
         if (argumentValue == Type::Undefined())
         {
-            return std::nullopt;
+            return;
         }
 
         if (parameterBase.kind() == TypeKind::TypeParameter)
         {
             const auto found = std::ranges::find(typeParameters, parameterBase);
-            if (found == typeParameters.end())
+            if (found != typeParameters.end())
             {
-                return std::nullopt;
+                bindings.push_back(TypeParameterBinding{ static_cast<size_t>(found - typeParameters.begin()), argumentValue });
             }
-            return std::pair{ static_cast<size_t>(found - typeParameters.begin()), argumentValue };
+            return;
+        }
+
+        if (parameterBase.kind() == TypeKind::Type)
+        {
+            if (argumentValue.kind() != TypeKind::Type)
+            {
+                return;
+            }
+
+            const auto& parameterDefinition = module.getTypeDefinition(parameterBase);
+            const auto& argumentDefinition = module.getTypeDefinition(argumentValue);
+            if (!parameterDefinition.isSpecialization() || !argumentDefinition.isSpecialization())
+            {
+                return;
+            }
+
+            const auto& parameterData = module.genericTypeData(parameterDefinition);
+            const auto& argumentData = module.genericTypeData(argumentDefinition);
+            if (parameterData.templateType != argumentData.templateType)
+            {
+                return;
+            }
+            for (size_t position = 0; position < parameterData.typeArguments.size(); ++position)
+            {
+                MatchTypeParameters(module, typeParameters, parameterData.typeArguments[position], argumentData.typeArguments[position], bindings);
+            }
+            return;
         }
 
         const auto isArray = parameterBase.kind() == TypeKind::FixedArray
@@ -184,14 +284,14 @@ namespace Caracal
             || parameterBase.kind() == TypeKind::Slice;
         if (!isArray || parameterBase.kind() != argumentValue.kind())
         {
-            return std::nullopt;
+            return;
         }
         if (parameterBase.kind() == TypeKind::FixedArray && module.getArrayLength(parameterBase) != module.getArrayLength(argumentValue))
         {
-            return std::nullopt;
+            return;
         }
 
-        return MatchTypeParameter(module, typeParameters, module.getArrayElementType(parameterBase), module.getArrayElementType(argumentValue));
+        MatchTypeParameters(module, typeParameters, module.getArrayElementType(parameterBase), module.getArrayElementType(argumentValue), bindings);
     }
 
     [[nodiscard]] static bool IsPlainNumberLiteral(const NodeBuffer& buffer, u32 index) noexcept
@@ -206,8 +306,24 @@ namespace Caracal
         const ExpressionContext& context)
     {
         auto argumentValues = std::vector<u32>{};
-        NodeLayout::functionCall(unit.nodeBuffer, index, argumentValues);
         auto argumentTypes = std::vector<Type>{};
+        if (!typeCheckArgumentsForInference(unit, index, argumentValues, argumentTypes))
+        {
+            return Type::Undefined();
+        }
+
+        const auto typeArguments = inferTypeArguments(unit, index, functionInferenceCallee(templateType), argumentValues, argumentTypes, true);
+        if (typeArguments.empty())
+        {
+            return Type::Undefined();
+        }
+
+        return typeCheckResolvedFunctionCall(unit, index, specializationOf(templateType, typeArguments), context);
+    }
+
+    bool TypeChecker::typeCheckArgumentsForInference(const CompilationUnit& unit, u32 callIndex, std::vector<u32>& argumentValues, std::vector<Type>& argumentTypes)
+    {
+        NodeLayout::functionCall(unit.nodeBuffer, callIndex, argumentValues);
         auto argumentErrors = std::vector<Diagnostic>{};
         for (auto& argumentValue : argumentValues)
         {
@@ -218,80 +334,92 @@ namespace Caracal
         if (!argumentErrors.empty())
         {
             m_diagnostics.addDiagnostics(std::move(argumentErrors));
-            return Type::Undefined();
+            return false;
         }
         if (m_isDeclarationCheck && std::ranges::find(argumentTypes, Type::Undefined()) != argumentTypes.end())
         {
-            checkArgumentsOfUnresolvedCall(unit, index);
-            return Type::Undefined();
+            checkArgumentsOfUnresolvedCall(unit, callIndex);
+            return false;
         }
 
-        const auto typeArguments = inferTypeArguments(unit, index, templateType, argumentValues, argumentTypes, true);
-        if (typeArguments.empty())
+        return true;
+    }
+
+    TypeChecker::InferenceCallee TypeChecker::functionInferenceCallee(Type templateType)
+    {
+        const auto& templateDefinition = m_module.getFunctionDefinition(templateType);
+        auto callee = InferenceCallee{ templateDefinition.name(), {}, m_module.genericFunctionData(templateDefinition).typeParameters, {} };
+        const auto& parameters = templateDefinition.parameters();
+        size_t firstArgumentParameter = 0;
+        if (templateDefinition.hasImplicitThis())
         {
-            return Type::Undefined();
+            firstArgumentParameter = 1;
+        }
+        for (size_t position = firstArgumentParameter; position < parameters.size(); ++position)
+        {
+            callee.parameterTypes.push_back(parameters[position].type().toBaseType());
         }
 
-        return typeCheckResolvedFunctionCall(unit, index, specializationOf(templateType, typeArguments), context);
+        return callee;
     }
 
     // empty result means inference failed
     std::vector<Type> TypeChecker::inferTypeArguments(
         const CompilationUnit& unit,
         u32 callIndex,
-        Type templateType,
+        const InferenceCallee& callee,
         std::span<const u32> argumentValues,
         std::span<const Type> argumentTypes,
         bool reportsErrors)
     {
-        const auto& templateDefinition = m_module.getFunctionDefinition(templateType);
-        const auto functionName = templateDefinition.name();
-        const auto typeParameters = m_module.genericFunctionData(templateDefinition).typeParameters;
-        auto parameterTypes = std::vector<Type>{};
-        for (const auto& parameter : templateDefinition.parameters())
-        {
-            parameterTypes.push_back(parameter.type().toBaseType());
-        }
-
+        const auto& typeParameters = callee.typeParameters;
+        const auto& parameterTypes = callee.parameterTypes;
         const auto argumentCount = std::min(argumentValues.size(), parameterTypes.size());
         auto typeArguments = std::vector<Type>(typeParameters.size(), Type::Undefined());
         auto bindingArguments = std::vector<u32>(typeParameters.size(), InvalidNodeIndex);
+        auto bindings = std::vector<TypeParameterBinding>{};
         for (const auto bindsLiterals : { false, true })
         {
             for (size_t position = 0; position < argumentCount; ++position)
             {
                 const auto argumentValue = argumentValues[position];
-                const auto match = MatchTypeParameter(m_module, typeParameters, parameterTypes[position], argumentTypes[position]);
-                if (!match.has_value() || IsPlainNumberLiteral(unit.nodeBuffer, argumentValue) != bindsLiterals)
+                if (IsPlainNumberLiteral(unit.nodeBuffer, argumentValue) != bindsLiterals)
                 {
                     continue;
                 }
 
-                const auto [typeParameterPosition, argumentType] = match.value();
-                auto& typeArgument = typeArguments[typeParameterPosition];
-                // skip a literal if a non-literal argument set the type argument
-                if (bindsLiterals && typeArgument != Type::Undefined() && !IsPlainNumberLiteral(unit.nodeBuffer, bindingArguments[typeParameterPosition]))
+                bindings.clear();
+                MatchTypeParameters(m_module, typeParameters, parameterTypes[position], argumentTypes[position], bindings);
+                for (const auto binding : bindings)
                 {
-                    continue;
-                }
-                if (typeArgument != Type::Undefined() && typeArgument != argumentType)
-                {
-                    if (reportsErrors)
+                    const auto typeParameterPosition = binding.typeParameterPosition;
+                    auto& typeArgument = typeArguments[typeParameterPosition];
+                    // skip a literal if a non-literal argument set the type argument
+                    if (bindsLiterals && typeArgument != Type::Undefined() && !IsPlainNumberLiteral(unit.nodeBuffer, bindingArguments[typeParameterPosition]))
                     {
-                        m_diagnostics.addConflictingTypeInferenceError(
-                            unit.source,
-                            ExpressionSourceLocation(m_compilationContext, unit, argumentValue),
-                            ExpressionSourceLocation(m_compilationContext, unit, bindingArguments[typeParameterPosition]),
-                            functionName,
-                            std::string(m_module.getNameByType(typeParameters[typeParameterPosition])),
-                            formatTypeName(m_module, typeArgument),
-                            formatTypeName(m_module, argumentType));
+                        continue;
                     }
-                    return {};
-                }
+                    if (typeArgument != Type::Undefined() && typeArgument != binding.typeArgument)
+                    {
+                        if (reportsErrors)
+                        {
+                            m_diagnostics.addConflictingTypeInferenceError(
+                                unit.source,
+                                ExpressionSourceLocation(m_compilationContext, unit, argumentValue),
+                                ExpressionSourceLocation(m_compilationContext, unit, bindingArguments[typeParameterPosition]),
+                                callee.name,
+                                callee.memberName,
+                                callee.receiverText,
+                                std::string(m_module.getNameByType(typeParameters[typeParameterPosition])),
+                                formatTypeName(m_module, typeArgument),
+                                formatTypeName(m_module, binding.typeArgument));
+                        }
+                        return {};
+                    }
 
-                typeArgument = argumentType;
-                bindingArguments[typeParameterPosition] = argumentValue;
+                    typeArgument = binding.typeArgument;
+                    bindingArguments[typeParameterPosition] = argumentValue;
+                }
             }
         }
 
@@ -304,7 +432,9 @@ namespace Caracal
                     m_diagnostics.addCannotInferTypeParameterError(
                         unit.source,
                         ExpressionSourceLocation(m_compilationContext, unit, callIndex),
-                        functionName,
+                        callee.name,
+                        callee.memberName,
+                        callee.receiverText,
                         std::string(m_module.getNameByType(typeParameters[position])),
                         typeParameters.size());
                 }
@@ -315,7 +445,7 @@ namespace Caracal
         return typeArguments;
     }
 
-    Type TypeChecker::candidateForRanking(
+    RankingCandidate TypeChecker::candidateForRanking(
         const CompilationUnit& unit,
         u32 callIndex,
         Type candidate,
@@ -324,7 +454,7 @@ namespace Caracal
     {
         if (!m_module.getFunctionDefinition(candidate).isTemplate())
         {
-            return candidate;
+            return RankingCandidate{ candidate };
         }
 
         auto argumentValues = std::vector<u32>{};
@@ -333,13 +463,67 @@ namespace Caracal
             argumentValues.push_back(NodeLayout::argumentValue(unit.nodeBuffer, m_callArgumentStack[argumentsStart + position]));
         }
 
-        const auto typeArguments = inferTypeArguments(unit, callIndex, candidate, argumentValues, typesWithoutContext, false);
+        auto typeArguments = inferTypeArguments(unit, callIndex, functionInferenceCallee(candidate), argumentValues, typesWithoutContext, false);
         if (typeArguments.empty())
         {
-            return Type::Undefined();
+            return RankingCandidate{ Type::Undefined() };
         }
 
-        return specializationOf(candidate, typeArguments);
+        auto parameters = m_module.specializedParameters(candidate, typeArguments);
+        return RankingCandidate{ candidate, std::move(typeArguments), std::move(parameters) };
+    }
+
+    Type TypeChecker::calleeOfSelectedCandidate(const RankingCandidate& selected)
+    {
+        if (selected.typeArguments.empty())
+        {
+            return selected.overload;
+        }
+
+        const auto parentType = m_module.getFunctionDefinition(selected.overload).parentType();
+        if (parentType != Type::Undefined() && m_module.getTypeDefinition(parentType).isTemplate())
+        {
+            return methodOfTypeSpecialization(selected.overload, selected.typeArguments);
+        }
+
+        return specializationOf(selected.overload, selected.typeArguments);
+    }
+
+    // Box'i32.make for Box'T.make with T = i32
+    // Box'i32.wrap'bool for Box'T.wrap'U with T = i32 and U = bool
+    Type TypeChecker::methodOfTypeSpecialization(Type templateMethod, const std::vector<Type>& typeArguments)
+    {
+        const auto templateType = m_module.getFunctionDefinition(templateMethod).parentType();
+        const auto typeParameterCount = static_cast<std::ptrdiff_t>(m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters.size());
+        const auto specialization = m_module.getOrCreateTypeSpecialization(
+            templateType,
+            std::vector<Type>(typeArguments.begin(), typeArguments.begin() + typeParameterCount));
+        return specializedMethodOf(
+            specialization,
+            templateMethod,
+            std::vector<Type>(typeArguments.begin() + typeParameterCount, typeArguments.end()));
+    }
+
+    Type TypeChecker::specializedMethodOf(Type typeSpecialization, Type templateMethod, const std::vector<Type>& methodTypeArguments)
+    {
+        const auto methodName = m_module.getFunctionDefinition(templateMethod).name();
+        const auto* overloadSet = m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(typeSpecialization), methodName);
+        for (const auto method : overloadSet->overloads)
+        {
+            const auto& methodDefinition = m_module.getFunctionDefinition(method);
+            if (m_module.genericFunctionData(methodDefinition).templateType != templateMethod)
+            {
+                continue;
+            }
+            if (!methodDefinition.isTemplate())
+            {
+                return method;
+            }
+
+            return specializationOf(method, methodTypeArguments);
+        }
+
+        return Type::Undefined();
     }
 
     Type TypeChecker::specializationOf(Type templateType, const std::vector<Type>& typeArguments)
@@ -376,27 +560,192 @@ namespace Caracal
         // its signature has Type::Undefined() for each T, and it gets no body
         const auto declarationSignature = specializationOf(templateType, undefinedTypeArguments);
 
-        const auto bodyBegin = NodeLayout::subtreeBegin(unit.nodeBuffer, functionLayout.body);
-        m_specializationNodeTypes.fileId = unit.fileId;
-        m_specializationNodeTypes.firstIndex = bodyBegin;
-        m_specializationNodeTypes.types.assign(functionLayout.body - bodyBegin + 1, Type::Undefined());
+        resetSpecializationNodeTypes(unit, functionLayout.body);
         m_unresolvedOverloadCalls.clear();
 
         const auto diagnosticCount = m_diagnostics.diagnostics().size();
         m_isDeclarationCheck = true;
         typeCheckFunctionBody(unit, declaration.index, declarationSignature);
         m_isDeclarationCheck = false;
+        if (hasErrorSince(diagnosticCount))
+        {
+            m_genericFunctionsWithDeclarationErrors.insert(templateType.id());
+        }
 
+        m_typeArguments.clear();
+        m_specializationNodeTypes.types.clear();
+    }
+
+    bool TypeChecker::hasErrorSince(size_t diagnosticCount) const
+    {
         const auto& diagnostics = m_diagnostics.diagnostics();
         for (auto position = diagnosticCount; position < diagnostics.size(); ++position)
         {
             if (diagnostics[position].level() == DiagnosticLevel::Error)
             {
-                m_genericFunctionsWithDeclarationErrors.insert(templateType.id());
-                break;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // true for Box'i32.map'bool, false for Box'i32.get
+    [[nodiscard]] static bool SpecializesMethodTypeParameters(const SemanticContext& module, const FunctionDefinition& definition) noexcept
+    {
+        if (!definition.isSpecialization())
+        {
+            return false;
+        }
+
+        const auto* templateDefinition = module.tryGetFunctionDefinition(module.genericFunctionData(definition).templateType);
+        return templateDefinition != nullptr && templateDefinition->parentType() == definition.parentType();
+    }
+
+    // false for Box'i32.map'bool, true for Box'i32.get and Box'i32.new
+    [[nodiscard]] static bool IsSpecializedOnlyByItsType(const SemanticContext& module, const FunctionDefinition& definition) noexcept
+    {
+        const auto parentType = definition.parentType();
+        return parentType.kind() == TypeKind::Type
+            && module.getTypeDefinition(parentType).isSpecialization()
+            && !SpecializesMethodTypeParameters(module, definition);
+    }
+
+    [[nodiscard]] static Type CheckedTemplateOf(const SemanticContext& module, const FunctionDefinition& definition) noexcept
+    {
+        const auto templateType = module.genericFunctionData(definition).templateType;
+        const auto* templateDefinition = module.tryGetFunctionDefinition(templateType);
+        if (templateDefinition == nullptr)
+        {
+            return templateType;
+        }
+
+        const auto stubTemplate = module.genericFunctionData(*templateDefinition).templateType;
+        if (stubTemplate != Type::Undefined())
+        {
+            return stubTemplate;
+        }
+        return templateType;
+    }
+
+    [[nodiscard]] static bool HasFieldWithExplicitType(const CompilationUnit& unit, u32 typeIndex)
+    {
+        const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, typeIndex);
+        auto bodyStatements = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+        for (const auto bodyStatement : bodyStatements)
+        {
+            if (unit.nodeBuffer.kind(bodyStatement) == NodeKind::TypeFieldDeclaration
+                && NodeLayout::declaration(unit.nodeBuffer, bodyStatement).hasExplicitType)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void TypeChecker::typeCheckMethodTemplateDeclarations()
+    {
+        CARACAL_ZONE_NAMED("check.methodTemplateDeclarations");
+        for (const auto declaration : m_genericTypeDeclarations)
+        {
+            const auto templateType = typeOfNode(declaration);
+            if (templateType == Type::Undefined())
+            {
+                continue;
+            }
+
+            const auto templateMethods = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).methods;
+            const auto hasFieldWithExplicitType = HasFieldWithExplicitType(unitFor(declaration), declaration.index);
+            if (templateMethods.empty() && !hasFieldWithExplicitType)
+            {
+                continue;
+            }
+
+            const auto checkOnlySpecialization = m_module.createCheckOnlySpecialization(templateType);
+            if (hasFieldWithExplicitType)
+            {
+                typeCheckFieldInitializerDeclarations(templateType, checkOnlySpecialization);
+            }
+            const auto typeParameterCount = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters.size();
+            for (const auto templateMethod : templateMethods)
+            {
+                const auto methodTypeParameterCount = m_module.genericFunctionData(m_module.getFunctionDefinition(templateMethod)).typeParameters.size() - typeParameterCount;
+                const auto method = specializedMethodOf(
+                    checkOnlySpecialization,
+                    templateMethod,
+                    std::vector<Type>(methodTypeParameterCount, Type::Undefined()));
+                if (method != Type::Undefined())
+                {
+                    typeCheckMethodDeclaration(templateMethod, method);
+                }
             }
         }
 
+        for (const auto declaration : m_typeDeclarations)
+        {
+            const auto& unit = unitFor(declaration);
+            const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, declaration.index);
+            auto bodyStatements = std::vector<u32>{};
+            NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+            for (const auto bodyStatement : bodyStatements)
+            {
+                if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::MethodDefinitionStatement
+                    || !NodeLayout::methodDefinition(unit.nodeBuffer, bodyStatement).hasTypeParameters)
+                {
+                    continue;
+                }
+
+                const auto methodTemplate = typeOfNode(NodeIndex{ unit.fileId, bodyStatement });
+                if (methodTemplate == Type::Undefined() || !m_module.getFunctionDefinition(methodTemplate).isTemplate())
+                {
+                    continue;
+                }
+
+                const auto typeParameterCount = m_module.genericFunctionData(m_module.getFunctionDefinition(methodTemplate)).typeParameters.size();
+                typeCheckMethodDeclaration(methodTemplate, specializationOf(methodTemplate, std::vector<Type>(typeParameterCount, Type::Undefined())));
+            }
+        }
+    }
+
+    void TypeChecker::typeCheckMethodDeclaration(Type templateMethod, Type method)
+    {
+        m_unresolvedOverloadCalls.clear();
+        const auto diagnosticCount = m_diagnostics.diagnostics().size();
+        m_isDeclarationCheck = true;
+        if (IsSpecializedOnlyByItsType(m_module, m_module.getFunctionDefinition(method)))
+        {
+            typeCheckTypeSpecializationMethod(method);
+        }
+        else
+        {
+            typeCheckFunctionSpecialization(method);
+        }
+        m_isDeclarationCheck = false;
+        if (hasErrorSince(diagnosticCount))
+        {
+            m_genericFunctionsWithDeclarationErrors.insert(templateMethod.id());
+        }
+        m_typeArguments.clear();
+        m_specializationNodeTypes.types.clear();
+    }
+
+    void TypeChecker::typeCheckFieldInitializerDeclarations(Type templateType, Type checkOnlySpecialization)
+    {
+        const auto* constructors = m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(checkOnlySpecialization), "new");
+        if (constructors == nullptr || constructors->overloads.empty())
+        {
+            return;
+        }
+
+        m_unresolvedOverloadCalls.clear();
+        const auto diagnosticCount = m_diagnostics.diagnostics().size();
+        m_isDeclarationCheck = true;
+        typeCheckTypeSpecializationConstructor(constructors->firstOverload());
+        m_isDeclarationCheck = false;
+        if (hasErrorSince(diagnosticCount))
+        {
+            m_genericTypesWithFieldDeclarationErrors.insert(templateType.id());
+        }
         m_typeArguments.clear();
         m_specializationNodeTypes.types.clear();
     }
@@ -411,9 +760,16 @@ namespace Caracal
         }
     }
 
-    void TypeChecker::addPendingSpecialization(Type specialization, NodeIndex call)
+    void TypeChecker::addPendingSpecialization(Type specialization, NodeIndex diagnosticLocationNode)
     {
         if (m_isDeclarationCheck || m_pendingSpecializationIds.contains(specialization.id()))
+        {
+            return;
+        }
+
+        const auto& specializationDefinition = m_module.getFunctionDefinition(specialization);
+        if (m_module.containsAnyTypeParameter(m_module.genericFunctionData(specializationDefinition).typeArguments)
+            || m_module.containsAnyTypeParameter(specializationDefinition.parentType()))
         {
             return;
         }
@@ -431,23 +787,38 @@ namespace Caracal
                 firstIndex = m_pendingSpecializations[firstIndex].callerIndex.value();
             }
 
-            const auto& specializationDefinition = m_module.getFunctionDefinition(specialization);
-            const auto templateName = m_module.getFunctionDefinition(m_module.genericFunctionData(specializationDefinition).templateType).name();
-            const auto& unit = unitFor(call);
-            const auto firstCall = m_pendingSpecializations[firstIndex].call;
-            const auto& firstUnit = unitFor(firstCall);
+            if (!m_tooDeepChainStarts.insert(firstIndex).second)
+            {
+                return;
+            }
+
+            auto calleeName = std::string{};
+            if (specializationDefinition.functionType() == FunctionType::SynthesizedConstructor)
+            {
+                // the constructor name includes the type parameter, like Box'T.new
+                const auto& templateDefinition = m_module.getTypeDefinition(m_module.templateOf(specializationDefinition.parentType()));
+                calleeName = m_module.specializationName(templateDefinition.name(), m_module.genericTypeData(templateDefinition).typeParameters) + ".new";
+            }
+            else
+            {
+                calleeName = m_module.getFunctionDefinition(m_module.genericFunctionData(specializationDefinition).templateType).name();
+            }
+
+            const auto& unit = unitFor(diagnosticLocationNode);
+            const auto firstDiagnosticLocationNode = m_pendingSpecializations[firstIndex].diagnosticLocationNode;
+            const auto& firstUnit = unitFor(firstDiagnosticLocationNode);
             m_diagnostics.addGenericCallsNestedTooDeeplyError(
                 unit.source,
-                ExpressionSourceLocation(m_compilationContext, unit, call.index),
-                templateName,
+                ExpressionSourceLocation(m_compilationContext, unit, diagnosticLocationNode.index),
+                calleeName,
                 MaximumSpecializationDepth,
                 firstUnit.source,
-                ExpressionSourceLocation(m_compilationContext, firstUnit, firstCall.index));
+                ExpressionSourceLocation(m_compilationContext, firstUnit, firstDiagnosticLocationNode.index));
             return;
         }
 
         m_pendingSpecializationIds.insert(specialization.id());
-        m_pendingSpecializations.push_back(PendingSpecialization{ specialization, call, m_checkedPendingIndex, depth });
+        m_pendingSpecializations.push_back(PendingSpecialization{ specialization, diagnosticLocationNode, m_checkedPendingIndex, depth });
     }
 
     void TypeChecker::addSpecializationCallLabels(size_t diagnosticCount, size_t pendingIndex)
@@ -456,11 +827,17 @@ namespace Caracal
         while (labelIndex.has_value())
         {
             const auto pending = m_pendingSpecializations[labelIndex.value()];
-            const auto& callUnit = unitFor(pending.call);
+            if (pending.diagnosticLocationNode.index == InvalidNodeIndex)
+            {
+                labelIndex = pending.callerIndex;
+                continue;
+            }
+
+            const auto& diagnosticLocationUnit = unitFor(pending.diagnosticLocationNode);
             m_diagnostics.addSpecializationCallLabels(
                 diagnosticCount,
-                callUnit.source,
-                ExpressionSourceLocation(m_compilationContext, callUnit, pending.call.index),
+                diagnosticLocationUnit.source,
+                ExpressionSourceLocation(m_compilationContext, diagnosticLocationUnit, pending.diagnosticLocationNode.index),
                 m_module.getFunctionDefinition(pending.specialization).fullName());
             labelIndex = pending.callerIndex;
         }
@@ -473,32 +850,92 @@ namespace Caracal
         {
             const auto specialization = m_pendingSpecializations[pendingIndex].specialization;
             const auto& definition = m_module.getFunctionDefinition(specialization);
-
-            if (m_genericFunctionsWithDeclarationErrors.contains(m_module.genericFunctionData(definition).templateType.id()))
+            const auto parentType = definition.parentType();
+            const auto isSpecializedOnlyByItsType = IsSpecializedOnlyByItsType(m_module, definition);
+            const auto isConstructor = definition.functionType() == FunctionType::SynthesizedConstructor;
+            if (m_genericFunctionsWithDeclarationErrors.contains(CheckedTemplateOf(m_module, definition).id()))
+            {
+                continue;
+            }
+            if (isConstructor && m_genericTypesWithFieldDeclarationErrors.contains(m_module.templateOf(parentType).id()))
             {
                 continue;
             }
 
-            const auto templateNode = definition.definitionNode();
-            const auto& unit = unitFor(templateNode);
-            const auto functionLayout = NodeLayout::functionDefinition(unit.nodeBuffer, templateNode.index);
-            bindTypeParameters(unit, functionLayout.typeParameters, m_module.genericFunctionData(definition).typeArguments);
-
-            const auto bodyBegin = NodeLayout::subtreeBegin(unit.nodeBuffer, functionLayout.body);
-            m_specializationNodeTypes.fileId = unit.fileId;
-            m_specializationNodeTypes.firstIndex = bodyBegin;
-            m_specializationNodeTypes.types.assign(functionLayout.body - bodyBegin + 1, Type::Undefined());
             m_unresolvedOverloadCalls.clear();
             const auto diagnosticCount = m_diagnostics.diagnostics().size();
             m_checkedPendingIndex = pendingIndex;
-            typeCheckFunctionBody(unit, templateNode.index, specialization);
+            if (!isSpecializedOnlyByItsType)
+            {
+                typeCheckFunctionSpecialization(specialization);
+            }
+            else if (isConstructor)
+            {
+                typeCheckTypeSpecializationConstructor(specialization);
+            }
+            else
+            {
+                typeCheckTypeSpecializationMethod(specialization);
+            }
             m_checkedPendingIndex.reset();
             addSpecializationCallLabels(diagnosticCount, pendingIndex);
             m_typeArguments.clear();
-            m_module.setBodyNodeTypes(m_module.getFunctionDefinition(specialization), std::move(m_specializationNodeTypes.types));
+
+            if (isSpecializedOnlyByItsType)
+            {
+                m_module.setBodyNodeTypes(m_module.getTypeDefinition(parentType), std::move(m_specializationNodeTypes.types));
+            }
+            else
+            {
+                m_module.setBodyNodeTypes(m_module.getFunctionDefinition(specialization), std::move(m_specializationNodeTypes.types));
+            }
             m_specializationNodeTypes.types.clear();
         }
 
         m_pendingSpecializations.clear();
+        m_tooDeepChainStarts.clear();
+    }
+
+    void TypeChecker::typeCheckFunctionSpecialization(Type specialization)
+    {
+        const auto& definition = m_module.getFunctionDefinition(specialization);
+        const auto templateNode = definition.definitionNode();
+        const auto& unit = unitFor(templateNode);
+        if (unit.nodeBuffer.kind(templateNode.index) == NodeKind::MethodDefinitionStatement)
+        {
+            const auto parentType = definition.parentType();
+            const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, templateNode.index);
+            const auto& parentDefinition = m_module.getTypeDefinition(parentType);
+            if (parentDefinition.isSpecialization())
+            {
+                const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, parentDefinition.definitionNode().index);
+                bindTypeParameters(unit, typeLayout.typeParameters, m_module.genericTypeData(parentDefinition).typeArguments);
+                addTypeParameterBindings(unit, methodLayout.typeParameters, m_module.genericFunctionData(definition).typeArguments);
+            }
+            else
+            {
+                bindTypeParameters(unit, methodLayout.typeParameters, m_module.genericFunctionData(definition).typeArguments);
+            }
+            resetSpecializationNodeTypes(unit, methodLayout.body);
+            const ScopedValue<Type> currentTypeScope{ m_currentType, parentType };
+            pushScope(ScopeKind::Type);
+            bindFieldsOf(unit, parentType);
+            typeCheckMethodBody(unit, templateNode.index, specialization);
+            popScope(false);
+            return;
+        }
+
+        const auto functionLayout = NodeLayout::functionDefinition(unit.nodeBuffer, templateNode.index);
+        bindTypeParameters(unit, functionLayout.typeParameters, m_module.genericFunctionData(definition).typeArguments);
+        resetSpecializationNodeTypes(unit, functionLayout.body);
+        typeCheckFunctionBody(unit, templateNode.index, specialization);
+    }
+
+    void TypeChecker::resetSpecializationNodeTypes(const CompilationUnit& unit, u32 body)
+    {
+        const auto bodyBegin = NodeLayout::subtreeBegin(unit.nodeBuffer, body);
+        m_specializationNodeTypes.fileId = unit.fileId;
+        m_specializationNodeTypes.firstIndex = bodyBegin;
+        m_specializationNodeTypes.types.assign(body - bodyBegin + 1, Type::Undefined());
     }
 }

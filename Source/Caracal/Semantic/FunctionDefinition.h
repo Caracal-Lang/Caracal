@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Caracal/Syntax/NodeIndex.h>
+#include <Caracal/Semantic/GenericKind.h>
 #include <Caracal/Semantic/Type.h>
 #include <Caracal/Semantic/Parameter.h>
 #include <optional>
@@ -40,19 +41,13 @@ namespace Caracal
 
     [[nodiscard]] CARACAL_API bool isBitwiseIntrinsicKind(IntrinsicKind kind) noexcept;
 
-    enum class GenericKind : u8
-    {
-        None,
-        Template,
-        Specialization
-    };
-
     struct GenericFunctionData
     {
         std::vector<Type> typeParameters;
         std::vector<Type> typeArguments;
         Type templateType{ Type::Undefined() };
         std::vector<Type> bodyNodeTypes;
+        bool isStub = false;
     };
 
     class FunctionDefinition

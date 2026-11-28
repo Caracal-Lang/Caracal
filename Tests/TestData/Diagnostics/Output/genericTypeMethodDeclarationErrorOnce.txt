@@ -1,0 +1,39 @@
+ Error T0007 Unknown name
+     ,-[Diagnostics/Input/genericTypeMethodDeclarationErrorOnce.cara:7:17]
+   4 | 
+   5 |     def get() T
+   6 |     {
+   7 |         return .valeu;
+     .                 -----
+     .                   `-- Unknown name 'valeu'
+   8 |     }
+   9 | 
+  10 |     def map'U(other: U) U
+     `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.
+ Error T0007 Unknown name
+     ,-[Diagnostics/Input/genericTypeMethodDeclarationErrorOnce.cara:13:16]
+  10 |     def map'U(other: U) U
+  11 |     {
+  12 |         _ = other;
+  13 |         return z;
+     .                -
+     .                `-- Unknown name 'z'
+  14 |     }
+  15 | }
+  16 | 
+     `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.
+ Error T0007 Unknown name
+     ,-[Diagnostics/Input/genericTypeMethodDeclarationErrorOnce.cara:24:16]
+  21 |     def describe'T(value: T) i32
+  22 |     {
+  23 |         _ = value;
+  24 |         return y;
+     .                -
+     .                `-- Unknown name 'y'
+  25 |     }
+  26 | }
+  27 | 
+     `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.

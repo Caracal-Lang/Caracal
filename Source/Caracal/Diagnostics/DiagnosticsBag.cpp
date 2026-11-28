@@ -561,6 +561,32 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
+    void DiagnosticsBag::addEmptyTypeArgumentsError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::P0022_EmptyTypeList,
+            source,
+            location,
+            "Write a type in the parentheses, as in " + name + "'(i32).");
+        diagnostic.addPrimaryLabel(location, "A list of type arguments needs at least 1 type");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addEmptyTypeParametersError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::P0022_EmptyTypeList,
+            source,
+            location,
+            "Write a name in the parentheses, as in " + name + "'(T).");
+        diagnostic.addPrimaryLabel(location, "A list of type parameters needs at least 1 name");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
     void DiagnosticsBag::addDanglingAnnotationError(const SourceTextSharedPtr& source, const SourceLocation& location)
     {
         auto diagnostic = Diagnostic(
@@ -2358,27 +2384,93 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
-    void DiagnosticsBag::addCannotInferTypeParameterError(
-        const SourceTextSharedPtr& source,
-        const SourceLocation& location,
-        const std::string& functionName,
-        const std::string& typeParameterName,
-        size_t typeParameterCount)
+    // i32,i32 for 2 type parameters
+    [[nodiscard]] static std::string ExampleTypeArguments(size_t typeParameterCount)
     {
-        // stuff'T,U shows the example stuff'i32,i32(...)
         auto exampleTypeArguments = std::string("i32");
         for (size_t position = 1; position < typeParameterCount; ++position)
         {
             exampleTypeArguments += ",i32";
         }
 
+        return exampleTypeArguments;
+    }
+
+    // f'i32(...) for a generic function, Box'i32.new(...) for a member of a generic type
+    [[nodiscard]] static std::string TypeArgumentsFix(const std::string& calleeName, const std::string& memberName, const std::string& receiverText, const std::string& typeArguments)
+    {
+        if (!receiverText.empty())
+        {
+            return "Write the type arguments after the method name, as in " + receiverText + calleeName + "'" + typeArguments + "(...).";
+        }
+        if (memberName.empty())
+        {
+            return "Write the type arguments after the function name, as in " + calleeName + "'" + typeArguments + "(...).";
+        }
+
+        return "Write the type arguments after the type name, as in " + calleeName + "'" + typeArguments + "." + memberName + "(...).";
+    }
+
+    void DiagnosticsBag::addCannotInferTypeParameterError(
+        const SourceTextSharedPtr& source,
+        const SourceLocation& location,
+        const std::string& calleeName,
+        const std::string& memberName,
+        const std::string& receiverText,
+        const std::string& typeParameterName,
+        size_t typeParameterCount)
+    {
         auto diagnostic = Diagnostic(
             DiagnosticLevel::Error,
             DiagnosticKind::T0118_CannotInferTypeParameter,
             source,
             location,
-            "Write the type arguments after the function name, as in " + functionName + "'" + exampleTypeArguments + "(...).");
-        diagnostic.addPrimaryLabel(location, "The call gives no type for '" + typeParameterName + "' of '" + functionName + "'");
+            TypeArgumentsFix(calleeName, memberName, receiverText, ExampleTypeArguments(typeParameterCount)));
+        diagnostic.addPrimaryLabel(location, "The call has no type for '" + typeParameterName + "' of '" + calleeName + "'");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addTypeArgumentsOnNonGenericTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0126_TypeArgumentsOnNonGenericType,
+            source,
+            location,
+            "Remove the type arguments.");
+        diagnostic.addPrimaryLabel(location, "'" + typeName + "' is not a generic type");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addTypeArgumentsMissingError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName, size_t typeParameterCount)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0127_TypeArgumentsMissing,
+            source,
+            location,
+            "Write the type arguments after the type name, as in " + typeName + "'" + ExampleTypeArguments(typeParameterCount) + ".");
+        diagnostic.addPrimaryLabel(location, "'" + typeName + "' needs " + CountOf(typeParameterCount, "type argument"));
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addFieldTypeDependsOnTypeParameterError(
+        const SourceTextSharedPtr& source,
+        const SourceLocation& location,
+        const std::string& fieldName,
+        const std::string& typeParameterName,
+        const std::string& initializerText)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0128_FieldTypeDependsOnTypeParameter,
+            source,
+            location,
+            "Declare the type of the field, as in " + fieldName + ": " + typeParameterName + " = " + initializerText + ".");
+        diagnostic.addPrimaryLabel(location, "The type of '" + fieldName + "' depends on an operation on '" + typeParameterName + "'");
 
         m_diagnostics.push_back(std::move(diagnostic));
     }
@@ -2397,6 +2489,81 @@ namespace Caracal
             "Rename one of the type parameters.");
         diagnostic.addPrimaryLabel(location, "'" + typeParameterName + "' is already a type parameter of this function");
         diagnostic.addSecondaryLabel(firstLocation, "The first '" + typeParameterName + "' is here");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addMethodTypeParameterHidesTypeParameterError(
+        const SourceTextSharedPtr& source,
+        const SourceLocation& location,
+        const std::string& typeParameterName,
+        const std::string& typeName,
+        const SourceLocation& typeParameterLocation)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0129_MethodTypeParameterHidesTypeParameter,
+            source,
+            location,
+            "Rename the type parameter of the method.");
+        diagnostic.addPrimaryLabel(location, "'" + typeParameterName + "' is already a type parameter of '" + typeName + "'");
+        diagnostic.addSecondaryLabel(typeParameterLocation, "The type parameter '" + typeParameterName + "' of '" + typeName + "' is here");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addGenericBuiltinTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0131_GenericBuiltinType,
+            source,
+            location,
+            "Remove the type parameters or the builtin annotation.");
+        diagnostic.addPrimaryLabel(location, "Builtin type '" + typeName + "' has type parameters");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addTypeArgumentsNestWithoutEndError(
+        const SourceTextSharedPtr& source,
+        const SourceLocation& location,
+        const TypeArgumentsNesting& nesting)
+    {
+        auto fix = std::string{};
+        if (nesting.nestingFieldName.empty())
+        {
+            fix = "Give '" + nesting.nestedTemplateName + "' the type argument '" + nesting.typeParameterName + "' itself, as in '" + nesting.unnestedTypeName + "'.";
+        }
+        else
+        {
+            fix = "Give '" + nesting.nestedTemplateName + "' the type argument '" + nesting.typeParameterName + "' itself in '" + nesting.nestingFieldName + "'.";
+        }
+
+        auto label = "'" + nesting.fieldName + "' needs '" + nesting.neededTypeName + "'";
+        if (!nesting.throughTypeName.empty())
+        {
+            label += " through '" + nesting.throughTypeName + "'";
+        }
+        label += ", then '" + nesting.nextTypeName + "', and so on";
+
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0130_TypeArgumentsNestWithoutEnd,
+            source,
+            location,
+            fix);
+        diagnostic.addPrimaryLabel(location, label);
+
+        const auto nestingLabel = "'" + nesting.typeParameterName + "' becomes '" + nesting.nestedArgumentName + "' here";
+        AddPreviousDeclarationLabel(
+            diagnostic,
+            source,
+            nesting.nestingSource,
+            nesting.nestingLocation,
+            "Nesting of '" + nesting.typeParameterName + "'",
+            nestingLabel + ".",
+            nestingLabel);
 
         m_diagnostics.push_back(std::move(diagnostic));
     }
@@ -2464,7 +2631,9 @@ namespace Caracal
         const SourceTextSharedPtr& source,
         const SourceLocation& location,
         const SourceLocation& firstLocation,
-        const std::string& functionName,
+        const std::string& calleeName,
+        const std::string& memberName,
+        const std::string& receiverText,
         const std::string& typeParameterName,
         const std::string& firstType,
         const std::string& secondType)
@@ -2474,9 +2643,9 @@ namespace Caracal
             DiagnosticKind::T0124_ConflictingTypeInference,
             source,
             location,
-            "Write the type arguments after the function name, as in " + functionName + "'" + firstType + "(...).");
-        diagnostic.addPrimaryLabel(location, "This argument gives '" + typeParameterName + "' the type '" + secondType + "'");
-        diagnostic.addSecondaryLabel(firstLocation, "This argument gives '" + typeParameterName + "' the type '" + firstType + "'");
+            TypeArgumentsFix(calleeName, memberName, receiverText, firstType));
+        diagnostic.addPrimaryLabel(location, "'" + typeParameterName + "' is '" + secondType + "' here");
+        diagnostic.addSecondaryLabel(firstLocation, "'" + typeParameterName + "' is '" + firstType + "' here");
 
         m_diagnostics.push_back(std::move(diagnostic));
     }
@@ -2495,7 +2664,7 @@ namespace Caracal
             source,
             location,
             "End the chain of generic calls within " + std::to_string(limit) + " levels.");
-        diagnostic.addPrimaryLabel(location, "This call of " + functionName + " is more than " + std::to_string(limit) + " generic calls deep");
+        diagnostic.addPrimaryLabel(location, "This call of " + functionName + " is more than " + std::to_string(limit) + " calls deep");
         AddPreviousDeclarationLabel(
             diagnostic,
             source,

@@ -1,0 +1,18 @@
+type Box'T(value: T)
+{
+    value := value
+}
+
+type Pair'T,U(first: T, second: U)
+{
+    first := first
+    second := second
+}
+
+def constructAll() i32
+{
+    box := Box.new(5);
+    pair := Pair.new(1, true);
+    outer := Box.new(box);
+    return outer.value.value %+ pair.first;
+}

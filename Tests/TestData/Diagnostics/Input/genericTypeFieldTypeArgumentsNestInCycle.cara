@@ -1,0 +1,17 @@
+type First'T(value: T)
+{
+    value := value
+    seconds: [Second'[T; 2]; _] = [...]
+}
+
+type Second'T(value: T)
+{
+    value := value
+    firsts: [First'T; _] = [...]
+}
+
+def makeFirst() i32
+{
+    first := First'i32.new(6);
+    return first.value;
+}

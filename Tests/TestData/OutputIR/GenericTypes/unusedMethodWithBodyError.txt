@@ -1,0 +1,38 @@
+type Box'bool
+    value: bool
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define boxGet$() bool
+block entry(0):
+    %slot0 = allocate_local : Box'bool "constructed"
+    %slot1 = allocate_local : Box'bool "b"
+    %0 = address_of %slot0 : ref Box'bool
+    %1 = const true : bool
+    call Box'bool.new$ref.Box'bool,bool(%0, %1)
+    %2 = load_value %0 : Box'bool
+    %3 = address_of %slot1 : ref Box'bool
+    store_value %2, %3 : Box'bool
+    %4 = call Box'bool.get$ref.Box'bool(%3) : bool
+    return %4
+
+define Box'bool.new$ref.Box'bool,bool(%0: ref Box'bool ".this", %1: bool "value") void
+block entry(0):
+    %0 = parameter 0 : ref Box'bool ".this"
+    %1 = parameter 1 : bool "value"
+    %2 = address_of_field %0.0 : ref bool "value"
+    store_value %1, %2 : bool
+    return
+
+define Box'bool.get$ref.Box'bool(%0: ref Box'bool ".this") bool
+block entry(0):
+    %0 = parameter 0 : ref Box'bool ".this"
+    %1 = address_of_field %0.0 : ref bool "value"
+    %2 = load_value %1 : bool
+    return %2

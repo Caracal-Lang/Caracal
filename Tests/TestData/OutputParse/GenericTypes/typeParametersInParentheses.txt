@@ -1,0 +1,207 @@
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: pick
+    TypeParametersNode(2): {
+        TypeParameterNode: {
+            Type: undefined
+            Name: T
+        }
+        TypeParameterNode: {
+            Type: undefined
+            Name: U
+        }
+    }
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: x
+            TypeNameNode: {
+                Type: undefined
+                Lexeme: T
+            }
+        }
+        ParameterNode: {
+            Name: y
+            TypeNameNode: {
+                Type: undefined
+                Lexeme: U
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: T
+        }
+    }
+    BlockNode(2): {
+        AssignmentStatement: {
+            Left: {
+                Discard: _
+            }
+            Right: {
+                NameExpression: {
+                    Type: undefined
+                    Name: y
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: undefined
+            NameExpression: {
+                Type: undefined
+                Name: x
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: undefined
+    Name: Pair
+    TypeParametersNode(2): {
+        TypeParameterNode: {
+            Type: undefined
+            Name: T
+        }
+        TypeParameterNode: {
+            Type: undefined
+            Name: U
+        }
+    }
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: first
+            TypeNameNode: {
+                Type: undefined
+                Lexeme: T
+            }
+        }
+        ParameterNode: {
+            Name: second
+            TypeNameNode: {
+                Type: undefined
+                Lexeme: U
+            }
+        }
+    }
+    BlockNode(2): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: first
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: undefined
+                    Name: first
+                }
+            }
+        }
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: second
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: undefined
+                    Name: second
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: useBoth
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: pair
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: Pair
+                            TypeArgumentsNode(2): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: i32
+                                }
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: bool
+                                }
+                            }
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: new
+                            }
+                            ArgumentsNode(2): {
+                                FunctionCallExpression: {
+                                    Type: undefined
+                                    Function type: undefined
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: pick
+                                    }
+                                    ArgumentsNode(2): {
+                                        NumberLiteral: 2
+                                        BoolLiteral: false
+                                    }
+                                }
+                                BoolLiteral: true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: undefined
+            BinaryExpression: {
+                Type: undefined
+                Left: {
+                    NameExpression: {
+                        Type: undefined
+                        Name: pair
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    NameExpression: {
+                        Type: undefined
+                        Name: first
+                    }
+                }
+            }
+        }
+    }
+}

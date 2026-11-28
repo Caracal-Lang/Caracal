@@ -1,0 +1,14 @@
+type Box'T(value: T)
+{
+    value := value
+    copy: T = value
+    count: i32 = z
+}
+
+def useBoth() i32
+{
+    flag := Box'bool.new(true);
+    _ = flag.copy;
+    number := Box'i32.new(6);
+    return number.count;
+}

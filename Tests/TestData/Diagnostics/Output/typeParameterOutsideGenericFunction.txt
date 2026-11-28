@@ -1,0 +1,10 @@
+ Error T0009 Unknown type
+    ,-[Diagnostics/Input/typeParameterOutsideGenericFunction.cara:1:13]
+  1 | def keep(x: T) i32
+    .             -
+    .             `-- Unknown type 'T'
+  2 | {
+  3 |     _ = x;
+  4 |     return 0;
+    `----
+  Fix: Declare this type before using it, or rename it to an existing type.

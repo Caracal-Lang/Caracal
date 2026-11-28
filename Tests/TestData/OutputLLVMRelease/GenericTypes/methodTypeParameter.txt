@@ -1,0 +1,37 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define noundef range(i32 0, 2) i32 @"checkAbove$"() local_unnamed_addr #0 {
+entry:
+  ret i32 1
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: read)
+define i1 @"Counter.isAboveTwo$ref.Counter"(ptr nonnull readonly captures(none) %0) local_unnamed_addr #1 {
+entry:
+  %load.i = load i32, ptr %0, align 4
+  %greater_than.i = icmp sgt i32 %load.i, 2
+  ret i1 %greater_than.i
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write)
+define void @"Counter.new$ref.Counter,i32"(ptr nonnull writeonly captures(none) initializes((0, 4)) %0, i32 %1) local_unnamed_addr #2 {
+entry:
+  store i32 %1, ptr %0, align 4
+  ret void
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: read)
+define i1 @"Counter.isAbove'i32$ref.Counter,i32"(ptr nonnull readonly captures(none) %0, i32 %1) local_unnamed_addr #1 {
+entry:
+  %load = load i32, ptr %0, align 4
+  %greater_than = icmp sgt i32 %load, %1
+  ret i1 %greater_than
+}
+
+attributes #0 = { mustprogress nofree norecurse nosync nounwind willreturn memory(none) }
+attributes #1 = { mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: read) }
+attributes #2 = { mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write) }

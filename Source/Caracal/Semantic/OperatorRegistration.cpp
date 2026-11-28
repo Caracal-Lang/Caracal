@@ -330,17 +330,8 @@ namespace Caracal
             return;
         }
 
-        const auto methodName = context.getLexeme(unit.fileId, unit.nodeBuffer.mainToken(methodLayout.methodName));
-        auto binaryOperator = BinaryOperatorKind::Invalid;
-        if (methodName == BuiltinEqualsMethodName)
-        {
-            binaryOperator = BinaryOperatorKind::Equal;
-        }
-        else if (methodName == BuiltinNotEqualsMethodName)
-        {
-            binaryOperator = BinaryOperatorKind::NotEqual;
-        }
-        else
+        const auto binaryOperator = operatorOfMethodName(context.getLexeme(unit.fileId, unit.nodeBuffer.mainToken(methodLayout.methodName)));
+        if (binaryOperator == BinaryOperatorKind::Invalid)
         {
             return;
         }
@@ -351,6 +342,37 @@ namespace Caracal
             return;
         }
 
+        tryAddOperatorMethod(typeDefinition, typeType, methodType, binaryOperator, module);
+    }
+
+    BinaryOperatorKind operatorOfMethodName(std::string_view methodName) noexcept
+    {
+        if (methodName == BuiltinEqualsMethodName)
+        {
+            return BinaryOperatorKind::Equal;
+        }
+        if (methodName == BuiltinNotEqualsMethodName)
+        {
+            return BinaryOperatorKind::NotEqual;
+        }
+        return BinaryOperatorKind::Invalid;
+    }
+
+    std::string_view methodNameOfOperator(BinaryOperatorKind operation) noexcept
+    {
+        if (operation == BinaryOperatorKind::Equal)
+        {
+            return BuiltinEqualsMethodName;
+        }
+        if (operation == BinaryOperatorKind::NotEqual)
+        {
+            return BuiltinNotEqualsMethodName;
+        }
+        return {};
+    }
+
+    bool tryAddOperatorMethod(TypeDefinition& typeDefinition, Type typeType, Type methodType, BinaryOperatorKind operation, SemanticContext& module)
+    {
         const auto& methodDefinition = module.getFunctionDefinition(methodType);
         const auto& parameters = methodDefinition.parameters();
         const auto& returnTypes = methodDefinition.returnTypes();
@@ -360,11 +382,12 @@ namespace Caracal
             || returnTypes.size() != 1
             || returnTypes.front() != module.wellKnown().boolean)
         {
-            return;
+            return false;
         }
 
         typeDefinition.addOperatorSignature(
-            binaryOperator,
+            operation,
             OperatorSignature{ typeType, typeType, returnTypes.front(), nullptr, nullptr, methodType });
+        return true;
     }
 }

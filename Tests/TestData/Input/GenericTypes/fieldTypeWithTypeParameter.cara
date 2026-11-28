@@ -1,0 +1,21 @@
+type Box'T(value: T)
+{
+    value := value
+}
+
+def keep'T(x: T) T
+{
+    return x;
+}
+
+type Node'T(value: T)
+{
+    inner: Box'T = Box'T.new(value)
+    kept := keep(value)
+}
+
+def nodeValues() i32
+{
+    node := Node'i32.new(4);
+    return node.inner.value %+ node.kept;
+}

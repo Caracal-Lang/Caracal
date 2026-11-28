@@ -20,7 +20,7 @@
 #include <Caracal/Text/TransparentStringHash.h>
 #include <compare>
 #include <filesystem>
-#include <map>
+#include <span>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -51,6 +51,11 @@ namespace Caracal
         [[nodiscard]] size_t operator()(const ArrayTypeKey& key) const noexcept;
     };
 
+    struct GenericSpecializationHash
+    {
+        [[nodiscard]] size_t operator()(const GenericSpecialization& key) const noexcept;
+    };
+
     class CARACAL_API SemanticContext
     {
     public:
@@ -65,6 +70,7 @@ namespace Caracal
         [[nodiscard]] const OverloadSet* tryGetOverloadSet(std::string_view functionName) const noexcept;
         [[nodiscard]] EnumDefinition& getEnumDefinition(Type type) noexcept;
         [[nodiscard]] TypeDefinition& getTypeDefinition(Type type) noexcept;
+        [[nodiscard]] const TypeDefinition& getTypeDefinition(Type type) const noexcept;
         [[nodiscard]] const OperatorSignature* tryGetOperatorSignature(Type type, BinaryOperatorKind operation) const noexcept;
         [[nodiscard]] const OperatorSignature* tryGetOperatorSignature(Type type, UnaryOperatorKind operation) const noexcept;
         TypeDefinition& bindBuiltinTypeDefinition(Type type) noexcept;
@@ -89,6 +95,29 @@ namespace Caracal
         [[nodiscard]] const GenericFunctionData& genericFunctionData(const FunctionDefinition& definition) const noexcept;
         [[nodiscard]] Type tryGetSpecialization(Type templateType, const std::vector<Type>& typeArguments) const noexcept;
         [[nodiscard]] Type createSpecialization(Type templateType, std::vector<Type> typeArguments) noexcept;
+        [[nodiscard]] std::vector<Parameter> specializedParameters(Type templateType, const std::vector<Type>& typeArguments) noexcept;
+        void setTypeParameters(TypeDefinition& definition, std::vector<Type> typeParameters) noexcept;
+        [[nodiscard]] const GenericTypeData& genericTypeData(const TypeDefinition& definition) const noexcept;
+        void setTemplateSignatures(const TypeDefinition& definition, std::vector<Parameter> constructorParameters) noexcept;
+        void setTemplateFields(const TypeDefinition& definition) noexcept;
+        void addTemplateMethod(const TypeDefinition& definition, Type method) noexcept;
+        [[nodiscard]] Type tryGetTypeSpecialization(Type templateType, const std::vector<Type>& typeArguments) const noexcept;
+        [[nodiscard]] Type createTypeSpecialization(Type templateType, std::vector<Type> typeArguments) noexcept;
+        [[nodiscard]] Type getOrCreateTypeSpecialization(Type templateType, std::vector<Type> typeArguments) noexcept;
+        [[nodiscard]] Type createCheckOnlySpecialization(Type templateType) noexcept;
+        [[nodiscard]] std::vector<Type> typeSpecializationsOf(Type templateType) const;
+        [[nodiscard]] bool containsAnyTypeParameter(Type type) const noexcept;
+        [[nodiscard]] bool containsAnyTypeParameter(std::span<const Type> types) const noexcept;
+        [[nodiscard]] bool containsTypeParameter(Type type, Type typeParameter) const noexcept;
+        [[nodiscard]] Type templateOf(Type type) const noexcept;
+        void createTypeSpecializationStubs(Type specialization) noexcept;
+        void createTypeSpecializationFields(Type specialization) noexcept;
+        void setSelfContainingMembers(const TypeDefinition& definition, std::vector<size_t> fieldPositions, std::vector<size_t> constructorParameterPositions) noexcept;
+        void setNestingFields(const TypeDefinition& definition, std::vector<size_t> fieldPositions) noexcept;
+        [[nodiscard]] std::string specializationName(const std::string& templateName, const std::vector<Type>& typeArguments) const;
+        [[nodiscard]] static std::string specializationName(const std::string& templateName, const std::vector<std::string>& typeArgumentNames);
+        [[nodiscard]] std::string nameWithReplacedTypeParameters(Type type, const std::vector<Type>& typeParameters, const std::vector<std::string>& typeArgumentNames) const;
+        [[nodiscard]] const OverloadSet* tryGetMethodOverloadSet(const TypeDefinition& definition, std::string_view methodName) noexcept;
         [[nodiscard]] FunctionDefinition& createFunction(
             std::string_view name,
             std::vector<Parameter> parameters,
@@ -135,6 +164,7 @@ namespace Caracal
         [[nodiscard]] Type typeOfNode(NodeIndex reference) const noexcept;
         void setNodeType(NodeIndex reference, Type type) noexcept;
         void setBodyNodeTypes(const FunctionDefinition& specialization, std::vector<Type> bodyNodeTypes) noexcept;
+        void setBodyNodeTypes(const TypeDefinition& specialization, std::vector<Type> bodyNodeTypes) noexcept;
 
     private:
         struct ArrayTypeInfo
@@ -145,6 +175,11 @@ namespace Caracal
         };
 
         [[nodiscard]] Type specializeType(Type type, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
+        [[nodiscard]] Type specializeTypeSpecialization(Type typeSpecialization, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
+        void fillTypeSpecializationMethodStubs(Type specialization, std::string_view methodName) noexcept;
+        void fillTypeSpecializationConstructorStub(Type specialization) noexcept;
+        void appendSpecializedParameters(std::vector<Parameter>& parameters, std::span<const Parameter> templateParameters, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
+        [[nodiscard]] std::vector<Type> specializeTypes(std::span<const Type> types, const std::vector<Type>& typeParameters, const std::vector<Type>& typeArguments) noexcept;
 
         std::vector<TypeDefinition> m_typeDefinitions;
         std::vector<EnumDefinition> m_enumDefinitions;
@@ -155,7 +190,9 @@ namespace Caracal
         size_t m_preludeTypeDefinitionCount{ 0 };
         std::vector<FunctionDefinition> m_functionDefinitions;
         std::vector<GenericFunctionData> m_genericFunctionData;
-        std::map<GenericSpecialization, Type> m_genericSpecializations;
+        std::unordered_map<GenericSpecialization, Type, GenericSpecializationHash> m_genericSpecializations;
+        std::vector<GenericTypeData> m_genericTypeData;
+        std::unordered_map<GenericSpecialization, Type, GenericSpecializationHash> m_typeSpecializations;
         std::vector<ConstantDefinition> m_constantDefinitions;
         std::unordered_map<i32, size_t> m_typeDefinitionIndexById;
         std::unordered_map<i32, size_t> m_enumDefinitionIndexById;

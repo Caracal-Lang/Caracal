@@ -1,0 +1,585 @@
+TypeDefinitionStatement: {
+    Type: undefined
+    Name: Box
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: undefined
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: undefined
+                Lexeme: T
+            }
+        }
+    }
+    BlockNode(3): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: value
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: undefined
+                    Name: value
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: undefined
+            Modifier: Static
+            MethodNameNode: {
+                MethodName: Box.wrap
+            }
+            TypeParametersNode(1): {
+                TypeParameterNode: {
+                    Type: undefined
+                    Name: U
+                }
+            }
+            ParametersNode(2): {
+                ParameterNode: {
+                    Name: value
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: T
+                    }
+                }
+                ParameterNode: {
+                    Name: other
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: U
+                    }
+                }
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: undefined
+                    Lexeme: Box
+                    TypeArgumentsNode(1): {
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: T
+                        }
+                    }
+                }
+            }
+            BlockNode(2): {
+                AssignmentStatement: {
+                    Left: {
+                        Discard: _
+                    }
+                    Right: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: other
+                        }
+                    }
+                }
+                ReturnStatement: {
+                    Type: undefined
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: Box
+                                TypeArgumentsNode(1): {
+                                    TypeNameNode: {
+                                        Type: undefined
+                                        Lexeme: T
+                                    }
+                                }
+                            }
+                        }
+                        Operation: MemberAccess
+                        Right: {
+                            FunctionCallExpression: {
+                                Type: undefined
+                                Function type: undefined
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: new
+                                }
+                                ArgumentsNode(1): {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: value
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: undefined
+            Modifier: Static
+            MethodNameNode: {
+                MethodName: Box.pick
+            }
+            TypeParametersNode(2): {
+                TypeParameterNode: {
+                    Type: undefined
+                    Name: U
+                }
+                TypeParameterNode: {
+                    Type: undefined
+                    Name: V
+                }
+            }
+            ParametersNode(3): {
+                ParameterNode: {
+                    Name: value
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: T
+                    }
+                }
+                ParameterNode: {
+                    Name: first
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: U
+                    }
+                }
+                ParameterNode: {
+                    Name: second
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: V
+                    }
+                }
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: undefined
+                    Lexeme: Box
+                    TypeArgumentsNode(1): {
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: T
+                        }
+                    }
+                }
+            }
+            BlockNode(3): {
+                AssignmentStatement: {
+                    Left: {
+                        Discard: _
+                    }
+                    Right: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: first
+                        }
+                    }
+                }
+                AssignmentStatement: {
+                    Left: {
+                        Discard: _
+                    }
+                    Right: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: second
+                        }
+                    }
+                }
+                ReturnStatement: {
+                    Type: undefined
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: Box
+                                TypeArgumentsNode(1): {
+                                    TypeNameNode: {
+                                        Type: undefined
+                                        Lexeme: T
+                                    }
+                                }
+                            }
+                        }
+                        Operation: MemberAccess
+                        Right: {
+                            FunctionCallExpression: {
+                                Type: undefined
+                                Function type: undefined
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: new
+                                }
+                                ArgumentsNode(1): {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: value
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: wrapBoth
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(6): {
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: explicit
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: i32
+                                }
+                            }
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: wrap
+                            }
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: bool
+                                }
+                            }
+                            ArgumentsNode(2): {
+                                NumberLiteral: 5
+                                BoolLiteral: true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: inferred
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: i32
+                                }
+                            }
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: wrap
+                            }
+                            ArgumentsNode(2): {
+                                NumberLiteral: 6
+                                BoolLiteral: true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: picked
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: i32
+                                }
+                            }
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: pick
+                            }
+                            TypeArgumentsNode(2): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: bool
+                                }
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: u8
+                                }
+                            }
+                            ArgumentsNode(3): {
+                                NumberLiteral: 7
+                                BoolLiteral: false
+                                NumberLiteral: 1
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: u8
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: fromTemplate
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: Box
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: wrap
+                            }
+                            ArgumentsNode(2): {
+                                NumberLiteral: 8
+                                BoolLiteral: true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: explicitFromTemplate
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: Box
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: wrap
+                            }
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: bool
+                                }
+                            }
+                            ArgumentsNode(2): {
+                                NumberLiteral: 9
+                                BoolLiteral: true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: undefined
+            BinaryExpression: {
+                Type: undefined
+                Left: {
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: undefined
+                                        Left: {
+                                            BinaryExpression: {
+                                                Type: undefined
+                                                Left: {
+                                                    NameExpression: {
+                                                        Type: undefined
+                                                        Name: explicit
+                                                    }
+                                                }
+                                                Operation: MemberAccess
+                                                Right: {
+                                                    NameExpression: {
+                                                        Type: undefined
+                                                        Name: value
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Operation: AdditionWrapping
+                                        Right: {
+                                            BinaryExpression: {
+                                                Type: undefined
+                                                Left: {
+                                                    NameExpression: {
+                                                        Type: undefined
+                                                        Name: inferred
+                                                    }
+                                                }
+                                                Operation: MemberAccess
+                                                Right: {
+                                                    NameExpression: {
+                                                        Type: undefined
+                                                        Name: value
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Operation: AdditionWrapping
+                                Right: {
+                                    BinaryExpression: {
+                                        Type: undefined
+                                        Left: {
+                                            NameExpression: {
+                                                Type: undefined
+                                                Name: picked
+                                            }
+                                        }
+                                        Operation: MemberAccess
+                                        Right: {
+                                            NameExpression: {
+                                                Type: undefined
+                                                Name: value
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Operation: AdditionWrapping
+                        Right: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: fromTemplate
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: value
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Operation: AdditionWrapping
+                Right: {
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: explicitFromTemplate
+                            }
+                        }
+                        Operation: MemberAccess
+                        Right: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

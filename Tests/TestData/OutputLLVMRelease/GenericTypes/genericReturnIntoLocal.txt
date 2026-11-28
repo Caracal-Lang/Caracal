@@ -1,0 +1,57 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%"Box'i64" = type { i64 }
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define noundef i64 @"readBoxes$"() local_unnamed_addr #0 {
+entry:
+  ret i64 24
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write)
+define void @"Counter.new$ref.Counter,i32"(ptr nonnull writeonly captures(none) initializes((0, 4)) %0, i32 %1) local_unnamed_addr #1 {
+entry:
+  store i32 %1, ptr %0, align 4
+  ret void
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write)
+define void @"Box'i64.new$ref.Box'i64,i64"(ptr nonnull writeonly captures(none) initializes((0, 8)) %0, i64 %1) local_unnamed_addr #1 {
+entry:
+  store i64 %1, ptr %0, align 8
+  ret void
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define %"Box'i64" @"makeBox'i64$i64"(i64 %0) local_unnamed_addr #0 {
+entry:
+  %load.fca.0.insert = insertvalue %"Box'i64" poison, i64 %0, 0
+  ret %"Box'i64" %load.fca.0.insert
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define %"Box'i64" @"Counter.boxed'i64$ref.Counter,i64"(ptr nonnull readnone captures(none) %0, i64 %1) local_unnamed_addr #0 {
+entry:
+  %load.fca.0.insert = insertvalue %"Box'i64" poison, i64 %1, 0
+  ret %"Box'i64" %load.fca.0.insert
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write)
+define void @"Box'i32.new$ref.Box'i32,i32"(ptr nonnull writeonly captures(none) initializes((0, 4)) %0, i32 %1) local_unnamed_addr #1 {
+entry:
+  store i32 %1, ptr %0, align 4
+  ret void
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define %"Box'i64" @"Box'i32.rewrap'i64$ref.Box'i32,i64"(ptr nonnull readnone captures(none) %0, i64 %1) local_unnamed_addr #0 {
+entry:
+  %load.fca.0.insert = insertvalue %"Box'i64" poison, i64 %1, 0
+  ret %"Box'i64" %load.fca.0.insert
+}
+
+attributes #0 = { mustprogress nofree norecurse nosync nounwind willreturn memory(none) }
+attributes #1 = { mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write) }

@@ -1,0 +1,10 @@
+type First'T(value: T, second: Second'T)
+{
+    value := value
+    second := second
+}
+
+type Second'T(first: First'T)
+{
+    first := first
+}

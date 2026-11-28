@@ -129,14 +129,13 @@ namespace Caracal
         {
             if (m_currentType != Type::Undefined())
             {
-                auto& typeDefinition = m_module.getTypeDefinition(m_currentType);
-                if (typeDefinition.tryGetMethodOverloadSet(name) != nullptr)
+                if (m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(m_currentType), name) != nullptr)
                 {
                     m_diagnostics.addMethodCallMissingDotError(
                         unit.source,
                         ExpressionSourceLocation(m_compilationContext, unit, index),
                         std::string(name),
-                        typeDefinition.name());
+                        m_module.getTypeDefinition(m_currentType).name());
                     return Type::Undefined();
                 }
             }

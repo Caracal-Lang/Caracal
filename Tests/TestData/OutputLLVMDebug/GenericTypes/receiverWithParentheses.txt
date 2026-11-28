@@ -1,0 +1,61 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%"Box'i32" = type { i32 }
+%"Pair'Box'i32,bool" = type { %"Box'i32", i1 }
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @"construct$"() {
+entry:
+  %constructed = alloca %"Box'i32", align 8
+  %box = alloca %"Box'i32", align 8
+  %constructed1 = alloca %"Box'i32", align 8
+  %inner = alloca %"Box'i32", align 8
+  %constructed2 = alloca %"Pair'Box'i32,bool", align 8
+  %pair = alloca %"Pair'Box'i32,bool", align 8
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed, i32 5)
+  %load = load %"Box'i32", ptr %constructed, align 4
+  store %"Box'i32" %load, ptr %box, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed1, i32 6)
+  %load3 = load %"Box'i32", ptr %constructed1, align 4
+  store %"Box'i32" %load3, ptr %inner, align 4
+  %load4 = load %"Box'i32", ptr %inner, align 4
+  call void @"Pair'Box'i32,bool.new$ref.Pair'Box'i32,bool,Box'i32,bool"(ptr %constructed2, %"Box'i32" %load4, i1 true)
+  %load5 = load %"Pair'Box'i32,bool", ptr %constructed2, align 4
+  store %"Pair'Box'i32,bool" %load5, ptr %pair, align 4
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %box, i32 0, i32 0
+  %load6 = load i32, ptr %value, align 4
+  %first = getelementptr inbounds nuw %"Pair'Box'i32,bool", ptr %pair, i32 0, i32 0
+  %value7 = getelementptr inbounds nuw %"Box'i32", ptr %first, i32 0, i32 0
+  %load8 = load i32, ptr %value7, align 4
+  %add = add i32 %load6, %load8
+  ret i32 %add
+}
+
+define void @"Box'i32.new$ref.Box'i32,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %0, i32 0, i32 0
+  store i32 %1, ptr %value, align 4
+  ret void
+}
+
+define void @"Pair'Box'i32,bool.new$ref.Pair'Box'i32,bool,Box'i32,bool"(ptr nonnull %0, %"Box'i32" %1, i1 %2) {
+entry:
+  %first = alloca %"Box'i32", align 8
+  store %"Box'i32" %1, ptr %first, align 4
+  %load = load %"Box'i32", ptr %first, align 4
+  %first1 = getelementptr inbounds nuw %"Pair'Box'i32,bool", ptr %0, i32 0, i32 0
+  store %"Box'i32" %load, ptr %first1, align 4
+  %second = getelementptr inbounds nuw %"Pair'Box'i32,bool", ptr %0, i32 0, i32 1
+  store i1 %2, ptr %second, align 1
+  ret void
+}

@@ -1,0 +1,17 @@
+type Box'T(value: T)
+{
+    value := value
+}
+
+def firstValue'T(boxes: [Box'T; 2]) T
+{
+    return boxes.at(0).value;
+}
+
+def firstOfTwo() i32
+{
+    first := Box'i32.new(7);
+    second := Box'i32.new(8);
+    boxes: [Box'i32; 2] = [first, second];
+    return firstValue'i32(boxes);
+}

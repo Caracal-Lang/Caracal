@@ -1,0 +1,14 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def get() T
+    {
+        return .value;
+    }
+
+    def get() T
+    {
+        return .value;
+    }
+}

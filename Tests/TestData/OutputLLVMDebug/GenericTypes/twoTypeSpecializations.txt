@@ -1,0 +1,67 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%"Box'i32" = type { i32 }
+%"Box'bool" = type { i1 }
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @"boxGets$"() {
+entry:
+  %constructed = alloca %"Box'i32", align 8
+  %number = alloca %"Box'i32", align 8
+  %constructed1 = alloca %"Box'bool", align 8
+  %flag = alloca %"Box'bool", align 8
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed, i32 5)
+  %load = load %"Box'i32", ptr %constructed, align 4
+  store %"Box'i32" %load, ptr %number, align 4
+  call void @"Box'bool.new$ref.Box'bool,bool"(ptr %constructed1, i1 true)
+  %load2 = load %"Box'bool", ptr %constructed1, align 1
+  store %"Box'bool" %load2, ptr %flag, align 1
+  %call = call i1 @"Box'bool.get$ref.Box'bool"(ptr %flag)
+  br i1 %call, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %entry
+  %call3 = call i32 @"Box'i32.get$ref.Box'i32"(ptr %number)
+  %add = add i32 %call3, 1
+  ret i32 %add
+
+if.continuation:                                  ; preds = %entry
+  ret i32 0
+}
+
+define void @"Box'i32.new$ref.Box'i32,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %0, i32 0, i32 0
+  store i32 %1, ptr %value, align 4
+  ret void
+}
+
+define i32 @"Box'i32.get$ref.Box'i32"(ptr nonnull %0) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %0, i32 0, i32 0
+  %load = load i32, ptr %value, align 4
+  ret i32 %load
+}
+
+define void @"Box'bool.new$ref.Box'bool,bool"(ptr nonnull %0, i1 %1) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'bool", ptr %0, i32 0, i32 0
+  store i1 %1, ptr %value, align 1
+  ret void
+}
+
+define i1 @"Box'bool.get$ref.Box'bool"(ptr nonnull %0) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'bool", ptr %0, i32 0, i32 0
+  %load = load i1, ptr %value, align 1
+  ret i1 %load
+}

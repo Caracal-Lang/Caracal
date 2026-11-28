@@ -3,11 +3,13 @@
 #include <Caracal/Diagnostics/DiagnosticFormatting.h>
 #include <Caracal/Profiling.h>
 #include <Caracal/Semantic/NumberLiteralParsing.h>
+#include <Caracal/Semantic/SliceParameterPromotion.h>
 #include <Caracal/Semantic/TypeCheckerInternal.h>
 #include <Caracal/Syntax/NodeLayout.h>
 #include <Caracal/Syntax/NodeSpans.h>
 #include <Caracal/Syntax/TokenBuffer.h>
 
+#include <algorithm>
 #include <optional>
 #include <span>
 #include <string>
@@ -22,46 +24,75 @@ namespace Caracal
         return NodeSpans::typeNameSpan(unit.nodeBuffer, context.tokenBuffer(unit.fileId), index);
     }
 
-    // T, ref T and [T; 4] contain a type parameter
-    [[nodiscard]] static bool ContainsTypeParameter(const SemanticContext& module, Type type) noexcept
+    void TypeChecker::typeCheckSignatures()
     {
-        const auto baseType = type.toBaseType();
-        if (baseType.kind() == TypeKind::TypeParameter)
+        CARACAL_ZONE_NAMED("check.signatures");
+        for (const auto& signatureDeclaration : m_signatureDeclarations)
         {
-            return true;
-        }
-        if (baseType.kind() == TypeKind::FixedArray || baseType.kind() == TypeKind::DynamicArray || baseType.kind() == TypeKind::Slice)
-        {
-            return ContainsTypeParameter(module, module.getArrayElementType(baseType));
-        }
-
-        return false;
-    }
-
-    void TypeChecker::typeCheckFunctionSignatures()
-    {
-        CARACAL_ZONE_NAMED("check.functionSignatures");
-        for (const auto functionDeclaration : m_functionDeclarations)
-        {
-            const auto& unit = unitFor(functionDeclaration);
-            typeCheckFunctionSignature(unit, functionDeclaration.index);
-        }
-        for (const auto genericFunctionDeclaration : m_genericFunctionDeclarations)
-        {
-            const auto& unit = unitFor(genericFunctionDeclaration);
-            typeCheckFunctionSignature(unit, genericFunctionDeclaration.index);
+            const auto& unit = unitFor(signatureDeclaration.declaration);
+            const auto index = signatureDeclaration.declaration.index;
+            switch (signatureDeclaration.kind)
+            {
+                case SignatureDeclarationKind::GenericType:
+                {
+                    typeCheckGenericTypeSignature(signatureDeclaration.declaration);
+                    break;
+                }
+                case SignatureDeclarationKind::Function:
+                {
+                    typeCheckFunctionSignature(unit, index);
+                    break;
+                }
+                case SignatureDeclarationKind::Type:
+                {
+                    typeCheckTypeSignature(unit, index);
+                    break;
+                }
+                case SignatureDeclarationKind::Enum:
+                {
+                    typeCheckEnumDefinitionStatement(unit, index);
+                    break;
+                }
+            }
         }
 
         reportInvalidOverloadSets();
-        for (const auto functionDeclaration : m_functionDeclarations)
+        copyTestsStubParameters();
+        promoteReadOnlySliceParameters(m_compilationContext, m_module, m_functionDeclarations, m_typeDeclarations);
+    }
+
+    void TypeChecker::typeCheckSignatureDefaultValues()
+    {
+        CARACAL_ZONE_NAMED("check.signatureDefaultValues");
+        for (const auto& owner : m_defaultValueOwners)
         {
-            const auto& unit = unitFor(functionDeclaration);
-            typeCheckFunctionDefaultValues(unit, functionDeclaration.index);
+            const auto& unit = unitFor(owner.declaration);
+            switch (owner.kind)
+            {
+                case DefaultValueOwnerKind::Function:
+                {
+                    typeCheckFunctionDefaultValues(unit, owner.declaration.index);
+                    break;
+                }
+                case DefaultValueOwnerKind::Constructor:
+                {
+                    typeCheckConstructorDefaultValues(unit, owner.declaration.index);
+                    break;
+                }
+                case DefaultValueOwnerKind::Method:
+                {
+                    typeCheckMethodDefaultValues(unit, owner.declaration.index);
+                    break;
+                }
+            }
         }
-        for (const auto genericFunctionDeclaration : m_genericFunctionDeclarations)
+    }
+
+    void TypeChecker::addDefaultValueOwner(const CompilationUnit& unit, u32 index, DefaultValueOwnerKind kind, std::span<const Parameter> parameters)
+    {
+        if (std::ranges::any_of(parameters, &Parameter::hasDefaultNode))
         {
-            const auto& unit = unitFor(genericFunctionDeclaration);
-            typeCheckFunctionDefaultValues(unit, genericFunctionDeclaration.index);
+            m_defaultValueOwners.push_back(DefaultValueOwner{ NodeIndex{ unit.fileId, index }, kind });
         }
     }
 
@@ -118,6 +149,7 @@ namespace Caracal
                 ParameterSpan(m_compilationContext, unit, parameterNodes.back()),
                 std::string(functionName));
         }
+        addDefaultValueOwner(unit, index, DefaultValueOwnerKind::Function, parameters);
         functionDefinition.setParameters(std::move(parameters));
         functionDefinition.setReturnTypes(std::move(returns));
         functionDefinition.setIsVariadic(isVariadic);
@@ -128,6 +160,11 @@ namespace Caracal
     void TypeChecker::bindTypeParameters(const CompilationUnit& unit, u32 typeParametersNode, const std::vector<Type>& types)
     {
         m_typeArguments.clear();
+        addTypeParameterBindings(unit, typeParametersNode, types);
+    }
+
+    void TypeChecker::addTypeParameterBindings(const CompilationUnit& unit, u32 typeParametersNode, const std::vector<Type>& types)
+    {
         NodeLayout::collectChildren(unit.nodeBuffer, typeParametersNode, m_childrenScratch);
         for (size_t position = 0; position < m_childrenScratch.size(); ++position)
         {
@@ -157,6 +194,36 @@ namespace Caracal
         if (!isTypeParameter)
         {
             type = m_module.tryGetTypeByName(name);
+        }
+        const auto hasTypeArguments = unit.nodeBuffer.subtreeSize(index) > 1;
+        const auto isTemplate = !isTypeParameter
+            && type.kind() == TypeKind::Type
+            && (hasTypeArguments || !m_genericTypeDeclarations.empty())
+            && m_module.getTypeDefinition(type).isTemplate();
+        if (type != Type::Undefined() && hasTypeArguments && !isTemplate)
+        {
+            m_diagnostics.addTypeArgumentsOnNonGenericTypeError(
+                unit.source,
+                NodeSpans::typeNameSpan(unit.nodeBuffer, m_compilationContext.tokenBuffer(unit.fileId), index),
+                std::string(name));
+            return Type::Undefined();
+        }
+        if (isTemplate && !hasTypeArguments)
+        {
+            m_diagnostics.addTypeArgumentsMissingError(
+                unit.source,
+                nameLocation(unit, index),
+                std::string(name),
+                m_module.genericTypeData(m_module.getTypeDefinition(type)).typeParameters.size());
+            return Type::Undefined();
+        }
+        if (isTemplate)
+        {
+            type = typeCheckGenericTypeName(unit, index, type);
+            if (type == Type::Undefined())
+            {
+                return Type::Undefined();
+            }
         }
 
         if (type != Type::Undefined())
@@ -288,6 +355,17 @@ namespace Caracal
         }
     }
 
+    void TypeChecker::typeCheckDefaultValues(const CompilationUnit& unit, std::span<const u32> parameterNodes, std::span<const Parameter> parameters)
+    {
+        for (size_t position = 0; position < parameterNodes.size(); ++position)
+        {
+            if (NodeLayout::parameter(unit.nodeBuffer, parameterNodes[position]).hasDefaultValue)
+            {
+                typeCheckDefaultValue(unit, parameterNodes[position], parameters[position].type(), parameters.first(position));
+            }
+        }
+    }
+
     void TypeChecker::typeCheckFunctionDefaultValues(const CompilationUnit& unit, u32 index)
     {
         const auto functionLayout = NodeLayout::functionDefinition(unit.nodeBuffer, index);
@@ -299,12 +377,44 @@ namespace Caracal
         for (size_t position = 0; position < parameterNodes.size(); ++position)
         {
             if (NodeLayout::parameter(unit.nodeBuffer, parameterNodes[position]).hasDefaultValue
-                && !ContainsTypeParameter(m_module, parameters[position].type()))
+                && !m_module.containsAnyTypeParameter(parameters[position].type()))
             {
                 typeCheckDefaultValue(unit, parameterNodes[position], parameters[position].type(), std::span<const Parameter>(parameters.data(), position));
             }
         }
         popScope(false);
+    }
+
+    void TypeChecker::typeCheckMethodDefaultValues(const CompilationUnit& unit, u32 methodIndex)
+    {
+        const auto methodType = typeOfNode(NodeIndex{ unit.fileId, methodIndex });
+        if (methodType == Type::Undefined())
+        {
+            return;
+        }
+
+        const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, methodIndex);
+        const auto& methodDefinition = m_module.getFunctionDefinition(methodType);
+        const auto typeBindingCount = m_typeArguments.size();
+        if (methodLayout.hasTypeParameters)
+        {
+            const auto& typeParameters = m_module.genericFunctionData(methodDefinition).typeParameters;
+            const auto methodTypeParameters = std::vector<Type>(typeParameters.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), typeParameters.end());
+            addTypeParameterBindings(unit, methodLayout.typeParameters, methodTypeParameters);
+        }
+
+        auto parameterNodes = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, methodLayout.parameters, parameterNodes);
+        auto parameters = methodDefinition.parameters();
+        if (methodDefinition.functionType() != FunctionType::StaticMethod)
+        {
+            parameters.erase(parameters.begin());
+        }
+
+        pushScope(ScopeKind::Method);
+        typeCheckDefaultValues(unit, parameterNodes, parameters);
+        popScope(false);
+        m_typeArguments.erase(m_typeArguments.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), m_typeArguments.end());
     }
 
     std::vector<Parameter> TypeChecker::typeCheckParametersNode(const CompilationUnit& unit, u32 index, bool checksDefaultValues)

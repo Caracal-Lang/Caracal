@@ -1,0 +1,14 @@
+ Error T0124 Conflicting type inference
+     ,-[Diagnostics/Input/genericTypeConflictingInference.cara:10:29]
+   7 | def makePair() i32
+   8 | {
+   9 |     count := 1;
+  10 |     pair := Pair.new(count, true);
+     .                      -----  ----
+     .                        |      `-- 'T' is 'bool' here
+     .                        `-- 'T' is 'i32' here
+  11 |     return pair.first;
+  12 | }
+  13 | 
+     `----
+  Fix: Write the type arguments after the type name, as in Pair'i32.new(...).

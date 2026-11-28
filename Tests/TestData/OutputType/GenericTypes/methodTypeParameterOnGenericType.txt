@@ -1,0 +1,595 @@
+TypeDefinitionStatement: {
+    Type: Box
+    Name: Box
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+    }
+    BlockNode(4): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (ref Box, U) -> U
+            Modifier: Public
+            MethodNameNode: {
+                MethodName: map
+            }
+            TypeParametersNode(1): {
+                TypeParameterNode: {
+                    Type: U
+                    Name: U
+                }
+            }
+            ParametersNode(1): {
+                ParameterNode: {
+                    Name: other
+                    TypeNameNode: {
+                        Type: U
+                        Lexeme: U
+                    }
+                }
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: U
+                    Lexeme: U
+                }
+            }
+            BlockNode(1): {
+                ReturnStatement: {
+                    Type: undefined
+                    NameExpression: {
+                        Type: undefined
+                        Name: other
+                    }
+                }
+            }
+            Specialization: {
+                Type: (ref Box'i32, bool) -> bool
+                Name: Box'i32.map'bool
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: bool
+                        NameExpression: {
+                            Type: bool
+                            Name: other
+                        }
+                    }
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (ref Box, T, U, U) -> U
+            Modifier: Public
+            MethodNameNode: {
+                MethodName: keepIfAbove
+            }
+            TypeParametersNode(1): {
+                TypeParameterNode: {
+                    Type: U
+                    Name: U
+                }
+            }
+            ParametersNode(3): {
+                ParameterNode: {
+                    Name: limit
+                    TypeNameNode: {
+                        Type: T
+                        Lexeme: T
+                    }
+                }
+                ParameterNode: {
+                    Name: kept
+                    TypeNameNode: {
+                        Type: U
+                        Lexeme: U
+                    }
+                }
+                ParameterNode: {
+                    Name: fallback
+                    TypeNameNode: {
+                        Type: U
+                        Lexeme: U
+                    }
+                }
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: U
+                    Lexeme: U
+                }
+            }
+            BlockNode(2): {
+                IfStatement: {
+                    Condition: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                MemberAccessExpression: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: value
+                                    }
+                                }
+                            }
+                            Operation: GreaterThan
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: limit
+                                }
+                            }
+                        }
+                    }
+                    True: {
+                        BlockNode(1): {
+                            ReturnStatement: {
+                                Type: undefined
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: kept
+                                }
+                            }
+                        }
+                    }
+                }
+                ReturnStatement: {
+                    Type: undefined
+                    NameExpression: {
+                        Type: undefined
+                        Name: fallback
+                    }
+                }
+            }
+            Specialization: {
+                Type: (ref Box'i32, i32, i32, i32) -> i32
+                Name: Box'i32.keepIfAbove'i32
+                BlockNode(2): {
+                    IfStatement: {
+                        Condition: {
+                            BinaryExpression: {
+                                Type: bool
+                                Left: {
+                                    MemberAccessExpression: {
+                                        NameExpression: {
+                                            Type: i32
+                                            Name: value
+                                        }
+                                    }
+                                }
+                                Operation: GreaterThan
+                                Right: {
+                                    NameExpression: {
+                                        Type: i32
+                                        Name: limit
+                                    }
+                                }
+                            }
+                        }
+                        True: {
+                            BlockNode(1): {
+                                ReturnStatement: {
+                                    Type: i32
+                                    NameExpression: {
+                                        Type: i32
+                                        Name: kept
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    ReturnStatement: {
+                        Type: i32
+                        NameExpression: {
+                            Type: i32
+                            Name: fallback
+                        }
+                    }
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (ref Box) -> bool
+            Modifier: Public
+            MethodNameNode: {
+                MethodName: mapTrue
+            }
+            ParametersNode(0): {
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: bool
+                    Lexeme: bool
+                }
+            }
+            BlockNode(1): {
+                ReturnStatement: {
+                    Type: undefined
+                    MemberAccessExpression: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: map
+                            }
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: bool
+                                }
+                            }
+                            ArgumentsNode(1): {
+                                BoolLiteral: true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Box'i32
+        Name: Box'i32
+        BlockNode(4): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+            }
+            MethodDefinitionStatement: {
+                Type: undefined
+                Modifier: Public
+                MethodNameNode: {
+                    MethodName: map
+                }
+                TypeParametersNode(1): {
+                    TypeParameterNode: {
+                        Type: undefined
+                        Name: U
+                    }
+                }
+                ParametersNode(1): {
+                    ParameterNode: {
+                        Name: other
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: U
+                        }
+                    }
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: U
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        NameExpression: {
+                            Type: undefined
+                            Name: other
+                        }
+                    }
+                }
+            }
+            MethodDefinitionStatement: {
+                Type: undefined
+                Modifier: Public
+                MethodNameNode: {
+                    MethodName: keepIfAbove
+                }
+                TypeParametersNode(1): {
+                    TypeParameterNode: {
+                        Type: undefined
+                        Name: U
+                    }
+                }
+                ParametersNode(3): {
+                    ParameterNode: {
+                        Name: limit
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: T
+                        }
+                    }
+                    ParameterNode: {
+                        Name: kept
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: U
+                        }
+                    }
+                    ParameterNode: {
+                        Name: fallback
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: U
+                        }
+                    }
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: U
+                    }
+                }
+                BlockNode(2): {
+                    IfStatement: {
+                        Condition: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    MemberAccessExpression: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: value
+                                        }
+                                    }
+                                }
+                                Operation: GreaterThan
+                                Right: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: limit
+                                    }
+                                }
+                            }
+                        }
+                        True: {
+                            BlockNode(1): {
+                                ReturnStatement: {
+                                    Type: undefined
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: kept
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    ReturnStatement: {
+                        Type: undefined
+                        NameExpression: {
+                            Type: undefined
+                            Name: fallback
+                        }
+                    }
+                }
+            }
+            MethodDefinitionStatement: {
+                Type: (ref Box'i32) -> bool
+                Modifier: Public
+                MethodNameNode: {
+                    MethodName: mapTrue
+                }
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: bool
+                        Lexeme: bool
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: bool
+                        MemberAccessExpression: {
+                            FunctionCallExpression: {
+                                Type: bool
+                                Function type: (ref Box'i32, bool) -> bool
+                                NameExpression: {
+                                    Type: (ref Box'i32, bool) -> bool
+                                    Name: map
+                                }
+                                TypeArgumentsNode(1): {
+                                    TypeNameNode: {
+                                        Type: bool
+                                        Lexeme: bool
+                                    }
+                                }
+                                ArgumentsNode(1): {
+                                    BoolLiteral: true
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: checkBox
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(3): {
+        VariableDeclaration: {
+            Type: Box'i32
+            Left: {
+                NameExpression: {
+                    Type: Box'i32
+                    Name: box
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Box'i32
+                    Left: {
+                        TypeNameNode: {
+                            Type: Box'i32
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: i32
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box'i32
+                            Function type: (ref Box'i32, i32) -> void
+                            NameExpression: {
+                                Type: (ref Box'i32, i32) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 5
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                NameExpression: {
+                                    Type: Box'i32
+                                    Name: box
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: bool
+                                    Function type: (ref Box'i32, bool) -> bool
+                                    NameExpression: {
+                                        Type: (ref Box'i32, bool) -> bool
+                                        Name: map
+                                    }
+                                    TypeArgumentsNode(1): {
+                                        TypeNameNode: {
+                                            Type: bool
+                                            Lexeme: bool
+                                        }
+                                    }
+                                    ArgumentsNode(1): {
+                                        BoolLiteral: true
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                NameExpression: {
+                                    Type: Box'i32
+                                    Name: box
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: bool
+                                    Function type: (ref Box'i32) -> bool
+                                    NameExpression: {
+                                        Type: (ref Box'i32) -> bool
+                                        Name: mapTrue
+                                    }
+                                    ArgumentsNode(0): {
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        BinaryExpression: {
+                            Type: i32
+                            Left: {
+                                NameExpression: {
+                                    Type: Box'i32
+                                    Name: box
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: i32
+                                    Function type: (ref Box'i32, i32, i32, i32) -> i32
+                                    NameExpression: {
+                                        Type: (ref Box'i32, i32, i32, i32) -> i32
+                                        Name: keepIfAbove
+                                    }
+                                    TypeArgumentsNode(1): {
+                                        TypeNameNode: {
+                                            Type: i32
+                                            Lexeme: i32
+                                        }
+                                    }
+                                    ArgumentsNode(3): {
+                                        NumberLiteral: 2
+                                        NumberLiteral: 1
+                                        NumberLiteral: 0
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

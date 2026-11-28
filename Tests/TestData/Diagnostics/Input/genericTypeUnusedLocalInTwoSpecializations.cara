@@ -1,0 +1,18 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def get() T
+    {
+        extra := 1;
+        return .value;
+    }
+}
+
+def getBoth() i32
+{
+    flag := Box'bool.new(true);
+    _ = flag.get();
+    number := Box'i32.new(6);
+    return number.get();
+}

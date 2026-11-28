@@ -1,0 +1,26 @@
+ Error T0007 Unknown name
+    ,-[Diagnostics/Input/genericTypeFieldInitializerKeepsUnknownName.cara:4:22]
+  1 | type Box'T(value: T)
+  2 | {
+  3 |     value := value
+  4 |     count := [value, valeu]
+    .                      -----
+    .                        `-- Unknown name 'valeu'
+  5 |     picked := pick(value, 3, lenght)
+  6 | }
+  7 | 
+    `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.
+ Error T0007 Unknown name
+    ,-[Diagnostics/Input/genericTypeFieldInitializerKeepsUnknownName.cara:5:30]
+  2 | {
+  3 |     value := value
+  4 |     count := [value, valeu]
+  5 |     picked := pick(value, 3, lenght)
+    .                              ------
+    .                                 `-- Unknown name 'lenght'
+  6 | }
+  7 | 
+  8 | def pick'U(first: U, second: i32, third: i32) U
+    `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.

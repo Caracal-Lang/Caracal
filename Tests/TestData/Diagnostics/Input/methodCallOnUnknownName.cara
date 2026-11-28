@@ -1,0 +1,5 @@
+def callOnMissing() i32
+{
+    b := missing.new(5);
+    return 0;
+}

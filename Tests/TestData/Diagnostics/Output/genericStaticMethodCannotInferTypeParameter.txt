@@ -1,0 +1,25 @@
+ Error T0118 Cannot infer type parameter
+     ,-[Diagnostics/Input/genericStaticMethodCannotInferTypeParameter.cara:13:20]
+  10 | 
+  11 | def tagSpecialization() Box'i32
+  12 | {
+  13 |     return Box'i32.tag(5);
+     .                    ------
+     .                       `-- The call has no type for 'U' of 'tag'
+  14 | }
+  15 | 
+  16 | def tagTemplate() Box'i32
+     `----
+  Fix: Write the type arguments after the method name, as in Box'i32.tag'i32(...).
+ Error T0118 Cannot infer type parameter
+     ,-[Diagnostics/Input/genericStaticMethodCannotInferTypeParameter.cara:18:16]
+  15 | 
+  16 | def tagTemplate() Box'i32
+  17 | {
+  18 |     return Box.tag(6);
+     .                ------
+     .                   `-- The call has no type for 'U' of 'tag'
+  19 | }
+  20 | 
+     `----
+  Fix: Write the type arguments after the method name, as in Box.tag'i32(...).

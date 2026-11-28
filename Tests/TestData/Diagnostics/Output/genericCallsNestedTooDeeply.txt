@@ -4,7 +4,7 @@
    2 | {
    3 |     return deep'[T; 1]([x]);
      .            ----------------
-     .                    `-- This call of deep is more than 64 generic calls deep
+     .                    `-- This call of deep is more than 64 calls deep
    4 | }
    5 | 
    6 | def callDeep() i32

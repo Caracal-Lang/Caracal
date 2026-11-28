@@ -1,0 +1,17 @@
+def pick'(T, U)(x: T, y: U) T
+{
+    _ = y;
+    return x;
+}
+
+type Pair'(T, U)(first: T, second: U)
+{
+    first := first
+    second := second
+}
+
+def useBoth() i32
+{
+    pair := Pair'i32,bool.new(pick(2, false), true);
+    return pair.first;
+}

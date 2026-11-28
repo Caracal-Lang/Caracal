@@ -1,0 +1,12 @@
+ Error T0110 A type cannot contain itself
+     ,-[Diagnostics/Input/genericTypesContainEachOther.cara:9:5]
+   6 | 
+   7 | type Second'T(first: First'T)
+   8 | {
+   9 |     first := first
+     .     -----
+     .       `-- 'first' makes 'Second'T' contain itself.
+  10 | }
+  11 | 
+     `----
+  Fix: Use a dynamic array, such as '[First'T; _]'.

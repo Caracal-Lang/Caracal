@@ -1,0 +1,21 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def Box.make(first: T, second: i32) Box'T
+    {
+        _ = second;
+        return Box'T.new(first);
+    }
+
+    def Box.make(first: i32, second: T) Box'T
+    {
+        _ = first;
+        return Box'T.new(second);
+    }
+}
+
+def makeBox() Box'i32
+{
+    return Box.make(1, 2);
+}

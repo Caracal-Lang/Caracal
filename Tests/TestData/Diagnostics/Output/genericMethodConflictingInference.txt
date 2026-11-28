@@ -1,0 +1,13 @@
+ Error T0124 Conflicting type inference
+     ,-[Diagnostics/Input/genericMethodConflictingInference.cara:16:35]
+  13 |     counter := Counter.new(3);
+  14 |     small: i8 = 2;
+  15 |     big: i32 = 3;
+  16 |     return counter.addBoth(small, big);
+     .                            -----  ---
+     .                              |     `-- 'T' is 'i32' here
+     .                              `-- 'T' is 'i8' here
+  17 | }
+  18 | 
+     `----
+  Fix: Write the type arguments after the method name, as in counter.addBoth'i8(...).

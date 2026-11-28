@@ -1,0 +1,10 @@
+type Box'T(value: T)
+{
+    value := value
+}
+
+def boxValue() i32
+{
+    b := Box'i32.new(5);
+    return b.value;
+}

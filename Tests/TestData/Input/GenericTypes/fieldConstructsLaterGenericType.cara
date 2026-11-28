@@ -1,0 +1,15 @@
+type Outer'T(value: T)
+{
+    inner := Inner'T.new(value)
+}
+
+type Inner'T(value: T)
+{
+    value := value
+}
+
+def fieldConstructsLaterGenericType() i32
+{
+    outer := Outer'i32.new(3);
+    return outer.inner.value;
+}

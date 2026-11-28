@@ -5,8 +5,8 @@
    9 |     big: i32 = 3;
   10 |     return add(small, big);
      .                -----  ---
-     .                  |     `-- This argument gives 'T' the type 'i32'
-     .                  `-- This argument gives 'T' the type 'i8'
+     .                  |     `-- 'T' is 'i32' here
+     .                  `-- 'T' is 'i8' here
   11 | }
   12 | 
      `----

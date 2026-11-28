@@ -111,6 +111,7 @@ namespace Caracal
         if (functionLayout.hasTypeParameters)
         {
             m_genericFunctionDeclarations.push_back(NodeIndex{ unit.fileId, index });
+            m_signatureDeclarations.push_back(SignatureDeclaration{ NodeIndex{ unit.fileId, index }, SignatureDeclarationKind::Function });
             auto typeParameters = std::vector<Type>{};
             NodeLayout::collectChildren(unit.nodeBuffer, functionLayout.typeParameters, m_childrenScratch);
             for (const auto typeParameterIndex : m_childrenScratch)
@@ -124,6 +125,7 @@ namespace Caracal
         else
         {
             m_functionDeclarations.push_back(NodeIndex{ unit.fileId, index });
+            m_signatureDeclarations.push_back(SignatureDeclaration{ NodeIndex{ unit.fileId, index }, SignatureDeclarationKind::Function });
         }
 
         if (functionName == TestsStubName && m_testsStubDeclaration.index == InvalidNodeIndex)
@@ -189,6 +191,7 @@ namespace Caracal
         enumDefinition.setDefinitionNode(NodeIndex{ unit.fileId, index });
         m_module.setNodeType(NodeIndex{ unit.fileId, index }, enumDefinition.type());
         m_enumDeclarations.push_back(NodeIndex{ unit.fileId, index });
+        m_signatureDeclarations.push_back(SignatureDeclaration{ NodeIndex{ unit.fileId, index }, SignatureDeclarationKind::Enum });
     }
 
     void TypeChecker::collectBuiltinTypeDeclaration(const CompilationUnit& unit, u32 index)
@@ -202,6 +205,7 @@ namespace Caracal
             typeDefinition.setDefinitionNode(NodeIndex{ unit.fileId, index });
             m_module.setNodeType(NodeIndex{ unit.fileId, index }, typeDefinition.type());
             m_typeDeclarations.push_back(NodeIndex{ unit.fileId, index });
+            m_signatureDeclarations.push_back(SignatureDeclaration{ NodeIndex{ unit.fileId, index }, SignatureDeclarationKind::Type });
             return;
         }
 
@@ -236,14 +240,20 @@ namespace Caracal
         typeDefinition.setDefinitionNode(NodeIndex{ unit.fileId, index });
         m_module.setNodeType(NodeIndex{ unit.fileId, index }, builtinType);
         m_typeDeclarations.push_back(NodeIndex{ unit.fileId, index });
+        m_signatureDeclarations.push_back(SignatureDeclaration{ NodeIndex{ unit.fileId, index }, SignatureDeclarationKind::Type });
     }
 
     void TypeChecker::collectTypeDeclaration(const CompilationUnit& unit, u32 index)
     {
         if (pendingAnnotationsContain(unit, BuiltinAnnotationName))
         {
-            collectBuiltinTypeDeclaration(unit, index);
-            return;
+            if (!NodeLayout::typeDefinition(unit.nodeBuffer, index).hasTypeParameters)
+            {
+                collectBuiltinTypeDeclaration(unit, index);
+                return;
+            }
+
+            m_diagnostics.addGenericBuiltinTypeError(unit.source, nameLocation(unit, index), std::string(nameOf(unit, index)));
         }
 
         const auto typeName = nameOf(unit, index);
@@ -256,8 +266,28 @@ namespace Caracal
 
         auto& typeDefinition = m_module.createType(typeName);
         typeDefinition.setDefinitionNode(NodeIndex{ unit.fileId, index });
-        m_module.setNodeType(NodeIndex{ unit.fileId, index }, typeDefinition.type());
-        m_typeDeclarations.push_back(NodeIndex{ unit.fileId, index });
+        const auto typeType = typeDefinition.type();
+        m_module.setNodeType(NodeIndex{ unit.fileId, index }, typeType);
+
+        const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
+        if (!typeLayout.hasTypeParameters)
+        {
+            m_typeDeclarations.push_back(NodeIndex{ unit.fileId, index });
+            m_signatureDeclarations.push_back(SignatureDeclaration{ NodeIndex{ unit.fileId, index }, SignatureDeclarationKind::Type });
+            return;
+        }
+
+        auto typeParameters = std::vector<Type>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.typeParameters, m_childrenScratch);
+        for (const auto typeParameterIndex : m_childrenScratch)
+        {
+            const auto typeParameter = m_module.createTypeParameter(nameOf(unit, typeParameterIndex));
+            m_module.setNodeType(NodeIndex{ unit.fileId, typeParameterIndex }, typeParameter);
+            typeParameters.push_back(typeParameter);
+        }
+        m_module.setTypeParameters(m_module.getTypeDefinition(typeType), std::move(typeParameters));
+        m_genericTypeDeclarations.push_back(NodeIndex{ unit.fileId, index });
+        m_signatureDeclarations.push_back(SignatureDeclaration{ NodeIndex{ unit.fileId, index }, SignatureDeclarationKind::GenericType });
     }
 
     std::vector<u32> TypeChecker::collectRootStatements(const NodeBuffer& buffer) const

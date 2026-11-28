@@ -1,0 +1,14 @@
+type Box'T(value: T)
+{
+    value := value
+
+    def Box.zero() i32
+    {
+        return 0;
+    }
+}
+
+def boxZero() i32
+{
+    return Box'i32.zero();
+}

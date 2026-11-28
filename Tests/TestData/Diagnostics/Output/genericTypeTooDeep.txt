@@ -1,0 +1,21 @@
+ Error T0125 Generic calls nested too deeply
+     ,-[Diagnostics/Input/genericTypeTooDeep.cara:7:28]
+   4 | 
+   5 |     def wrap() i32
+   6 |     {
+   7 |         outer := Box'Box'T.new(Box'T.new(.value));
+     .                            ----------------------
+     .                                       `-- This call of Box'T.new is more than 64 calls deep
+   8 |         return outer.wrap();
+   9 |     }
+  10 | }
+  12 | def start() i32
+  13 | {
+  14 |     box := Box'i32.new(1);
+  15 |     return box.wrap();
+     .                ------
+     .                   `-- The chain of generic calls starts here
+  16 | }
+  17 | 
+     `----
+  Fix: End the chain of generic calls within 64 levels.

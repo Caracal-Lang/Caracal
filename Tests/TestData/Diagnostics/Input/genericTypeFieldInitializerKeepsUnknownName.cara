@@ -1,0 +1,13 @@
+type Box'T(value: T)
+{
+    value := value
+    count := [value, valeu]
+    picked := pick(value, 3, lenght)
+}
+
+def pick'U(first: U, second: i32, third: i32) U
+{
+    _ = second;
+    _ = third;
+    return first;
+}

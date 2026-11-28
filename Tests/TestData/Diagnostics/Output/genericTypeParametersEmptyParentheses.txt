@@ -1,0 +1,10 @@
+ Error P0022 Empty type list
+    ,-[Diagnostics/Input/genericTypeParametersEmptyParentheses.cara:1:10]
+  1 | def keep'()(value: i32) i32
+    .          --
+    .           `-- A list of type parameters needs at least 1 name
+  2 | {
+  3 |     return value;
+  4 | }
+    `----
+  Fix: Write a name in the parentheses, as in keep'(T).
