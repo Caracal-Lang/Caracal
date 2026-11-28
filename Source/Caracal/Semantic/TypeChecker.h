@@ -111,6 +111,19 @@ namespace Caracal
             std::string receiverText{};
         };
 
+        enum class DefaultValueOwnerKind
+        {
+            Function,
+            Constructor,
+            Method,
+        };
+
+        struct DefaultValueOwner
+        {
+            NodeIndex declaration;
+            DefaultValueOwnerKind kind;
+        };
+
         struct PendingSpecialization
         {
             Type specialization;
@@ -274,7 +287,8 @@ namespace Caracal
         void reportGenericParameterDefaultValues(const CompilationUnit& unit, const std::vector<Parameter>& parameters, const std::vector<u32>& parameterNodes);
         void typeCheckFunctionDefaultValues(const CompilationUnit& unit, u32 index);
         void typeCheckMethodDefaultValues(const CompilationUnit& unit, u32 methodIndex);
-        void typeCheckTypeDefaultValues(const CompilationUnit& unit, u32 index);
+        void typeCheckConstructorDefaultValues(const CompilationUnit& unit, u32 typeIndex);
+        void addDefaultValueOwner(const CompilationUnit& unit, u32 index, DefaultValueOwnerKind kind, std::span<const Parameter> parameters);
         void typeCheckTypeSignature(const CompilationUnit& unit, u32 index);
         void typeCheckMethodSignature(const CompilationUnit& unit, u32 methodIndex, Type typeType);
         void validateStaticMethodTypeName(const CompilationUnit& unit, u32 methodIndex, TypeDefinition& typeDefinition);
@@ -494,6 +508,7 @@ namespace Caracal
         std::vector<NodeIndex> m_typeDeclarations;
         std::vector<NodeIndex> m_genericTypeDeclarations;
         std::vector<NodeIndex> m_enumDeclarations;
+        std::vector<DefaultValueOwner> m_defaultValueOwners;
         std::vector<std::pair<std::string_view, Type>> m_typeArguments;
         std::vector<PendingSpecialization> m_pendingSpecializations;
         std::unordered_set<i32> m_pendingSpecializationIds;

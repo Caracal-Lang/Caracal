@@ -8,6 +8,7 @@
 #include <Caracal/Syntax/NodeSpans.h>
 #include <Caracal/Syntax/TokenBuffer.h>
 
+#include <algorithm>
 #include <optional>
 #include <span>
 #include <string>
@@ -42,20 +43,35 @@ namespace Caracal
     void TypeChecker::typeCheckSignatureDefaultValues()
     {
         CARACAL_ZONE_NAMED("check.signatureDefaultValues");
-        for (const auto functionDeclaration : m_functionDeclarations)
+        for (const auto& owner : m_defaultValueOwners)
         {
-            const auto& unit = unitFor(functionDeclaration);
-            typeCheckFunctionDefaultValues(unit, functionDeclaration.index);
+            const auto& unit = unitFor(owner.declaration);
+            switch (owner.kind)
+            {
+                case DefaultValueOwnerKind::Function:
+                {
+                    typeCheckFunctionDefaultValues(unit, owner.declaration.index);
+                    break;
+                }
+                case DefaultValueOwnerKind::Constructor:
+                {
+                    typeCheckConstructorDefaultValues(unit, owner.declaration.index);
+                    break;
+                }
+                case DefaultValueOwnerKind::Method:
+                {
+                    typeCheckMethodDefaultValues(unit, owner.declaration.index);
+                    break;
+                }
+            }
         }
-        for (const auto genericFunctionDeclaration : m_genericFunctionDeclarations)
+    }
+
+    void TypeChecker::addDefaultValueOwner(const CompilationUnit& unit, u32 index, DefaultValueOwnerKind kind, std::span<const Parameter> parameters)
+    {
+        if (std::ranges::any_of(parameters, &Parameter::hasDefaultNode))
         {
-            const auto& unit = unitFor(genericFunctionDeclaration);
-            typeCheckFunctionDefaultValues(unit, genericFunctionDeclaration.index);
-        }
-        for (const auto typeDeclaration : m_typeDeclarations)
-        {
-            const auto& unit = unitFor(typeDeclaration);
-            typeCheckTypeDefaultValues(unit, typeDeclaration.index);
+            m_defaultValueOwners.push_back(DefaultValueOwner{ NodeIndex{ unit.fileId, index }, kind });
         }
     }
 
@@ -112,6 +128,7 @@ namespace Caracal
                 ParameterSpan(m_compilationContext, unit, parameterNodes.back()),
                 std::string(functionName));
         }
+        addDefaultValueOwner(unit, index, DefaultValueOwnerKind::Function, parameters);
         functionDefinition.setParameters(std::move(parameters));
         functionDefinition.setReturnTypes(std::move(returns));
         functionDefinition.setIsVariadic(isVariadic);
