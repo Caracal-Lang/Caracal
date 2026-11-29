@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Hello",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/Output/Debug/Hello.exe",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "caracal build",
+      "terminal": "integrated",
+      "initCommands": [
+        "settings set plugin.symbol-file.pdb.reader dia"
+      ]
+    }
+  ]
+}
