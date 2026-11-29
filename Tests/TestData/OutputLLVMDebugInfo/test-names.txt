@@ -55,7 +55,7 @@ entry:
   call void @"__caracal_test_test_names_adds_two_1$"(), !dbg !27
   call void @"__caracal_test_test_names_adds__3___3$"(), !dbg !27
   call void @"__caracal_test_test_names_Gr____e$"(), !dbg !27
-  ret void, !dbg !27
+  ret void, !dbg !28
 }
 
 !llvm.dbg.cu = !{!0}
@@ -80,12 +80,13 @@ entry:
 !16 = !DILocation(line: 6, scope: !13)
 !17 = distinct !DISubprogram(name: "__caracal_test_test_names_adds_two_1", linkageName: "__caracal_test_test_names_adds_two_1$", scope: !1, file: !1, line: 8, type: !14, scopeLine: 8, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0)
 !18 = !DILocation(line: 10, scope: !17)
-!19 = !DILocation(line: 8, scope: !17)
+!19 = !DILocation(line: 11, scope: !17)
 !20 = distinct !DISubprogram(name: "__caracal_test_test_names_adds__3___3", linkageName: "__caracal_test_test_names_adds__3___3$", scope: !1, file: !1, line: 13, type: !14, scopeLine: 13, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0)
 !21 = !DILocation(line: 15, scope: !20)
-!22 = !DILocation(line: 13, scope: !20)
+!22 = !DILocation(line: 16, scope: !20)
 !23 = distinct !DISubprogram(name: "__caracal_test_test_names_Gr____e", linkageName: "__caracal_test_test_names_Gr____e$", scope: !1, file: !1, line: 18, type: !14, scopeLine: 18, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0)
 !24 = !DILocation(line: 20, scope: !23)
-!25 = !DILocation(line: 18, scope: !23)
+!25 = !DILocation(line: 21, scope: !23)
 !26 = distinct !DISubprogram(name: "__caracal_tests_stub", linkageName: "__caracal_tests_stub$", scope: !1, file: !1, line: 23, type: !14, scopeLine: 23, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0)
 !27 = !DILocation(line: 23, scope: !26)
+!28 = !DILocation(line: 25, scope: !26)

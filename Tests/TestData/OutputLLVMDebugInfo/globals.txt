@@ -80,7 +80,7 @@ entry:
   %load1 = load i32, ptr %startY, align 4, !dbg !67
   %y = getelementptr inbounds nuw %Point, ptr %0, i32 0, i32 1, !dbg !67
   store i32 %load1, ptr %y, align 4, !dbg !67
-  ret void, !dbg !62
+  ret void, !dbg !68
 }
 
 define void @.global_init() {
@@ -160,3 +160,4 @@ entry:
 !65 = !DILocalVariable(name: "startY", arg: 3, scope: !60, file: !3, line: 1, type: !6)
 !66 = !DILocation(line: 3, scope: !60)
 !67 = !DILocation(line: 4, scope: !60)
+!68 = !DILocation(line: 5, scope: !60)

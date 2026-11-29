@@ -60,7 +60,7 @@ entry:
   store ptr %0, ptr %.this, align 8, !dbg !37
   %value = getelementptr inbounds nuw %Counter, ptr %0, i32 0, i32 0, !dbg !39
   store i32 0, ptr %value, align 4, !dbg !39
-  ret void, !dbg !37
+  ret void, !dbg !40
 }
 
 !llvm.dbg.cu = !{!0}
@@ -106,3 +106,4 @@ entry:
 !37 = !DILocation(line: 1, scope: !36)
 !38 = !DILocalVariable(name: "this", arg: 1, scope: !36, file: !1, line: 1, type: !17, flags: DIFlagArtificial | DIFlagObjectPointer)
 !39 = !DILocation(line: 3, scope: !36)
+!40 = !DILocation(line: 6, scope: !36)

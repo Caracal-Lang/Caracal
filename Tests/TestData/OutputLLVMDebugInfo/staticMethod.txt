@@ -33,7 +33,7 @@ entry:
   %.this = alloca ptr, align 8, !dbg !24
     #dbg_declare(ptr %.this, !25, !DIExpression(), !24)
   store ptr %0, ptr %.this, align 8, !dbg !24
-  ret void, !dbg !24
+  ret void, !dbg !26
 }
 
 !llvm.dbg.cu = !{!0}
@@ -65,3 +65,4 @@ entry:
 !23 = distinct !DISubprogram(name: "new", linkageName: "Math.new$ref.Math", scope: !10, file: !1, line: 1, type: !16, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, declaration: !15, retainedNodes: !19)
 !24 = !DILocation(line: 1, scope: !23)
 !25 = !DILocalVariable(name: "this", arg: 1, scope: !23, file: !1, line: 1, type: !18, flags: DIFlagArtificial | DIFlagObjectPointer)
+!26 = !DILocation(line: 7, scope: !23)

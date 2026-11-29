@@ -293,9 +293,11 @@ namespace Caracal
         m_currentReturnType = returnType;
     }
 
-    void IREmitter::endFunction()
+    void IREmitter::endFunction(SourceLine closingBraceLine)
     {
         CARACAL_ZONE_NAMED("emit.endFunction");
+        // breakpoints in void functions can stop at closing braces
+        m_currentSourceLine = closingBraceLine;
         if (canEmit())
         {
             if (m_currentReturnType == Type::Void())

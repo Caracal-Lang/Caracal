@@ -467,6 +467,7 @@ namespace Caracal
         [[nodiscard]] SourceLine tokenLine(const CompilationUnit& unit, u32 tokenIndex) const;
         [[nodiscard]] SourceLine nameLine(const CompilationUnit& unit, u32 index) const;
         [[nodiscard]] SourceLine statementLine(const CompilationUnit& unit, u32 index) const;
+        [[nodiscard]] SourceLine closingBraceLine(const CompilationUnit& unit, u32 blockIndex) const;
         [[nodiscard]] SourceLocation annotationLocation(const CompilationUnit& unit, u32 index) const noexcept;
         void locateDefinitionName(NodeIndex definitionNode, SourceTextSharedPtr& source, std::optional<SourceLocation>& location) const noexcept;
         [[nodiscard]] std::optional<SourceLocation> methodNameLocation(const FunctionDefinition& methodDefinition) const noexcept;

@@ -45,7 +45,7 @@ entry:
   %load = load i32, ptr %start, align 4, !dbg !30
   %count = getelementptr inbounds nuw %Counter, ptr %0, i32 0, i32 0, !dbg !30
   store i32 %load, ptr %count, align 4, !dbg !30
-  ret void, !dbg !27
+  ret void, !dbg !31
 }
 
 !llvm.dbg.cu = !{!0}
@@ -82,3 +82,4 @@ entry:
 !28 = !DILocalVariable(name: "this", arg: 1, scope: !26, file: !1, line: 1, type: !17, flags: DIFlagArtificial | DIFlagObjectPointer)
 !29 = !DILocalVariable(name: "start", arg: 2, scope: !26, file: !1, line: 1, type: !7)
 !30 = !DILocation(line: 3, scope: !26)
+!31 = !DILocation(line: 9, scope: !26)
