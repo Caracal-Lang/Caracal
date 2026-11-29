@@ -102,8 +102,6 @@ namespace Caracal
         return tasksFile.dump(2) + "\n";
     }
 
-    static constexpr std::string_view LldbFormattersFileName = "caracal_lldb.py";
-
     static std::string VisualStudioCodeLaunchText(const Project& project, const ProjectMode& mode)
     {
         nlohmann::ordered_json configuration;

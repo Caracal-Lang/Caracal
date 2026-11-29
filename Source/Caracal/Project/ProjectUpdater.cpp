@@ -60,15 +60,47 @@ namespace Caracal
         }
     }
 
+    static std::string UpdateLldbFormatters(const Project& project, const std::filesystem::path& compilerDirectory, bool isDryRun, ProjectUpdate& update)
+    {
+        const auto projectFormatters = project.rootDirectory / ".vscode" / LldbFormattersFileName;
+        const auto compilerFormatters = compilerDirectory / "Debugger" / LldbFormattersFileName;
+        if (!std::filesystem::is_regular_file(projectFormatters) || HaveSameContent(compilerFormatters, projectFormatters))
+        {
+            return {};
+        }
+
+        update.changesLldbFormatters = true;
+        if (isDryRun)
+        {
+            return {};
+        }
+
+        std::error_code errorCode;
+        std::filesystem::copy_file(compilerFormatters, projectFormatters, std::filesystem::copy_options::overwrite_existing, errorCode);
+        if (errorCode)
+        {
+            return "Couldn't copy " + compilerFormatters.string() + " into " + projectFormatters.string() + ", " + errorCode.message();
+        }
+
+        return {};
+    }
+
     ProjectUpdate updateProject(
         const Project& project,
         const std::filesystem::path& compilerDirectory,
         bool isDryRun)
     {
+        ProjectUpdate formattersUpdate{};
+        const auto formattersError = UpdateLldbFormatters(project, compilerDirectory, isDryRun, formattersUpdate);
+        if (!formattersError.empty())
+        {
+            return Failure(formattersError);
+        }
+
         const auto listsCore = std::ranges::any_of(project.dependencies, [](const ProjectDependency& dependency) { return dependency.path == "Core"; });
         if (!listsCore)
         {
-            return {};
+            return formattersUpdate;
         }
 
         const auto compilerCore = compilerDirectory / "Core";
@@ -77,7 +109,7 @@ namespace Caracal
             return Failure("Couldn't update the project, there is no Core folder in " + compilerDirectory.string());
         }
 
-        ProjectUpdate update{};
+        auto update = formattersUpdate;
         update.coreCopy = project.folders.libraries / "Core";
         const auto projectCore = project.rootDirectory / update.coreCopy;
 

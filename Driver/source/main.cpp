@@ -258,9 +258,25 @@ int updateProject(int argc, char* argv[])
         }
     }
 
+    if (update.changesLldbFormatters)
+    {
+        const auto lldbFormattersCopy = (std::filesystem::path(".vscode") / Caracal::LldbFormattersFileName).generic_string();
+        if (isDryRun)
+        {
+            std::cout << "Would update " << lldbFormattersCopy << ".\n";
+        }
+        else
+        {
+            std::cout << "Updated " << lldbFormattersCopy << ".\n";
+        }
+    }
+
     if (update.coreCopy.empty())
     {
-        std::cout << "Nothing to update, \"dependencies\" in caracal.json has no Core.\n";
+        if (!update.changesLldbFormatters)
+        {
+            std::cout << "Nothing to update, \"dependencies\" in caracal.json has no Core.\n";
+        }
         return 0;
     }
 

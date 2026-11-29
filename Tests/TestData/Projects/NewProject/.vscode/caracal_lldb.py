@@ -4,6 +4,7 @@ import lldb
 # the debug names for slices and arrays like as [i32], const [i32], [i32; _] and [Box'i32]
 ArrayTypeNamePattern = r"^(const )?\[.+\]$"
 MaximumShownElementCount = 1000
+MaximumSummaryElementCount = 10
 
 def is_struct_type(sbtype):
     typeClass = sbtype.GetCanonicalType().GetTypeClass()
@@ -18,6 +19,9 @@ def is_array(sbtype, internal_dict):
 def is_struct(sbtype, internal_dict):
     return is_struct_type(sbtype) and not has_array_type_name(sbtype)
 
+def is_fixed_array(sbtype, internal_dict):
+    return sbtype.GetCanonicalType().GetTypeClass() == lldb.eTypeClassArray
+
 def struct_summary(value, internal_dict):
     fields = []
     for child in value:
@@ -26,6 +30,20 @@ def struct_summary(value, internal_dict):
             text = child.GetValue()
         fields.append(f"{child.GetName()}={text}")
     return f"{value.GetTypeName()} {{{' '.join(fields)}}}"
+
+# the Caracal name of fixed arrays, [i32; 4] in place of int[4]
+def fixed_array_summary(value, internal_dict):
+    count = value.GetNumChildren()
+    elements = []
+    for index in range(min(count, MaximumSummaryElementCount)):
+        child = value.GetChildAtIndex(index)
+        text = child.GetSummary()
+        if text is None:
+            text = child.GetValue()
+        elements.append(text)
+    if count > MaximumSummaryElementCount:
+        elements.append("...")
+    return f"[{value.GetType().GetArrayElementType().GetName()}; {count}] {{{', '.join(elements)}}}"
 
 # reads _bytes.length bytes, not including the nul
 def string_summary(value, internal_dict):
@@ -53,7 +71,7 @@ def array_summary(value, internal_dict):
     if capacity.IsValid():
         text += f" capacity={capacity.GetValueAsUnsigned()}"
     if length > MaximumShownElementCount:
-        text += f", the first {MaximumShownElementCount} shown"
+        text += f", more than {MaximumShownElementCount} elements"
     return text
 
 class ArrayElementProvider:
@@ -88,6 +106,7 @@ class ArrayElementProvider:
 
 def __lldb_init_module(debugger, internal_dict):
     debugger.HandleCommand("type summary add --recognizer-function --python-function caracal_lldb.struct_summary caracal_lldb.is_struct")
+    debugger.HandleCommand("type summary add --recognizer-function --python-function caracal_lldb.fixed_array_summary caracal_lldb.is_fixed_array")
     debugger.HandleCommand("type summary add --python-function caracal_lldb.string_summary string")
     debugger.HandleCommand("type summary add --expand --recognizer-function --python-function caracal_lldb.array_summary caracal_lldb.is_array")
     debugger.HandleCommand("type synthetic add --recognizer-function --python-class caracal_lldb.ArrayElementProvider caracal_lldb.is_array")

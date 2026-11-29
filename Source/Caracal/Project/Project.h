@@ -7,10 +7,13 @@
 #include <optional>
 #include <string>
 #include <variant>
+#include <string_view>
 #include <vector>
 
 namespace Caracal
 {
+    inline constexpr std::string_view LldbFormattersFileName = "caracal_lldb.py";
+
     enum class ProjectType
     {
         Executable,
