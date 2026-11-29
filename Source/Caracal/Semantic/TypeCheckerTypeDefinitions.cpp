@@ -840,7 +840,7 @@ namespace Caracal
 
             if (emitConstructor)
             {
-                m_emitter.endFunction();
+                m_emitter.endFunction(closingBraceLine(unit, typeLayout.body));
             }
 
             popScope(true);
@@ -1450,7 +1450,7 @@ namespace Caracal
         m_currentFunctionName.clear();
         if (emitBody)
         {
-            m_emitter.endFunction();
+            m_emitter.endFunction(closingBraceLine(unit, methodLayout.body));
         }
 
         const auto isExtern = isExternMethod;

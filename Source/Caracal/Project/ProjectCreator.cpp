@@ -33,6 +33,8 @@ namespace Caracal
         "indent_style = space\n"
         "indent_size = 4\n";
 
+    static constexpr std::string_view BuildTaskLabel = "caracal build";
+
     static std::string EditorConfigText(const std::filesystem::path& projectDirectory)
     {
         if (findParentGitRepository(projectDirectory).has_value())
@@ -83,7 +85,7 @@ namespace Caracal
         locationLine["column"] = 3;
 
         nlohmann::ordered_json buildTask;
-        buildTask["label"] = "caracal build";
+        buildTask["label"] = BuildTaskLabel;
         buildTask["type"] = "shell";
         buildTask["command"] = "caracal";
         buildTask["args"] = nlohmann::ordered_json::array({ "build" });
@@ -100,10 +102,30 @@ namespace Caracal
         return tasksFile.dump(2) + "\n";
     }
 
+    static std::string VisualStudioCodeLaunchText(const Project& project, const ProjectMode& mode)
+    {
+        nlohmann::ordered_json configuration;
+        configuration["name"] = "Debug " + project.name;
+        configuration["type"] = "lldb";
+        configuration["request"] = "launch";
+        configuration["program"] = "${workspaceFolder}/" + (project.folders.output / mode.outputFolder / (project.name + ".exe")).generic_string();
+        configuration["cwd"] = "${workspaceFolder}";
+        configuration["preLaunchTask"] = BuildTaskLabel;
+        configuration["terminal"] = "integrated";
+        configuration["initCommands"] = nlohmann::ordered_json::array({
+            "command script import ${workspaceFolder}/.vscode/" + std::string(LldbFormattersFileName) });
+
+        nlohmann::ordered_json launchFile;
+        launchFile["version"] = "0.2.0";
+        launchFile["configurations"] = nlohmann::ordered_json::array({ configuration });
+
+        return launchFile.dump(2) + "\n";
+    }
+
     static std::string VisualStudioCodeExtensionsText()
     {
         nlohmann::ordered_json extensionsFile;
-        extensionsFile["recommendations"] = nlohmann::ordered_json::array({ "EditorConfig.EditorConfig" });
+        extensionsFile["recommendations"] = nlohmann::ordered_json::array({ "EditorConfig.EditorConfig", "vadimcn.vscode-lldb" });
 
         return extensionsFile.dump(2) + "\n";
     }
@@ -232,6 +254,18 @@ namespace Caracal
 
         if (!WriteIfMissing(visualStudioCodeDirectory / "tasks.json", VisualStudioCodeTasksText()))
             return Failure("Couldn't write " + (visualStudioCodeDirectory / "tasks.json").string());
+
+        const auto defaultMode = findProjectMode(project, std::nullopt);
+        if (!defaultMode.mode.has_value())
+            return Failure(defaultMode.error);
+
+        const auto compilerLldbFormatters = compilerDirectory / DebuggerDirectoryName / LldbFormattersFileName;
+        std::filesystem::copy_file(compilerLldbFormatters, visualStudioCodeDirectory / LldbFormattersFileName, std::filesystem::copy_options::skip_existing, errorCode);
+        if (errorCode)
+            return Failure("Couldn't copy " + compilerLldbFormatters.string() + " into " + visualStudioCodeDirectory.string() + ", " + errorCode.message());
+
+        if (!WriteIfMissing(visualStudioCodeDirectory / "launch.json", VisualStudioCodeLaunchText(project, defaultMode.mode.value())))
+            return Failure("Couldn't write " + (visualStudioCodeDirectory / "launch.json").string());
 
         if (!WriteIfMissing(visualStudioCodeDirectory / "extensions.json", VisualStudioCodeExtensionsText()))
             return Failure("Couldn't write " + (visualStudioCodeDirectory / "extensions.json").string());

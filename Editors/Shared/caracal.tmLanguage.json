@@ -15,6 +15,7 @@
 		{ "include": "#boolean" },
 		{ "include": "#discard" },
 		{ "include": "#function-call" },
+		{ "include": "#generic-type" },
 		{ "include": "#numbers" },
 		{ "include": "#operators" }
 	],
@@ -52,28 +53,31 @@
 			}
 		},
 		"type-definition": {
-			"match": "\\b(type|enum)\\b\\s+([A-Za-z_][A-Za-z0-9_]*)",
+			"match": "\\b(type|enum)\\b\\s+([A-Za-z_][A-Za-z0-9_]*)('(?:(?:ref\\s+)?[A-Za-z_][A-Za-z0-9_]*|\\((?:[^()]|\\([^()]*\\))*\\))(?:[',](?:(?:ref\\s+)?[A-Za-z_][A-Za-z0-9_]*|\\((?:[^()]|\\([^()]*\\))*\\)))*)?",
 			"captures": {
 				"1": { "name": "storage.type.caracal" },
-				"2": { "name": "entity.name.type.caracal" }
+				"2": { "name": "entity.name.type.caracal" },
+				"3": { "patterns": [ { "include": "#type-parameters" } ] }
 			}
 		},
 		"function-definition": {
 			"patterns": [
 				{
-					"match": "\\b(def)\\b\\s+([A-Za-z_][A-Za-z0-9_]*)(\\.)([A-Za-z_][A-Za-z0-9_]*)",
+					"match": "\\b(def)\\b\\s+([A-Za-z_][A-Za-z0-9_]*)(\\.)([A-Za-z_][A-Za-z0-9_]*)('(?:(?:ref\\s+)?[A-Za-z_][A-Za-z0-9_]*|\\((?:[^()]|\\([^()]*\\))*\\))(?:[',](?:(?:ref\\s+)?[A-Za-z_][A-Za-z0-9_]*|\\((?:[^()]|\\([^()]*\\))*\\)))*)?",
 					"captures": {
 						"1": { "name": "storage.type.function.caracal" },
 						"2": { "name": "entity.name.type.caracal" },
 						"3": { "name": "punctuation.accessor.caracal" },
-						"4": { "name": "entity.name.function.caracal" }
+						"4": { "name": "entity.name.function.caracal" },
+						"5": { "patterns": [ { "include": "#type-parameters" } ] }
 					}
 				},
 				{
-					"match": "\\b(def)\\b\\s+([A-Za-z_][A-Za-z0-9_]*)",
+					"match": "\\b(def)\\b\\s+([A-Za-z_][A-Za-z0-9_]*)('(?:(?:ref\\s+)?[A-Za-z_][A-Za-z0-9_]*|\\((?:[^()]|\\([^()]*\\))*\\))(?:[',](?:(?:ref\\s+)?[A-Za-z_][A-Za-z0-9_]*|\\((?:[^()]|\\([^()]*\\))*\\)))*)?",
 					"captures": {
 						"1": { "name": "storage.type.function.caracal" },
-						"2": { "name": "entity.name.function.caracal" }
+						"2": { "name": "entity.name.function.caracal" },
+						"3": { "patterns": [ { "include": "#type-parameters" } ] }
 					}
 				}
 			]
@@ -108,7 +112,7 @@
 		},
 		"types": {
 			"name": "support.type.primitive.caracal",
-			"match": "\\b(void|bool|u8|i32|f32|cstring)\\b"
+			"match": "\\b(void|bool|u8|u16|u32|u64|i8|i16|i32|i64|f32|f64|rawptr|rune|string|cstring)\\b"
 		},
 		"boolean": {
 			"name": "constant.language.boolean.caracal",
@@ -119,10 +123,61 @@
 			"match": "\\b_\\b"
 		},
 		"function-call": {
-			"match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+			"match": "\\b([A-Za-z_][A-Za-z0-9_]*)('(?:(?:ref\\s+)?[A-Za-z_][A-Za-z0-9_]*|\\((?:[^()]|\\([^()]*\\))*\\))(?:[',](?:(?:ref\\s+)?[A-Za-z_][A-Za-z0-9_]*|\\((?:[^()]|\\([^()]*\\))*\\)))*)?\\s*(?=\\()",
 			"captures": {
-				"1": { "name": "entity.name.function.caracal" }
+				"1": { "name": "entity.name.function.caracal" },
+				"2": { "patterns": [ { "include": "#type-arguments" } ] }
 			}
+		},
+		"generic-type": {
+			"match": "\\b([A-Za-z_][A-Za-z0-9_]*)('(?:(?:ref\\s+)?[A-Za-z_][A-Za-z0-9_]*|\\((?:[^()]|\\([^()]*\\))*\\))(?:[',](?:(?:ref\\s+)?[A-Za-z_][A-Za-z0-9_]*|\\((?:[^()]|\\([^()]*\\))*\\)))*)",
+			"captures": {
+				"1": { "name": "entity.name.type.caracal" },
+				"2": { "patterns": [ { "include": "#type-arguments" } ] }
+			}
+		},
+		"type-arguments": {
+			"patterns": [
+				{ "include": "#types" },
+				{
+					"name": "storage.modifier.ref.caracal",
+					"match": "\\bref\\b"
+				},
+				{
+					"name": "entity.name.type.caracal",
+					"match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+				},
+				{ "include": "#type-argument-punctuation" }
+			]
+		},
+		"type-parameters": {
+			"patterns": [
+				{
+					"name": "entity.name.type.parameter.caracal",
+					"match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+				},
+				{ "include": "#type-argument-punctuation" }
+			]
+		},
+		"type-argument-punctuation": {
+			"patterns": [
+				{
+					"name": "keyword.operator.type.caracal",
+					"match": "'"
+				},
+				{
+					"name": "punctuation.separator.comma.caracal",
+					"match": ","
+				},
+				{
+					"name": "punctuation.section.parens.begin.caracal",
+					"match": "\\("
+				},
+				{
+					"name": "punctuation.section.parens.end.caracal",
+					"match": "\\)"
+				}
+			]
 		},
 		"numbers": {
 			"name": "constant.numeric.caracal",

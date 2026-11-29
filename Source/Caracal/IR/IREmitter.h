@@ -76,7 +76,7 @@ namespace Caracal
         [[nodiscard]] bool emissionFailed() const noexcept { return m_emissionFailed; }
         void recordEmissionFailure() noexcept;
         void beginFunction(const FunctionDefinition& definition, SourceLine sourceLine);
-        void endFunction();
+        void endFunction(SourceLine closingBraceLine);
         [[nodiscard]] SourceLine& currentSourceLine() noexcept { return m_currentSourceLine; }
         void recordSourceLines() noexcept { m_functionBuilder.recordSourceLinesFrom(&m_currentSourceLine); }
         void storeLocalsInSlots() noexcept { m_storesLocalsInSlots = true; }

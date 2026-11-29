@@ -162,6 +162,13 @@ namespace Caracal
         return tokenLine(unit, std::min(unit.nodeBuffer.mainToken(index), firstNodeToken));
     }
 
+    SourceLine TypeChecker::closingBraceLine(const CompilationUnit& unit, u32 blockIndex) const
+    {
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const auto closingBrace = NodeSpans::findMatchingCloseToken(tokens, unit.nodeBuffer.mainToken(blockIndex), TokenKind::OpenBrace, TokenKind::CloseBrace);
+        return tokenLine(unit, closingBrace);
+    }
+
     SourceLocation TypeChecker::annotationLocation(const CompilationUnit& unit, u32 index) const noexcept
     {
         const auto nameToken = unit.nodeBuffer.mainToken(index);
@@ -407,7 +414,7 @@ namespace Caracal
         {
             emitTestsStubBody();
         }
-        m_emitter.endFunction();
+        m_emitter.endFunction(closingBraceLine(unit, functionLayout.body));
 
         // we dont emit unused parameter warnings for tests
         popScope(false);
@@ -604,7 +611,7 @@ namespace Caracal
 
         if (emitBody)
         {
-            m_emitter.endFunction();
+            m_emitter.endFunction(closingBraceLine(unit, functionLayout.body));
         }
 
         NodeLayout::collectAnnotationsBefore(unit.nodeBuffer, index, m_annotationScratch);
@@ -748,7 +755,7 @@ namespace Caracal
 
         if (emitsTest)
         {
-            m_emitter.endFunction();
+            m_emitter.endFunction(closingBraceLine(unit, testLayout.body));
         }
         popScope(true);
     }

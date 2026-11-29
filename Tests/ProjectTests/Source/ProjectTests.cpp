@@ -127,9 +127,9 @@ static void CreatingProjectWithNameUsesThatName()
     CaraTest::areEqual(std::string("Hello"), project.name);
     CaraTest::areEqual(workingDirectory / "Hello", project.rootDirectory);
     CaraTest::areEqual(std::string(".editorconfig .gitattributes .gitignore .vscode Libraries README.md caracal.json main.cara"), FileNamesIn(workingDirectory / "Hello"));
-    CaraTest::areEqual(std::string("extensions.json tasks.json"), FileNamesIn(workingDirectory / "Hello" / ".vscode"));
+    CaraTest::areEqual(std::string("caracal_lldb.py extensions.json launch.json tasks.json"), FileNamesIn(workingDirectory / "Hello" / ".vscode"));
 
-    for (const auto& fileName : { ".editorconfig", ".gitattributes", ".gitignore", ".vscode/extensions.json", ".vscode/tasks.json", "README.md", "caracal.json", "main.cara" })
+    for (const auto& fileName : { ".editorconfig", ".gitattributes", ".gitignore", ".vscode/caracal_lldb.py", ".vscode/extensions.json", ".vscode/launch.json", ".vscode/tasks.json", "README.md", "caracal.json", "main.cara" })
     {
         const auto text = ReadText(workingDirectory / "Hello" / fileName);
 
@@ -923,6 +923,58 @@ static void UpdatingProjectWithoutCoreNextToCompilerFails()
     CaraTest::isTrue(std::filesystem::is_empty(projectDirectory));
 }
 
+static void WriteLldbFormatters(const std::filesystem::path& folder, std::string_view text)
+{
+    std::filesystem::create_directories(folder);
+    Caracal::File::writeText(folder / "caracal_lldb.py", text);
+}
+
+static void UpdatingProjectRewritesOlderLldbFormatters()
+{
+    const auto compilerDirectory = ScratchCompilerDirectory("UpdateFormattersCompiler");
+    WriteLldbFormatters(compilerDirectory / "Debugger", "new\n");
+    const auto projectDirectory = EmptyScratchDirectory("UpdateFormattersProject");
+    const auto project = ProjectWithCoreCopy(projectDirectory, compilerDirectory);
+    WriteLldbFormatters(projectDirectory / ".vscode", "old\n");
+
+    const auto update = Caracal::updateProject(project, compilerDirectory, false);
+
+    CaraTest::areEqual(std::string(), update.error);
+    CaraTest::isTrue(update.changesLldbFormatters);
+    CaraTest::areEqual(std::string("new\n"), ReadText(projectDirectory / ".vscode" / "caracal_lldb.py"));
+    CaraTest::areEqual(std::string(), JoinedPaths(update.changedFiles));
+}
+
+static void UpdatingProjectWithDryReportsOlderLldbFormattersAndKeepsThem()
+{
+    const auto compilerDirectory = ScratchCompilerDirectory("DryUpdateFormattersCompiler");
+    WriteLldbFormatters(compilerDirectory / "Debugger", "new\n");
+    const auto projectDirectory = EmptyScratchDirectory("DryUpdateFormattersProject");
+    const auto project = ProjectWithCoreCopy(projectDirectory, compilerDirectory);
+    WriteLldbFormatters(projectDirectory / ".vscode", "old\n");
+
+    const auto update = Caracal::updateProject(project, compilerDirectory, true);
+
+    CaraTest::areEqual(std::string(), update.error);
+    CaraTest::isTrue(update.changesLldbFormatters);
+    CaraTest::areEqual(std::string("old\n"), ReadText(projectDirectory / ".vscode" / "caracal_lldb.py"));
+}
+
+static void UpdatingProjectWithCurrentLldbFormattersChangesNothing()
+{
+    const auto compilerDirectory = ScratchCompilerDirectory("UpdateCurrentFormattersCompiler");
+    WriteLldbFormatters(compilerDirectory / "Debugger", "current\n");
+    const auto projectDirectory = EmptyScratchDirectory("UpdateCurrentFormattersProject");
+    const auto project = ProjectWithCoreCopy(projectDirectory, compilerDirectory);
+    WriteLldbFormatters(projectDirectory / ".vscode", "current\n");
+
+    const auto update = Caracal::updateProject(project, compilerDirectory, false);
+
+    CaraTest::areEqual(std::string(), update.error);
+    CaraTest::isFalse(update.changesLldbFormatters);
+    CaraTest::areEqual(std::string("current\n"), ReadText(projectDirectory / ".vscode" / "caracal_lldb.py"));
+}
+
 static void FindingModeTheProjectDoesNotHaveListsItsModes()
 {
     auto project = ProjectWithDefaultModes("Hello", "C:/Hello");
@@ -1412,6 +1464,9 @@ static auto tests =
     CaraTest::addTest("UpdatingProjectLeavesItsOwnFilesAlone", UpdatingProjectLeavesItsOwnFilesAlone),
     CaraTest::addTest("UpdatingProjectWithoutCoreCopyChangesNothing", UpdatingProjectWithoutCoreCopyChangesNothing),
     CaraTest::addTest("UpdatingProjectWithoutCoreNextToCompilerFails", UpdatingProjectWithoutCoreNextToCompilerFails),
+    CaraTest::addTest("UpdatingProjectRewritesOlderLldbFormatters", UpdatingProjectRewritesOlderLldbFormatters),
+    CaraTest::addTest("UpdatingProjectWithDryReportsOlderLldbFormattersAndKeepsThem", UpdatingProjectWithDryReportsOlderLldbFormattersAndKeepsThem),
+    CaraTest::addTest("UpdatingProjectWithCurrentLldbFormattersChangesNothing", UpdatingProjectWithCurrentLldbFormattersChangesNothing),
     CaraTest::addTest("FindingModeTheProjectDoesNotHaveListsItsModes", FindingModeTheProjectDoesNotHaveListsItsModes),
     CaraTest::addTest("FindingModeWithoutNameWhenNoModeIsDefaultListsTheModes", FindingModeWithoutNameWhenNoModeIsDefaultListsTheModes),
     CaraTest::addTest("FindingTestModeUsesModeThatRunsTests", FindingTestModeUsesModeThatRunsTests),

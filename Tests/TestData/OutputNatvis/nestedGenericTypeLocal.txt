@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
+  <Type Name="Pair&lt;i32,bool&gt;">
+    <DisplayString>Pair'i32,bool {{first={first} second={second}}}</DisplayString>
+  </Type>
+  <Type Name="Pair&lt;Pair&lt;i32,bool&gt;,u8&gt;">
+    <DisplayString>Pair'Pair'i32,bool,u8 {{first={first} second={(int)second}}}</DisplayString>
+  </Type>
+</AutoVisualizer>

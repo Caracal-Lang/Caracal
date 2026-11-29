@@ -332,7 +332,7 @@ namespace Caracal
 
         if (emitsBody)
         {
-            m_emitter.endFunction();
+            m_emitter.endFunction(closingBraceLine(unit, typeLayout.body));
         }
         popScope(false);
     }

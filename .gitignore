@@ -459,3 +459,6 @@ compile_commands.json
 
 # Caracal version header, regenerated from git on every build
 Source/Caracal/Version.h
+
+# editor extension packages from the package scripts in Editors
+*.vsix

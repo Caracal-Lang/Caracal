@@ -6,3 +6,4 @@ This extension offers basic features to enhance the Caracal writing experience i
 ## Features
 
 * Syntax highlighting
+* Breakpoints in `.cara` files

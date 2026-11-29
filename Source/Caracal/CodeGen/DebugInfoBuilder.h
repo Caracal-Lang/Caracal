@@ -6,6 +6,7 @@
 
 #include <functional>
 #include <memory>
+#include <string>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
@@ -56,8 +57,10 @@ namespace Caracal
         [[nodiscard]] llvm::DIType* referenceType(Type type);
         [[nodiscard]] llvm::DIType* enumType(const EnumDeclaration& enumDeclaration);
         [[nodiscard]] llvm::DIType* fixedArrayType(Type type);
+        [[nodiscard]] llvm::DIType* caracalNameTypedef(llvm::DIType* type, std::string_view name);
         [[nodiscard]] llvm::DIType* structType(Type type);
         [[nodiscard]] llvm::DIType* sliceOrDynamicArrayType(Type type);
+        llvm::DIType* descriptorTypedef(Type type, const ArrayTypeDescription& arrayType, llvm::DIType* structure, std::string_view name);
         [[nodiscard]] llvm::DICompositeType* beginStructure(Type type, std::string_view name, llvm::StructType& llvmType);
         [[nodiscard]] llvm::Metadata* memberType(llvm::DICompositeType* structure, std::string_view name, llvm::DIType* type, llvm::StructType& llvmType, u32 index);
         [[nodiscard]] llvm::DIType* endStructure(Type type, llvm::DICompositeType* structure, const std::vector<llvm::Metadata*>& members);
@@ -74,6 +77,7 @@ namespace Caracal
         llvm::DICompileUnit* m_compileUnit;
         std::unordered_map<u16, llvm::DIFile*> m_files;
         std::unordered_map<i32, llvm::DIType*> m_types;
+        std::unordered_map<std::string, llvm::DIType*> m_descriptorStructures;
         std::unordered_map<FunctionId, Type> m_methodOwners;
         llvm::DISubprogram* m_subprogram = nullptr;
         llvm::DIType* m_thisType = nullptr;

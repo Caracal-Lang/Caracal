@@ -6,6 +6,7 @@
 #include <Caracal/IR/ConstructedGlobalDeclaration.h>
 #include <Caracal/IR/GlobalConstantDeclaration.h>
 #include <Caracal/IR/GlobalReferenceDeclaration.h>
+#include <Caracal/ScopedValue.h>
 
 #include <algorithm>
 #include <string>
@@ -40,6 +41,18 @@ namespace Caracal
         }
 
         return signatureName;
+    }
+
+    static void RegisterSpecialization(Module& module, const SemanticContext& semanticContext, const TypeDefinition& definition)
+    {
+        if (!definition.isSpecialization())
+        {
+            return;
+        }
+
+        const auto& genericData = semanticContext.genericTypeData(definition);
+        const auto& templateDefinition = semanticContext.getTypeDefinition(genericData.templateType);
+        module.registerSpecialization(definition.type(), templateDefinition.name(), genericData.typeArguments);
     }
 
     static TypeDeclaration MakeTypeDeclaration(const TypeDefinition& definition)
@@ -293,9 +306,11 @@ namespace Caracal
         m_currentReturnType = returnType;
     }
 
-    void IREmitter::endFunction()
+    void IREmitter::endFunction(SourceLine closingBraceLine)
     {
         CARACAL_ZONE_NAMED("emit.endFunction");
+        // breakpoints in void functions can stop at closing braces
+        m_currentSourceLine = closingBraceLine;
         if (canEmit())
         {
             if (m_currentReturnType == Type::Void())
@@ -434,6 +449,7 @@ namespace Caracal
             return;
         }
 
+        const ScopedValue<SourceLine> sourceLineScope{ m_currentSourceLine, SourceLine{ m_currentSourceLine.fileId, SourceLine::NoDebugLocation } };
         const auto parameterType = parameter.type();
         const auto parameterId = appendValueInstruction(Instruction::CreateParameter(nextTemporaryId(), parameterType, position));
 
@@ -1975,7 +1991,9 @@ namespace Caracal
         CARACAL_ZONE_NAMED("finish.addRequiredPreludeTypes");
         for (const auto requiredType : m_semanticContext.requiredPreludeTypes())
         {
-            m_module.addType(MakeTypeDeclaration(m_semanticContext.getTypeDefinition(requiredType)));
+            const auto& definition = m_semanticContext.getTypeDefinition(requiredType);
+            RegisterSpecialization(m_module, m_semanticContext, definition);
+            m_module.addType(MakeTypeDeclaration(definition));
         }
     }
 
@@ -1995,6 +2013,7 @@ namespace Caracal
                 continue;
             }
 
+            RegisterSpecialization(m_module, m_semanticContext, definition);
             m_module.addType(MakeTypeDeclaration(definition));
         }
     }
@@ -2009,7 +2028,8 @@ namespace Caracal
             m_module.registerArrayType(
                 arrayType,
                 m_semanticContext.getArrayElementType(arrayType),
-                m_semanticContext.getArrayLength(arrayType));
+                m_semanticContext.getArrayLength(arrayType),
+                m_semanticContext.isImmutableSlice(arrayType));
         }
     }
 

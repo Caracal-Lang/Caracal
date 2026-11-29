@@ -14,6 +14,7 @@
 #include <Caracal/Diagnostics/DiagnosticsBag.h>
 #include <Caracal/Diagnostics/DiagnosticPrinter.h>
 #include <Caracal/CodeGen/LLVMCodeGenerator.h>
+#include <Caracal/CodeGen/NatvisWriter.h>
 
 #include <llvm/IR/LegacyPassManager.h>
 #include <llvm/IR/LLVMContext.h>
@@ -360,7 +361,29 @@ namespace Caracal
         return llvm::sys::findProgramByName("lld-link");
     }
 
-    static bool LinkExecutable(const BuildCommand& buildCommand)
+    // <temp>/<name>.natvis next to the object files
+    static void AddStructNatvis(const BuildCommand& buildCommand, const Module& irModule, std::vector<std::string>& linkerArguments)
+    {
+        auto natvisPath = buildCommand.objectFilePath;
+        natvisPath.replace_extension(".natvis");
+        const auto natvis = WriteStructNatvis(irModule);
+        if (natvis.empty())
+        {
+            std::error_code ignored;
+            std::filesystem::remove(natvisPath, ignored);
+            return;
+        }
+
+        if (!File::writeText(natvisPath, natvis))
+        {
+            std::cout << "Warning: could not write " << natvisPath.string() << ", linking without it\n";
+            return;
+        }
+
+        linkerArguments.push_back("/natvis:" + natvisPath.string());
+    }
+
+    static bool LinkExecutable(const BuildCommand& buildCommand, const Module& irModule)
     {
         const auto lldPathOrError = FindLinker();
         if (!lldPathOrError)
@@ -380,7 +403,21 @@ namespace Caracal
             auto pdbPath = buildCommand.executablePath;
             pdbPath.replace_extension(".pdb");
             linkerArguments.push_back("/debug");
+            linkerArguments.push_back("/debug:dwarf");
             linkerArguments.push_back("/pdb:" + pdbPath.string());
+
+            // Visual Studio and cppvsdbg read the Natvis entries from the PDB
+            const auto natvisPath = compilerDirectory() / DebuggerDirectoryName / NatvisFileName;
+            if (std::filesystem::exists(natvisPath))
+            {
+                linkerArguments.push_back("/natvis:" + natvisPath.string());
+            }
+            else
+            {
+                std::cout << "Warning: " << natvisPath.string() << " not found, linking without it\n";
+            }
+
+            AddStructNatvis(buildCommand, irModule, linkerArguments);
         }
 
         const std::vector<llvm::StringRef> linkerArgumentReferences{ linkerArguments.begin(), linkerArguments.end() };
@@ -481,7 +518,7 @@ namespace Caracal
         if (!EmitObjectFile(buildCommand, *targetMachine, *llvmModule))
             return 1;
 
-        if (!LinkExecutable(buildCommand))
+        if (!LinkExecutable(buildCommand, irModule))
             return 1;
 
         if (!buildCommand.shouldRunAfterBuild)

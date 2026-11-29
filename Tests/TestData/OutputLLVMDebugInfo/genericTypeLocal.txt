@@ -1,0 +1,122 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%"Box'i32" = type { i32 }
+%"Box'bool" = type { i1 }
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @main() !dbg !5 {
+entry:
+  %constructed = alloca %"Box'i32", align 8, !dbg !11
+  %number = alloca %"Box'i32", align 8, !dbg !11
+    #dbg_declare(ptr %number, !12, !DIExpression(), !11)
+  %constructed1 = alloca %"Box'bool", align 8, !dbg !21
+  %flag = alloca %"Box'bool", align 8, !dbg !21
+    #dbg_declare(ptr %flag, !22, !DIExpression(), !21)
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed, i32 5), !dbg !11
+  %load = load %"Box'i32", ptr %constructed, align 4, !dbg !11
+  store %"Box'i32" %load, ptr %number, align 4, !dbg !11
+  call void @"Box'bool.new$ref.Box'bool,bool"(ptr %constructed1, i1 true), !dbg !21
+  %load2 = load %"Box'bool", ptr %constructed1, align 1, !dbg !21
+  store %"Box'bool" %load2, ptr %flag, align 1, !dbg !21
+  %value = getelementptr inbounds nuw %"Box'bool", ptr %flag, i32 0, i32 0, !dbg !32
+  %load3 = load i1, ptr %value, align 1, !dbg !32
+  br i1 %load3, label %if.true, label %if.continuation, !dbg !32
+
+if.true:                                          ; preds = %entry
+  %value4 = getelementptr inbounds nuw %"Box'i32", ptr %number, i32 0, i32 0, !dbg !33
+  %load5 = load i32, ptr %value4, align 4, !dbg !33
+  %subtract = sub i32 %load5, 5, !dbg !33
+  ret i32 %subtract, !dbg !33
+
+if.continuation:                                  ; preds = %entry
+  ret i32 1, !dbg !34
+}
+
+define void @"Box'i32.new$ref.Box'i32,i32"(ptr nonnull %0, i32 %1) !dbg !35 {
+entry:
+  %.this = alloca ptr, align 8
+    #dbg_declare(ptr %.this, !36, !DIExpression(), !37)
+  %start = alloca i32, align 4
+    #dbg_declare(ptr %start, !38, !DIExpression(), !37)
+  store ptr %0, ptr %.this, align 8
+  store i32 %1, ptr %start, align 4
+  %load = load i32, ptr %start, align 4, !dbg !39
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %0, i32 0, i32 0, !dbg !39
+  store i32 %load, ptr %value, align 4, !dbg !39
+  ret void, !dbg !40
+}
+
+define void @"Box'bool.new$ref.Box'bool,bool"(ptr nonnull %0, i1 %1) !dbg !41 {
+entry:
+  %.this = alloca ptr, align 8
+    #dbg_declare(ptr %.this, !42, !DIExpression(), !43)
+  %start = alloca i1, align 1
+    #dbg_declare(ptr %start, !44, !DIExpression(), !43)
+  store ptr %0, ptr %.this, align 8
+  store i1 %1, ptr %start, align 1
+  %load = load i1, ptr %start, align 1, !dbg !45
+  %value = getelementptr inbounds nuw %"Box'bool", ptr %0, i32 0, i32 0, !dbg !45
+  store i1 %load, ptr %value, align 1, !dbg !45
+  ret void, !dbg !46
+}
+
+!llvm.dbg.cu = !{!0}
+!llvm.module.flags = !{!2, !3, !4}
+
+!0 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !1, producer: "Caracal", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+!1 = !DIFile(filename: "genericTypeLocal.cara", directory: "InputDebugInfo")
+!2 = !{i32 2, !"Debug Info Version", i32 3}
+!3 = !{i32 2, !"CodeView", i32 1}
+!4 = !{i32 7, !"Dwarf Version", i32 4}
+!5 = distinct !DISubprogram(name: "main", linkageName: "main", scope: !1, file: !1, line: 6, type: !6, scopeLine: 6, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !10)
+!6 = !DISubroutineType(types: !7)
+!7 = !{!8}
+!8 = !DIDerivedType(tag: DW_TAG_typedef, name: "i32", baseType: !9)
+!9 = !DIBasicType(name: "i32", size: 32, encoding: DW_ATE_signed)
+!10 = !{}
+!11 = !DILocation(line: 8, scope: !5)
+!12 = !DILocalVariable(name: "number", scope: !5, file: !1, line: 8, type: !13)
+!13 = !DIDerivedType(tag: DW_TAG_typedef, name: "Box'i32", baseType: !14)
+!14 = !DICompositeType(tag: DW_TAG_structure_type, name: "Box<i32>", size: 32, elements: !15)
+!15 = !{!16, !17}
+!16 = !DIDerivedType(tag: DW_TAG_member, name: "value", scope: !14, baseType: !8, size: 32)
+!17 = !DISubprogram(name: "new", linkageName: "Box'i32.new$ref.Box'i32,i32", scope: !14, file: !1, line: 1, type: !18, scopeLine: 1, flags: DIFlagPrototyped, spFlags: 0)
+!18 = !DISubroutineType(types: !19)
+!19 = !{null, !20, !8}
+!20 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !14, size: 64, flags: DIFlagArtificial | DIFlagObjectPointer)
+!21 = !DILocation(line: 9, scope: !5)
+!22 = !DILocalVariable(name: "flag", scope: !5, file: !1, line: 9, type: !23)
+!23 = !DIDerivedType(tag: DW_TAG_typedef, name: "Box'bool", baseType: !24)
+!24 = !DICompositeType(tag: DW_TAG_structure_type, name: "Box<bool>", size: 8, elements: !25)
+!25 = !{!26, !28}
+!26 = !DIDerivedType(tag: DW_TAG_member, name: "value", scope: !24, baseType: !27, size: 8)
+!27 = !DIBasicType(name: "bool", size: 8, encoding: DW_ATE_boolean)
+!28 = !DISubprogram(name: "new", linkageName: "Box'bool.new$ref.Box'bool,bool", scope: !24, file: !1, line: 1, type: !29, scopeLine: 1, flags: DIFlagPrototyped, spFlags: 0)
+!29 = !DISubroutineType(types: !30)
+!30 = !{null, !31, !27}
+!31 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !24, size: 64, flags: DIFlagArtificial | DIFlagObjectPointer)
+!32 = !DILocation(line: 10, scope: !5)
+!33 = !DILocation(line: 12, scope: !5)
+!34 = !DILocation(line: 14, scope: !5)
+!35 = distinct !DISubprogram(name: "new", linkageName: "Box'i32.new$ref.Box'i32,i32", scope: !14, file: !1, line: 1, type: !18, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, declaration: !17, retainedNodes: !10)
+!36 = !DILocalVariable(name: "this", arg: 1, scope: !35, file: !1, line: 1, type: !20, flags: DIFlagArtificial | DIFlagObjectPointer)
+!37 = !DILocation(line: 1, scope: !35)
+!38 = !DILocalVariable(name: "start", arg: 2, scope: !35, file: !1, line: 1, type: !8)
+!39 = !DILocation(line: 3, scope: !35)
+!40 = !DILocation(line: 4, scope: !35)
+!41 = distinct !DISubprogram(name: "new", linkageName: "Box'bool.new$ref.Box'bool,bool", scope: !24, file: !1, line: 1, type: !29, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, declaration: !28, retainedNodes: !10)
+!42 = !DILocalVariable(name: "this", arg: 1, scope: !41, file: !1, line: 1, type: !31, flags: DIFlagArtificial | DIFlagObjectPointer)
+!43 = !DILocation(line: 1, scope: !41)
+!44 = !DILocalVariable(name: "start", arg: 2, scope: !41, file: !1, line: 1, type: !27)
+!45 = !DILocation(line: 3, scope: !41)
+!46 = !DILocation(line: 4, scope: !41)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
+  <Type Name="Point">
+    <DisplayString>Point {{x={x} y={y}}}</DisplayString>
+  </Type>
+  <Type Name="Line">
+    <DisplayString>Line {{start={start} end={end}}}</DisplayString>
+  </Type>
+  <Type Name="Tree">
+    <DisplayString>Tree {{children={children}}}</DisplayString>
+  </Type>
+</AutoVisualizer>

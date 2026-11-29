@@ -14,6 +14,7 @@ namespace Caracal
         std::vector<std::filesystem::path> addedFiles;
         std::vector<std::filesystem::path> changedFiles;
         std::vector<std::filesystem::path> removedFiles;
+        bool changesLldbFormatters = false;
         std::string error;
     };
 

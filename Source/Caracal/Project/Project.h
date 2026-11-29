@@ -7,10 +7,15 @@
 #include <optional>
 #include <string>
 #include <variant>
+#include <string_view>
 #include <vector>
 
 namespace Caracal
 {
+    inline constexpr std::string_view DebuggerDirectoryName = "Debugger";
+    inline constexpr std::string_view LldbFormattersFileName = "caracal_lldb.py";
+    inline constexpr std::string_view NatvisFileName = "Caracal.natvis";
+
     enum class ProjectType
     {
         Executable,

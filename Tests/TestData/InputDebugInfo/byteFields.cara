@@ -1,0 +1,12 @@
+type Bytes(low: i8, high: u8, total: i32)
+{
+    small := low
+    large := high
+    count := total
+}
+
+def main() i32
+{
+    bytes := Bytes.new(-1'i8, 2'u8, 3);
+    return bytes.count %- 3;
+}
