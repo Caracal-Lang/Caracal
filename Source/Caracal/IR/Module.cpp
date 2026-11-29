@@ -151,9 +151,9 @@ namespace Caracal
         m_registeredTypeNames.insert_or_assign(type.toBaseType().id(), std::move(name));
     }
 
-    void Module::registerArrayType(Type type, Type elementType, i32 length)
+    void Module::registerArrayType(Type type, Type elementType, i32 length, bool isImmutableSlice)
     {
-        m_arrayTypes.insert_or_assign(type.toBaseType().id(), ArrayTypeDescription{ elementType, length });
+        m_arrayTypes.insert_or_assign(type.toBaseType().id(), ArrayTypeDescription{ elementType, length, isImmutableSlice });
     }
 
     const ArrayTypeDescription* Module::tryGetArrayType(Type type) const noexcept
@@ -161,6 +161,22 @@ namespace Caracal
         const auto result = m_arrayTypes.find(type.toBaseType().id());
         if (result == m_arrayTypes.end())
             return nullptr;
+
+        return &result->second;
+    }
+
+    void Module::registerSpecialization(Type type, std::string templateName, std::vector<Type> typeArguments)
+    {
+        m_specializations.insert_or_assign(type.toBaseType().id(), SpecializationDescription{ std::move(templateName), std::move(typeArguments) });
+    }
+
+    const SpecializationDescription* Module::tryGetSpecialization(Type type) const noexcept
+    {
+        const auto result = m_specializations.find(type.toBaseType().id());
+        if (result == m_specializations.end())
+        {
+            return nullptr;
+        }
 
         return &result->second;
     }

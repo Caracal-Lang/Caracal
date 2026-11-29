@@ -9,5 +9,6 @@ namespace Caracal
     {
         Type elementType;
         i32 length;
+        bool isImmutableSlice;
     };
 }

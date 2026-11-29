@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
+  <Type Name="Box&lt;i32&gt;">
+    <DisplayString>Box'i32 {{value={value}}}</DisplayString>
+  </Type>
+  <Type Name="Box&lt;bool&gt;">
+    <DisplayString>Box'bool {{value={value}}}</DisplayString>
+  </Type>
+</AutoVisualizer>

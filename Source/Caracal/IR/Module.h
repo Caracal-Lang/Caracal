@@ -9,6 +9,7 @@
 #include <Caracal/IR/Function.h>
 #include <Caracal/IR/GlobalConstantDeclaration.h>
 #include <Caracal/IR/GlobalReferenceDeclaration.h>
+#include <Caracal/IR/SpecializationDescription.h>
 #include <Caracal/IR/TypeDeclaration.h>
 #include <Caracal/Semantic/BuiltinTypeDescription.h>
 #include <Caracal/Text/TransparentStringHash.h>
@@ -59,8 +60,10 @@ namespace Caracal
         void setGlobalInit(Function function);
         void addType(TypeDeclaration typeDeclaration);
         void registerTypeName(Type type, std::string name);
-        void registerArrayType(Type type, Type elementType, i32 length);
+        void registerArrayType(Type type, Type elementType, i32 length, bool isImmutableSlice);
         [[nodiscard]] const ArrayTypeDescription* tryGetArrayType(Type type) const noexcept;
+        void registerSpecialization(Type type, std::string templateName, std::vector<Type> typeArguments);
+        [[nodiscard]] const SpecializationDescription* tryGetSpecialization(Type type) const noexcept;
         void setWellKnownTypes(const WellKnownTypes& wellKnownTypes) noexcept { m_wellKnownTypes = wellKnownTypes; }
         [[nodiscard]] const WellKnownTypes& wellKnown() const noexcept { return m_wellKnownTypes; }
         void registerBuiltinTypeDescription(Type type, const BuiltinTypeDescription& description);
@@ -84,6 +87,7 @@ namespace Caracal
         std::unordered_map<i32, size_t> m_typeIndices;
         std::unordered_map<i32, std::string> m_registeredTypeNames;
         std::unordered_map<i32, ArrayTypeDescription> m_arrayTypes;
+        std::unordered_map<i32, SpecializationDescription> m_specializations;
         WellKnownTypes m_wellKnownTypes;
         std::unordered_map<i32, BuiltinTypeDescription> m_builtinTypeDescriptionsById;
         ConstantPool m_constants;

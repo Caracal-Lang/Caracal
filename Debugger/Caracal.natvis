@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
+
+  <!-- [T] and const [T] -->
+  <Type Name="slice&lt;*&gt;">
+    <DisplayString>{{ length={length} }}</DisplayString>
+    <Expand>
+      <ArrayItems>
+        <Size>length</Size>
+        <ValuePointer>data</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <!-- [T; _] -->
+  <Type Name="dyn_array&lt;*&gt;">
+    <DisplayString>{{ length={length} }}</DisplayString>
+    <Expand>
+      <Item Name="[capacity]">capacity</Item>
+      <ArrayItems>
+        <Size>length</Size>
+        <ValuePointer>data</ValuePointer>
+      </ArrayItems>
+    </Expand>
+  </Type>
+
+  <Type Name="string">
+    <DisplayString>{_bytes.data,[_bytes.length]s8}</DisplayString>
+    <StringView>_bytes.data,[_bytes.length]s8</StringView>
+    <Expand>
+      <Item Name="[length]">_bytes.length</Item>
+      <Item Name="[capacity]">_bytes.capacity</Item>
+    </Expand>
+  </Type>
+
+</AutoVisualizer>

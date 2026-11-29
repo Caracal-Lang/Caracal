@@ -3,6 +3,7 @@
 #include <Caracal/CompilationContext.h>
 #include <Caracal/Diagnostics/DiagnosticPrinter.h>
 #include <Caracal/Compiler.h>
+#include <Caracal/CodeGen/NatvisWriter.h>
 #include <Caracal/Diagnostics/DiagnosticsBag.h>
 #include <Caracal/Text/File.h>
 #include <algorithm>
@@ -199,6 +200,22 @@ static std::vector<std::tuple<std::string, std::filesystem::path, std::filesyste
     return data;
 }
 
+static void StructNatvisFileTests(
+    const std::string& /*fileName*/,
+    const std::filesystem::path& inputFilePath,
+    const std::filesystem::path& relativeOutputPath)
+{
+    const auto outputFilePath = TestDataDirectory() / "OutputNatvis" / relativeOutputPath;
+    if (!std::filesystem::exists(outputFilePath))
+        CaraTest::skip();
+
+    Caracal::CompilationContext compilationContext{ Caracal::TypeCheckerOptions{ .recordsSourceLocations = true, .emitsTests = true } };
+    Caracal::Module module{};
+    CompileFixtureToModule(inputFilePath, compilationContext, module, inputFilePath.lexically_relative(TestDataDirectory()));
+
+    CaraTest::equalsFile(outputFilePath, Caracal::WriteStructNatvis(module));
+}
+
 static void FunctionWithoutSourceLineGetsNoDebugInformation()
 {
     const auto inputFilePath = TestDataDirectory() / "InputDebugInfo" / "twoFunctions.cara";
@@ -244,6 +261,7 @@ static auto tests =
     CaraTest::addTest("DebugFileTests", DebugFileTests, FileTests_Data),
     CaraTest::addTest("ReleaseFileTests", ReleaseFileTests, FileTests_Data),
     CaraTest::addTest("DebugInfoFileTests", DebugInfoFileTests, DebugInfoFileTests_Data),
+    CaraTest::addTest("StructNatvisFileTests", StructNatvisFileTests, DebugInfoFileTests_Data),
     CaraTest::addTest("every program builds with debug information", EveryProgramBuildsWithDebugInformation, FileTests_Data),
     CaraTest::addTest("a function without a source line gets no debug information", FunctionWithoutSourceLineGetsNoDebugInformation),
     CaraTest::addTest("the Core entry point and the user's main get debug information", CoreEntryPointAndUserMainGetDebugInformation),

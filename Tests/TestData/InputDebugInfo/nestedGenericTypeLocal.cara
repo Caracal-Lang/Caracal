@@ -1,0 +1,14 @@
+type Pair'T,U(start: T, end: U)
+{
+    first := start
+    second := end
+}
+
+def main() i32
+{
+    inner := Pair'(i32, bool).new(1, true);
+    outer := Pair'(Pair'(i32, bool), u8).new(inner, 2'u8);
+    inners := [inner, inner];
+    view : [Pair'(i32, bool)] = inners.slice();
+    return outer.first.first %+ view.length %- 3;
+}

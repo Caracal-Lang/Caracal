@@ -1,5 +1,6 @@
 #include <Caracal/CodeGen/DebugInfoBuilder.h>
 
+#include <Caracal/CodeGen/DebugTypeName.h>
 #include <Caracal/Constants.h>
 
 #include <llvm/BinaryFormat/Dwarf.h>
@@ -38,6 +39,17 @@ namespace Caracal
         }
 
         return type->getSizeInBits();
+    }
+
+    static llvm::DICompositeType* StructureOf(llvm::DIType* type)
+    {
+        auto* derivedType = llvm::dyn_cast_or_null<llvm::DIDerivedType>(type);
+        if (derivedType != nullptr && derivedType->getTag() == llvm::dwarf::DW_TAG_typedef)
+        {
+            return StructureOf(derivedType->getBaseType());
+        }
+
+        return llvm::dyn_cast_or_null<llvm::DICompositeType>(type);
     }
 
     static u32 IntegerEncoding(const BuiltinTypeDescription& description)
@@ -471,7 +483,19 @@ namespace Caracal
             return nullptr;
         }
 
-        auto* structure = beginStructure(type, typeDeclaration.name(), *llvmType);
+        auto structureName = DebugTypeName(m_irModule, type);
+        if (structureName.empty())
+        {
+            structureName = typeDeclaration.name();
+        }
+
+        const bool isSpecialization = m_irModule.tryGetSpecialization(type) != nullptr;
+        auto* structure = beginStructure(type, structureName, *llvmType);
+        if (isSpecialization)
+        {
+            m_types.insert_or_assign(type.id(), caracalNameTypedef(structure, typeDeclaration.name()));
+        }
+
         std::vector<llvm::Metadata*> members;
         members.reserve(typeDeclaration.fields().size());
         for (u32 index = 0; index < typeDeclaration.fields().size(); ++index)
@@ -492,7 +516,15 @@ namespace Caracal
             }
         }
 
-        return endStructure(type, structure, members);
+        auto* result = endStructure(type, structure, members);
+        if (!isSpecialization)
+        {
+            return result;
+        }
+
+        auto* typedefType = caracalNameTypedef(result, typeDeclaration.name());
+        m_types.insert_or_assign(type.id(), typedefType);
+        return typedefType;
     }
 
     llvm::DIType* DebugInfoBuilder::sliceOrDynamicArrayType(Type type)
@@ -500,12 +532,20 @@ namespace Caracal
         const auto* arrayType = m_irModule.tryGetArrayType(type);
         const auto* name = m_irModule.tryGetTypeName(type);
         auto* llvmType = llvm::dyn_cast_or_null<llvm::StructType>(m_lowerType(type));
-        if (arrayType == nullptr || name == nullptr || llvmType == nullptr)
+        const auto structureName = DebugTypeName(m_irModule, type);
+        if (arrayType == nullptr || name == nullptr || llvmType == nullptr || structureName.empty())
         {
             return nullptr;
         }
 
-        auto* structure = beginStructure(type, *name, *llvmType);
+        if (const auto known = m_descriptorStructures.find(structureName); known != m_descriptorStructures.end())
+        {
+            return descriptorTypedef(type, *arrayType, known->second, *name);
+        }
+
+        auto* structure = beginStructure(type, structureName, *llvmType);
+        m_descriptorStructures.insert_or_assign(structureName, structure);
+        descriptorTypedef(type, *arrayType, structure, *name);
         auto* dataType = m_builder->createPointerType(debugType(arrayType->elementType), pointerBits());
         auto* lengthType = debugType(m_irModule.wellKnown().i32);
         std::vector<llvm::Metadata*> members;
@@ -516,7 +556,22 @@ namespace Caracal
             members.push_back(memberType(structure, m_irModule.fieldName(type, 2), lengthType, *llvmType, 2));
         }
 
-        return endStructure(type, structure, members);
+        auto* result = endStructure(type, structure, members);
+        m_descriptorStructures.insert_or_assign(structureName, result);
+        return descriptorTypedef(type, *arrayType, result, *name);
+    }
+
+    llvm::DIType* DebugInfoBuilder::descriptorTypedef(Type type, const ArrayTypeDescription& arrayType, llvm::DIType* structure, std::string_view name)
+    {
+        llvm::DIType* result = structure;
+        if (arrayType.isImmutableSlice)
+        {
+            result = m_builder->createQualifiedType(llvm::dwarf::DW_TAG_const_type, result);
+        }
+
+        result = caracalNameTypedef(result, name);
+        m_types.insert_or_assign(type.id(), result);
+        return result;
     }
 
     llvm::DICompositeType* DebugInfoBuilder::beginStructure(Type type, std::string_view name, llvm::StructType& llvmType)
@@ -585,7 +640,7 @@ namespace Caracal
             return nullptr;
         }
 
-        auto* structure = llvm::dyn_cast_or_null<llvm::DICompositeType>(debugType(owner->second));
+        auto* structure = StructureOf(debugType(owner->second));
         if (structure == nullptr)
         {
             return nullptr;

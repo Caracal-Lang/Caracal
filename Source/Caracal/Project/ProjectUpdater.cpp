@@ -63,7 +63,7 @@ namespace Caracal
     static std::string UpdateLldbFormatters(const Project& project, const std::filesystem::path& compilerDirectory, bool isDryRun, ProjectUpdate& update)
     {
         const auto projectFormatters = project.rootDirectory / ".vscode" / LldbFormattersFileName;
-        const auto compilerFormatters = compilerDirectory / "Debugger" / LldbFormattersFileName;
+        const auto compilerFormatters = compilerDirectory / DebuggerDirectoryName / LldbFormattersFileName;
         if (!std::filesystem::is_regular_file(projectFormatters) || HaveSameContent(compilerFormatters, projectFormatters))
         {
             return {};

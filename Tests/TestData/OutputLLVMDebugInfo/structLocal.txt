@@ -44,70 +44,70 @@ entry:
   %load2 = load %Point, ptr %constructed1, align 4, !dbg !33
   call void @"Line.new$ref.Line,Point,Point"(ptr %line, %Point %load, %Point %load2), !dbg !33
   call void @"Tree.new$ref.Tree"(ptr %tree), !dbg !35
-  %load3 = load %Line, ptr %line, align 4, !dbg !50
-  %call = call i32 @"width$Line"(%Line %load3), !dbg !50
-  %subtract = sub i32 %call, 3, !dbg !50
-  %children = getelementptr inbounds nuw %Tree, ptr %tree, i32 0, i32 0, !dbg !50
-  %length = getelementptr inbounds nuw { ptr, i32, i32 }, ptr %children, i32 0, i32 1, !dbg !50
-  %load4 = load i32, ptr %length, align 4, !dbg !50
-  %add = add i32 %subtract, %load4, !dbg !50
-  ret i32 %add, !dbg !50
+  %load3 = load %Line, ptr %line, align 4, !dbg !51
+  %call = call i32 @"width$Line"(%Line %load3), !dbg !51
+  %subtract = sub i32 %call, 3, !dbg !51
+  %children = getelementptr inbounds nuw %Tree, ptr %tree, i32 0, i32 0, !dbg !51
+  %length = getelementptr inbounds nuw { ptr, i32, i32 }, ptr %children, i32 0, i32 1, !dbg !51
+  %load4 = load i32, ptr %length, align 4, !dbg !51
+  %add = add i32 %subtract, %load4, !dbg !51
+  ret i32 %add, !dbg !51
 }
 
-define void @"Point.new$ref.Point,i32,i32"(ptr nonnull %0, i32 %1, i32 %2) !dbg !51 {
+define void @"Point.new$ref.Point,i32,i32"(ptr nonnull %0, i32 %1, i32 %2) !dbg !52 {
 entry:
   %.this = alloca ptr, align 8
-    #dbg_declare(ptr %.this, !52, !DIExpression(), !53)
+    #dbg_declare(ptr %.this, !53, !DIExpression(), !54)
   %startX = alloca i32, align 4
-    #dbg_declare(ptr %startX, !54, !DIExpression(), !53)
+    #dbg_declare(ptr %startX, !55, !DIExpression(), !54)
   %startY = alloca i32, align 4
-    #dbg_declare(ptr %startY, !55, !DIExpression(), !53)
+    #dbg_declare(ptr %startY, !56, !DIExpression(), !54)
   store ptr %0, ptr %.this, align 8
   store i32 %1, ptr %startX, align 4
   store i32 %2, ptr %startY, align 4
-  %load = load i32, ptr %startX, align 4, !dbg !56
-  %x = getelementptr inbounds nuw %Point, ptr %0, i32 0, i32 0, !dbg !56
-  store i32 %load, ptr %x, align 4, !dbg !56
-  %load1 = load i32, ptr %startY, align 4, !dbg !57
-  %y = getelementptr inbounds nuw %Point, ptr %0, i32 0, i32 1, !dbg !57
-  store i32 %load1, ptr %y, align 4, !dbg !57
-  ret void, !dbg !58
+  %load = load i32, ptr %startX, align 4, !dbg !57
+  %x = getelementptr inbounds nuw %Point, ptr %0, i32 0, i32 0, !dbg !57
+  store i32 %load, ptr %x, align 4, !dbg !57
+  %load1 = load i32, ptr %startY, align 4, !dbg !58
+  %y = getelementptr inbounds nuw %Point, ptr %0, i32 0, i32 1, !dbg !58
+  store i32 %load1, ptr %y, align 4, !dbg !58
+  ret void, !dbg !59
 }
 
-define void @"Line.new$ref.Line,Point,Point"(ptr nonnull %0, %Point %1, %Point %2) !dbg !59 {
+define void @"Line.new$ref.Line,Point,Point"(ptr nonnull %0, %Point %1, %Point %2) !dbg !60 {
 entry:
   %.this = alloca ptr, align 8
-    #dbg_declare(ptr %.this, !60, !DIExpression(), !61)
+    #dbg_declare(ptr %.this, !61, !DIExpression(), !62)
   %from = alloca %Point, align 8
-    #dbg_declare(ptr %from, !62, !DIExpression(), !61)
+    #dbg_declare(ptr %from, !63, !DIExpression(), !62)
   %to = alloca %Point, align 8
-    #dbg_declare(ptr %to, !63, !DIExpression(), !61)
+    #dbg_declare(ptr %to, !64, !DIExpression(), !62)
   store ptr %0, ptr %.this, align 8
   store %Point %1, ptr %from, align 4
   store %Point %2, ptr %to, align 4
-  %load = load %Point, ptr %from, align 4, !dbg !64
-  %start = getelementptr inbounds nuw %Line, ptr %0, i32 0, i32 0, !dbg !64
-  store %Point %load, ptr %start, align 4, !dbg !64
-  %load1 = load %Point, ptr %to, align 4, !dbg !65
-  %end = getelementptr inbounds nuw %Line, ptr %0, i32 0, i32 1, !dbg !65
-  store %Point %load1, ptr %end, align 4, !dbg !65
-  ret void, !dbg !66
+  %load = load %Point, ptr %from, align 4, !dbg !65
+  %start = getelementptr inbounds nuw %Line, ptr %0, i32 0, i32 0, !dbg !65
+  store %Point %load, ptr %start, align 4, !dbg !65
+  %load1 = load %Point, ptr %to, align 4, !dbg !66
+  %end = getelementptr inbounds nuw %Line, ptr %0, i32 0, i32 1, !dbg !66
+  store %Point %load1, ptr %end, align 4, !dbg !66
+  ret void, !dbg !67
 }
 
-define void @"Tree.new$ref.Tree"(ptr nonnull %0) !dbg !67 {
+define void @"Tree.new$ref.Tree"(ptr nonnull %0) !dbg !68 {
 entry:
   %.this = alloca ptr, align 8
-    #dbg_declare(ptr %.this, !68, !DIExpression(), !69)
+    #dbg_declare(ptr %.this, !69, !DIExpression(), !70)
   store ptr %0, ptr %.this, align 8
-  %children = getelementptr inbounds nuw %Tree, ptr %0, i32 0, i32 0, !dbg !70
-  %call = call ptr @calloc(i64 8, i64 16), !dbg !70
-  %data = getelementptr inbounds nuw { ptr, i32, i32 }, ptr %children, i32 0, i32 0, !dbg !70
-  store ptr %call, ptr %data, align 8, !dbg !70
-  %length = getelementptr inbounds nuw { ptr, i32, i32 }, ptr %children, i32 0, i32 1, !dbg !70
-  store i32 0, ptr %length, align 4, !dbg !70
-  %capacity = getelementptr inbounds nuw { ptr, i32, i32 }, ptr %children, i32 0, i32 2, !dbg !70
-  store i32 8, ptr %capacity, align 4, !dbg !70
-  ret void, !dbg !71
+  %children = getelementptr inbounds nuw %Tree, ptr %0, i32 0, i32 0, !dbg !71
+  %call = call ptr @calloc(i64 8, i64 16), !dbg !71
+  %data = getelementptr inbounds nuw { ptr, i32, i32 }, ptr %children, i32 0, i32 0, !dbg !71
+  store ptr %call, ptr %data, align 8, !dbg !71
+  %length = getelementptr inbounds nuw { ptr, i32, i32 }, ptr %children, i32 0, i32 1, !dbg !71
+  store i32 0, ptr %length, align 4, !dbg !71
+  %capacity = getelementptr inbounds nuw { ptr, i32, i32 }, ptr %children, i32 0, i32 2, !dbg !71
+  store i32 8, ptr %capacity, align 4, !dbg !71
+  ret void, !dbg !72
 }
 
 !llvm.dbg.cu = !{!0}
@@ -151,37 +151,38 @@ entry:
 !35 = !DILocation(line: 26, scope: !30)
 !36 = !DILocalVariable(name: "tree", scope: !30, file: !1, line: 26, type: !37)
 !37 = !DICompositeType(tag: DW_TAG_structure_type, name: "Tree", size: 128, elements: !38)
-!38 = !{!39, !46}
+!38 = !{!39, !47}
 !39 = !DIDerivedType(tag: DW_TAG_member, name: "children", scope: !37, baseType: !40, size: 128)
-!40 = !DICompositeType(tag: DW_TAG_structure_type, name: "[Tree; _]", size: 128, elements: !41)
-!41 = !{!42, !44, !45}
-!42 = !DIDerivedType(tag: DW_TAG_member, name: "data", scope: !40, baseType: !43, size: 64)
-!43 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !37, size: 64)
-!44 = !DIDerivedType(tag: DW_TAG_member, name: "length", scope: !40, baseType: !8, size: 32, offset: 64)
-!45 = !DIDerivedType(tag: DW_TAG_member, name: "capacity", scope: !40, baseType: !8, size: 32, offset: 96)
-!46 = !DISubprogram(name: "new", linkageName: "Tree.new$ref.Tree", scope: !37, file: !1, line: 13, type: !47, scopeLine: 13, flags: DIFlagPrototyped, spFlags: 0)
-!47 = !DISubroutineType(types: !48)
-!48 = !{null, !49}
-!49 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !37, size: 64, flags: DIFlagArtificial | DIFlagObjectPointer)
-!50 = !DILocation(line: 27, scope: !30)
-!51 = distinct !DISubprogram(name: "new", linkageName: "Point.new$ref.Point,i32,i32", scope: !13, file: !1, line: 1, type: !18, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, declaration: !17, retainedNodes: !26)
-!52 = !DILocalVariable(name: "this", arg: 1, scope: !51, file: !1, line: 1, type: !20, flags: DIFlagArtificial | DIFlagObjectPointer)
-!53 = !DILocation(line: 1, scope: !51)
-!54 = !DILocalVariable(name: "startX", arg: 2, scope: !51, file: !1, line: 1, type: !8)
-!55 = !DILocalVariable(name: "startY", arg: 3, scope: !51, file: !1, line: 1, type: !8)
-!56 = !DILocation(line: 3, scope: !51)
-!57 = !DILocation(line: 4, scope: !51)
-!58 = !DILocation(line: 5, scope: !51)
-!59 = distinct !DISubprogram(name: "new", linkageName: "Line.new$ref.Line,Point,Point", scope: !10, file: !1, line: 7, type: !23, scopeLine: 7, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, declaration: !22, retainedNodes: !26)
-!60 = !DILocalVariable(name: "this", arg: 1, scope: !59, file: !1, line: 7, type: !25, flags: DIFlagArtificial | DIFlagObjectPointer)
-!61 = !DILocation(line: 7, scope: !59)
-!62 = !DILocalVariable(name: "from", arg: 2, scope: !59, file: !1, line: 7, type: !13)
-!63 = !DILocalVariable(name: "to", arg: 3, scope: !59, file: !1, line: 7, type: !13)
-!64 = !DILocation(line: 9, scope: !59)
-!65 = !DILocation(line: 10, scope: !59)
-!66 = !DILocation(line: 11, scope: !59)
-!67 = distinct !DISubprogram(name: "new", linkageName: "Tree.new$ref.Tree", scope: !37, file: !1, line: 13, type: !47, scopeLine: 13, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, declaration: !46, retainedNodes: !26)
-!68 = !DILocalVariable(name: "this", arg: 1, scope: !67, file: !1, line: 13, type: !49, flags: DIFlagArtificial | DIFlagObjectPointer)
-!69 = !DILocation(line: 13, scope: !67)
-!70 = !DILocation(line: 15, scope: !67)
-!71 = !DILocation(line: 16, scope: !67)
+!40 = !DIDerivedType(tag: DW_TAG_typedef, name: "[Tree; _]", baseType: !41)
+!41 = !DICompositeType(tag: DW_TAG_structure_type, name: "dyn_array<Tree>", size: 128, elements: !42)
+!42 = !{!43, !45, !46}
+!43 = !DIDerivedType(tag: DW_TAG_member, name: "data", scope: !41, baseType: !44, size: 64)
+!44 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !37, size: 64)
+!45 = !DIDerivedType(tag: DW_TAG_member, name: "length", scope: !41, baseType: !8, size: 32, offset: 64)
+!46 = !DIDerivedType(tag: DW_TAG_member, name: "capacity", scope: !41, baseType: !8, size: 32, offset: 96)
+!47 = !DISubprogram(name: "new", linkageName: "Tree.new$ref.Tree", scope: !37, file: !1, line: 13, type: !48, scopeLine: 13, flags: DIFlagPrototyped, spFlags: 0)
+!48 = !DISubroutineType(types: !49)
+!49 = !{null, !50}
+!50 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !37, size: 64, flags: DIFlagArtificial | DIFlagObjectPointer)
+!51 = !DILocation(line: 27, scope: !30)
+!52 = distinct !DISubprogram(name: "new", linkageName: "Point.new$ref.Point,i32,i32", scope: !13, file: !1, line: 1, type: !18, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, declaration: !17, retainedNodes: !26)
+!53 = !DILocalVariable(name: "this", arg: 1, scope: !52, file: !1, line: 1, type: !20, flags: DIFlagArtificial | DIFlagObjectPointer)
+!54 = !DILocation(line: 1, scope: !52)
+!55 = !DILocalVariable(name: "startX", arg: 2, scope: !52, file: !1, line: 1, type: !8)
+!56 = !DILocalVariable(name: "startY", arg: 3, scope: !52, file: !1, line: 1, type: !8)
+!57 = !DILocation(line: 3, scope: !52)
+!58 = !DILocation(line: 4, scope: !52)
+!59 = !DILocation(line: 5, scope: !52)
+!60 = distinct !DISubprogram(name: "new", linkageName: "Line.new$ref.Line,Point,Point", scope: !10, file: !1, line: 7, type: !23, scopeLine: 7, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, declaration: !22, retainedNodes: !26)
+!61 = !DILocalVariable(name: "this", arg: 1, scope: !60, file: !1, line: 7, type: !25, flags: DIFlagArtificial | DIFlagObjectPointer)
+!62 = !DILocation(line: 7, scope: !60)
+!63 = !DILocalVariable(name: "from", arg: 2, scope: !60, file: !1, line: 7, type: !13)
+!64 = !DILocalVariable(name: "to", arg: 3, scope: !60, file: !1, line: 7, type: !13)
+!65 = !DILocation(line: 9, scope: !60)
+!66 = !DILocation(line: 10, scope: !60)
+!67 = !DILocation(line: 11, scope: !60)
+!68 = distinct !DISubprogram(name: "new", linkageName: "Tree.new$ref.Tree", scope: !37, file: !1, line: 13, type: !48, scopeLine: 13, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, declaration: !47, retainedNodes: !26)
+!69 = !DILocalVariable(name: "this", arg: 1, scope: !68, file: !1, line: 13, type: !50, flags: DIFlagArtificial | DIFlagObjectPointer)
+!70 = !DILocation(line: 13, scope: !68)
+!71 = !DILocation(line: 15, scope: !68)
+!72 = !DILocation(line: 16, scope: !68)

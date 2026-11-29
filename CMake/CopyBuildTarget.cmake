@@ -11,5 +11,8 @@
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${CARA_ROOT_DIR}/Debugger/caracal_lldb.py"
         "${CMAKE_BINARY_DIR}/Debugger/caracal_lldb.py"
-    COMMENT "Synchronizing Core and Prelude files and the lldb formatters to build directory"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CARA_ROOT_DIR}/Debugger/Caracal.natvis"
+        "${CMAKE_BINARY_DIR}/Debugger/Caracal.natvis"
+    COMMENT "Synchronizing Core and Prelude files, the lldb formatters and the Natvis file to build directory"
 )

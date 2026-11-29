@@ -259,7 +259,7 @@ namespace Caracal
         if (!defaultMode.mode.has_value())
             return Failure(defaultMode.error);
 
-        const auto compilerLldbFormatters = compilerDirectory / "Debugger" / LldbFormattersFileName;
+        const auto compilerLldbFormatters = compilerDirectory / DebuggerDirectoryName / LldbFormattersFileName;
         std::filesystem::copy_file(compilerLldbFormatters, visualStudioCodeDirectory / LldbFormattersFileName, std::filesystem::copy_options::skip_existing, errorCode);
         if (errorCode)
             return Failure("Couldn't copy " + compilerLldbFormatters.string() + " into " + visualStudioCodeDirectory.string() + ", " + errorCode.message());
