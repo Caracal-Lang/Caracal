@@ -6,6 +6,7 @@
 #include <Caracal/IR/ConstructedGlobalDeclaration.h>
 #include <Caracal/IR/GlobalConstantDeclaration.h>
 #include <Caracal/IR/GlobalReferenceDeclaration.h>
+#include <Caracal/ScopedValue.h>
 
 #include <algorithm>
 #include <string>
@@ -436,6 +437,7 @@ namespace Caracal
             return;
         }
 
+        const ScopedValue<SourceLine> sourceLineScope{ m_currentSourceLine, SourceLine{ m_currentSourceLine.fileId, SourceLine::NoDebugLocation } };
         const auto parameterType = parameter.type();
         const auto parameterId = appendValueInstruction(Instruction::CreateParameter(nextTemporaryId(), parameterType, position));
 

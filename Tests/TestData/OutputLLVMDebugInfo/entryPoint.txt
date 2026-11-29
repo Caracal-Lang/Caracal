@@ -66,17 +66,17 @@ if.continuation:                                  ; preds = %entry
 
 define void @"__caracal_tests_stub$ref.TestRun"(ptr nonnull %0) !dbg !64 {
 entry:
-  %Assert = alloca ptr, align 8, !dbg !68
-    #dbg_declare(ptr %Assert, !69, !DIExpression(), !68)
-  store ptr %0, ptr %Assert, align 8, !dbg !68
+  %Assert = alloca ptr, align 8
+    #dbg_declare(ptr %Assert, !68, !DIExpression(), !69)
+  store ptr %0, ptr %Assert, align 8
   ret void, !dbg !70
 }
 
 define void @"print$string"(%string %0) !dbg !71 {
 entry:
-  %message = alloca %string, align 8, !dbg !75
-    #dbg_declare(ptr %message, !76, !DIExpression(), !75)
-  store %string %0, ptr %message, align 8, !dbg !75
+  %message = alloca %string, align 8
+    #dbg_declare(ptr %message, !75, !DIExpression(), !76)
+  store %string %0, ptr %message, align 8
   %call = call i32 @"string.length$ref.string"(ptr %message), !dbg !77
   %_bytes = getelementptr inbounds nuw %string, ptr %message, i32 0, i32 0, !dbg !77
   %data = getelementptr inbounds nuw { ptr, i32, i32 }, ptr %_bytes, i32 0, i32 0, !dbg !77
@@ -87,9 +87,9 @@ entry:
 
 define void @"print$i32"(i32 %0) !dbg !79 {
 entry:
-  %value = alloca i32, align 4, !dbg !82
-    #dbg_declare(ptr %value, !83, !DIExpression(), !82)
-  store i32 %0, ptr %value, align 4, !dbg !82
+  %value = alloca i32, align 4
+    #dbg_declare(ptr %value, !82, !DIExpression(), !83)
+  store i32 %0, ptr %value, align 4
   %load = load i32, ptr %value, align 4, !dbg !84
   %call = call i32 (ptr, ...) @printf(ptr @1, i32 %load), !dbg !84
   ret void, !dbg !85
@@ -97,9 +97,9 @@ entry:
 
 define void @"print$bool"(i1 %0) !dbg !86 {
 entry:
-  %value = alloca i1, align 1, !dbg !89
-    #dbg_declare(ptr %value, !90, !DIExpression(), !89)
-  store i1 %0, ptr %value, align 1, !dbg !89
+  %value = alloca i1, align 1
+    #dbg_declare(ptr %value, !89, !DIExpression(), !90)
+  store i1 %0, ptr %value, align 1
   %load = load i1, ptr %value, align 1, !dbg !91
   %temp = alloca %string, align 8, !dbg !91
   %temp2 = alloca %string, align 8, !dbg !91
@@ -135,9 +135,9 @@ if.continuation:                                  ; preds = %if.false, %if.true
 
 define void @"print$f32"(float %0) !dbg !95 {
 entry:
-  %value = alloca float, align 4, !dbg !100
-    #dbg_declare(ptr %value, !101, !DIExpression(), !100)
-  store float %0, ptr %value, align 4, !dbg !100
+  %value = alloca float, align 4
+    #dbg_declare(ptr %value, !100, !DIExpression(), !101)
+  store float %0, ptr %value, align 4
   %load = load float, ptr %value, align 4, !dbg !102
   %1 = fpext float %load to double, !dbg !102
   %call = call i32 (ptr, ...) @printf(ptr @4, double %1), !dbg !102
@@ -146,9 +146,9 @@ entry:
 
 define void @"printLine$string"(%string %0) !dbg !104 {
 entry:
-  %message = alloca %string, align 8, !dbg !105
-    #dbg_declare(ptr %message, !106, !DIExpression(), !105)
-  store %string %0, ptr %message, align 8, !dbg !105
+  %message = alloca %string, align 8
+    #dbg_declare(ptr %message, !105, !DIExpression(), !106)
+  store %string %0, ptr %message, align 8
   %_bytes = getelementptr inbounds nuw %string, ptr %message, i32 0, i32 0, !dbg !107
   %data = getelementptr inbounds nuw { ptr, i32, i32 }, ptr %_bytes, i32 0, i32 0, !dbg !107
   %load = load ptr, ptr %data, align 8, !dbg !107
@@ -158,9 +158,9 @@ entry:
 
 define void @"printLine$i32"(i32 %0) !dbg !109 {
 entry:
-  %value = alloca i32, align 4, !dbg !110
-    #dbg_declare(ptr %value, !111, !DIExpression(), !110)
-  store i32 %0, ptr %value, align 4, !dbg !110
+  %value = alloca i32, align 4
+    #dbg_declare(ptr %value, !110, !DIExpression(), !111)
+  store i32 %0, ptr %value, align 4
   %load = load i32, ptr %value, align 4, !dbg !112
   %call = call i32 (ptr, ...) @printf(ptr @5, i32 %load), !dbg !112
   ret void, !dbg !113
@@ -168,9 +168,9 @@ entry:
 
 define void @"printLine$bool"(i1 %0) !dbg !114 {
 entry:
-  %value = alloca i1, align 1, !dbg !115
-    #dbg_declare(ptr %value, !116, !DIExpression(), !115)
-  store i1 %0, ptr %value, align 1, !dbg !115
+  %value = alloca i1, align 1
+    #dbg_declare(ptr %value, !115, !DIExpression(), !116)
+  store i1 %0, ptr %value, align 1
   %load = load i1, ptr %value, align 1, !dbg !117
   %temp = alloca %string, align 8, !dbg !117
   %temp2 = alloca %string, align 8, !dbg !117
@@ -206,9 +206,9 @@ if.continuation:                                  ; preds = %if.false, %if.true
 
 define void @"printLine$f32"(float %0) !dbg !121 {
 entry:
-  %value = alloca float, align 4, !dbg !122
-    #dbg_declare(ptr %value, !123, !DIExpression(), !122)
-  store float %0, ptr %value, align 4, !dbg !122
+  %value = alloca float, align 4
+    #dbg_declare(ptr %value, !122, !DIExpression(), !123)
+  store float %0, ptr %value, align 4
   %load = load float, ptr %value, align 4, !dbg !124
   %1 = fpext float %load to double, !dbg !124
   %call = call i32 (ptr, ...) @printf(ptr @8, double %1), !dbg !124
@@ -222,12 +222,12 @@ entry:
 
 define void @"TestRun.beginTest$ref.TestRun,string"(ptr nonnull %0, %string %1) !dbg !128 {
 entry:
-  %.this = alloca ptr, align 8, !dbg !129
-    #dbg_declare(ptr %.this, !130, !DIExpression(), !129)
-  %name = alloca %string, align 8, !dbg !129
-    #dbg_declare(ptr %name, !131, !DIExpression(), !129)
-  store ptr %0, ptr %.this, align 8, !dbg !129
-  store %string %1, ptr %name, align 8, !dbg !129
+  %.this = alloca ptr, align 8
+    #dbg_declare(ptr %.this, !129, !DIExpression(), !130)
+  %name = alloca %string, align 8
+    #dbg_declare(ptr %name, !131, !DIExpression(), !130)
+  store ptr %0, ptr %.this, align 8
+  store %string %1, ptr %name, align 8
   %load = load %string, ptr %name, align 8, !dbg !132
   %currentTest = getelementptr inbounds nuw %TestRun, ptr %0, i32 0, i32 0, !dbg !132
   store %string %load, ptr %currentTest, align 8, !dbg !132
@@ -243,9 +243,9 @@ entry:
 
 define void @"TestRun.endTest$ref.TestRun"(ptr nonnull %0) !dbg !136 {
 entry:
-  %.this = alloca ptr, align 8, !dbg !137
-    #dbg_declare(ptr %.this, !138, !DIExpression(), !137)
-  store ptr %0, ptr %.this, align 8, !dbg !137
+  %.this = alloca ptr, align 8
+    #dbg_declare(ptr %.this, !137, !DIExpression(), !138)
+  store ptr %0, ptr %.this, align 8
   %currentTestFailed = getelementptr inbounds nuw %TestRun, ptr %0, i32 0, i32 1, !dbg !139
   %load = load i1, ptr %currentTestFailed, align 1, !dbg !139
   %temp = alloca %string, align 8, !dbg !139
@@ -277,18 +277,18 @@ if.continuation:                                  ; preds = %entry
 
 define void @"TestRun.isTrue$ref.TestRun,bool,string,SourceLocation"(ptr nonnull %0, i1 %1, %string %2, %SourceLocation %3) !dbg !145 {
 entry:
-  %.this = alloca ptr, align 8, !dbg !146
-    #dbg_declare(ptr %.this, !147, !DIExpression(), !146)
-  %condition = alloca i1, align 1, !dbg !146
-    #dbg_declare(ptr %condition, !148, !DIExpression(), !146)
-  %message = alloca %string, align 8, !dbg !146
-    #dbg_declare(ptr %message, !149, !DIExpression(), !146)
-  %location = alloca %SourceLocation, align 8, !dbg !146
-    #dbg_declare(ptr %location, !150, !DIExpression(), !146)
-  store ptr %0, ptr %.this, align 8, !dbg !146
-  store i1 %1, ptr %condition, align 1, !dbg !146
-  store %string %2, ptr %message, align 8, !dbg !146
-  store %SourceLocation %3, ptr %location, align 8, !dbg !146
+  %.this = alloca ptr, align 8
+    #dbg_declare(ptr %.this, !146, !DIExpression(), !147)
+  %condition = alloca i1, align 1
+    #dbg_declare(ptr %condition, !148, !DIExpression(), !147)
+  %message = alloca %string, align 8
+    #dbg_declare(ptr %message, !149, !DIExpression(), !147)
+  %location = alloca %SourceLocation, align 8
+    #dbg_declare(ptr %location, !150, !DIExpression(), !147)
+  store ptr %0, ptr %.this, align 8
+  store i1 %1, ptr %condition, align 1
+  store %string %2, ptr %message, align 8
+  store %SourceLocation %3, ptr %location, align 8
   %load = load i1, ptr %condition, align 1, !dbg !151
   %4 = xor i1 %load, true, !dbg !151
   %temp = alloca %string, align 8, !dbg !151
@@ -334,18 +334,18 @@ if.continuation:                                  ; preds = %if.true, %entry
 
 define void @"TestRun.isFalse$ref.TestRun,bool,string,SourceLocation"(ptr nonnull %0, i1 %1, %string %2, %SourceLocation %3) !dbg !156 {
 entry:
-  %.this = alloca ptr, align 8, !dbg !157
-    #dbg_declare(ptr %.this, !158, !DIExpression(), !157)
-  %condition = alloca i1, align 1, !dbg !157
-    #dbg_declare(ptr %condition, !159, !DIExpression(), !157)
-  %message = alloca %string, align 8, !dbg !157
-    #dbg_declare(ptr %message, !160, !DIExpression(), !157)
-  %location = alloca %SourceLocation, align 8, !dbg !157
-    #dbg_declare(ptr %location, !161, !DIExpression(), !157)
-  store ptr %0, ptr %.this, align 8, !dbg !157
-  store i1 %1, ptr %condition, align 1, !dbg !157
-  store %string %2, ptr %message, align 8, !dbg !157
-  store %SourceLocation %3, ptr %location, align 8, !dbg !157
+  %.this = alloca ptr, align 8
+    #dbg_declare(ptr %.this, !157, !DIExpression(), !158)
+  %condition = alloca i1, align 1
+    #dbg_declare(ptr %condition, !159, !DIExpression(), !158)
+  %message = alloca %string, align 8
+    #dbg_declare(ptr %message, !160, !DIExpression(), !158)
+  %location = alloca %SourceLocation, align 8
+    #dbg_declare(ptr %location, !161, !DIExpression(), !158)
+  store ptr %0, ptr %.this, align 8
+  store i1 %1, ptr %condition, align 1
+  store %string %2, ptr %message, align 8
+  store %SourceLocation %3, ptr %location, align 8
   %load = load i1, ptr %condition, align 1, !dbg !162
   %temp = alloca %string, align 8, !dbg !162
   %temp1 = alloca %string, align 8, !dbg !162
@@ -390,11 +390,11 @@ if.continuation:                                  ; preds = %if.true, %entry
 
 define void @"TestRun.printSummary$ref.TestRun"(ptr nonnull %0) !dbg !167 {
 entry:
-  %.this = alloca ptr, align 8, !dbg !168
-    #dbg_declare(ptr %.this, !169, !DIExpression(), !168)
+  %.this = alloca ptr, align 8
+    #dbg_declare(ptr %.this, !168, !DIExpression(), !169)
   %passedTestCount = alloca i32, align 4, !dbg !170
     #dbg_declare(ptr %passedTestCount, !171, !DIExpression(), !170)
-  store ptr %0, ptr %.this, align 8, !dbg !168
+  store ptr %0, ptr %.this, align 8
   %testCount = getelementptr inbounds nuw %TestRun, ptr %0, i32 0, i32 2, !dbg !170
   %load = load i32, ptr %testCount, align 4, !dbg !170
   %failedTestCount = getelementptr inbounds nuw %TestRun, ptr %0, i32 0, i32 3, !dbg !170
@@ -414,9 +414,9 @@ entry:
 
 define i32 @"TestRun.exitCode$ref.TestRun"(ptr nonnull %0) !dbg !174 {
 entry:
-  %.this = alloca ptr, align 8, !dbg !175
-    #dbg_declare(ptr %.this, !176, !DIExpression(), !175)
-  store ptr %0, ptr %.this, align 8, !dbg !175
+  %.this = alloca ptr, align 8
+    #dbg_declare(ptr %.this, !175, !DIExpression(), !176)
+  store ptr %0, ptr %.this, align 8
   %failedTestCount = getelementptr inbounds nuw %TestRun, ptr %0, i32 0, i32 3, !dbg !177
   %load = load i32, ptr %failedTestCount, align 4, !dbg !177
   %not_equal = icmp ne i32 %load, 0, !dbg !177
@@ -431,18 +431,18 @@ if.continuation:                                  ; preds = %entry
 
 define void @"TestRun._fail$ref.TestRun,string,string,SourceLocation"(ptr nonnull %0, %string %1, %string %2, %SourceLocation %3) !dbg !179 {
 entry:
-  %.this = alloca ptr, align 8, !dbg !180
-    #dbg_declare(ptr %.this, !181, !DIExpression(), !180)
-  %checkName = alloca %string, align 8, !dbg !180
-    #dbg_declare(ptr %checkName, !182, !DIExpression(), !180)
-  %message = alloca %string, align 8, !dbg !180
-    #dbg_declare(ptr %message, !183, !DIExpression(), !180)
-  %location = alloca %SourceLocation, align 8, !dbg !180
-    #dbg_declare(ptr %location, !184, !DIExpression(), !180)
-  store ptr %0, ptr %.this, align 8, !dbg !180
-  store %string %1, ptr %checkName, align 8, !dbg !180
-  store %string %2, ptr %message, align 8, !dbg !180
-  store %SourceLocation %3, ptr %location, align 8, !dbg !180
+  %.this = alloca ptr, align 8
+    #dbg_declare(ptr %.this, !180, !DIExpression(), !181)
+  %checkName = alloca %string, align 8
+    #dbg_declare(ptr %checkName, !182, !DIExpression(), !181)
+  %message = alloca %string, align 8
+    #dbg_declare(ptr %message, !183, !DIExpression(), !181)
+  %location = alloca %SourceLocation, align 8
+    #dbg_declare(ptr %location, !184, !DIExpression(), !181)
+  store ptr %0, ptr %.this, align 8
+  store %string %1, ptr %checkName, align 8
+  store %string %2, ptr %message, align 8
+  store %SourceLocation %3, ptr %location, align 8
   %currentTestFailed = getelementptr inbounds nuw %TestRun, ptr %0, i32 0, i32 1, !dbg !185
   %load = load i1, ptr %currentTestFailed, align 1, !dbg !185
   %4 = xor i1 %load, true, !dbg !185
@@ -530,10 +530,10 @@ if.continuation2:                                 ; preds = %if.true1, %if.conti
 
 define void @"TestRun.new$ref.TestRun"(ptr nonnull %0) !dbg !199 {
 entry:
-  %.this = alloca ptr, align 8, !dbg !200
-    #dbg_declare(ptr %.this, !201, !DIExpression(), !200)
+  %.this = alloca ptr, align 8
+    #dbg_declare(ptr %.this, !200, !DIExpression(), !201)
   %temp = alloca %string, align 8, !dbg !202
-  store ptr %0, ptr %.this, align 8, !dbg !200
+  store ptr %0, ptr %.this, align 8
   %_bytes = getelementptr inbounds nuw %string, ptr %temp, i32 0, i32 0, !dbg !202
   %data = getelementptr inbounds nuw { ptr, i32, i32 }, ptr %_bytes, i32 0, i32 0, !dbg !202
   store ptr @23, ptr %data, align 8, !dbg !202
@@ -645,29 +645,29 @@ entry:
 !65 = !DISubroutineType(types: !66)
 !66 = !{null, !67}
 !67 = !DIDerivedType(tag: DW_TAG_reference_type, baseType: !18, size: 64)
-!68 = !DILocation(line: 15, scope: !64)
-!69 = !DILocalVariable(name: "Assert", arg: 1, scope: !64, file: !10, line: 15, type: !67)
+!68 = !DILocalVariable(name: "Assert", arg: 1, scope: !64, file: !10, line: 15, type: !67)
+!69 = !DILocation(line: 15, scope: !64)
 !70 = !DILocation(line: 17, scope: !64)
 !71 = distinct !DISubprogram(name: "print", linkageName: "print$string", scope: !72, file: !72, line: 1, type: !73, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, retainedNodes: !15)
 !72 = !DIFile(filename: "Print.cara", directory: "Core")
 !73 = !DISubroutineType(types: !74)
 !74 = !{null, !21}
-!75 = !DILocation(line: 1, scope: !71)
-!76 = !DILocalVariable(name: "message", arg: 1, scope: !71, file: !72, line: 1, type: !21)
+!75 = !DILocalVariable(name: "message", arg: 1, scope: !71, file: !72, line: 1, type: !21)
+!76 = !DILocation(line: 1, scope: !71)
 !77 = !DILocation(line: 3, scope: !71)
 !78 = !DILocation(line: 4, scope: !71)
 !79 = distinct !DISubprogram(name: "print", linkageName: "print$i32", scope: !72, file: !72, line: 6, type: !80, scopeLine: 6, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, retainedNodes: !15)
 !80 = !DISubroutineType(types: !81)
 !81 = !{null, !13}
-!82 = !DILocation(line: 6, scope: !79)
-!83 = !DILocalVariable(name: "value", arg: 1, scope: !79, file: !72, line: 6, type: !13)
+!82 = !DILocalVariable(name: "value", arg: 1, scope: !79, file: !72, line: 6, type: !13)
+!83 = !DILocation(line: 6, scope: !79)
 !84 = !DILocation(line: 8, scope: !79)
 !85 = !DILocation(line: 9, scope: !79)
 !86 = distinct !DISubprogram(name: "print", linkageName: "print$bool", scope: !72, file: !72, line: 11, type: !87, scopeLine: 11, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, retainedNodes: !15)
 !87 = !DISubroutineType(types: !88)
 !88 = !{null, !5}
-!89 = !DILocation(line: 11, scope: !86)
-!90 = !DILocalVariable(name: "value", arg: 1, scope: !86, file: !72, line: 11, type: !5)
+!89 = !DILocalVariable(name: "value", arg: 1, scope: !86, file: !72, line: 11, type: !5)
+!90 = !DILocation(line: 11, scope: !86)
 !91 = !DILocation(line: 13, scope: !86)
 !92 = !DILocation(line: 15, scope: !86)
 !93 = !DILocation(line: 19, scope: !86)
@@ -677,45 +677,45 @@ entry:
 !97 = !{null, !98}
 !98 = !DIDerivedType(tag: DW_TAG_typedef, name: "f32", baseType: !99)
 !99 = !DIBasicType(name: "f32", size: 32, encoding: DW_ATE_float)
-!100 = !DILocation(line: 23, scope: !95)
-!101 = !DILocalVariable(name: "value", arg: 1, scope: !95, file: !72, line: 23, type: !98)
+!100 = !DILocalVariable(name: "value", arg: 1, scope: !95, file: !72, line: 23, type: !98)
+!101 = !DILocation(line: 23, scope: !95)
 !102 = !DILocation(line: 25, scope: !95)
 !103 = !DILocation(line: 26, scope: !95)
 !104 = distinct !DISubprogram(name: "printLine", linkageName: "printLine$string", scope: !72, file: !72, line: 28, type: !73, scopeLine: 28, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, retainedNodes: !15)
-!105 = !DILocation(line: 28, scope: !104)
-!106 = !DILocalVariable(name: "message", arg: 1, scope: !104, file: !72, line: 28, type: !21)
+!105 = !DILocalVariable(name: "message", arg: 1, scope: !104, file: !72, line: 28, type: !21)
+!106 = !DILocation(line: 28, scope: !104)
 !107 = !DILocation(line: 30, scope: !104)
 !108 = !DILocation(line: 31, scope: !104)
 !109 = distinct !DISubprogram(name: "printLine", linkageName: "printLine$i32", scope: !72, file: !72, line: 33, type: !80, scopeLine: 33, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, retainedNodes: !15)
-!110 = !DILocation(line: 33, scope: !109)
-!111 = !DILocalVariable(name: "value", arg: 1, scope: !109, file: !72, line: 33, type: !13)
+!110 = !DILocalVariable(name: "value", arg: 1, scope: !109, file: !72, line: 33, type: !13)
+!111 = !DILocation(line: 33, scope: !109)
 !112 = !DILocation(line: 35, scope: !109)
 !113 = !DILocation(line: 36, scope: !109)
 !114 = distinct !DISubprogram(name: "printLine", linkageName: "printLine$bool", scope: !72, file: !72, line: 38, type: !87, scopeLine: 38, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, retainedNodes: !15)
-!115 = !DILocation(line: 38, scope: !114)
-!116 = !DILocalVariable(name: "value", arg: 1, scope: !114, file: !72, line: 38, type: !5)
+!115 = !DILocalVariable(name: "value", arg: 1, scope: !114, file: !72, line: 38, type: !5)
+!116 = !DILocation(line: 38, scope: !114)
 !117 = !DILocation(line: 40, scope: !114)
 !118 = !DILocation(line: 42, scope: !114)
 !119 = !DILocation(line: 46, scope: !114)
 !120 = !DILocation(line: 48, scope: !114)
 !121 = distinct !DISubprogram(name: "printLine", linkageName: "printLine$f32", scope: !72, file: !72, line: 50, type: !96, scopeLine: 50, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, retainedNodes: !15)
-!122 = !DILocation(line: 50, scope: !121)
-!123 = !DILocalVariable(name: "value", arg: 1, scope: !121, file: !72, line: 50, type: !98)
+!122 = !DILocalVariable(name: "value", arg: 1, scope: !121, file: !72, line: 50, type: !98)
+!123 = !DILocation(line: 50, scope: !121)
 !124 = !DILocation(line: 52, scope: !121)
 !125 = !DILocation(line: 53, scope: !121)
 !126 = distinct !DISubprogram(name: "main", linkageName: "main$", scope: !3, file: !3, line: 1, type: !11, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2)
 !127 = !DILocation(line: 3, scope: !126)
 !128 = distinct !DISubprogram(name: "beginTest", linkageName: "TestRun.beginTest$ref.TestRun,string", scope: !18, file: !36, line: 8, type: !37, scopeLine: 8, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, declaration: !35, retainedNodes: !15)
-!129 = !DILocation(line: 8, scope: !128)
-!130 = !DILocalVariable(name: "this", arg: 1, scope: !128, file: !36, line: 8, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!129 = !DILocalVariable(name: "this", arg: 1, scope: !128, file: !36, line: 8, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!130 = !DILocation(line: 8, scope: !128)
 !131 = !DILocalVariable(name: "name", arg: 2, scope: !128, file: !36, line: 8, type: !21)
 !132 = !DILocation(line: 10, scope: !128)
 !133 = !DILocation(line: 11, scope: !128)
 !134 = !DILocation(line: 12, scope: !128)
 !135 = !DILocation(line: 13, scope: !128)
 !136 = distinct !DISubprogram(name: "endTest", linkageName: "TestRun.endTest$ref.TestRun", scope: !18, file: !36, line: 15, type: !41, scopeLine: 15, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, declaration: !40, retainedNodes: !15)
-!137 = !DILocation(line: 15, scope: !136)
-!138 = !DILocalVariable(name: "this", arg: 1, scope: !136, file: !36, line: 15, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!137 = !DILocalVariable(name: "this", arg: 1, scope: !136, file: !36, line: 15, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!138 = !DILocation(line: 15, scope: !136)
 !139 = !DILocation(line: 17, scope: !136)
 !140 = !DILocation(line: 19, scope: !136)
 !141 = !DILocation(line: 20, scope: !136)
@@ -723,8 +723,8 @@ entry:
 !143 = !DILocation(line: 24, scope: !136)
 !144 = !DILocation(line: 25, scope: !136)
 !145 = distinct !DISubprogram(name: "isTrue", linkageName: "TestRun.isTrue$ref.TestRun,bool,string,SourceLocation", scope: !18, file: !36, line: 27, type: !44, scopeLine: 27, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, declaration: !43, retainedNodes: !15)
-!146 = !DILocation(line: 27, scope: !145)
-!147 = !DILocalVariable(name: "this", arg: 1, scope: !145, file: !36, line: 27, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!146 = !DILocalVariable(name: "this", arg: 1, scope: !145, file: !36, line: 27, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!147 = !DILocation(line: 27, scope: !145)
 !148 = !DILocalVariable(name: "condition", arg: 2, scope: !145, file: !36, line: 27, type: !5)
 !149 = !DILocalVariable(name: "message", arg: 3, scope: !145, file: !36, line: 27, type: !21)
 !150 = !DILocalVariable(name: "location", arg: 4, scope: !145, file: !36, line: 27, type: !46)
@@ -734,8 +734,8 @@ entry:
 !154 = !DILocation(line: 33, scope: !145)
 !155 = !DILocation(line: 35, scope: !145)
 !156 = distinct !DISubprogram(name: "isFalse", linkageName: "TestRun.isFalse$ref.TestRun,bool,string,SourceLocation", scope: !18, file: !36, line: 37, type: !44, scopeLine: 37, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, declaration: !50, retainedNodes: !15)
-!157 = !DILocation(line: 37, scope: !156)
-!158 = !DILocalVariable(name: "this", arg: 1, scope: !156, file: !36, line: 37, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!157 = !DILocalVariable(name: "this", arg: 1, scope: !156, file: !36, line: 37, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!158 = !DILocation(line: 37, scope: !156)
 !159 = !DILocalVariable(name: "condition", arg: 2, scope: !156, file: !36, line: 37, type: !5)
 !160 = !DILocalVariable(name: "message", arg: 3, scope: !156, file: !36, line: 37, type: !21)
 !161 = !DILocalVariable(name: "location", arg: 4, scope: !156, file: !36, line: 37, type: !46)
@@ -745,20 +745,20 @@ entry:
 !165 = !DILocation(line: 43, scope: !156)
 !166 = !DILocation(line: 45, scope: !156)
 !167 = distinct !DISubprogram(name: "printSummary", linkageName: "TestRun.printSummary$ref.TestRun", scope: !18, file: !36, line: 47, type: !41, scopeLine: 47, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, declaration: !51, retainedNodes: !15)
-!168 = !DILocation(line: 47, scope: !167)
-!169 = !DILocalVariable(name: "this", arg: 1, scope: !167, file: !36, line: 47, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!168 = !DILocalVariable(name: "this", arg: 1, scope: !167, file: !36, line: 47, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!169 = !DILocation(line: 47, scope: !167)
 !170 = !DILocation(line: 49, scope: !167)
 !171 = !DILocalVariable(name: "passedTestCount", scope: !167, file: !36, line: 49, type: !13)
 !172 = !DILocation(line: 50, scope: !167)
 !173 = !DILocation(line: 51, scope: !167)
 !174 = distinct !DISubprogram(name: "exitCode", linkageName: "TestRun.exitCode$ref.TestRun", scope: !18, file: !36, line: 53, type: !53, scopeLine: 53, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, declaration: !52, retainedNodes: !15)
-!175 = !DILocation(line: 53, scope: !174)
-!176 = !DILocalVariable(name: "this", arg: 1, scope: !174, file: !36, line: 53, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!175 = !DILocalVariable(name: "this", arg: 1, scope: !174, file: !36, line: 53, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!176 = !DILocation(line: 53, scope: !174)
 !177 = !DILocation(line: 55, scope: !174)
 !178 = !DILocation(line: 56, scope: !174)
 !179 = distinct !DISubprogram(name: "_fail", linkageName: "TestRun._fail$ref.TestRun,string,string,SourceLocation", scope: !18, file: !36, line: 59, type: !56, scopeLine: 59, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, declaration: !55, retainedNodes: !15)
-!180 = !DILocation(line: 59, scope: !179)
-!181 = !DILocalVariable(name: "this", arg: 1, scope: !179, file: !36, line: 59, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!180 = !DILocalVariable(name: "this", arg: 1, scope: !179, file: !36, line: 59, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!181 = !DILocation(line: 59, scope: !179)
 !182 = !DILocalVariable(name: "checkName", arg: 2, scope: !179, file: !36, line: 59, type: !21)
 !183 = !DILocalVariable(name: "message", arg: 3, scope: !179, file: !36, line: 59, type: !21)
 !184 = !DILocalVariable(name: "location", arg: 4, scope: !179, file: !36, line: 59, type: !46)
@@ -777,8 +777,8 @@ entry:
 !197 = !DILocation(line: 79, scope: !179)
 !198 = !DILocation(line: 80, scope: !179)
 !199 = distinct !DISubprogram(name: "new", linkageName: "TestRun.new$ref.TestRun", scope: !18, file: !36, line: 1, type: !41, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, declaration: !58, retainedNodes: !15)
-!200 = !DILocation(line: 1, scope: !199)
-!201 = !DILocalVariable(name: "this", arg: 1, scope: !199, file: !36, line: 1, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!200 = !DILocalVariable(name: "this", arg: 1, scope: !199, file: !36, line: 1, type: !39, flags: DIFlagArtificial | DIFlagObjectPointer)
+!201 = !DILocation(line: 1, scope: !199)
 !202 = !DILocation(line: 3, scope: !199)
 !203 = !DILocation(line: 4, scope: !199)
 !204 = !DILocation(line: 5, scope: !199)

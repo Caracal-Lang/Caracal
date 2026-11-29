@@ -15,9 +15,9 @@ declare ptr @memmove(ptr %0, ptr %1, i64 %2)
 
 define void @"increment$ref.i32"(ptr nonnull %0) !dbg !5 {
 entry:
-  %value = alloca ptr, align 8, !dbg !12
-    #dbg_declare(ptr %value, !13, !DIExpression(), !12)
-  store ptr %0, ptr %value, align 8, !dbg !12
+  %value = alloca ptr, align 8
+    #dbg_declare(ptr %value, !12, !DIExpression(), !13)
+  store ptr %0, ptr %value, align 8
   %load = load i32, ptr %0, align 4, !dbg !14
   %add = add i32 %load, 1, !dbg !14
   store i32 %add, ptr %0, align 4, !dbg !14
@@ -49,12 +49,12 @@ entry:
 
 define void @"Counter.add$ref.Counter,i32"(ptr nonnull %0, i32 %1) !dbg !37 {
 entry:
-  %.this = alloca ptr, align 8, !dbg !38
-    #dbg_declare(ptr %.this, !39, !DIExpression(), !38)
-  %amount = alloca i32, align 4, !dbg !38
-    #dbg_declare(ptr %amount, !40, !DIExpression(), !38)
-  store ptr %0, ptr %.this, align 8, !dbg !38
-  store i32 %1, ptr %amount, align 4, !dbg !38
+  %.this = alloca ptr, align 8
+    #dbg_declare(ptr %.this, !38, !DIExpression(), !39)
+  %amount = alloca i32, align 4
+    #dbg_declare(ptr %amount, !40, !DIExpression(), !39)
+  store ptr %0, ptr %.this, align 8
+  store i32 %1, ptr %amount, align 4
   %count = getelementptr inbounds nuw %Counter, ptr %0, i32 0, i32 0, !dbg !41
   %load = load i32, ptr %count, align 4, !dbg !41
   %load1 = load i32, ptr %amount, align 4, !dbg !41
@@ -66,12 +66,12 @@ entry:
 
 define void @"Counter.new$ref.Counter,i32"(ptr nonnull %0, i32 %1) !dbg !43 {
 entry:
-  %.this = alloca ptr, align 8, !dbg !44
-    #dbg_declare(ptr %.this, !45, !DIExpression(), !44)
-  %start = alloca i32, align 4, !dbg !44
-    #dbg_declare(ptr %start, !46, !DIExpression(), !44)
-  store ptr %0, ptr %.this, align 8, !dbg !44
-  store i32 %1, ptr %start, align 4, !dbg !44
+  %.this = alloca ptr, align 8
+    #dbg_declare(ptr %.this, !44, !DIExpression(), !45)
+  %start = alloca i32, align 4
+    #dbg_declare(ptr %start, !46, !DIExpression(), !45)
+  store ptr %0, ptr %.this, align 8
+  store i32 %1, ptr %start, align 4
   %load = load i32, ptr %start, align 4, !dbg !47
   %count = getelementptr inbounds nuw %Counter, ptr %0, i32 0, i32 0, !dbg !47
   store i32 %load, ptr %count, align 4, !dbg !47
@@ -93,8 +93,8 @@ entry:
 !9 = !DIDerivedType(tag: DW_TAG_typedef, name: "i32", baseType: !10)
 !10 = !DIBasicType(name: "i32", size: 32, encoding: DW_ATE_signed)
 !11 = !{}
-!12 = !DILocation(line: 11, scope: !5)
-!13 = !DILocalVariable(name: "value", arg: 1, scope: !5, file: !1, line: 11, type: !8)
+!12 = !DILocalVariable(name: "value", arg: 1, scope: !5, file: !1, line: 11, type: !8)
+!13 = !DILocation(line: 11, scope: !5)
 !14 = !DILocation(line: 13, scope: !5)
 !15 = !DILocation(line: 14, scope: !5)
 !16 = distinct !DISubprogram(name: "main", linkageName: "main", scope: !1, file: !1, line: 16, type: !17, scopeLine: 16, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !11)
@@ -119,14 +119,14 @@ entry:
 !35 = !DILocation(line: 23, scope: !16)
 !36 = !DILocation(line: 24, scope: !16)
 !37 = distinct !DISubprogram(name: "add", linkageName: "Counter.add$ref.Counter,i32", scope: !25, file: !1, line: 5, type: !29, scopeLine: 5, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, declaration: !28, retainedNodes: !11)
-!38 = !DILocation(line: 5, scope: !37)
-!39 = !DILocalVariable(name: "this", arg: 1, scope: !37, file: !1, line: 5, type: !31, flags: DIFlagArtificial | DIFlagObjectPointer)
+!38 = !DILocalVariable(name: "this", arg: 1, scope: !37, file: !1, line: 5, type: !31, flags: DIFlagArtificial | DIFlagObjectPointer)
+!39 = !DILocation(line: 5, scope: !37)
 !40 = !DILocalVariable(name: "amount", arg: 2, scope: !37, file: !1, line: 5, type: !9)
 !41 = !DILocation(line: 7, scope: !37)
 !42 = !DILocation(line: 8, scope: !37)
 !43 = distinct !DISubprogram(name: "new", linkageName: "Counter.new$ref.Counter,i32", scope: !25, file: !1, line: 1, type: !29, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, declaration: !32, retainedNodes: !11)
-!44 = !DILocation(line: 1, scope: !43)
-!45 = !DILocalVariable(name: "this", arg: 1, scope: !43, file: !1, line: 1, type: !31, flags: DIFlagArtificial | DIFlagObjectPointer)
+!44 = !DILocalVariable(name: "this", arg: 1, scope: !43, file: !1, line: 1, type: !31, flags: DIFlagArtificial | DIFlagObjectPointer)
+!45 = !DILocation(line: 1, scope: !43)
 !46 = !DILocalVariable(name: "start", arg: 2, scope: !43, file: !1, line: 1, type: !9)
 !47 = !DILocation(line: 3, scope: !43)
 !48 = !DILocation(line: 9, scope: !43)

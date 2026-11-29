@@ -23,12 +23,12 @@ entry:
 
 define i8 @"add'i8$i8,i8"(i8 %0, i8 %1) !dbg !16 {
 entry:
-  %x = alloca i8, align 1, !dbg !19
-    #dbg_declare(ptr %x, !20, !DIExpression(), !19)
-  %y = alloca i8, align 1, !dbg !19
-    #dbg_declare(ptr %y, !21, !DIExpression(), !19)
-  store i8 %0, ptr %x, align 1, !dbg !19
-  store i8 %1, ptr %y, align 1, !dbg !19
+  %x = alloca i8, align 1
+    #dbg_declare(ptr %x, !19, !DIExpression(), !20)
+  %y = alloca i8, align 1
+    #dbg_declare(ptr %y, !21, !DIExpression(), !20)
+  store i8 %0, ptr %x, align 1
+  store i8 %1, ptr %y, align 1
   %load = load i8, ptr %x, align 1, !dbg !22
   %load1 = load i8, ptr %y, align 1, !dbg !22
   %add = add i8 %load, %load1, !dbg !22
@@ -37,12 +37,12 @@ entry:
 
 define i32 @"add'i32$i32,i32"(i32 %0, i32 %1) !dbg !23 {
 entry:
-  %x = alloca i32, align 4, !dbg !26
-    #dbg_declare(ptr %x, !27, !DIExpression(), !26)
-  %y = alloca i32, align 4, !dbg !26
-    #dbg_declare(ptr %y, !28, !DIExpression(), !26)
-  store i32 %0, ptr %x, align 4, !dbg !26
-  store i32 %1, ptr %y, align 4, !dbg !26
+  %x = alloca i32, align 4
+    #dbg_declare(ptr %x, !26, !DIExpression(), !27)
+  %y = alloca i32, align 4
+    #dbg_declare(ptr %y, !28, !DIExpression(), !27)
+  store i32 %0, ptr %x, align 4
+  store i32 %1, ptr %y, align 4
   %load = load i32, ptr %x, align 4, !dbg !29
   %load1 = load i32, ptr %y, align 4, !dbg !29
   %add = add i32 %load, %load1, !dbg !29
@@ -71,14 +71,14 @@ entry:
 !16 = distinct !DISubprogram(name: "add'i8", linkageName: "add'i8$i8,i8", scope: !1, file: !1, line: 1, type: !17, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !10)
 !17 = !DISubroutineType(types: !18)
 !18 = !{!13, !13, !13}
-!19 = !DILocation(line: 1, scope: !16)
-!20 = !DILocalVariable(name: "x", arg: 1, scope: !16, file: !1, line: 1, type: !13)
+!19 = !DILocalVariable(name: "x", arg: 1, scope: !16, file: !1, line: 1, type: !13)
+!20 = !DILocation(line: 1, scope: !16)
 !21 = !DILocalVariable(name: "y", arg: 2, scope: !16, file: !1, line: 1, type: !13)
 !22 = !DILocation(line: 3, scope: !16)
 !23 = distinct !DISubprogram(name: "add'i32", linkageName: "add'i32$i32,i32", scope: !1, file: !1, line: 1, type: !24, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !10)
 !24 = !DISubroutineType(types: !25)
 !25 = !{!8, !8, !8}
-!26 = !DILocation(line: 1, scope: !23)
-!27 = !DILocalVariable(name: "x", arg: 1, scope: !23, file: !1, line: 1, type: !8)
+!26 = !DILocalVariable(name: "x", arg: 1, scope: !23, file: !1, line: 1, type: !8)
+!27 = !DILocation(line: 1, scope: !23)
 !28 = !DILocalVariable(name: "y", arg: 2, scope: !23, file: !1, line: 1, type: !8)
 !29 = !DILocation(line: 3, scope: !23)

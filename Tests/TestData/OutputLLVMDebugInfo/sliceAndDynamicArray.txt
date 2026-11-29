@@ -13,9 +13,9 @@ declare ptr @memmove(ptr %0, ptr %1, i64 %2)
 
 define i32 @"total$[i32]"({ ptr, i32 } %0) !dbg !5 {
 entry:
-  %values = alloca { ptr, i32 }, align 8, !dbg !16
-    #dbg_declare(ptr %values, !17, !DIExpression(), !16)
-  store { ptr, i32 } %0, ptr %values, align 8, !dbg !16
+  %values = alloca { ptr, i32 }, align 8
+    #dbg_declare(ptr %values, !16, !DIExpression(), !17)
+  store { ptr, i32 } %0, ptr %values, align 8
   %length = getelementptr inbounds nuw { ptr, i32 }, ptr %values, i32 0, i32 1, !dbg !18
   %load = load i32, ptr %length, align 4, !dbg !18
   ret i32 %load, !dbg !18
@@ -23,9 +23,9 @@ entry:
 
 define i32 @"count$[i32; _]"({ ptr, i32, i32 } %0) !dbg !19 {
 entry:
-  %items = alloca { ptr, i32, i32 }, align 8, !dbg !27
-    #dbg_declare(ptr %items, !28, !DIExpression(), !27)
-  store { ptr, i32, i32 } %0, ptr %items, align 8, !dbg !27
+  %items = alloca { ptr, i32, i32 }, align 8
+    #dbg_declare(ptr %items, !27, !DIExpression(), !28)
+  store { ptr, i32, i32 } %0, ptr %items, align 8
   %length = getelementptr inbounds nuw { ptr, i32, i32 }, ptr %items, i32 0, i32 1, !dbg !29
   %load = load i32, ptr %length, align 4, !dbg !29
   ret i32 %load, !dbg !29
@@ -120,8 +120,8 @@ entry:
 !13 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: !8, size: 64)
 !14 = !DIDerivedType(tag: DW_TAG_member, name: "length", scope: !10, baseType: !8, size: 32, offset: 64)
 !15 = !{}
-!16 = !DILocation(line: 1, scope: !5)
-!17 = !DILocalVariable(name: "values", arg: 1, scope: !5, file: !1, line: 1, type: !10)
+!16 = !DILocalVariable(name: "values", arg: 1, scope: !5, file: !1, line: 1, type: !10)
+!17 = !DILocation(line: 1, scope: !5)
 !18 = !DILocation(line: 3, scope: !5)
 !19 = distinct !DISubprogram(name: "count", linkageName: "count$[i32; _]", scope: !1, file: !1, line: 6, type: !20, scopeLine: 6, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !15)
 !20 = !DISubroutineType(types: !21)
@@ -131,8 +131,8 @@ entry:
 !24 = !DIDerivedType(tag: DW_TAG_member, name: "data", scope: !22, baseType: !13, size: 64)
 !25 = !DIDerivedType(tag: DW_TAG_member, name: "length", scope: !22, baseType: !8, size: 32, offset: 64)
 !26 = !DIDerivedType(tag: DW_TAG_member, name: "capacity", scope: !22, baseType: !8, size: 32, offset: 96)
-!27 = !DILocation(line: 6, scope: !19)
-!28 = !DILocalVariable(name: "items", arg: 1, scope: !19, file: !1, line: 6, type: !22)
+!27 = !DILocalVariable(name: "items", arg: 1, scope: !19, file: !1, line: 6, type: !22)
+!28 = !DILocation(line: 6, scope: !19)
 !29 = !DILocation(line: 8, scope: !19)
 !30 = distinct !DISubprogram(name: "main", linkageName: "main", scope: !1, file: !1, line: 11, type: !31, scopeLine: 11, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !0, retainedNodes: !15)
 !31 = !DISubroutineType(types: !32)

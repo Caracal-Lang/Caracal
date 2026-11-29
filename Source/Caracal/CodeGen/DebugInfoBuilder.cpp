@@ -212,6 +212,12 @@ namespace Caracal
         }
 
         m_currentLine = line;
+        if (line == SourceLine::NoDebugLocation)
+        {
+            irBuilder.SetCurrentDebugLocation(llvm::DebugLoc{});
+            return;
+        }
+
         irBuilder.SetCurrentDebugLocation(llvm::DILocation::get(m_llvmModule.getContext(), static_cast<u32>(line), 0, m_subprogram));
     }
 
@@ -229,7 +235,7 @@ namespace Caracal
         }
 
         auto line = sourceLine.line;
-        if (line == -1)
+        if (line == -1 || line == SourceLine::NoDebugLocation)
         {
             line = m_functionLine;
         }

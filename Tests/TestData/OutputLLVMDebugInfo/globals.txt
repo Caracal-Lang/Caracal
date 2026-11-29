@@ -65,15 +65,15 @@ if.continuation:                                  ; preds = %and.merge2
 
 define void @"Point.new$ref.Point,i32,i32"(ptr nonnull %0, i32 %1, i32 %2) !dbg !65 {
 entry:
-  %.this = alloca ptr, align 8, !dbg !67
-    #dbg_declare(ptr %.this, !68, !DIExpression(), !67)
-  %startX = alloca i32, align 4, !dbg !67
-    #dbg_declare(ptr %startX, !69, !DIExpression(), !67)
-  %startY = alloca i32, align 4, !dbg !67
-    #dbg_declare(ptr %startY, !70, !DIExpression(), !67)
-  store ptr %0, ptr %.this, align 8, !dbg !67
-  store i32 %1, ptr %startX, align 4, !dbg !67
-  store i32 %2, ptr %startY, align 4, !dbg !67
+  %.this = alloca ptr, align 8
+    #dbg_declare(ptr %.this, !67, !DIExpression(), !68)
+  %startX = alloca i32, align 4
+    #dbg_declare(ptr %startX, !69, !DIExpression(), !68)
+  %startY = alloca i32, align 4
+    #dbg_declare(ptr %startY, !70, !DIExpression(), !68)
+  store ptr %0, ptr %.this, align 8
+  store i32 %1, ptr %startX, align 4
+  store i32 %2, ptr %startY, align 4
   %load = load i32, ptr %startX, align 4, !dbg !71
   %x = getelementptr inbounds nuw %Point, ptr %0, i32 0, i32 0, !dbg !71
   store i32 %load, ptr %x, align 4, !dbg !71
@@ -159,8 +159,8 @@ entry:
 !64 = !DILocation(line: 30, scope: !58)
 !65 = distinct !DISubprogram(name: "new", linkageName: "Point.new$ref.Point,i32,i32", scope: !42, file: !3, line: 1, type: !47, scopeLine: 1, flags: DIFlagPrototyped, spFlags: DISPFlagDefinition, unit: !2, declaration: !46, retainedNodes: !66)
 !66 = !{}
-!67 = !DILocation(line: 1, scope: !65)
-!68 = !DILocalVariable(name: "this", arg: 1, scope: !65, file: !3, line: 1, type: !49, flags: DIFlagArtificial | DIFlagObjectPointer)
+!67 = !DILocalVariable(name: "this", arg: 1, scope: !65, file: !3, line: 1, type: !49, flags: DIFlagArtificial | DIFlagObjectPointer)
+!68 = !DILocation(line: 1, scope: !65)
 !69 = !DILocalVariable(name: "startX", arg: 2, scope: !65, file: !3, line: 1, type: !6)
 !70 = !DILocalVariable(name: "startY", arg: 3, scope: !65, file: !3, line: 1, type: !6)
 !71 = !DILocation(line: 3, scope: !65)
