@@ -2,7 +2,7 @@
   "name": "caracal-vscode-extension",
   "displayName": "Caracal",
   "description": "Caracal language support for VS Code",
-  "version": "2026.11.29000",
+  "version": "2026.11.29001",
   "publisher": "Armin Herling",
   "readme": "README.md",
   "author": {
