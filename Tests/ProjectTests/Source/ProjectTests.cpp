@@ -127,9 +127,9 @@ static void CreatingProjectWithNameUsesThatName()
     CaraTest::areEqual(std::string("Hello"), project.name);
     CaraTest::areEqual(workingDirectory / "Hello", project.rootDirectory);
     CaraTest::areEqual(std::string(".editorconfig .gitattributes .gitignore .vscode Libraries README.md caracal.json main.cara"), FileNamesIn(workingDirectory / "Hello"));
-    CaraTest::areEqual(std::string("extensions.json launch.json tasks.json"), FileNamesIn(workingDirectory / "Hello" / ".vscode"));
+    CaraTest::areEqual(std::string("caracal_lldb.py extensions.json launch.json tasks.json"), FileNamesIn(workingDirectory / "Hello" / ".vscode"));
 
-    for (const auto& fileName : { ".editorconfig", ".gitattributes", ".gitignore", ".vscode/extensions.json", ".vscode/launch.json", ".vscode/tasks.json", "README.md", "caracal.json", "main.cara" })
+    for (const auto& fileName : { ".editorconfig", ".gitattributes", ".gitignore", ".vscode/caracal_lldb.py", ".vscode/extensions.json", ".vscode/launch.json", ".vscode/tasks.json", "README.md", "caracal.json", "main.cara" })
     {
         const auto text = ReadText(workingDirectory / "Hello" / fileName);
 

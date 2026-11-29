@@ -10,7 +10,8 @@
       "preLaunchTask": "caracal build",
       "terminal": "integrated",
       "initCommands": [
-        "settings set plugin.symbol-file.pdb.reader dia"
+        "settings set plugin.symbol-file.pdb.reader dia",
+        "command script import ${workspaceFolder}/.vscode/caracal_lldb.py"
       ]
     }
   ]

@@ -102,6 +102,8 @@ namespace Caracal
         return tasksFile.dump(2) + "\n";
     }
 
+    static constexpr std::string_view LldbFormattersFileName = "caracal_lldb.py";
+
     static std::string VisualStudioCodeLaunchText(const Project& project, const ProjectMode& mode)
     {
         nlohmann::ordered_json configuration;
@@ -113,7 +115,9 @@ namespace Caracal
         configuration["preLaunchTask"] = BuildTaskLabel;
         configuration["terminal"] = "integrated";
         // filter C runtime globals that start with __imp
-        configuration["initCommands"] = nlohmann::ordered_json::array({ "settings set plugin.symbol-file.pdb.reader dia" });
+        configuration["initCommands"] = nlohmann::ordered_json::array({
+            "settings set plugin.symbol-file.pdb.reader dia",
+            "command script import ${workspaceFolder}/.vscode/" + std::string(LldbFormattersFileName) });
 
         nlohmann::ordered_json launchFile;
         launchFile["version"] = "0.2.0";
@@ -258,6 +262,11 @@ namespace Caracal
         const auto defaultMode = findProjectMode(project, std::nullopt);
         if (!defaultMode.mode.has_value())
             return Failure(defaultMode.error);
+
+        const auto compilerLldbFormatters = compilerDirectory / "Debugger" / LldbFormattersFileName;
+        std::filesystem::copy_file(compilerLldbFormatters, visualStudioCodeDirectory / LldbFormattersFileName, std::filesystem::copy_options::skip_existing, errorCode);
+        if (errorCode)
+            return Failure("Couldn't copy " + compilerLldbFormatters.string() + " into " + visualStudioCodeDirectory.string() + ", " + errorCode.message());
 
         if (!WriteIfMissing(visualStudioCodeDirectory / "launch.json", VisualStudioCodeLaunchText(project, defaultMode.mode.value())))
             return Failure("Couldn't write " + (visualStudioCodeDirectory / "launch.json").string());
