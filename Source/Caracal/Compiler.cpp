@@ -380,6 +380,7 @@ namespace Caracal
             auto pdbPath = buildCommand.executablePath;
             pdbPath.replace_extension(".pdb");
             linkerArguments.push_back("/debug");
+            linkerArguments.push_back("/debug:dwarf");
             linkerArguments.push_back("/pdb:" + pdbPath.string());
         }
 

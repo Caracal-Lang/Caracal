@@ -108,5 +108,6 @@ def __lldb_init_module(debugger, internal_dict):
     debugger.HandleCommand("type summary add --recognizer-function --python-function caracal_lldb.struct_summary caracal_lldb.is_struct")
     debugger.HandleCommand("type summary add --recognizer-function --python-function caracal_lldb.fixed_array_summary caracal_lldb.is_fixed_array")
     debugger.HandleCommand("type summary add --python-function caracal_lldb.string_summary string")
+    debugger.HandleCommand("type format add --format decimal i8 u8")
     debugger.HandleCommand("type summary add --expand --recognizer-function --python-function caracal_lldb.array_summary caracal_lldb.is_array")
     debugger.HandleCommand("type synthetic add --recognizer-function --python-class caracal_lldb.ArrayElementProvider caracal_lldb.is_array")

@@ -112,9 +112,7 @@ namespace Caracal
         configuration["cwd"] = "${workspaceFolder}";
         configuration["preLaunchTask"] = BuildTaskLabel;
         configuration["terminal"] = "integrated";
-        // filter C runtime globals that start with __imp
         configuration["initCommands"] = nlohmann::ordered_json::array({
-            "settings set plugin.symbol-file.pdb.reader dia",
             "command script import ${workspaceFolder}/.vscode/" + std::string(LldbFormattersFileName) });
 
         nlohmann::ordered_json launchFile;

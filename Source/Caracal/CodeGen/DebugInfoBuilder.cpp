@@ -25,8 +25,20 @@
 namespace Caracal
 {
     // CodeView has no language id for Caracal
-    static constexpr auto SourceLanguage = llvm::dwarf::DW_LANG_C;
+    // with C++, lldb lists "this"
+    static constexpr auto SourceLanguage = llvm::dwarf::DW_LANG_C_plus_plus;
     static constexpr auto Producer = "Caracal";
+
+    static std::uint64_t SizeInBits(const llvm::DIType* type)
+    {
+        const auto* derivedType = llvm::dyn_cast<llvm::DIDerivedType>(type);
+        if (derivedType != nullptr && derivedType->getTag() == llvm::dwarf::DW_TAG_typedef)
+        {
+            return SizeInBits(derivedType->getBaseType());
+        }
+
+        return type->getSizeInBits();
+    }
 
     static u32 IntegerEncoding(const BuiltinTypeDescription& description)
     {
@@ -276,6 +288,7 @@ namespace Caracal
         m_builder->finalize();
         m_llvmModule.addModuleFlag(llvm::Module::Warning, "Debug Info Version", llvm::DEBUG_METADATA_VERSION);
         m_llvmModule.addModuleFlag(llvm::Module::Warning, "CodeView", 1);
+        m_llvmModule.addModuleFlag(llvm::Module::Max, "Dwarf Version", 4);
     }
 
     llvm::DIFile* DebugInfoBuilder::fileFor(u16 fileId)
@@ -339,11 +352,11 @@ namespace Caracal
         {
             case BuiltinTypeKind::Int:
             {
-                return m_builder->createBasicType(*name, static_cast<std::uint64_t>(description->bits), IntegerEncoding(*description));
+                return caracalNameTypedef(m_builder->createBasicType(*name, static_cast<std::uint64_t>(description->bits), IntegerEncoding(*description)), *name);
             }
             case BuiltinTypeKind::Float:
             {
-                return m_builder->createBasicType(*name, static_cast<std::uint64_t>(description->bits), llvm::dwarf::DW_ATE_float);
+                return caracalNameTypedef(m_builder->createBasicType(*name, static_cast<std::uint64_t>(description->bits), llvm::dwarf::DW_ATE_float), *name);
             }
             case BuiltinTypeKind::Bool:
             {
@@ -404,7 +417,7 @@ namespace Caracal
             enumDeclaration.name(),
             nullptr,
             0,
-            baseType->getSizeInBits(),
+            SizeInBits(baseType),
             0,
             m_builder->getOrCreateArray(enumerators),
             baseType);
@@ -427,7 +440,19 @@ namespace Caracal
 
         const auto sizeInBits = m_llvmModule.getDataLayout().getTypeAllocSizeInBits(llvmType).getFixedValue();
         llvm::Metadata* subrange = m_builder->getOrCreateSubrange(0, arrayType->length);
-        return m_builder->createArrayType(sizeInBits, 0, elementType, m_builder->getOrCreateArray(subrange));
+        auto* array = m_builder->createArrayType(sizeInBits, 0, elementType, m_builder->getOrCreateArray(subrange));
+        const auto* name = m_irModule.tryGetTypeName(type);
+        if (name == nullptr)
+        {
+            return array;
+        }
+
+        return caracalNameTypedef(array, *name);
+    }
+
+    llvm::DIType* DebugInfoBuilder::caracalNameTypedef(llvm::DIType* type, std::string_view name)
+    {
+        return m_builder->createTypedef(type, name, nullptr, 0, nullptr);
     }
 
     llvm::DIType* DebugInfoBuilder::structType(Type type)
@@ -508,7 +533,7 @@ namespace Caracal
     llvm::Metadata* DebugInfoBuilder::memberType(llvm::DICompositeType* structure, std::string_view name, llvm::DIType* type, llvm::StructType& llvmType, u32 index)
     {
         const auto offsetInBits = m_llvmModule.getDataLayout().getStructLayout(&llvmType)->getElementOffsetInBits(index).getFixedValue();
-        return m_builder->createMemberType(structure, name, nullptr, 0, type->getSizeInBits(), 0, offsetInBits, llvm::DINode::FlagZero, type);
+        return m_builder->createMemberType(structure, name, nullptr, 0, SizeInBits(type), 0, offsetInBits, llvm::DINode::FlagZero, type);
     }
 
     llvm::DIType* DebugInfoBuilder::endStructure(Type type, llvm::DICompositeType* structure, const std::vector<llvm::Metadata*>& members)

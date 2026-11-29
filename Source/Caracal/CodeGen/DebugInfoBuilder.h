@@ -56,6 +56,7 @@ namespace Caracal
         [[nodiscard]] llvm::DIType* referenceType(Type type);
         [[nodiscard]] llvm::DIType* enumType(const EnumDeclaration& enumDeclaration);
         [[nodiscard]] llvm::DIType* fixedArrayType(Type type);
+        [[nodiscard]] llvm::DIType* caracalNameTypedef(llvm::DIType* type, std::string_view name);
         [[nodiscard]] llvm::DIType* structType(Type type);
         [[nodiscard]] llvm::DIType* sliceOrDynamicArrayType(Type type);
         [[nodiscard]] llvm::DICompositeType* beginStructure(Type type, std::string_view name, llvm::StructType& llvmType);
