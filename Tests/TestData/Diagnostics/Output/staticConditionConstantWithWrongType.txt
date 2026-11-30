@@ -1,0 +1,10 @@
+ Error T0022 Explicit constant type mismatch
+    ,-[Diagnostics/Input/staticConditionConstantWithWrongType.cara:1:16]
+  1 | isFast : i32 : true;
+    .                ----
+    .                  `-- Constant is declared as 'i32', but its initializer has type 'bool'
+  2 | 
+  3 | static if isFast
+  4 | {
+    `----
+  Fix: Initialize this constant with a value of type 'i32' or change its explicit type.

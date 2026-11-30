@@ -18,6 +18,75 @@ namespace Caracal
     {
     }
 
+    void CompileTimeEvaluator::addDeclaration(const CompilationUnit& unit, u32 statementIndex)
+    {
+        switch (unit.nodeBuffer.kind(statementIndex))
+        {
+            case NodeKind::ConstantDeclaration:
+            {
+                addConstant(unit, statementIndex);
+                break;
+            }
+            case NodeKind::InitConstantDeclaration:
+            {
+                const auto nameNode = NodeLayout::initConstant(unit.nodeBuffer, statementIndex).left;
+                addNonConstant(unit, nameNode, NonConstantKind::InitConstant);
+                break;
+            }
+            case NodeKind::FunctionDefinitionStatement:
+            case NodeKind::TypeDefinitionStatement:
+            case NodeKind::EnumDefinitionStatement:
+            {
+                addNonConstant(unit, statementIndex, NonConstantKind::Declaration);
+                break;
+            }
+            default:
+            {
+                break;
+            }
+        }
+    }
+
+    void CompileTimeEvaluator::addStaticIfDeclaration(const CompilationUnit& unit, u32 statementIndex)
+    {
+        switch (unit.nodeBuffer.kind(statementIndex))
+        {
+            case NodeKind::ConstantDeclaration:
+            {
+                const auto nameNode = NodeLayout::declaration(unit.nodeBuffer, statementIndex).left;
+                addNonConstant(unit, nameNode, NonConstantKind::ConstantInStaticIf);
+                break;
+            }
+            case NodeKind::InitConstantDeclaration:
+            {
+                const auto nameNode = NodeLayout::initConstant(unit.nodeBuffer, statementIndex).left;
+                addNonConstant(unit, nameNode, NonConstantKind::ConstantInStaticIf);
+                break;
+            }
+            case NodeKind::FunctionDefinitionStatement:
+            case NodeKind::TypeDefinitionStatement:
+            case NodeKind::EnumDefinitionStatement:
+            {
+                addNonConstant(unit, statementIndex, NonConstantKind::Declaration);
+                break;
+            }
+            default:
+            {
+                break;
+            }
+        }
+    }
+
+    void CompileTimeEvaluator::addPreludeDeclaration(u32 nameId)
+    {
+        m_nonConstantsByNameId.try_emplace(nameId, NonConstantKind::Declaration);
+    }
+
+    void CompileTimeEvaluator::addNonConstant(const CompilationUnit& unit, u32 nameNode, NonConstantKind kind)
+    {
+        m_nonConstantsByNameId.try_emplace(nameIdOf(unit, nameNode), kind);
+    }
+
     void CompileTimeEvaluator::addConstant(const CompilationUnit& unit, u32 declarationIndex)
     {
         const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, declarationIndex);
@@ -107,10 +176,17 @@ namespace Caracal
 
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateName(const CompilationUnit& unit, u32 nameNode)
     {
-        const auto entry = m_constantsByNameId.find(nameIdOf(unit, nameNode));
-        if (entry == m_constantsByNameId.end() || unit.nodeBuffer.subtreeSize(nameNode) > 1)
+        if (unit.nodeBuffer.subtreeSize(nameNode) > 1)
         {
             reportFormNotSupported(unit, nameNode);
+            return std::nullopt;
+        }
+
+        const auto nameId = nameIdOf(unit, nameNode);
+        const auto entry = m_constantsByNameId.find(nameId);
+        if (entry == m_constantsByNameId.end())
+        {
+            reportNonConstant(unit, nameNode, nameId);
             return std::nullopt;
         }
 
@@ -135,11 +211,52 @@ namespace Caracal
         constant.state = ConstantState::InProgress;
         m_constantsInProgress.push_back(&constant);
         const auto declarationLayout = NodeLayout::declaration(constant.unit->nodeBuffer, constant.declarationIndex);
-        const auto value = evaluate(*constant.unit, declarationLayout.right);
+        auto value = evaluate(*constant.unit, declarationLayout.right);
+        if (declarationLayout.hasExplicitType && !isBoolTypeName(*constant.unit, declarationLayout.explicitType))
+        {
+            value = std::nullopt;
+        }
+
         m_constantsInProgress.pop_back();
         constant.state = ConstantState::Evaluated;
         constant.value = value;
         return value;
+    }
+
+    void CompileTimeEvaluator::reportNonConstant(const CompilationUnit& unit, u32 nameNode, u32 nameId)
+    {
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const auto location = NodeSpans::expressionLocation(unit.nodeBuffer, tokens, nameNode);
+        const auto name = std::string(m_compilationContext.getLexeme(unit.fileId, unit.nodeBuffer.mainToken(nameNode)));
+        const auto entry = m_nonConstantsByNameId.find(nameId);
+        if (entry == m_nonConstantsByNameId.end())
+        {
+            if (m_constantsInProgress.empty())
+            {
+                m_diagnostics.addUnknownNameError(unit.source, location, name);
+            }
+
+            return;
+        }
+
+        switch (entry->second)
+        {
+            case NonConstantKind::Declaration:
+            {
+                m_diagnostics.addStaticConditionUsesNonConstantError(unit.source, location, name);
+                break;
+            }
+            case NonConstantKind::ConstantInStaticIf:
+            {
+                m_diagnostics.addStaticConditionUsesConstantInStaticIfError(unit.source, location, name);
+                break;
+            }
+            case NonConstantKind::InitConstant:
+            {
+                m_diagnostics.addStaticConditionUsesInitConstantError(unit.source, location, name);
+                break;
+            }
+        }
     }
 
     void CompileTimeEvaluator::reportCycle(const CompilationUnit& unit, u32 nameNode, const Constant& readConstant)
@@ -167,6 +284,13 @@ namespace Caracal
         const auto& buffer = constant.unit->nodeBuffer;
         const auto nameNode = NodeLayout::declaration(buffer, constant.declarationIndex).left;
         return m_compilationContext.getLexeme(constant.unit->fileId, buffer.mainToken(nameNode));
+    }
+
+    bool CompileTimeEvaluator::isBoolTypeName(const CompilationUnit& unit, u32 typeNode) const
+    {
+        return unit.nodeBuffer.kind(typeNode) == NodeKind::TypeNameNode
+            && unit.nodeBuffer.subtreeSize(typeNode) == 1
+            && m_compilationContext.getLexeme(unit.fileId, unit.nodeBuffer.mainToken(typeNode)) == "bool";
     }
 
     TokenKind CompileTimeEvaluator::tokenKindOf(const CompilationUnit& unit, u32 node) const

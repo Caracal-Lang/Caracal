@@ -638,6 +638,45 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
+    void DiagnosticsBag::addStaticConditionUsesNonConstantError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0134_StaticConditionUsesNonConstant,
+            source,
+            location,
+            "Use a constant or a literal in the condition.");
+        diagnostic.addPrimaryLabel(location, "'" + name + "' is not a constant");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addStaticConditionUsesConstantInStaticIfError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0135_StaticConditionUsesConstantInStaticIf,
+            source,
+            location,
+            "Declare '" + name + "' outside every static if.");
+        diagnostic.addPrimaryLabel(location, "'" + name + "' is declared inside a static if");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addStaticConditionUsesInitConstantError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0136_StaticConditionUsesInitConstant,
+            source,
+            location,
+            "Use a constant whose value is known at compile time.");
+        diagnostic.addPrimaryLabel(location, "'" + name + "' gets its value when the program starts");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
     void DiagnosticsBag::addDanglingAnnotationError(const SourceTextSharedPtr& source, const SourceLocation& location)
     {
         auto diagnostic = Diagnostic(

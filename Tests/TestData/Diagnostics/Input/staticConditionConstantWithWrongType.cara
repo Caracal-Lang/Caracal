@@ -1,0 +1,9 @@
+isFast : i32 : true;
+
+static if isFast
+{
+    def broken() i32
+    {
+        return missing;
+    }
+}

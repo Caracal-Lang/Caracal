@@ -1,0 +1,5 @@
+isLarge :: missing;
+
+static if isLarge
+{
+}

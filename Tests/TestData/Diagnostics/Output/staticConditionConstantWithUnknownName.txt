@@ -1,0 +1,10 @@
+ Error T0007 Unknown name
+    ,-[Diagnostics/Input/staticConditionConstantWithUnknownName.cara:1:12]
+  1 | isLarge :: missing;
+    .            -------
+    .               `-- Unknown name 'missing'
+  2 | 
+  3 | static if isLarge
+  4 | {
+    `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.

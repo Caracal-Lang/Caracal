@@ -149,6 +149,9 @@ namespace Caracal
 
         // Static if diagnostics
         T0132_StaticConditionFormNotSupported,
+        T0134_StaticConditionUsesNonConstant,
+        T0135_StaticConditionUsesConstantInStaticIf,
+        T0136_StaticConditionUsesInitConstant,
 
         // Literal diagnostics
         T0041_NumberLiteralOutOfRange,

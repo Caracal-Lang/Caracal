@@ -235,6 +235,8 @@ namespace Caracal
         void collectStatementDeclarations(CompilationUnit& unit, std::span<const u32> statements);
         void collectStaticIfDeclarations(CompilationUnit& unit, u32 index);
         void evaluateStaticConditions();
+        void addEvaluatorDeclarations(CompileTimeEvaluator& evaluator);
+        void addStaticIfDeclarations(CompileTimeEvaluator& evaluator, const CompilationUnit& unit, u32 index);
         void evaluateStaticIfStatement(CompileTimeEvaluator& evaluator, const CompilationUnit& unit, u32 index);
         [[nodiscard]] u32 takenStaticIfBlock(CompileTimeEvaluator& evaluator, const CompilationUnit& unit, u32 index);
         void collectFunctionDeclaration(const CompilationUnit& unit, u32 index);

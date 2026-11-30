@@ -291,6 +291,12 @@ namespace Caracal
                 return "T0131";
             case DiagnosticKind::T0132_StaticConditionFormNotSupported:
                 return "T0132";
+            case DiagnosticKind::T0134_StaticConditionUsesNonConstant:
+                return "T0134";
+            case DiagnosticKind::T0135_StaticConditionUsesConstantInStaticIf:
+                return "T0135";
+            case DiagnosticKind::T0136_StaticConditionUsesInitConstant:
+                return "T0136";
             case DiagnosticKind::T0076_MemberAccessInDefaultParameter:
                 return "T0076";
             case DiagnosticKind::T0077_PrivateMethodCallOutsideType:
@@ -682,6 +688,12 @@ namespace Caracal
                 return "A builtin type cannot have type parameters";
             case DiagnosticKind::T0132_StaticConditionFormNotSupported:
                 return "The condition of a static if cannot use this kind of expression";
+            case DiagnosticKind::T0134_StaticConditionUsesNonConstant:
+                return "The condition of a static if uses a name that is not a constant";
+            case DiagnosticKind::T0135_StaticConditionUsesConstantInStaticIf:
+                return "The condition of a static if uses a constant from inside a static if";
+            case DiagnosticKind::T0136_StaticConditionUsesInitConstant:
+                return "The condition of a static if uses a constant that gets its value at startup";
             case DiagnosticKind::T0076_MemberAccessInDefaultParameter:
                 return "Member access is not allowed for default parameters";
             case DiagnosticKind::T0077_PrivateMethodCallOutsideType:
