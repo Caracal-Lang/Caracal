@@ -1,0 +1,36 @@
+ Error T0025 Arithmetic operand type mismatch
+    ,-[Diagnostics/Input/staticConditionArithmeticOnBool.cara:1:13]
+  1 | static if 3 %+ true == 4
+    .             --
+    .              `-- Operator '%+' cannot be applied to 'i32' and 'bool'
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Use matching operand types for this arithmetic operation.
+ Error T0065 Binary operator cannot be applied to this type
+    ,-[Diagnostics/Input/staticConditionArithmeticOnBool.cara:5:16]
+  2 | {
+  3 | }
+  4 | 
+  5 | static if true %+ true
+    .                --
+    .                 `-- Operator '%+' cannot be applied to 'bool'
+  6 | {
+  7 | }
+  8 | 
+    `----
+  Fix: Operator '%+' expects numeric operands.
+ Error T0063 Unary operator cannot be applied to this type
+     ,-[Diagnostics/Input/staticConditionArithmeticOnBool.cara:9:11]
+   6 | {
+   7 | }
+   8 | 
+   9 | static if -true
+     .           -----
+     .             `-- Operator '-' cannot be applied to 'bool'
+  10 | {
+  11 | }
+  12 | 
+     `----
+  Fix: Operator '-' expects a numeric operand.

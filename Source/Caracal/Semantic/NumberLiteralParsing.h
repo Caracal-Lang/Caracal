@@ -20,5 +20,5 @@ namespace Caracal
     [[nodiscard]] CARACAL_API std::optional<NumberLiteralValue> tryParseIntegerLiteral(std::string_view lexeme, const BuiltinTypeDescription& description);
     [[nodiscard]] CARACAL_API std::optional<NumberLiteralValue> tryParseNegatedIntegerLiteral(std::string_view lexeme, const BuiltinTypeDescription& description);
     [[nodiscard]] CARACAL_API FoldValue foldValueOf(const NumberLiteralValue& value) noexcept;
-    [[nodiscard]] CARACAL_API std::optional<FoldValue> tryParseIntegerFoldValue(std::string_view lexeme, const FoldValue& type);
+    [[nodiscard]] CARACAL_API std::optional<FoldValue> tryParseNumberFoldValue(std::string_view lexeme, const FoldValue& type);
 }

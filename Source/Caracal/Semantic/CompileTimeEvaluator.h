@@ -64,13 +64,16 @@ namespace Caracal
         void addNonConstant(const CompilationUnit& unit, u32 nameNode, NonConstantKind kind);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateExpression(const CompilationUnit& unit, u32 expressionNode, const std::optional<FoldValue>& literalType);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateNumber(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType);
+        [[nodiscard]] std::optional<CompileTimeValue> evaluateNegatedI32Literal(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType);
+        [[nodiscard]] std::optional<FoldValue> numberTypeOf(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType) const;
         [[nodiscard]] std::optional<CompileTimeValue> evaluateName(const CompilationUnit& unit, u32 nameNode);
-        [[nodiscard]] std::optional<CompileTimeValue> evaluateUnary(const CompilationUnit& unit, u32 unaryNode);
+        [[nodiscard]] std::optional<CompileTimeValue> evaluateUnary(const CompilationUnit& unit, u32 unaryNode, const std::optional<FoldValue>& literalType);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateBinary(const CompilationUnit& unit, u32 binaryNode, const std::optional<FoldValue>& literalType);
         [[nodiscard]] std::optional<std::string_view> explicitTypeName(const CompilationUnit& unit, u32 typeNode) const;
         [[nodiscard]] bool isInsideConstantValue() const noexcept;
         [[nodiscard]] TokenKind tokenKindOf(const CompilationUnit& unit, u32 node) const;
         [[nodiscard]] SourceLocation locationOf(const CompilationUnit& unit, u32 node) const;
+        [[nodiscard]] SourceLocation expressionSourceLocationOf(const CompilationUnit& unit, u32 node) const;
         void reportFormNotSupported(const CompilationUnit& unit, u32 expressionNode);
         void reportNonConstant(const CompilationUnit& unit, u32 nameNode, u32 nameId);
         void reportCycle(const CompilationUnit& unit, u32 nameNode, const Constant& readConstant);

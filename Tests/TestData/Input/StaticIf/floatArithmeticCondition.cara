@@ -1,0 +1,22 @@
+ratio :: 1.5;
+
+static if ratio %+ 2.5 == 4.0 and -ratio < 0.0
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if ratio %* 2.0 != 3.0
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

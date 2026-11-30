@@ -1,5 +1,6 @@
 #include <Caracal/Semantic/CompileTimeEvaluator.h>
 
+#include <Caracal/Diagnostics/DiagnosticFormatting.h>
 #include <Caracal/Semantic/NumberLiteralParsing.h>
 #include <Caracal/Syntax/BinaryOperatorKind.h>
 #include <Caracal/Syntax/NodeLayout.h>
@@ -15,6 +16,22 @@ namespace Caracal
     {
         switch (operatorKind)
         {
+            case BinaryOperatorKind::AdditionWrapping:
+            {
+                return &foldAddition;
+            }
+            case BinaryOperatorKind::SubtractionWrapping:
+            {
+                return &foldSubtraction;
+            }
+            case BinaryOperatorKind::MultiplicationWrapping:
+            {
+                return &foldMultiplication;
+            }
+            case BinaryOperatorKind::Division:
+            {
+                return &foldFloatDivision;
+            }
             case BinaryOperatorKind::LogicalAnd:
             {
                 return &foldLogicalAnd;
@@ -193,7 +210,7 @@ namespace Caracal
             }
             case NodeKind::UnaryExpression:
             {
-                return evaluateUnary(unit, expressionNode);
+                return evaluateUnary(unit, expressionNode, literalType);
             }
             case NodeKind::BinaryExpression:
             {
@@ -209,38 +226,16 @@ namespace Caracal
 
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateNumber(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType)
     {
-        const auto tokenIndex = unit.nodeBuffer.mainToken(numberNode);
-        const auto lexeme = m_compilationContext.getLexeme(unit.fileId, tokenIndex);
-        auto type = FoldValue{ i32{ 0 } };
-        const auto suffix = NodeLayout::optionalChild(unit.nodeBuffer, numberNode);
-        if (suffix.hasChild)
-        {
-            const auto suffixName = explicitTypeName(unit, suffix.child);
-            auto suffixType = std::optional<FoldValue>{};
-            if (suffixName)
-            {
-                suffixType = zeroIntegerOfType(*suffixName);
-            }
-
-            if (!suffixType)
-            {
-                reportFormNotSupported(unit, numberNode);
-                return std::nullopt;
-            }
-
-            type = *suffixType;
-        }
-        else if (lexeme.find('.') != std::string_view::npos)
+        const auto type = numberTypeOf(unit, numberNode, literalType);
+        if (!type)
         {
             reportFormNotSupported(unit, numberNode);
             return std::nullopt;
         }
-        else if (literalType && isIntegerFoldValue(*literalType))
-        {
-            type = *literalType;
-        }
 
-        const auto value = tryParseIntegerFoldValue(lexeme, type);
+        const auto tokenIndex = unit.nodeBuffer.mainToken(numberNode);
+        const auto lexeme = m_compilationContext.getLexeme(unit.fileId, tokenIndex);
+        const auto value = tryParseNumberFoldValue(lexeme, *type);
         if (!value)
         {
             if (!isInsideConstantValue())
@@ -249,7 +244,7 @@ namespace Caracal
                     unit.source,
                     m_compilationContext.sourceLocation(unit.fileId, tokenIndex),
                     std::string(lexeme),
-                    std::string(foldValueTypeName(type)));
+                    std::string(foldValueTypeName(*type)));
             }
 
             return std::nullopt;
@@ -258,36 +253,144 @@ namespace Caracal
         return CompileTimeValue{ *value };
     }
 
-    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateUnary(const CompilationUnit& unit, u32 unaryNode)
+    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateNegatedI32Literal(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType)
     {
-        if (tokenKindOf(unit, unaryNode) != TokenKind::Bang)
+        const auto type = numberTypeOf(unit, numberNode, literalType);
+        if (!type || !std::holds_alternative<i32>(*type))
+        {
+            return std::nullopt;
+        }
+
+        const auto lexeme = m_compilationContext.getLexeme(unit.fileId, unit.nodeBuffer.mainToken(numberNode));
+        if (tryParseNumberFoldValue(lexeme, *type))
+        {
+            return std::nullopt;
+        }
+
+        const auto negatedValue = tryParseNegatedI32Literal(lexeme);
+        if (!negatedValue)
+        {
+            return std::nullopt;
+        }
+
+        return CompileTimeValue{ FoldValue{ *negatedValue } };
+    }
+
+    std::optional<FoldValue> CompileTimeEvaluator::numberTypeOf(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType) const
+    {
+        const auto suffix = NodeLayout::optionalChild(unit.nodeBuffer, numberNode);
+        if (suffix.hasChild)
+        {
+            const auto suffixName = explicitTypeName(unit, suffix.child);
+            if (!suffixName)
+            {
+                return std::nullopt;
+            }
+
+            return zeroOfNumberType(*suffixName);
+        }
+
+        const auto& options = m_compilationContext.options();
+        const auto lexeme = m_compilationContext.getLexeme(unit.fileId, unit.nodeBuffer.mainToken(numberNode));
+        if (lexeme.find('.') != std::string_view::npos)
+        {
+            if (literalType && isFloatFoldValue(*literalType))
+            {
+                return literalType;
+            }
+
+            return zeroOfNumberType(options.defaultFloatingType);
+        }
+
+        if (literalType && isIntegerFoldValue(*literalType))
+        {
+            return literalType;
+        }
+
+        return zeroOfNumberType(options.defaultIntegerType);
+    }
+
+    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateUnary(const CompilationUnit& unit, u32 unaryNode, const std::optional<FoldValue>& literalType)
+    {
+        const auto operatorKind = tokenKindOf(unit, unaryNode);
+        if (operatorKind != TokenKind::Bang && operatorKind != TokenKind::Minus)
         {
             reportFormNotSupported(unit, unaryNode);
             return std::nullopt;
         }
 
-        const auto operand = evaluate(unit, NodeLayout::unaryOperand(unaryNode));
+        const auto operandNode = NodeLayout::unaryOperand(unaryNode);
+        if (operatorKind == TokenKind::Minus && unit.nodeBuffer.kind(operandNode) == NodeKind::NumberLiteral)
+        {
+            const auto negatedLiteral = evaluateNegatedI32Literal(unit, operandNode, literalType);
+            if (negatedLiteral)
+            {
+                return negatedLiteral;
+            }
+        }
+
+        const auto operand = evaluateExpression(unit, operandNode, literalType);
         if (!operand)
         {
             return std::nullopt;
         }
 
-        if (!std::holds_alternative<bool>(operand->value))
+        if (operatorKind == TokenKind::Bang)
+        {
+            if (!std::holds_alternative<bool>(operand->value))
+            {
+                if (!isInsideConstantValue())
+                {
+                    m_diagnostics.addUnaryOperandTypeMismatchError(
+                        unit.source,
+                        expressionSourceLocationOf(unit, unaryNode),
+                        "!",
+                        std::string(foldValueTypeName(operand->value)),
+                        "a 'bool' operand");
+                }
+
+                return std::nullopt;
+            }
+
+            return CompileTimeValue{ FoldValue{ !std::get<bool>(operand->value) } };
+        }
+
+        if (!isIntegerFoldValue(operand->value) && !isFloatFoldValue(operand->value))
         {
             if (!isInsideConstantValue())
             {
                 m_diagnostics.addUnaryOperandTypeMismatchError(
                     unit.source,
-                    NodeSpans::expressionSourceLocation(unit.nodeBuffer, m_compilationContext.tokenBuffer(unit.fileId), unaryNode),
-                    "!",
+                    expressionSourceLocationOf(unit, unaryNode),
+                    "-",
                     std::string(foldValueTypeName(operand->value)),
-                    "a 'bool' operand");
+                    "a numeric operand");
             }
 
             return std::nullopt;
         }
 
-        return CompileTimeValue{ FoldValue{ !std::get<bool>(operand->value) } };
+        const auto result = foldValueNegation(operand->value);
+        if (result.kind == FoldResultKind::Overflow)
+        {
+            if (!isInsideConstantValue())
+            {
+                m_diagnostics.addConstantOverflowError(
+                    unit.source,
+                    expressionSourceLocationOf(unit, unaryNode),
+                    std::string(foldValueTypeName(operand->value)));
+            }
+
+            return std::nullopt;
+        }
+
+        if (result.kind != FoldResultKind::Value)
+        {
+            reportFormNotSupported(unit, unaryNode);
+            return std::nullopt;
+        }
+
+        return CompileTimeValue{ result.value };
     }
 
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateBinary(const CompilationUnit& unit, u32 binaryNode, const std::optional<FoldValue>& literalType)
@@ -309,33 +412,39 @@ namespace Caracal
             return std::nullopt;
         }
 
-        const auto operatorToken = unit.nodeBuffer.mainToken(binaryNode);
-        const auto operatorName = std::string(m_compilationContext.getLexeme(unit.fileId, operatorToken));
-        const auto& operatorLocation = m_compilationContext.sourceLocation(unit.fileId, operatorToken);
+        const auto isLogical = operatorKind == BinaryOperatorKind::LogicalAnd || operatorKind == BinaryOperatorKind::LogicalOr;
+        const auto isEquality = operatorKind == BinaryOperatorKind::Equal || operatorKind == BinaryOperatorKind::NotEqual;
+        const auto isWrapping = operatorKind == BinaryOperatorKind::AdditionWrapping
+            || operatorKind == BinaryOperatorKind::SubtractionWrapping
+            || operatorKind == BinaryOperatorKind::MultiplicationWrapping;
+        const auto isArithmetic = isWrapping || operatorKind == BinaryOperatorKind::Division;
         if (left->value.index() != right->value.index())
         {
             if (!isInsideConstantValue())
             {
-                m_diagnostics.addComparisonOperandTypeMismatchError(
-                    unit.source,
-                    operatorLocation,
-                    operatorName,
-                    std::string(foldValueTypeName(left->value)),
-                    std::string(foldValueTypeName(right->value)));
+                const auto& operatorLocation = m_compilationContext.sourceLocation(unit.fileId, unit.nodeBuffer.mainToken(binaryNode));
+                const auto operatorName = formatBinaryOperator(operatorKind);
+                const auto leftTypeName = std::string(foldValueTypeName(left->value));
+                const auto rightTypeName = std::string(foldValueTypeName(right->value));
+                if (isArithmetic)
+                {
+                    m_diagnostics.addArithmeticOperandTypeMismatchError(unit.source, operatorLocation, operatorName, leftTypeName, rightTypeName);
+                }
+                else
+                {
+                    m_diagnostics.addComparisonOperandTypeMismatchError(unit.source, operatorLocation, operatorName, leftTypeName, rightTypeName);
+                }
             }
 
             return std::nullopt;
         }
 
-        const auto isLogical = operatorKind == BinaryOperatorKind::LogicalAnd || operatorKind == BinaryOperatorKind::LogicalOr;
-        const auto isEquality = operatorKind == BinaryOperatorKind::Equal || operatorKind == BinaryOperatorKind::NotEqual;
-        const auto isOrdering = !isLogical && !isEquality;
         auto expectedOperands = std::string_view{};
         if (isLogical && !std::holds_alternative<bool>(left->value))
         {
             expectedOperands = "'bool' operands";
         }
-        else if (isOrdering && !isIntegerFoldValue(left->value))
+        else if (!isLogical && !isEquality && !isIntegerFoldValue(left->value) && !isFloatFoldValue(left->value))
         {
             expectedOperands = "numeric operands";
         }
@@ -346,8 +455,8 @@ namespace Caracal
             {
                 m_diagnostics.addBinaryOperandTypeMismatchError(
                     unit.source,
-                    operatorLocation,
-                    operatorName,
+                    m_compilationContext.sourceLocation(unit.fileId, unit.nodeBuffer.mainToken(binaryNode)),
+                    formatBinaryOperator(operatorKind),
                     std::string(foldValueTypeName(left->value)),
                     std::string(expectedOperands));
             }
@@ -356,7 +465,18 @@ namespace Caracal
         }
 
         const auto result = fold(left->value, right->value);
-        if (result.kind != FoldResultKind::Value)
+        if (result.kind == FoldResultKind::DivideByZero && isIntegerFoldValue(left->value))
+        {
+            if (!isInsideConstantValue())
+            {
+                m_diagnostics.addDivisionByZeroError(unit.source, expressionSourceLocationOf(unit, binaryLayout.right));
+            }
+
+            return std::nullopt;
+        }
+
+        const auto wraps = isWrapping && result.kind == FoldResultKind::Overflow;
+        if (result.kind != FoldResultKind::Value && !wraps)
         {
             reportFormNotSupported(unit, binaryNode);
             return std::nullopt;
@@ -409,7 +529,7 @@ namespace Caracal
             typeName = explicitTypeName(*constant.unit, declarationLayout.explicitType);
             if (typeName)
             {
-                literalType = zeroIntegerOfType(*typeName);
+                literalType = zeroOfNumberType(*typeName);
             }
         }
 
@@ -508,6 +628,12 @@ namespace Caracal
     {
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         return NodeSpans::expressionLocation(unit.nodeBuffer, tokens, node);
+    }
+
+    SourceLocation CompileTimeEvaluator::expressionSourceLocationOf(const CompilationUnit& unit, u32 node) const
+    {
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        return NodeSpans::expressionSourceLocation(unit.nodeBuffer, tokens, node);
     }
 
     void CompileTimeEvaluator::reportFormNotSupported(const CompilationUnit& unit, u32 expressionNode)

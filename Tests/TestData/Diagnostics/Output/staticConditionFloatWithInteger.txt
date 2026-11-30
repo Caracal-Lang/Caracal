@@ -1,0 +1,10 @@
+ Error T0026 Comparison operand type mismatch
+    ,-[Diagnostics/Input/staticConditionFloatWithInteger.cara:1:15]
+  1 | static if 1.5 == 1
+    .               --
+    .                `-- Operator '==' cannot compare 'f32' and 'i32'
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Use comparable operand types for this comparison.

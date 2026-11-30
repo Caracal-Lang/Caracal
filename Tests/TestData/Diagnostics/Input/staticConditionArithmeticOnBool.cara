@@ -1,0 +1,11 @@
+static if 3 %+ true == 4
+{
+}
+
+static if true %+ true
+{
+}
+
+static if -true
+{
+}

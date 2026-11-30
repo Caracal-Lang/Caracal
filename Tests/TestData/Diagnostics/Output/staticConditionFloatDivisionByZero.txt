@@ -1,0 +1,9 @@
+ Error T0132 The condition of a static if cannot use this kind of expression
+    ,-[Diagnostics/Input/staticConditionFloatDivisionByZero.cara:1:11]
+  1 | static if 1.5 / 0.0 == 0.0
+    .           ---------
+    .               `-- A static if cannot compute this expression
+  2 | {
+  3 | }
+  4 | 
+    `----

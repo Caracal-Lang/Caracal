@@ -1,0 +1,10 @@
+ Error T0026 Comparison operand type mismatch
+    ,-[Diagnostics/Input/staticConditionDivisionIsFloat.cara:1:17]
+  1 | static if 6 / 2 == 3
+    .                 --
+    .                  `-- Operator '==' cannot compare 'f32' and 'i32'
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Use comparable operand types for this comparison.

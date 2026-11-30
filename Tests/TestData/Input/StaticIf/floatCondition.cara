@@ -1,0 +1,23 @@
+ratio :: 1.5;
+precise : f64 : 2.25;
+
+static if ratio < 2.0 and precise == 2.25'f64
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if ratio > 1.5
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

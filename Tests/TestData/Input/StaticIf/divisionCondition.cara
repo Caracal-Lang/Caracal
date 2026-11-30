@@ -1,0 +1,22 @@
+level :: 7;
+
+static if level / 2 == 3.5 and 3.0 / 2.0 == 1.5
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if 6'i64 / 4'i64 < 1.0'f64
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

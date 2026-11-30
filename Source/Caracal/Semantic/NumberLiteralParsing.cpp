@@ -221,7 +221,7 @@ namespace Caracal
         return std::visit([](const auto number) { return FoldValue{ number }; }, value);
     }
 
-    std::optional<FoldValue> tryParseIntegerFoldValue(std::string_view lexeme, const FoldValue& type)
+    std::optional<FoldValue> tryParseNumberFoldValue(std::string_view lexeme, const FoldValue& type)
     {
         return std::visit(
             [lexeme](const auto alternative) -> std::optional<FoldValue>
@@ -237,6 +237,26 @@ namespace Caracal
                     }
 
                     return foldValueOf(*parsed);
+                }
+                else if constexpr (std::is_same_v<Alternative, f32>)
+                {
+                    const auto parsed = tryParseF32Literal(lexeme);
+                    if (!parsed)
+                    {
+                        return std::nullopt;
+                    }
+
+                    return FoldValue{ *parsed };
+                }
+                else if constexpr (std::is_same_v<Alternative, f64>)
+                {
+                    const auto parsed = tryParseF64Literal(lexeme);
+                    if (!parsed)
+                    {
+                        return std::nullopt;
+                    }
+
+                    return FoldValue{ *parsed };
                 }
                 else
                 {

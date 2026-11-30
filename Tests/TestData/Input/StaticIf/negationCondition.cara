@@ -1,0 +1,22 @@
+offset :: -3;
+
+static if offset == -3 and -2147483648 < offset
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if -offset == -3
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

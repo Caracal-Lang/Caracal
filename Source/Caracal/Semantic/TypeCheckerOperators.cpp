@@ -712,7 +712,9 @@ namespace Caracal
                 if (checkedLeft.folded.has_value() && checkedRight.folded.has_value() && operatorSignature->binaryFold != nullptr)
                 {
                     const auto foldResult = operatorSignature->binaryFold(checkedLeft.folded.value(), checkedRight.folded.value());
-                    if (foldResult.kind == FoldResultKind::Value)
+                    // %+, %- and %* wrap on overflow
+                    const auto wraps = foldResult.kind == FoldResultKind::Overflow && binaryOperator != BinaryOperatorKind::Division;
+                    if (foldResult.kind == FoldResultKind::Value || wraps)
                     {
                         result.folded = foldResult.value;
                         return result;
