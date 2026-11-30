@@ -487,6 +487,11 @@ namespace Caracal
         // finally add parameter names into the current scope
         for (const auto parameterIndex : parameterNodes)
         {
+            if (nameOf(unit, parameterIndex) == "_")
+            {
+                continue;
+            }
+
             auto nameId = 0u;
             if (NodeLayout::isVariadicParameter(unit.nodeBuffer, parameterIndex))
             {

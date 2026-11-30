@@ -1390,10 +1390,11 @@ namespace Caracal
         while (current.kind != TokenKind::CloseParenthesis && current.kind != TokenKind::EndOfFile)
         {
             const auto positionBeforeParameter = m_currentIndex;
-            if (isIdentifierKind(current.kind))
+            if (isIdentifierKind(current.kind) || current.kind == TokenKind::Underscore)
             {
                 const auto parameterStart = m_nodeBuffer.nodeCount();
-                auto nameToken = advanceOnIdentifier();
+                auto nameToken = current;
+                advanceCurrentIndex();
                 static_cast<void>(advanceOnMatch(TokenKind::Colon));
                 parseTypeNameNode();
 
