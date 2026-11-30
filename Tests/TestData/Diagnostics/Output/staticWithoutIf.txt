@@ -1,0 +1,10 @@
+ Error P0024 The keyword static can only start a static if
+    ,-[Diagnostics/Input/staticWithoutIf.cara:1:1]
+  1 | static def main() i32
+    . ------
+    .    `-- No if follows this static
+  2 | {
+  3 |     return 0;
+  4 | }
+    `----
+  Fix: Write if after static, or remove static.

@@ -153,6 +153,24 @@ namespace Caracal
                     maximumChildren = 3;
                     break;
                 }
+                case NodeKind::StaticIfStatement:
+                {
+                    minimumChildren = 2;
+                    maximumChildren = 3;
+                    if (childCount >= 2 && buffer.kind(children[1]) != NodeKind::BlockNode)
+                    {
+                        failureMessage = FormatProblem(index, kind, "the then child is not a block");
+                        return false;
+                    }
+                    if (childCount == 3
+                        && buffer.kind(children[2]) != NodeKind::BlockNode
+                        && buffer.kind(children[2]) != NodeKind::StaticIfStatement)
+                    {
+                        failureMessage = FormatProblem(index, kind, "the else child is not a block or a static if");
+                        return false;
+                    }
+                    break;
+                }
                 case NodeKind::ParameterNode:
                 {
                     minimumChildren = 1;

@@ -587,6 +587,45 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
+    void DiagnosticsBag::addStaticIfInFunctionBodyError(const SourceTextSharedPtr& source, const SourceLocation& location)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::P0023_StaticIfInFunctionBody,
+            source,
+            location,
+            "Use an if here, or move the static if to the top level.");
+        diagnostic.addPrimaryLabel(location, "This static if is in a function body");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addStaticWithoutIfError(const SourceTextSharedPtr& source, const SourceLocation& location)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::P0024_StaticWithoutIf,
+            source,
+            location,
+            "Write if after static, or remove static.");
+        diagnostic.addPrimaryLabel(location, "No if follows this static");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addStaticAfterElseError(const SourceTextSharedPtr& source, const SourceLocation& location)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::P0025_StaticAfterElse,
+            source,
+            location,
+            "Write else if instead of else static if.");
+        diagnostic.addPrimaryLabel(location, "The static before the first if makes the whole chain static");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
     void DiagnosticsBag::addDanglingAnnotationError(const SourceTextSharedPtr& source, const SourceLocation& location)
     {
         auto diagnostic = Diagnostic(

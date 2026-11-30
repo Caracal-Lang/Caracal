@@ -35,6 +35,9 @@ namespace Caracal
         P0020_UnknownAnnotationExpression,
         P0021_MissingCall,
         P0022_EmptyTypeList,
+        P0023_StaticIfInFunctionBody,
+        P0024_StaticWithoutIf,
+        P0025_StaticAfterElse,
 
         // Annotation diagnostics
         T0001_UnknownAnnotation,

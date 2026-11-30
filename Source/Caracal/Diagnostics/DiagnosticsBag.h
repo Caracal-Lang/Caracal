@@ -63,6 +63,9 @@ namespace Caracal
         void addMissingCallError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& calleeText);
         void addEmptyTypeArgumentsError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
         void addEmptyTypeParametersError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
+        void addStaticIfInFunctionBodyError(const SourceTextSharedPtr& source, const SourceLocation& location);
+        void addStaticWithoutIfError(const SourceTextSharedPtr& source, const SourceLocation& location);
+        void addStaticAfterElseError(const SourceTextSharedPtr& source, const SourceLocation& location);
 
         // Annotation diagnostics
         void addDanglingAnnotationError(const SourceTextSharedPtr& source, const SourceLocation& location);

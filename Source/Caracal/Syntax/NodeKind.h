@@ -26,6 +26,7 @@ namespace Caracal
         TestDefinitionStatement,
         IfStatement,
         TrailingIfStatement,
+        StaticIfStatement,
         WhileStatement,
         BreakStatement,
         SkipStatement,

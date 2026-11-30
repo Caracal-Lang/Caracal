@@ -1,0 +1,146 @@
+TypeDefinitionStatement: {
+    Type: undefined
+    Name: Settings
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: size
+            TypeNameNode: {
+                Type: undefined
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(2): {
+        StaticIfStatement: {
+            Condition: {
+                BoolLiteral: true
+            }
+            Then: {
+                BlockNode(1): {
+                    TypeFieldDeclaration: {
+                        IsConstant: false
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: width
+                            }
+                        }
+                        Right: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: size
+                            }
+                        }
+                    }
+                }
+            }
+            Else: {
+                BlockNode(1): {
+                    TypeFieldDeclaration: {
+                        IsConstant: false
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: width
+                            }
+                        }
+                        Right: {
+                            NumberLiteral: 0
+                        }
+                    }
+                }
+            }
+        }
+        StaticIfStatement: {
+            Condition: {
+                BoolLiteral: false
+            }
+            Then: {
+                BlockNode(1): {
+                    TypeFieldDeclaration: {
+                        IsConstant: false
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: height
+                            }
+                        }
+                        Right: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: size
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: settings
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: Settings
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 5
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: undefined
+            BinaryExpression: {
+                Type: undefined
+                Left: {
+                    NameExpression: {
+                        Type: undefined
+                        Name: settings
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    NameExpression: {
+                        Type: undefined
+                        Name: width
+                    }
+                }
+            }
+        }
+    }
+}

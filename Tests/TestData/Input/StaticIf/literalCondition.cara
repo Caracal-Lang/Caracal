@@ -1,0 +1,25 @@
+static if true
+{
+    def answer() i32
+    {
+        return 42;
+    }
+}
+
+static if false
+{
+    type Broken
+    {
+        value := missingValue
+    }
+
+    def broken() i32
+    {
+        return missingFunction();
+    }
+}
+
+def main() i32
+{
+    return answer();
+}

@@ -1102,6 +1102,26 @@ namespace Caracal
             m_builder.appendIndentedLine("}");
         }
 
+        void printStaticIfStatement(u32 index)
+        {
+            const auto staticIfLayout = NodeLayout::staticIfStatement(m_buffer, index);
+
+            m_builder
+                .appendIndented(stringify(NodeKind::StaticIfStatement))
+                .appendLine(": {");
+            m_builder.pushIndentation();
+
+            printBracedNode("Condition", staticIfLayout.condition);
+            printBracedNode("Then", staticIfLayout.thenBlock);
+            if (staticIfLayout.hasElse)
+            {
+                printBracedNode("Else", staticIfLayout.elseBranch);
+            }
+
+            m_builder.popIndentation();
+            m_builder.appendIndentedLine("}");
+        }
+
         void printTrailingIfStatement(u32 index)
         {
             const auto trailingIfLayout = NodeLayout::trailingIf(m_buffer, index);
@@ -1375,6 +1395,11 @@ namespace Caracal
                 case NodeKind::TrailingIfStatement:
                 {
                     printTrailingIfStatement(index);
+                    break;
+                }
+                case NodeKind::StaticIfStatement:
+                {
+                    printStaticIfStatement(index);
                     break;
                 }
                 case NodeKind::WhileStatement:

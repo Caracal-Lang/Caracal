@@ -119,6 +119,8 @@ namespace Caracal
             {
                 if (EqualsKeyword<"return">(start))
                     return TokenKind::ReturnKeyword;
+                if (EqualsKeyword<"static">(start))
+                    return TokenKind::StaticKeyword;
                 break;
             }
         }

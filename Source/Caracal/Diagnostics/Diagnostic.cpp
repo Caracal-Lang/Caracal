@@ -61,6 +61,12 @@ namespace Caracal
                 return "P0021";
             case DiagnosticKind::P0022_EmptyTypeList:
                 return "P0022";
+            case DiagnosticKind::P0023_StaticIfInFunctionBody:
+                return "P0023";
+            case DiagnosticKind::P0024_StaticWithoutIf:
+                return "P0024";
+            case DiagnosticKind::P0025_StaticAfterElse:
+                return "P0025";
 
             // Annotation diagnostics
             case DiagnosticKind::T0001_UnknownAnnotation:
@@ -402,6 +408,12 @@ namespace Caracal
                 return "Missing call";
             case DiagnosticKind::P0022_EmptyTypeList:
                 return "Empty type list";
+            case DiagnosticKind::P0023_StaticIfInFunctionBody:
+                return "A static if cannot be in a function body";
+            case DiagnosticKind::P0024_StaticWithoutIf:
+                return "The keyword static can only start a static if";
+            case DiagnosticKind::P0025_StaticAfterElse:
+                return "Static cannot follow else";
 
             // Annotation diagnostics
             case DiagnosticKind::T0001_UnknownAnnotation:

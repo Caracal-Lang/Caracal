@@ -1,0 +1,13 @@
+ Error P0001 Unexpected token
+    ,-[Diagnostics/Input/syntaxErrorInDeadBranch.cara:5:23]
+  2 | {
+  3 |     def broken() i32
+  4 |     {
+  5 |         return (1 %+ 2;
+    .                       -
+    .                       `-- Expected ')' but got ';'
+  6 |     }
+  7 | }
+  8 | 
+    `----
+  Fix: Replace ';' with ')'.
