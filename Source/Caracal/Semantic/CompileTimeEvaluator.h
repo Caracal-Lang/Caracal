@@ -6,6 +6,10 @@
 #include <Caracal/Diagnostics/DiagnosticsBag.h>
 
 #include <optional>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <vector>
 
 namespace Caracal
 {
@@ -17,13 +21,42 @@ namespace Caracal
     class CARACAL_API CompileTimeEvaluator
     {
     public:
-        CompileTimeEvaluator(const CompilationContext& compilationContext, DiagnosticsBag& diagnostics);
+        CompileTimeEvaluator(
+            const CompilationContext& compilationContext,
+            const std::vector<std::vector<u32>>& tokenNameIds,
+            DiagnosticsBag& diagnostics);
         CARACAL_DELETE_COPY_DELETE_MOVE(CompileTimeEvaluator)
+
+        void addConstant(const CompilationUnit& unit, u32 declarationIndex);
 
         [[nodiscard]] std::optional<CompileTimeValue> evaluate(const CompilationUnit& unit, u32 expressionNode);
 
     private:
+        enum class ConstantState
+        {
+            NotEvaluated,
+            InProgress,
+            Evaluated,
+        };
+
+        struct Constant
+        {
+            const CompilationUnit* unit;
+            u32 declarationIndex;
+            ConstantState state;
+            std::optional<CompileTimeValue> value;
+        };
+
+        [[nodiscard]] std::optional<CompileTimeValue> evaluateName(const CompilationUnit& unit, u32 nameNode);
+        [[nodiscard]] u32 nameIdOf(const CompilationUnit& unit, u32 node) const noexcept;
+        void reportFormNotSupported(const CompilationUnit& unit, u32 expressionNode);
+        void reportCycle(const CompilationUnit& unit, u32 nameNode, const Constant& readConstant);
+        [[nodiscard]] std::string_view constantName(const Constant& constant) const;
+
         const CompilationContext& m_compilationContext;
+        const std::vector<std::vector<u32>>& m_tokenNameIds;
         DiagnosticsBag& m_diagnostics;
+        std::unordered_map<u32, Constant> m_constantsByNameId;
+        std::vector<const Constant*> m_constantsInProgress;
     };
 }

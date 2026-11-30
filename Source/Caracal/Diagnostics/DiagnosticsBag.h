@@ -176,6 +176,7 @@ namespace Caracal
         void addGlobalConstantDynamicArrayError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
         void addTypeContainsItselfError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName, const std::string& typeName, const std::string& fieldTypeName);
         void addGlobalConstantNotComputableError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
+        void addConstantUsesItselfError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::vector<std::string>& cycleNames);
 
         // Duplicate declaration diagnostics
         void addDuplicateDeclarationError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name, const SourceTextSharedPtr& otherSource = nullptr, std::optional<SourceLocation> otherLocation = std::nullopt);

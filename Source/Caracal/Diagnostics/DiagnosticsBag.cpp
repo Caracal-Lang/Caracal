@@ -2139,6 +2139,36 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
+    // 'a' uses 'b', 'b' uses 'c', and 'c' uses 'a'
+    void DiagnosticsBag::addConstantUsesItselfError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::vector<std::string>& cycleNames)
+    {
+        auto label = std::string{};
+        for (size_t index = 0; index < cycleNames.size(); ++index)
+        {
+            if (index > 0)
+            {
+                label += ", ";
+            }
+            if (index > 0 && index + 1 == cycleNames.size())
+            {
+                label += "and ";
+            }
+
+            const auto& usedName = cycleNames[(index + 1) % cycleNames.size()];
+            label += "'" + cycleNames[index] + "' uses '" + usedName + "'";
+        }
+
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0133_ConstantUsesItself,
+            source,
+            location,
+            "Give one constant of the cycle a value that does not use the others.");
+        diagnostic.addPrimaryLabel(location, label);
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
     void DiagnosticsBag::addDuplicateDeclarationError(
         const SourceTextSharedPtr& source,
         const SourceLocation& location,

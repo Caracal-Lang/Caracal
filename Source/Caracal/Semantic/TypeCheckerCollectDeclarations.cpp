@@ -44,16 +44,27 @@ namespace Caracal
     void TypeChecker::evaluateStaticConditions()
     {
         CARACAL_ZONE_NAMED("check.evaluateStaticConditions");
-        auto evaluator = CompileTimeEvaluator(m_compilationContext, m_diagnostics);
+        auto evaluator = CompileTimeEvaluator(m_compilationContext, m_tokenNameIds, m_diagnostics);
+        auto staticIfStatements = std::vector<NodeIndex>{};
         for (const auto* unit : m_units)
         {
             for (const auto index : collectRootStatements(unit->nodeBuffer))
             {
-                if (unit->nodeBuffer.kind(index) == NodeKind::StaticIfStatement)
+                const auto kind = unit->nodeBuffer.kind(index);
+                if (kind == NodeKind::ConstantDeclaration)
                 {
-                    evaluateStaticIfStatement(evaluator, *unit, index);
+                    evaluator.addConstant(*unit, index);
+                }
+                else if (kind == NodeKind::StaticIfStatement)
+                {
+                    staticIfStatements.push_back(NodeIndex{ unit->fileId, index });
                 }
             }
+        }
+
+        for (const auto statement : staticIfStatements)
+        {
+            evaluateStaticIfStatement(evaluator, unitFor(statement), statement.index);
         }
     }
 

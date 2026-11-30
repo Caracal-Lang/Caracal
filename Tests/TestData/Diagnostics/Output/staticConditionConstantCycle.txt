@@ -1,0 +1,21 @@
+ Error T0133 A constant uses its own value
+    ,-[Diagnostics/Input/staticConditionConstantCycle.cara:2:11]
+  1 | first :: second;
+  2 | second :: first;
+    .           -----
+    .             `-- 'first' uses 'second', and 'second' uses 'first'
+  3 | 
+  4 | static if first
+  5 | {
+    `----
+  Fix: Give one constant of the cycle a value that does not use the others.
+ Error T0007 Unknown name
+    ,-[Diagnostics/Input/staticConditionConstantCycle.cara:1:10]
+  1 | first :: second;
+    .          ------
+    .             `-- Unknown name 'second'
+  2 | second :: first;
+  3 | 
+  4 | static if first
+    `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.

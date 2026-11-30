@@ -101,6 +101,7 @@ namespace Caracal
         T0081_CallReturnsNoValue,
         T0082_GlobalConstantWithCall,
         T0084_GlobalConstantNotComputable,
+        T0133_ConstantUsesItself,
         T0109_GlobalConstantDynamicArray,
         T0085_ReferenceOrSliceField,
         T0110_TypeContainsItself,
