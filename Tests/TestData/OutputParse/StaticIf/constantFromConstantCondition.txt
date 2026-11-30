@@ -1,0 +1,144 @@
+ConstantDeclaration: {
+    Type: undefined
+    Left: {
+        NameExpression: {
+            Type: undefined
+            Name: isDebug
+        }
+    }
+    Right: {
+        BoolLiteral: true
+    }
+}
+ConstantDeclaration: {
+    Type: undefined
+    Left: {
+        NameExpression: {
+            Type: undefined
+            Name: isChecked
+        }
+    }
+    Right: {
+        NameExpression: {
+            Type: undefined
+            Name: isDebug
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: undefined
+    Left: {
+        NameExpression: {
+            Type: undefined
+            Name: isFast
+        }
+    }
+    Right: {
+        BoolLiteral: false
+    }
+}
+ConstantDeclaration: {
+    Type: undefined
+    Left: {
+        NameExpression: {
+            Type: undefined
+            Name: isSmall
+        }
+    }
+    Right: {
+        NameExpression: {
+            Type: undefined
+            Name: isFast
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        NameExpression: {
+            Type: undefined
+            Name: isChecked
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            FunctionDefinitionStatement: {
+                Type: undefined
+                Name: taken
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: i32
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        NumberLiteral: 1
+                    }
+                }
+            }
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        NameExpression: {
+            Type: undefined
+            Name: isSmall
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            FunctionDefinitionStatement: {
+                Type: undefined
+                Name: notTaken
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: i32
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        NameExpression: {
+                            Type: undefined
+                            Name: missing
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: undefined
+            FunctionCallExpression: {
+                Type: undefined
+                Function type: undefined
+                NameExpression: {
+                    Type: undefined
+                    Name: taken
+                }
+                ArgumentsNode(0): {
+                }
+            }
+        }
+    }
+}

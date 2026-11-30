@@ -1,6 +1,5 @@
 global isDebug : bool = true
 global isFast : bool = false
-global isChecked : bool = true
 
 extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
 
@@ -10,19 +9,12 @@ extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
 
 extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
 
-define mode$() i32
+define taken$() i32
 block entry(0):
     %0 = const 1 : i32
     return %0
 
-define checks$() i32
-block entry(0):
-    %0 = const 2 : i32
-    return %0
-
 define main() i32
 block entry(0):
-    %0 = call mode$() : i32
-    %1 = call checks$() : i32
-    %2 = add %0, %1 : i32
-    return %2
+    %0 = call taken$() : i32
+    return %0

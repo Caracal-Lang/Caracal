@@ -1,0 +1,25 @@
+isDebug :: true;
+isChecked :: isDebug;
+isFast :: false;
+isSmall :: isFast;
+
+static if isChecked
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if isSmall
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

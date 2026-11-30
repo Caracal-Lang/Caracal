@@ -1,0 +1,20 @@
+static if !false
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if !true
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

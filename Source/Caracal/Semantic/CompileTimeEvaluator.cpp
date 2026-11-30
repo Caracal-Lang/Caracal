@@ -36,14 +36,24 @@ namespace Caracal
         {
             case NodeKind::BoolLiteral:
             {
-                const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
-                const auto tokenIndex = static_cast<i32>(unit.nodeBuffer.mainToken(expressionNode));
-                const auto isTrue = tokens.getToken(tokenIndex).kind == TokenKind::TrueKeyword;
+                const auto isTrue = tokenKindOf(unit, expressionNode) == TokenKind::TrueKeyword;
                 return CompileTimeValue{ isTrue };
             }
             case NodeKind::NameExpression:
             {
                 return evaluateName(unit, expressionNode);
+            }
+            case NodeKind::GroupingExpression:
+            {
+                return evaluate(unit, NodeLayout::groupedExpression(expressionNode));
+            }
+            case NodeKind::UnaryExpression:
+            {
+                return evaluateUnary(unit, expressionNode);
+            }
+            case NodeKind::BinaryExpression:
+            {
+                return evaluateBinary(unit, expressionNode);
             }
             default:
             {
@@ -51,6 +61,48 @@ namespace Caracal
                 return std::nullopt;
             }
         }
+    }
+
+    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateUnary(const CompilationUnit& unit, u32 unaryNode)
+    {
+        if (tokenKindOf(unit, unaryNode) != TokenKind::Bang)
+        {
+            reportFormNotSupported(unit, unaryNode);
+            return std::nullopt;
+        }
+
+        const auto operand = evaluate(unit, NodeLayout::unaryOperand(unaryNode));
+        if (!operand)
+        {
+            return std::nullopt;
+        }
+
+        return CompileTimeValue{ !operand->value };
+    }
+
+    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateBinary(const CompilationUnit& unit, u32 binaryNode)
+    {
+        const auto operatorKind = tokenKindOf(unit, binaryNode);
+        if (operatorKind != TokenKind::AndKeyword && operatorKind != TokenKind::OrKeyword)
+        {
+            reportFormNotSupported(unit, binaryNode);
+            return std::nullopt;
+        }
+
+        const auto binaryLayout = NodeLayout::binary(unit.nodeBuffer, binaryNode);
+        const auto left = evaluate(unit, binaryLayout.left);
+        const auto right = evaluate(unit, binaryLayout.right);
+        if (!left || !right)
+        {
+            return std::nullopt;
+        }
+
+        if (operatorKind == TokenKind::AndKeyword)
+        {
+            return CompileTimeValue{ left->value && right->value };
+        }
+
+        return CompileTimeValue{ left->value || right->value };
     }
 
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateName(const CompilationUnit& unit, u32 nameNode)
@@ -115,6 +167,12 @@ namespace Caracal
         const auto& buffer = constant.unit->nodeBuffer;
         const auto nameNode = NodeLayout::declaration(buffer, constant.declarationIndex).left;
         return m_compilationContext.getLexeme(constant.unit->fileId, buffer.mainToken(nameNode));
+    }
+
+    TokenKind CompileTimeEvaluator::tokenKindOf(const CompilationUnit& unit, u32 node) const
+    {
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        return tokens.getToken(static_cast<i32>(unit.nodeBuffer.mainToken(node))).kind;
     }
 
     u32 CompileTimeEvaluator::nameIdOf(const CompilationUnit& unit, u32 node) const noexcept

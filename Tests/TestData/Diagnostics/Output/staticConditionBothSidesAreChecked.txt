@@ -1,0 +1,24 @@
+ Error T0132 The condition of a static if cannot use this kind of expression
+    ,-[Diagnostics/Input/staticConditionBothSidesAreChecked.cara:6:21]
+  3 |     return true;
+  4 | }
+  5 | 
+  6 | static if false and isDebug()
+    .                     ---------
+    .                         `-- A static if cannot compute this expression
+  7 | {
+  8 | }
+  9 | 
+    `----
+ Error T0132 The condition of a static if cannot use this kind of expression
+     ,-[Diagnostics/Input/staticConditionBothSidesAreChecked.cara:10:19]
+   7 | {
+   8 | }
+   9 | 
+  10 | static if true or isDebug()
+     .                   ---------
+     .                       `-- A static if cannot compute this expression
+  11 | {
+  12 | }
+  13 | 
+     `----

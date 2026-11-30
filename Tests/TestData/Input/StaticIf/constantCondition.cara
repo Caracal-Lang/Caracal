@@ -1,10 +1,9 @@
 isDebug :: true;
-isFast : bool : false;
-isChecked :: isDebug;
+isFast :: false;
 
 static if isDebug
 {
-    def mode() i32
+    def taken() i32
     {
         return 1;
     }
@@ -12,21 +11,13 @@ static if isDebug
 
 static if isFast
 {
-    def broken() i32
+    def notTaken() i32
     {
         return missing;
     }
 }
 
-static if isChecked
-{
-    def checks() i32
-    {
-        return 2;
-    }
-}
-
 def main() i32
 {
-    return mode() %+ checks();
+    return taken();
 }

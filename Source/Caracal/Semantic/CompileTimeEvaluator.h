@@ -4,6 +4,7 @@
 #include <Caracal/CompilationContext.h>
 #include <Caracal/Defines.h>
 #include <Caracal/Diagnostics/DiagnosticsBag.h>
+#include <Caracal/Syntax/TokenKind.h>
 
 #include <optional>
 #include <string>
@@ -48,6 +49,9 @@ namespace Caracal
         };
 
         [[nodiscard]] std::optional<CompileTimeValue> evaluateName(const CompilationUnit& unit, u32 nameNode);
+        [[nodiscard]] std::optional<CompileTimeValue> evaluateUnary(const CompilationUnit& unit, u32 unaryNode);
+        [[nodiscard]] std::optional<CompileTimeValue> evaluateBinary(const CompilationUnit& unit, u32 binaryNode);
+        [[nodiscard]] TokenKind tokenKindOf(const CompilationUnit& unit, u32 node) const;
         [[nodiscard]] u32 nameIdOf(const CompilationUnit& unit, u32 node) const noexcept;
         void reportFormNotSupported(const CompilationUnit& unit, u32 expressionNode);
         void reportCycle(const CompilationUnit& unit, u32 nameNode, const Constant& readConstant);
