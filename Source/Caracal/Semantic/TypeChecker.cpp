@@ -64,6 +64,7 @@ namespace Caracal
             internUnitIdentifiers(*unit);
         }
 
+        evaluateStaticConditions();
         collectDeclarations();
         resolveWellKnownTypes();
         collectMethodDeclarations();

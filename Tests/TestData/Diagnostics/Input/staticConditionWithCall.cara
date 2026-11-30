@@ -1,0 +1,17 @@
+def isDebug() bool
+{
+    return true;
+}
+
+static if isDebug()
+{
+    def log() i32
+    {
+        return 1;
+    }
+}
+
+def main() i32
+{
+    return 0;
+}

@@ -9,6 +9,7 @@
 
 #include <filesystem>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -40,10 +41,95 @@ namespace Caracal
         }
     }
 
+    void TypeChecker::evaluateStaticConditions()
+    {
+        CARACAL_ZONE_NAMED("check.evaluateStaticConditions");
+        auto evaluator = CompileTimeEvaluator(m_compilationContext, m_diagnostics);
+        for (const auto* unit : m_units)
+        {
+            for (const auto index : collectRootStatements(unit->nodeBuffer))
+            {
+                if (unit->nodeBuffer.kind(index) == NodeKind::StaticIfStatement)
+                {
+                    evaluateStaticIfStatement(evaluator, *unit, index);
+                }
+            }
+        }
+    }
+
+    void TypeChecker::evaluateStaticIfStatement(CompileTimeEvaluator& evaluator, const CompilationUnit& unit, u32 index)
+    {
+        const auto takenBlock = takenStaticIfBlock(evaluator, unit, index);
+        m_takenStaticIfBlocks[unit.fileId][index] = takenBlock;
+        if (takenBlock == InvalidNodeIndex)
+        {
+            return;
+        }
+
+        auto statements = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, takenBlock, statements);
+        for (const auto statement : statements)
+        {
+            if (unit.nodeBuffer.kind(statement) == NodeKind::StaticIfStatement)
+            {
+                evaluateStaticIfStatement(evaluator, unit, statement);
+            }
+        }
+    }
+
+    u32 TypeChecker::takenStaticIfBlock(CompileTimeEvaluator& evaluator, const CompilationUnit& unit, u32 index)
+    {
+        auto branch = index;
+        while (true)
+        {
+            const auto layout = NodeLayout::staticIfStatement(unit.nodeBuffer, branch);
+            const auto condition = evaluator.evaluate(unit, layout.condition);
+            if (!condition.has_value())
+            {
+                return InvalidNodeIndex;
+            }
+
+            if (condition->value)
+            {
+                return layout.thenBlock;
+            }
+
+            if (!layout.hasElse)
+            {
+                return InvalidNodeIndex;
+            }
+
+            if (unit.nodeBuffer.kind(layout.elseBranch) != NodeKind::StaticIfStatement)
+            {
+                return layout.elseBranch;
+            }
+
+            branch = layout.elseBranch;
+        }
+    }
+
     void TypeChecker::collectUnitDeclarations(CompilationUnit& unit)
     {
         m_pendingAnnotations.clear();
-        for (const auto index : collectRootStatements(unit.nodeBuffer))
+        collectStatementDeclarations(unit, collectRootStatements(unit.nodeBuffer));
+    }
+
+    void TypeChecker::collectStaticIfDeclarations(CompilationUnit& unit, u32 index)
+    {
+        const auto takenBlock = m_takenStaticIfBlocks[unit.fileId][index];
+        if (takenBlock == InvalidNodeIndex)
+        {
+            return;
+        }
+
+        auto statements = std::vector<u32>{};
+        NodeLayout::collectChildren(unit.nodeBuffer, takenBlock, statements);
+        collectStatementDeclarations(unit, statements);
+    }
+
+    void TypeChecker::collectStatementDeclarations(CompilationUnit& unit, std::span<const u32> statements)
+    {
+        for (const auto index : statements)
         {
             const auto kind = unit.nodeBuffer.kind(index);
             if (kind == NodeKind::AnnotationNode)
@@ -88,6 +174,11 @@ namespace Caracal
                 case NodeKind::TestDefinitionStatement:
                 {
                     collectTestDeclaration(unit, index);
+                    break;
+                }
+                case NodeKind::StaticIfStatement:
+                {
+                    collectStaticIfDeclarations(unit, index);
                     break;
                 }
                 default:

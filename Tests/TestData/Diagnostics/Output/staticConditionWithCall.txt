@@ -1,0 +1,12 @@
+ Error T0132 The condition of a static if cannot use this kind of expression
+    ,-[Diagnostics/Input/staticConditionWithCall.cara:6:11]
+  3 |     return true;
+  4 | }
+  5 | 
+  6 | static if isDebug()
+    .           ---------
+    .               `-- A static if cannot compute this expression
+  7 | {
+  8 |     def log() i32
+  9 |     {
+    `----

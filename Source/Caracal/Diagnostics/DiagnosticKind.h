@@ -146,6 +146,9 @@ namespace Caracal
         T0130_TypeArgumentsNestWithoutEnd,
         T0131_GenericBuiltinType,
 
+        // Static if diagnostics
+        T0132_StaticConditionFormNotSupported,
+
         // Literal diagnostics
         T0041_NumberLiteralOutOfRange,
         T0079_EmptyArrayLiteral,

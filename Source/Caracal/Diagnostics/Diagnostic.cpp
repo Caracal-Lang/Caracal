@@ -289,6 +289,8 @@ namespace Caracal
                 return "T0130";
             case DiagnosticKind::T0131_GenericBuiltinType:
                 return "T0131";
+            case DiagnosticKind::T0132_StaticConditionFormNotSupported:
+                return "T0132";
             case DiagnosticKind::T0076_MemberAccessInDefaultParameter:
                 return "T0076";
             case DiagnosticKind::T0077_PrivateMethodCallOutsideType:
@@ -674,6 +676,8 @@ namespace Caracal
                 return "Type arguments nest without end";
             case DiagnosticKind::T0131_GenericBuiltinType:
                 return "A builtin type cannot have type parameters";
+            case DiagnosticKind::T0132_StaticConditionFormNotSupported:
+                return "The condition of a static if cannot use this kind of expression";
             case DiagnosticKind::T0076_MemberAccessInDefaultParameter:
                 return "Member access is not allowed for default parameters";
             case DiagnosticKind::T0077_PrivateMethodCallOutsideType:

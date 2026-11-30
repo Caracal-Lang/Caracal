@@ -211,6 +211,9 @@ namespace Caracal
         void addCompilerCalledFunctionHasOverloadsError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, const SourceTextSharedPtr& otherSource, std::optional<SourceLocation> otherLocation);
         void addExternOverloadsShareSymbolError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, const std::string& symbolName, const SourceTextSharedPtr& otherSource, std::optional<SourceLocation> otherLocation);
 
+        // Static if diagnostics
+        void addStaticConditionFormNotSupportedError(const SourceTextSharedPtr& source, const SourceLocation& location);
+
         // Literal diagnostics
         void addNumberLiteralOutOfRangeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& literalText, const std::string& targetTypeName);
         void addEmptyArrayLiteralError(const SourceTextSharedPtr& source, const SourceLocation& location);
