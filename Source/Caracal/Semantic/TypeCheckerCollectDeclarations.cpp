@@ -168,13 +168,13 @@ namespace Caracal
         while (true)
         {
             const auto layout = NodeLayout::staticIfStatement(unit.nodeBuffer, branch);
-            const auto condition = evaluator.evaluate(unit, layout.condition);
+            const auto condition = evaluator.evaluateCondition(unit, layout.condition);
             if (!condition.has_value())
             {
                 return InvalidNodeIndex;
             }
 
-            if (condition->value)
+            if (*condition)
             {
                 return layout.thenBlock;
             }

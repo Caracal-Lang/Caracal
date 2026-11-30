@@ -12,6 +12,7 @@
 #include <Caracal/Semantic/Parameter.h>
 #include <Caracal/Semantic/Scope.h>
 #include <Caracal/Semantic/SemanticContext.h>
+#include <Caracal/Semantic/TokenNameIds.h>
 #include <Caracal/Semantic/TypeCheckerOptions.h>
 #include <Caracal/Syntax/NodeBuffer.h>
 #include <Caracal/Syntax/NodeIndex.h>
@@ -333,7 +334,7 @@ namespace Caracal
 
         [[nodiscard]] u32 nameIdOf(const CompilationUnit& unit, u32 index) const noexcept
         {
-            return m_tokenNameIds[unit.fileId][unit.nodeBuffer.mainToken(index)];
+            return m_tokenNameIds.nameIdOf(unit, index);
         }
 
         void addVariableBinding(u32 nameId, Type type, std::optional<SourceLocation> location, const SourceTextSharedPtr& source, VariableBindingKind kind, bool referencesConstant = false);
@@ -568,7 +569,7 @@ namespace Caracal
 
         std::unordered_map<std::string_view, u32, TransparentStringHash, std::equal_to<>> m_nameIds;
         std::vector<std::string_view> m_nameLexemes;
-        std::vector<std::vector<u32>> m_tokenNameIds;
+        TokenNameIds m_tokenNameIds;
         std::vector<std::vector<LexicalBinding>> m_bindingsByName;
         std::vector<ConstructorDestination> m_constructorDestinations;
         std::unordered_map<u64, std::vector<CapturedArrayElement>> m_arrayLiteralElements;

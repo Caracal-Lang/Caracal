@@ -4,6 +4,8 @@
 #include <Caracal/CompilationContext.h>
 #include <Caracal/Defines.h>
 #include <Caracal/Diagnostics/DiagnosticsBag.h>
+#include <Caracal/Optimization/OperatorFolding.h>
+#include <Caracal/Semantic/TokenNameIds.h>
 #include <Caracal/Syntax/TokenKind.h>
 
 #include <optional>
@@ -16,7 +18,7 @@ namespace Caracal
 {
     struct CompileTimeValue
     {
-        bool value;
+        FoldValue value;
     };
 
     class CARACAL_API CompileTimeEvaluator
@@ -24,7 +26,7 @@ namespace Caracal
     public:
         CompileTimeEvaluator(
             const CompilationContext& compilationContext,
-            const std::vector<std::vector<u32>>& tokenNameIds,
+            const TokenNameIds& tokenNameIds,
             DiagnosticsBag& diagnostics);
         CARACAL_DELETE_COPY_DELETE_MOVE(CompileTimeEvaluator)
 
@@ -33,6 +35,7 @@ namespace Caracal
         void addPreludeDeclaration(u32 nameId);
 
         [[nodiscard]] std::optional<CompileTimeValue> evaluate(const CompilationUnit& unit, u32 expressionNode);
+        [[nodiscard]] std::optional<bool> evaluateCondition(const CompilationUnit& unit, u32 conditionNode);
 
     private:
         enum class ConstantState
@@ -59,19 +62,22 @@ namespace Caracal
 
         void addConstant(const CompilationUnit& unit, u32 declarationIndex);
         void addNonConstant(const CompilationUnit& unit, u32 nameNode, NonConstantKind kind);
+        [[nodiscard]] std::optional<CompileTimeValue> evaluateExpression(const CompilationUnit& unit, u32 expressionNode, const std::optional<FoldValue>& literalType);
+        [[nodiscard]] std::optional<CompileTimeValue> evaluateNumber(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateName(const CompilationUnit& unit, u32 nameNode);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateUnary(const CompilationUnit& unit, u32 unaryNode);
-        [[nodiscard]] std::optional<CompileTimeValue> evaluateBinary(const CompilationUnit& unit, u32 binaryNode);
-        [[nodiscard]] bool isBoolTypeName(const CompilationUnit& unit, u32 typeNode) const;
+        [[nodiscard]] std::optional<CompileTimeValue> evaluateBinary(const CompilationUnit& unit, u32 binaryNode, const std::optional<FoldValue>& literalType);
+        [[nodiscard]] std::optional<std::string_view> explicitTypeName(const CompilationUnit& unit, u32 typeNode) const;
+        [[nodiscard]] bool isInsideConstantValue() const noexcept;
         [[nodiscard]] TokenKind tokenKindOf(const CompilationUnit& unit, u32 node) const;
-        [[nodiscard]] u32 nameIdOf(const CompilationUnit& unit, u32 node) const noexcept;
+        [[nodiscard]] SourceLocation locationOf(const CompilationUnit& unit, u32 node) const;
         void reportFormNotSupported(const CompilationUnit& unit, u32 expressionNode);
         void reportNonConstant(const CompilationUnit& unit, u32 nameNode, u32 nameId);
         void reportCycle(const CompilationUnit& unit, u32 nameNode, const Constant& readConstant);
         [[nodiscard]] std::string_view constantName(const Constant& constant) const;
 
         const CompilationContext& m_compilationContext;
-        const std::vector<std::vector<u32>>& m_tokenNameIds;
+        const TokenNameIds& m_tokenNameIds;
         DiagnosticsBag& m_diagnostics;
         std::unordered_map<u32, Constant> m_constantsByNameId;
         std::unordered_map<u32, NonConstantKind> m_nonConstantsByNameId;

@@ -1,0 +1,10 @@
+ Error T0041 Number literal out of range
+    ,-[Diagnostics/Input/staticConditionNumberOutOfRange.cara:1:11]
+  1 | static if 300'u8 == 3'u8
+    .           ---
+    .            `-- Literal '300' does not fit in type 'u8'
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Use a smaller literal that fits in type 'u8', or change the target type.

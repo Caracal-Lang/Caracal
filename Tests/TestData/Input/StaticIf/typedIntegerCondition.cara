@@ -1,0 +1,22 @@
+level : u8 : 3;
+
+static if 3'u8 == level
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if level > 3'u8
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

@@ -1,0 +1,10 @@
+ Error T0026 Comparison operand type mismatch
+    ,-[Diagnostics/Input/staticConditionConstantComparesDifferentTypes.cara:1:16]
+  1 | isSame :: 3'u8 == 3'i64;
+    .                --
+    .                 `-- Operator '==' cannot compare 'u8' and 'i64'
+  2 | 
+  3 | static if isSame
+  4 | {
+    `----
+  Fix: Use comparable operand types for this comparison.

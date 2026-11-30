@@ -1,0 +1,10 @@
+ Error T0065 Binary operator cannot be applied to this type
+    ,-[Diagnostics/Input/staticConditionOrdersBools.cara:1:16]
+  1 | static if true < false
+    .                -
+    .                `-- Operator '<' cannot be applied to 'bool'
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Operator '<' expects numeric operands.

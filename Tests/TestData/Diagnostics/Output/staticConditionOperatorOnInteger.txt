@@ -1,0 +1,23 @@
+ Error T0063 Unary operator cannot be applied to this type
+    ,-[Diagnostics/Input/staticConditionOperatorOnInteger.cara:1:11]
+  1 | static if !3
+    .           --
+    .            `-- Operator '!' cannot be applied to 'i32'
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Operator '!' expects a 'bool' operand.
+ Error T0026 Comparison operand type mismatch
+    ,-[Diagnostics/Input/staticConditionOperatorOnInteger.cara:5:16]
+  2 | {
+  3 | }
+  4 | 
+  5 | static if true and 3
+    .                ---
+    .                 `-- Operator 'and' cannot compare 'bool' and 'i32'
+  6 | {
+  7 | }
+  8 | 
+    `----
+  Fix: Use comparable operand types for this comparison.

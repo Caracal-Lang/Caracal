@@ -1,0 +1,5 @@
+isSame :: 3'u8 == 3'i64;
+
+static if isSame
+{
+}

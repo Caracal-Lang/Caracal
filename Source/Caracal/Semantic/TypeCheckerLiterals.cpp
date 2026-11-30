@@ -21,11 +21,6 @@ namespace Caracal
         return (static_cast<u64>(fileId) << 32) | literalIndex;
     }
 
-    [[nodiscard]] static FoldValue MakeFoldValue(const NumberLiteralValue& parsedValue) noexcept
-    {
-        return std::visit([](const auto value) { return FoldValue{ value }; }, parsedValue);
-    }
-
     std::string TypeChecker::escapedStringContent(const CompilationUnit& unit, u32 literalIndex)
     {
         const auto lexeme = nameOf(unit, literalIndex);
@@ -196,7 +191,7 @@ namespace Caracal
         if (parsedValue.has_value())
         {
             result.signFolded = literalConsumedSign;
-            result.folded = MakeFoldValue(parsedValue.value());
+            result.folded = foldValueOf(parsedValue.value());
         }
         return result;
     }

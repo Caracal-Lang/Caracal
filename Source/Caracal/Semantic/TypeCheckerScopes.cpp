@@ -29,11 +29,7 @@ namespace Caracal
     {
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         const auto tokenCount = static_cast<i32>(tokens.size());
-        if (m_tokenNameIds.size() <= unit.fileId)
-        {
-            m_tokenNameIds.resize(static_cast<size_t>(unit.fileId) + 1);
-        }
-        auto& ids = m_tokenNameIds[unit.fileId];
+        auto& ids = m_tokenNameIds.idsOfFile(unit.fileId);
         ids.assign(tokenCount, InvalidNameId);
         for (i32 position = 0; position < tokenCount; ++position)
         {

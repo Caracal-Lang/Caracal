@@ -1,0 +1,7 @@
+static if !3
+{
+}
+
+static if true and 3
+{
+}

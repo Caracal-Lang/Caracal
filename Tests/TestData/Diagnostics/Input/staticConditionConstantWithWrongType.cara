@@ -1,8 +1,17 @@
 isFast : i32 : true;
+isSmall : bool : 3;
 
 static if isFast
 {
     def broken() i32
+    {
+        return missing;
+    }
+}
+
+static if isSmall
+{
+    def alsoBroken() i32
     {
         return missing;
     }
