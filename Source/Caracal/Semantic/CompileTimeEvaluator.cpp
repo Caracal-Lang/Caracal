@@ -5,6 +5,7 @@
 #include <Caracal/Syntax/BinaryOperatorKind.h>
 #include <Caracal/Syntax/NodeLayout.h>
 #include <Caracal/Syntax/NodeSpans.h>
+#include <Caracal/Syntax/StringEscapes.h>
 #include <Caracal/Syntax/TokenBuffer.h>
 
 #include <string>
@@ -175,16 +176,16 @@ namespace Caracal
             return std::nullopt;
         }
 
-        if (!std::holds_alternative<bool>(condition->value))
+        if (!condition->isBool())
         {
             m_diagnostics.addNonBoolIfConditionError(
                 unit.source,
                 locationOf(unit, conditionNode),
-                std::string(foldValueTypeName(condition->value)));
+                std::string(condition->typeName()));
             return std::nullopt;
         }
 
-        return std::get<bool>(condition->value);
+        return std::get<bool>(*condition->foldValue());
     }
 
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateExpression(const CompilationUnit& unit, u32 expressionNode, const std::optional<FoldValue>& literalType)
@@ -199,6 +200,11 @@ namespace Caracal
             case NodeKind::NumberLiteral:
             {
                 return evaluateNumber(unit, expressionNode, literalType);
+            }
+            case NodeKind::StringLiteral:
+            {
+                const auto lexeme = m_compilationContext.getLexeme(unit.fileId, unit.nodeBuffer.mainToken(expressionNode));
+                return CompileTimeValue{ replaceEscapeSequences(lexeme.substr(1, lexeme.size() - 2)) };
             }
             case NodeKind::NameExpression:
             {
@@ -337,7 +343,7 @@ namespace Caracal
 
         if (operatorKind == TokenKind::Bang)
         {
-            if (!std::holds_alternative<bool>(operand->value))
+            if (!operand->isBool())
             {
                 if (!isInsideConstantValue())
                 {
@@ -345,17 +351,17 @@ namespace Caracal
                         unit.source,
                         expressionSourceLocationOf(unit, unaryNode),
                         "!",
-                        std::string(foldValueTypeName(operand->value)),
+                        std::string(operand->typeName()),
                         "a 'bool' operand");
                 }
 
                 return std::nullopt;
             }
 
-            return CompileTimeValue{ FoldValue{ !std::get<bool>(operand->value) } };
+            return CompileTimeValue{ FoldValue{ !std::get<bool>(*operand->foldValue()) } };
         }
 
-        if (!isIntegerFoldValue(operand->value) && !isFloatFoldValue(operand->value))
+        if (!operand->isNumber())
         {
             if (!isInsideConstantValue())
             {
@@ -363,14 +369,14 @@ namespace Caracal
                     unit.source,
                     expressionSourceLocationOf(unit, unaryNode),
                     "-",
-                    std::string(foldValueTypeName(operand->value)),
+                    std::string(operand->typeName()),
                     "a numeric operand");
             }
 
             return std::nullopt;
         }
 
-        const auto result = foldValueNegation(operand->value);
+        const auto result = foldValueNegation(*operand->foldValue());
         if (result.kind == FoldResultKind::Overflow)
         {
             if (!isInsideConstantValue())
@@ -378,7 +384,7 @@ namespace Caracal
                 m_diagnostics.addConstantOverflowError(
                     unit.source,
                     expressionSourceLocationOf(unit, unaryNode),
-                    std::string(foldValueTypeName(operand->value)));
+                    std::string(operand->typeName()));
             }
 
             return std::nullopt;
@@ -418,14 +424,14 @@ namespace Caracal
             || operatorKind == BinaryOperatorKind::SubtractionWrapping
             || operatorKind == BinaryOperatorKind::MultiplicationWrapping;
         const auto isArithmetic = isWrapping || operatorKind == BinaryOperatorKind::Division;
-        if (left->value.index() != right->value.index())
+        if (left->typeName() != right->typeName())
         {
             if (!isInsideConstantValue())
             {
                 const auto& operatorLocation = m_compilationContext.sourceLocation(unit.fileId, unit.nodeBuffer.mainToken(binaryNode));
                 const auto operatorName = formatBinaryOperator(operatorKind);
-                const auto leftTypeName = std::string(foldValueTypeName(left->value));
-                const auto rightTypeName = std::string(foldValueTypeName(right->value));
+                const auto leftTypeName = std::string(left->typeName());
+                const auto rightTypeName = std::string(right->typeName());
                 if (isArithmetic)
                 {
                     m_diagnostics.addArithmeticOperandTypeMismatchError(unit.source, operatorLocation, operatorName, leftTypeName, rightTypeName);
@@ -440,11 +446,11 @@ namespace Caracal
         }
 
         auto expectedOperands = std::string_view{};
-        if (isLogical && !std::holds_alternative<bool>(left->value))
+        if (isLogical && !left->isBool())
         {
             expectedOperands = "'bool' operands";
         }
-        else if (!isLogical && !isEquality && !isIntegerFoldValue(left->value) && !isFloatFoldValue(left->value))
+        else if (!isLogical && !isEquality && !left->isNumber())
         {
             expectedOperands = "numeric operands";
         }
@@ -457,15 +463,26 @@ namespace Caracal
                     unit.source,
                     m_compilationContext.sourceLocation(unit.fileId, unit.nodeBuffer.mainToken(binaryNode)),
                     formatBinaryOperator(operatorKind),
-                    std::string(foldValueTypeName(left->value)),
+                    std::string(left->typeName()),
                     std::string(expectedOperands));
             }
 
             return std::nullopt;
         }
 
-        const auto result = fold(left->value, right->value);
-        if (result.kind == FoldResultKind::DivideByZero && isIntegerFoldValue(left->value))
+        if (const auto* leftText = left->text())
+        {
+            const auto isEqual = *leftText == *right->text();
+            if (operatorKind == BinaryOperatorKind::Equal)
+            {
+                return CompileTimeValue{ FoldValue{ isEqual } };
+            }
+
+            return CompileTimeValue{ FoldValue{ !isEqual } };
+        }
+
+        const auto result = fold(*left->foldValue(), *right->foldValue());
+        if (result.kind == FoldResultKind::DivideByZero && isIntegerFoldValue(*left->foldValue()))
         {
             if (!isInsideConstantValue())
             {
@@ -534,7 +551,7 @@ namespace Caracal
         }
 
         auto value = evaluateExpression(*constant.unit, declarationLayout.right, literalType);
-        if (value && declarationLayout.hasExplicitType && typeName != foldValueTypeName(value->value))
+        if (value && declarationLayout.hasExplicitType && typeName != value->typeName())
         {
             value = std::nullopt;
         }

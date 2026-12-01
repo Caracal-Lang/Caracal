@@ -12,13 +12,46 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <variant>
 #include <vector>
 
 namespace Caracal
 {
     struct CompileTimeValue
     {
-        FoldValue value;
+        std::variant<FoldValue, std::string> value;
+
+        [[nodiscard]] const FoldValue* foldValue() const noexcept
+        {
+            return std::get_if<FoldValue>(&value);
+        }
+
+        [[nodiscard]] const std::string* text() const noexcept
+        {
+            return std::get_if<std::string>(&value);
+        }
+
+        [[nodiscard]] std::string_view typeName() const noexcept
+        {
+            if (const auto* folded = foldValue())
+            {
+                return foldValueTypeName(*folded);
+            }
+
+            return "string";
+        }
+
+        [[nodiscard]] bool isBool() const noexcept
+        {
+            const auto* folded = foldValue();
+            return folded != nullptr && std::holds_alternative<bool>(*folded);
+        }
+
+        [[nodiscard]] bool isNumber() const noexcept
+        {
+            const auto* folded = foldValue();
+            return folded != nullptr && (isIntegerFoldValue(*folded) || isFloatFoldValue(*folded));
+        }
     };
 
     class CARACAL_API CompileTimeEvaluator

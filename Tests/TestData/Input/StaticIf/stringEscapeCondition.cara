@@ -1,0 +1,22 @@
+tab :: "a\tb";
+
+static if tab == "a	b"
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if tab == "a\\tb"
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}
