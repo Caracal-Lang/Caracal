@@ -627,11 +627,11 @@ namespace Caracal
         return templateType;
     }
 
-    [[nodiscard]] static bool HasFieldWithExplicitType(const CompilationUnit& unit, u32 typeIndex)
+    [[nodiscard]] static bool HasFieldWithExplicitType(const StaticIfBranches& staticIfBranches, const CompilationUnit& unit, u32 typeIndex)
     {
         const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, typeIndex);
         auto bodyStatements = std::vector<u32>{};
-        NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+        staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
         for (const auto bodyStatement : bodyStatements)
         {
             if (unit.nodeBuffer.kind(bodyStatement) == NodeKind::TypeFieldDeclaration
@@ -655,7 +655,7 @@ namespace Caracal
             }
 
             const auto templateMethods = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).methods;
-            const auto hasFieldWithExplicitType = HasFieldWithExplicitType(unitFor(declaration), declaration.index);
+            const auto hasFieldWithExplicitType = HasFieldWithExplicitType(m_staticIfBranches, unitFor(declaration), declaration.index);
             if (templateMethods.empty() && !hasFieldWithExplicitType)
             {
                 continue;
@@ -686,7 +686,7 @@ namespace Caracal
             const auto& unit = unitFor(declaration);
             const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, declaration.index);
             auto bodyStatements = std::vector<u32>{};
-            NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+            m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
             for (const auto bodyStatement : bodyStatements)
             {
                 if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::MethodDefinitionStatement

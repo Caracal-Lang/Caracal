@@ -37,7 +37,7 @@ namespace Caracal
         }
 
         auto bodyStatements = std::vector<u32>{};
-        NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+        m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
         for (const auto bodyStatement : bodyStatements)
         {
             if (unit.nodeBuffer.kind(bodyStatement) == NodeKind::MethodDefinitionStatement)
@@ -74,7 +74,7 @@ namespace Caracal
 
             auto fieldIndex = 0;
             auto bodyStatements = std::vector<u32>{};
-            NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+            m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
             for (const auto bodyStatement : bodyStatements)
             {
                 if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::TypeFieldDeclaration)
@@ -300,7 +300,7 @@ namespace Caracal
 
         auto fieldIndex = 0;
         auto bodyStatements = std::vector<u32>{};
-        NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+        m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
         for (const auto bodyStatement : bodyStatements)
         {
             if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::TypeFieldDeclaration)

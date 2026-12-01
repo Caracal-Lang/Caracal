@@ -12,6 +12,7 @@
 #include <Caracal/Semantic/Parameter.h>
 #include <Caracal/Semantic/Scope.h>
 #include <Caracal/Semantic/SemanticContext.h>
+#include <Caracal/Semantic/StaticIfBranches.h>
 #include <Caracal/Semantic/TokenNameIds.h>
 #include <Caracal/Semantic/TypeCheckerOptions.h>
 #include <Caracal/Syntax/NodeBuffer.h>
@@ -234,12 +235,8 @@ namespace Caracal
         void collectDeclarations();
         void collectUnitDeclarations(CompilationUnit& unit);
         void collectStatementDeclarations(CompilationUnit& unit, std::span<const u32> statements);
-        void collectStaticIfDeclarations(CompilationUnit& unit, u32 index);
         void evaluateStaticConditions();
         void addEvaluatorDeclarations(CompileTimeEvaluator& evaluator);
-        void addStaticIfDeclarations(CompileTimeEvaluator& evaluator, const CompilationUnit& unit, u32 index);
-        void evaluateStaticIfStatement(CompileTimeEvaluator& evaluator, const CompilationUnit& unit, u32 index);
-        [[nodiscard]] u32 takenStaticIfBlock(CompileTimeEvaluator& evaluator, const CompilationUnit& unit, u32 index);
         void collectFunctionDeclaration(const CompilationUnit& unit, u32 index);
         void collectTestDeclaration(const CompilationUnit& unit, u32 index);
         void collectEnumDeclaration(const CompilationUnit& unit, u32 index);
@@ -538,7 +535,7 @@ namespace Caracal
         std::unordered_set<size_t> m_tooDeepChainStarts;
         std::unordered_set<SourcePosition, SourcePositionHash> m_reportedUnusedVariables;
         std::optional<size_t> m_checkedPendingIndex;
-        std::unordered_map<u16, std::unordered_map<u32, u32>> m_takenStaticIfBlocks;
+        StaticIfBranches m_staticIfBranches;
 
         std::vector<u32> m_pendingAnnotations;
         std::vector<u32> m_childrenScratch;

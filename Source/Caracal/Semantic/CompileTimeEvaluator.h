@@ -89,7 +89,6 @@ namespace Caracal
         CARACAL_DELETE_COPY_DELETE_MOVE(CompileTimeEvaluator)
 
         void addDeclaration(const CompilationUnit& unit, u32 statementIndex);
-        void addStaticIfDeclaration(const CompilationUnit& unit, u32 statementIndex);
         void addPreludeDeclaration(u32 nameId);
 
         [[nodiscard]] std::optional<CompileTimeValue> evaluate(const CompilationUnit& unit, u32 expressionNode);
@@ -140,6 +139,8 @@ namespace Caracal
             i64 step;
         };
 
+        void addBranchDeclarations(const CompilationUnit& unit, u32 staticIfIndex);
+        void addStaticIfDeclaration(const CompilationUnit& unit, u32 statementIndex);
         void addConstant(const CompilationUnit& unit, u32 declarationIndex);
         void addNonConstant(const CompilationUnit& unit, u32 nameNode, NonConstantKind kind);
         void addEnum(const CompilationUnit& unit, u32 enumIndex);

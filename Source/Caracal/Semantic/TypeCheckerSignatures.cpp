@@ -58,7 +58,7 @@ namespace Caracal
 
         reportInvalidOverloadSets();
         copyTestsStubParameters();
-        promoteReadOnlySliceParameters(m_compilationContext, m_module, m_functionDeclarations, m_typeDeclarations);
+        promoteReadOnlySliceParameters(m_compilationContext, m_module, m_functionDeclarations, m_typeDeclarations, m_staticIfBranches);
     }
 
     void TypeChecker::typeCheckSignatureDefaultValues()

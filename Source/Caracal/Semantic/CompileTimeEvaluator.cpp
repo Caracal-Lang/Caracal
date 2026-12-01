@@ -165,9 +165,47 @@ namespace Caracal
                 addEnum(unit, statementIndex);
                 break;
             }
+            case NodeKind::StaticIfStatement:
+            {
+                addBranchDeclarations(unit, statementIndex);
+                break;
+            }
             default:
             {
                 break;
+            }
+        }
+    }
+
+    void CompileTimeEvaluator::addBranchDeclarations(const CompilationUnit& unit, u32 staticIfIndex)
+    {
+        const auto layout = NodeLayout::staticIfStatement(unit.nodeBuffer, staticIfIndex);
+        auto branches = std::vector<u32>{ layout.thenBlock };
+        if (layout.hasElse)
+        {
+            branches.push_back(layout.elseBranch);
+        }
+
+        for (const auto branch : branches)
+        {
+            if (unit.nodeBuffer.kind(branch) == NodeKind::StaticIfStatement)
+            {
+                addBranchDeclarations(unit, branch);
+                continue;
+            }
+
+            auto statements = std::vector<u32>{};
+            NodeLayout::collectChildren(unit.nodeBuffer, branch, statements);
+            for (const auto statement : statements)
+            {
+                if (unit.nodeBuffer.kind(statement) == NodeKind::StaticIfStatement)
+                {
+                    addBranchDeclarations(unit, statement);
+                }
+                else
+                {
+                    addStaticIfDeclaration(unit, statement);
+                }
             }
         }
     }

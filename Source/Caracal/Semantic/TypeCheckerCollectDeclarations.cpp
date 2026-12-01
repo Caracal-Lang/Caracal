@@ -44,28 +44,29 @@ namespace Caracal
     void TypeChecker::evaluateStaticConditions()
     {
         CARACAL_ZONE_NAMED("check.evaluateStaticConditions");
-        auto staticIfStatements = std::vector<NodeIndex>{};
+        auto rootsOfUnits = std::vector<std::vector<u32>>{};
+        auto hasStaticIf = false;
         for (const auto* unit : m_units)
         {
-            for (const auto index : collectRootStatements(unit->nodeBuffer))
-            {
-                if (unit->nodeBuffer.kind(index) == NodeKind::StaticIfStatement)
-                {
-                    staticIfStatements.push_back(NodeIndex{ unit->fileId, index });
-                }
-            }
+            rootsOfUnits.push_back(collectRootStatements(unit->nodeBuffer));
+            hasStaticIf = hasStaticIf || m_staticIfBranches.containsStaticIf(*unit, rootsOfUnits.back());
         }
 
-        if (staticIfStatements.empty())
+        if (!hasStaticIf)
         {
             return;
         }
 
         auto evaluator = CompileTimeEvaluator(m_compilationContext, m_tokenNameIds, m_diagnostics);
         addEvaluatorDeclarations(evaluator);
-        for (const auto statement : staticIfStatements)
+        for (size_t unitIndex = 0; unitIndex < m_units.size(); ++unitIndex)
         {
-            evaluateStaticIfStatement(evaluator, unitFor(statement), statement.index);
+            m_staticIfBranches.recordActiveBlocksInRoots(evaluator, *m_units[unitIndex], rootsOfUnits[unitIndex]);
+        }
+
+        for (size_t unitIndex = 0; unitIndex < m_units.size(); ++unitIndex)
+        {
+            m_staticIfBranches.recordActiveBlocksInTypeBodies(evaluator, *m_units[unitIndex], rootsOfUnits[unitIndex]);
         }
     }
 
@@ -97,118 +98,16 @@ namespace Caracal
         {
             for (const auto index : collectRootStatements(unit->nodeBuffer))
             {
-                if (unit->nodeBuffer.kind(index) == NodeKind::StaticIfStatement)
-                {
-                    addStaticIfDeclarations(evaluator, *unit, index);
-                }
-                else
-                {
-                    evaluator.addDeclaration(*unit, index);
-                }
+                evaluator.addDeclaration(*unit, index);
             }
-        }
-    }
-
-    void TypeChecker::addStaticIfDeclarations(CompileTimeEvaluator& evaluator, const CompilationUnit& unit, u32 index)
-    {
-        const auto layout = NodeLayout::staticIfStatement(unit.nodeBuffer, index);
-        auto branches = std::vector<u32>{ layout.thenBlock };
-        if (layout.hasElse)
-        {
-            branches.push_back(layout.elseBranch);
-        }
-
-        for (const auto branch : branches)
-        {
-            if (unit.nodeBuffer.kind(branch) == NodeKind::StaticIfStatement)
-            {
-                addStaticIfDeclarations(evaluator, unit, branch);
-                continue;
-            }
-
-            auto statements = std::vector<u32>{};
-            NodeLayout::collectChildren(unit.nodeBuffer, branch, statements);
-            for (const auto statement : statements)
-            {
-                if (unit.nodeBuffer.kind(statement) == NodeKind::StaticIfStatement)
-                {
-                    addStaticIfDeclarations(evaluator, unit, statement);
-                }
-                else
-                {
-                    evaluator.addStaticIfDeclaration(unit, statement);
-                }
-            }
-        }
-    }
-
-    void TypeChecker::evaluateStaticIfStatement(CompileTimeEvaluator& evaluator, const CompilationUnit& unit, u32 index)
-    {
-        const auto takenBlock = takenStaticIfBlock(evaluator, unit, index);
-        m_takenStaticIfBlocks[unit.fileId][index] = takenBlock;
-        if (takenBlock == InvalidNodeIndex)
-        {
-            return;
-        }
-
-        auto statements = std::vector<u32>{};
-        NodeLayout::collectChildren(unit.nodeBuffer, takenBlock, statements);
-        for (const auto statement : statements)
-        {
-            if (unit.nodeBuffer.kind(statement) == NodeKind::StaticIfStatement)
-            {
-                evaluateStaticIfStatement(evaluator, unit, statement);
-            }
-        }
-    }
-
-    u32 TypeChecker::takenStaticIfBlock(CompileTimeEvaluator& evaluator, const CompilationUnit& unit, u32 index)
-    {
-        auto branch = index;
-        while (true)
-        {
-            const auto layout = NodeLayout::staticIfStatement(unit.nodeBuffer, branch);
-            const auto condition = evaluator.evaluateCondition(unit, layout.condition);
-            if (!condition.has_value())
-            {
-                return InvalidNodeIndex;
-            }
-
-            if (*condition)
-            {
-                return layout.thenBlock;
-            }
-
-            if (!layout.hasElse)
-            {
-                return InvalidNodeIndex;
-            }
-
-            if (unit.nodeBuffer.kind(layout.elseBranch) != NodeKind::StaticIfStatement)
-            {
-                return layout.elseBranch;
-            }
-
-            branch = layout.elseBranch;
         }
     }
 
     void TypeChecker::collectUnitDeclarations(CompilationUnit& unit)
     {
         m_pendingAnnotations.clear();
-        collectStatementDeclarations(unit, collectRootStatements(unit.nodeBuffer));
-    }
-
-    void TypeChecker::collectStaticIfDeclarations(CompilationUnit& unit, u32 index)
-    {
-        const auto takenBlock = m_takenStaticIfBlocks[unit.fileId][index];
-        if (takenBlock == InvalidNodeIndex)
-        {
-            return;
-        }
-
-        auto statements = std::vector<u32>{};
-        NodeLayout::collectChildren(unit.nodeBuffer, takenBlock, statements);
+        auto statements = collectRootStatements(unit.nodeBuffer);
+        m_staticIfBranches.expandActiveBranches(unit, statements);
         collectStatementDeclarations(unit, statements);
     }
 
@@ -259,11 +158,6 @@ namespace Caracal
                 case NodeKind::TestDefinitionStatement:
                 {
                     collectTestDeclaration(unit, index);
-                    break;
-                }
-                case NodeKind::StaticIfStatement:
-                {
-                    collectStaticIfDeclarations(unit, index);
                     break;
                 }
                 default:
