@@ -1,0 +1,39 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+@0 = private unnamed_addr constant [2 x i8] c"a\00", align 1
+@1 = private unnamed_addr constant [2 x i8] c"a\00", align 1
+@2 = private unnamed_addr constant [2 x i8] c"a\00", align 1
+@3 = private unnamed_addr constant [2 x i8] c"b\00", align 1
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @main() {
+entry:
+  %call = call i32 @strcmp(ptr @0, ptr @1)
+  %equal = icmp eq i32 %call, 0
+  br i1 %equal, label %and.rhs, label %and.merge
+
+and.rhs:                                          ; preds = %entry
+  %call1 = call i32 @strcmp(ptr @2, ptr @3)
+  %not_equal = icmp ne i32 %call1, 0
+  br label %and.merge
+
+and.merge:                                        ; preds = %and.rhs, %entry
+  %phi = phi i1 [ %equal, %entry ], [ %not_equal, %and.rhs ]
+  br i1 %phi, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %and.merge
+  ret i32 1
+
+if.continuation:                                  ; preds = %and.merge
+  ret i32 0
+}

@@ -7,4 +7,4 @@
   3 |     First
   4 | }
     `----
-  Fix: Use an integer, bool, float or cstring type.
+  Fix: Use an integer, bool, float, string or cstring type.

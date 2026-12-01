@@ -1,5 +1,5 @@
 EnumDefinitionStatement: {
-    Type: Month(cstring)
+    Type: Month(string)
     Name: Month
     FieldNodes(12): {
         EnumFieldDeclaration: {

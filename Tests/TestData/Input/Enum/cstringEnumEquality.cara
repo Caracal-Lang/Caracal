@@ -1,0 +1,15 @@
+enum Names : cstring
+{
+    First :: "a"
+    Second :: "b"
+}
+
+def main() i32
+{
+    if Names.First == Names.First and Names.First != Names.Second
+    {
+        return 1;
+    }
+
+    return 0;
+}

@@ -151,7 +151,7 @@ namespace Caracal
         void addEnumFieldValueTypeMismatchError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& expectedTypeName, const std::string& actualTypeName);
         void addNonConstantEnumValueError(const SourceTextSharedPtr& source, const SourceLocation& location, bool callsFunction);
         void addEnumBaseTypeCannotBeBuiltError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName);
-        void addEnumFieldWithoutValueError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName);
+        void addEnumFieldWithoutValueError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName, const std::string& baseTypeName);
         void addEnumValueDoesNotFitError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName, const std::string& valueText, const std::string& typeName);
         void addArrayElementTypeMismatchError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& expectedTypeName, const std::string& actualTypeName);
         void addArrayLengthMismatchError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& expectedTypeName, i32 expectedLength, i32 actualLength);

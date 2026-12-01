@@ -1,7 +1,7 @@
 type string
     const _bytes: [u8; _]
 
-global greeting : string = "hello"
+global greeting : string = "hello\0"
 
 extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
 

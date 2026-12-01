@@ -1,0 +1,136 @@
+EnumDefinitionStatement: {
+    Type: Names(cstring)
+    Name: Names
+    TypeNameNode: {
+        Type: cstring
+        Lexeme: cstring
+    }
+    FieldNodes(2): {
+        EnumFieldDeclaration: {
+            Name: First
+            StringLiteral: "a"
+        }
+        EnumFieldDeclaration: {
+            Name: Second
+            StringLiteral: "b"
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: Names(cstring)
+                                    Left: {
+                                        NameExpression: {
+                                            Type: Names(cstring)
+                                            Name: Names
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: Names(cstring)
+                                            Name: First
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                BinaryExpression: {
+                                    Type: Names(cstring)
+                                    Left: {
+                                        NameExpression: {
+                                            Type: Names(cstring)
+                                            Name: Names
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: Names(cstring)
+                                            Name: First
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: Names(cstring)
+                                    Left: {
+                                        NameExpression: {
+                                            Type: Names(cstring)
+                                            Name: Names
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: Names(cstring)
+                                            Name: First
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: NotEqual
+                            Right: {
+                                BinaryExpression: {
+                                    Type: Names(cstring)
+                                    Left: {
+                                        NameExpression: {
+                                            Type: Names(cstring)
+                                            Name: Names
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: Names(cstring)
+                                            Name: Second
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 1
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

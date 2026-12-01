@@ -1,0 +1,132 @@
+EnumDefinitionStatement: {
+    Type: Mode(string)
+    Name: Mode
+    FieldNodes(2): {
+        EnumFieldDeclaration: {
+            Name: Fast
+            StringLiteral: "fast"
+        }
+        EnumFieldDeclaration: {
+            Name: Slow
+            StringLiteral: "slow"
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: Mode(string)
+                                    Left: {
+                                        NameExpression: {
+                                            Type: Mode(string)
+                                            Name: Mode
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: Mode(string)
+                                            Name: Fast
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                BinaryExpression: {
+                                    Type: Mode(string)
+                                    Left: {
+                                        NameExpression: {
+                                            Type: Mode(string)
+                                            Name: Mode
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: Mode(string)
+                                            Name: Fast
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: Mode(string)
+                                    Left: {
+                                        NameExpression: {
+                                            Type: Mode(string)
+                                            Name: Mode
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: Mode(string)
+                                            Name: Fast
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: NotEqual
+                            Right: {
+                                BinaryExpression: {
+                                    Type: Mode(string)
+                                    Left: {
+                                        NameExpression: {
+                                            Type: Mode(string)
+                                            Name: Mode
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: Mode(string)
+                                            Name: Slow
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 1
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

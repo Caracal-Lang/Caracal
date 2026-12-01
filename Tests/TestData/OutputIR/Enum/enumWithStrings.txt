@@ -1,4 +1,4 @@
-enum Month : cstring
+enum Month : string
     January = "Jan\0"
     February = "Feb\0"
     March = "Mar\0"
@@ -11,6 +11,9 @@ enum Month : cstring
     October = "Oct\0"
     November = "Nov\0"
     December = "Dec\0"
+
+type string
+    const _bytes: [u8; _]
 
 extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
 

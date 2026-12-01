@@ -881,8 +881,8 @@ namespace Caracal
                         result.value = m_emitter.emitCall(operatorSignature->callee.id(), operands, operatorSignature->resultType);
                     }
                 }
-                else if (!isShortCircuitOperator && leftType == m_module.wellKnown().cstring
-                    && leftType != Type::Undefined())
+                else if (!isShortCircuitOperator && lookupType == m_module.wellKnown().cstring
+                    && lookupType != Type::Undefined())
                 {
                     result.value = m_emitter.emitCStringEquality(operation, leftValue, rightValue);
                 }

@@ -1,8 +1,8 @@
 type string
     const _bytes: [u8; _]
 
-global mode : string = "Debug"
-global typed : string = "Release"
+global mode : string = "Debug\0"
+global typed : string = "Release\0"
 
 extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
 

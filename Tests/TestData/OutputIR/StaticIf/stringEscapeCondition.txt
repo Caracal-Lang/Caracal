@@ -1,7 +1,7 @@
 type string
     const _bytes: [u8; _]
 
-global tab : string = "a\tb"
+global tab : string = "a\tb\0"
 
 extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
 

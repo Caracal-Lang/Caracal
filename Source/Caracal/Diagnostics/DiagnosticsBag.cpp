@@ -1835,13 +1835,13 @@ namespace Caracal
             DiagnosticKind::T0105_EnumBaseTypeCannotBeBuilt,
             source,
             location,
-            "Use an integer, bool, float or cstring type.");
+            "Use an integer, bool, float, string or cstring type.");
         diagnostic.addPrimaryLabel(location, "An enum cannot use '" + typeName + "' as its base type.");
 
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
-    void DiagnosticsBag::addEnumFieldWithoutValueError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName)
+    void DiagnosticsBag::addEnumFieldWithoutValueError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName, const std::string& baseTypeName)
     {
         auto diagnostic = Diagnostic(
             DiagnosticLevel::Error,
@@ -1849,7 +1849,7 @@ namespace Caracal
             source,
             location,
             "Give this field a string literal.");
-        diagnostic.addPrimaryLabel(location, "A cstring enum has no default value for '" + fieldName + "'.");
+        diagnostic.addPrimaryLabel(location, "A " + baseTypeName + " enum has no default value for '" + fieldName + "'.");
 
         m_diagnostics.push_back(std::move(diagnostic));
     }

@@ -1174,6 +1174,14 @@ namespace Caracal
         {
             if (const auto* enumConstant = value.tryGetEnumConstant())
             {
+                // a string enum value lowers to a string struct, a cstring enum value to a pointer
+                const auto* text = std::get_if<std::string>(&enumConstant->underlyingValue);
+                auto* enumType = lowerType(enumConstant->enumType);
+                if (text != nullptr && enumType != nullptr && enumType->isStructTy())
+                {
+                    return lowerStringConstant(*text, enumType);
+                }
+
                 enumUnderlying = enumConstant->underlyingValue;
                 literalData = &enumUnderlying;
             }

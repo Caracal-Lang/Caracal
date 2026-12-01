@@ -10,4 +10,4 @@
   10 | 
   11 | def main() i32
      `----
-  Fix: Use an integer, bool, float or cstring type.
+  Fix: Use an integer, bool, float, string or cstring type.

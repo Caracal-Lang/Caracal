@@ -137,11 +137,6 @@ namespace Caracal
                 {
                     contextualType = baseType;
                 }
-                else if (unit.nodeBuffer.kind(expression) == NodeKind::StringLiteral)
-                {
-                    // TODO enum string values are cstrings for now until enums can handle any types
-                    contextualType = m_module.wellKnown().cstring;
-                }
 
                 const auto diagnosticsBeforeValue = m_diagnostics.diagnostics().size();
                 auto checkedFieldValue = CheckedValue{ Type::Undefined() };
@@ -233,13 +228,13 @@ namespace Caracal
             enumDefinition.setBaseType(defaultBaseType);
         }
 
-        if (enumDefinition.baseType() == m_module.wellKnown().cstring)
+        if (enumDefinition.baseType() == m_module.wellKnown().cstring || enumDefinition.baseType() == m_module.wellKnown().string)
         {
             for (const auto& field : enumDefinition.fields())
             {
                 if (field.hasConstantValue())
                 {
-                    m_diagnostics.addEnumFieldWithoutValueError(unit.source, field.location(), std::string(field.name()));
+                    m_diagnostics.addEnumFieldWithoutValueError(unit.source, field.location(), std::string(field.name()), formatTypeName(m_module, enumDefinition.baseType()));
                 }
             }
         }
@@ -247,7 +242,7 @@ namespace Caracal
 
     bool TypeChecker::canBeEnumBaseType(Type type) const noexcept
     {
-        if (type == m_module.wellKnown().cstring)
+        if (type == m_module.wellKnown().cstring || type == m_module.wellKnown().string)
         {
             return true;
         }
@@ -264,10 +259,10 @@ namespace Caracal
             return true;
         }
 
-        // cstring valued fields store their literal bytes
+        // string and cstring valued fields store their literal bytes
         const auto stripped = NodeLayout::stripGroupings(unit.nodeBuffer, expressionIndex);
         if (unit.nodeBuffer.kind(stripped) == NodeKind::StringLiteral
-            && checkedFieldValue.type == m_module.wellKnown().cstring)
+            && (checkedFieldValue.type == m_module.wellKnown().cstring || checkedFieldValue.type == m_module.wellKnown().string))
         {
             m_emitter.recordEnumFieldConstant(enumType.id(), std::string(fieldName), ConstantValue::FromString(escapedStringContent(unit, stripped)), std::nullopt);
             return true;

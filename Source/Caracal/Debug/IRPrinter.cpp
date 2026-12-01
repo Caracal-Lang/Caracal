@@ -85,7 +85,7 @@ namespace Caracal
                             }
                         }
 
-                        if (type == module.wellKnown().cstring)
+                        if (type == module.wellKnown().cstring || type == module.wellKnown().string)
                             formatted += "\\0";
 
                         formatted += '"';
