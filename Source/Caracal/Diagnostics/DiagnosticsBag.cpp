@@ -677,6 +677,19 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
+    void DiagnosticsBag::addStaticConditionConstantValueNotKnownError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0137_StaticConditionConstantValueNotKnown,
+            source,
+            location,
+            "Use only literals and arithmetic in the enum field values.");
+        diagnostic.addPrimaryLabel(location, "The value of '" + name + "' is not known at compile time");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
     void DiagnosticsBag::addDanglingAnnotationError(const SourceTextSharedPtr& source, const SourceLocation& location)
     {
         auto diagnostic = Diagnostic(

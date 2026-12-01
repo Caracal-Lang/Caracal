@@ -1,0 +1,13 @@
+ Error T0137 The condition of a static if uses a value that is not known at compile time
+     ,-[Diagnostics/Input/staticConditionEnumValueNotKnown.cara:7:11]
+   4 |     B
+   5 | }
+   6 | 
+   7 | static if Values.B == 9
+     .           --------
+     .               `-- The value of 'Values.B' is not known at compile time
+   8 | {
+   9 | }
+  10 | 
+     `----
+  Fix: Use only literals and arithmetic in the enum field values.

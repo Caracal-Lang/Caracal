@@ -1,0 +1,28 @@
+enum Platform
+{
+    Windows
+    Linux
+}
+
+target :: Platform.Windows;
+
+static if target == Platform.Windows
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if target == Platform.Linux
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

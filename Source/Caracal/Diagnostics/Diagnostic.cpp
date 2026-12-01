@@ -297,6 +297,8 @@ namespace Caracal
                 return "T0135";
             case DiagnosticKind::T0136_StaticConditionUsesInitConstant:
                 return "T0136";
+            case DiagnosticKind::T0137_StaticConditionConstantValueNotKnown:
+                return "T0137";
             case DiagnosticKind::T0076_MemberAccessInDefaultParameter:
                 return "T0076";
             case DiagnosticKind::T0077_PrivateMethodCallOutsideType:
@@ -694,6 +696,8 @@ namespace Caracal
                 return "The condition of a static if uses a constant from inside a static if";
             case DiagnosticKind::T0136_StaticConditionUsesInitConstant:
                 return "The condition of a static if uses a constant that gets its value at startup";
+            case DiagnosticKind::T0137_StaticConditionConstantValueNotKnown:
+                return "The condition of a static if uses a value that is not known at compile time";
             case DiagnosticKind::T0076_MemberAccessInDefaultParameter:
                 return "Member access is not allowed for default parameters";
             case DiagnosticKind::T0077_PrivateMethodCallOutsideType:

@@ -1,0 +1,26 @@
+enum Answer : bool
+{
+    Yes :: true
+    No :: false
+}
+
+static if Answer.Yes
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if Answer.No
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

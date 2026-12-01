@@ -1,72 +1,22 @@
 #include <Caracal/Semantic/TypeChecker.h>
 
 #include <Caracal/Diagnostics/DiagnosticFormatting.h>
+#include <Caracal/Semantic/EnumNumbering.h>
 #include <Caracal/Semantic/TypeCheckerInternal.h>
 #include <Caracal/Syntax/NodeLayout.h>
 #include <Caracal/Syntax/NodeSpans.h>
 
-#include <limits>
 #include <optional>
 #include <string>
 #include <string_view>
-#include <type_traits>
-#include <variant>
 #include <vector>
 
 namespace Caracal
 {
-    [[nodiscard]] static std::optional<i64> TryGetFoldedEnumInteger(const FoldValue& folded)
-    {
-        return std::visit([](const auto value) -> std::optional<i64>
-            {
-                using Payload = std::decay_t<decltype(value)>;
-                if constexpr (std::is_same_v<Payload, u64>)
-                {
-                    if (value > static_cast<u64>(std::numeric_limits<i64>::max()))
-                    {
-                        return std::nullopt;
-                    }
-
-                    return static_cast<i64>(value);
-                }
-                else if constexpr (std::is_integral_v<Payload> && !std::is_same_v<Payload, bool>)
-                {
-                    return static_cast<i64>(value);
-                }
-                else
-                {
-                    return std::nullopt;
-                }
-            }, folded);
-    }
-
-    [[nodiscard]] static std::optional<i64> TryAddEnumStep(std::optional<i64> value, i64 step) noexcept
-    {
-        if (!value.has_value()
-            || (step > 0 && value.value() > std::numeric_limits<i64>::max() - step)
-            || (step < 0 && value.value() < std::numeric_limits<i64>::min() - step))
-        {
-            return std::nullopt;
-        }
-
-        return value.value() + step;
-    }
-
     [[nodiscard]] static bool IsIntegerType(const SemanticContext& module, Type type) noexcept
     {
         const auto* description = module.tryGetBuiltinTypeDescription(type);
         return description != nullptr && description->kind == BuiltinTypeKind::Int;
-    }
-
-    // the bits of a value, without the sign
-    [[nodiscard]] static i32 EnumValueBits(const BuiltinTypeDescription& description) noexcept
-    {
-        if (description.isSigned)
-        {
-            return description.bits - 1;
-        }
-
-        return description.bits;
     }
 
     [[nodiscard]] static bool EnumValueFits(const SemanticContext& module, Type baseType, i64 value) noexcept
@@ -77,24 +27,18 @@ namespace Caracal
         }
 
         const auto& description = *module.tryGetBuiltinTypeDescription(baseType);
-        if (description.bits >= 64)
-        {
-            return description.isSigned || value >= 0;
-        }
-
-        const auto top = (i64{ 1 } << EnumValueBits(description)) - 1;
-        if (description.isSigned)
-        {
-            return value >= -top - 1 && value <= top;
-        }
-
-        return value >= 0 && value <= top;
+        return enumNumberFits(description.isSigned, description.bits, value);
     }
 
     [[nodiscard]] static bool EnumFlagFits(const SemanticContext& module, Type baseType, size_t flagIndex) noexcept
     {
-        return !IsIntegerType(module, baseType)
-            || flagIndex < static_cast<size_t>(EnumValueBits(*module.tryGetBuiltinTypeDescription(baseType)));
+        if (!IsIntegerType(module, baseType))
+        {
+            return true;
+        }
+
+        const auto& description = *module.tryGetBuiltinTypeDescription(baseType);
+        return flagIndex < static_cast<size_t>(enumValueBits(description.isSigned, description.bits));
     }
 
     void TypeChecker::typeCheckEnumDefinitionStatement(const CompilationUnit& unit, u32 index)
@@ -235,12 +179,12 @@ namespace Caracal
                 auto integerValue = std::optional<i64>{};
                 if (checkedFieldValue.folded.has_value())
                 {
-                    integerValue = TryGetFoldedEnumInteger(checkedFieldValue.folded.value());
+                    integerValue = enumIntegerOf(checkedFieldValue.folded.value());
                 }
 
                 if (checkedFieldValue.folded.has_value() && IsIntegerType(m_module, baseType))
                 {
-                    currentFieldValue = TryAddEnumStep(integerValue, step);
+                    currentFieldValue = addEnumStep(integerValue, step);
                 }
 
                 if (integerValue.has_value() && unit.nodeBuffer.kind(expression) == NodeKind::NumberLiteral)
@@ -280,7 +224,7 @@ namespace Caracal
                 }
 
                 enumDefinition.addField(fieldName, currentFieldValue.value_or(0), fieldLocation);
-                currentFieldValue = TryAddEnumStep(currentFieldValue, step);
+                currentFieldValue = addEnumStep(currentFieldValue, step);
             }
         }
 

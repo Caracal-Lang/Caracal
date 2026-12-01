@@ -1,0 +1,8 @@
+enum Platform
+{
+    Windows
+}
+
+static if Platform.Windows == 0
+{
+}

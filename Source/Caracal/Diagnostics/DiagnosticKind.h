@@ -152,6 +152,7 @@ namespace Caracal
         T0134_StaticConditionUsesNonConstant,
         T0135_StaticConditionUsesConstantInStaticIf,
         T0136_StaticConditionUsesInitConstant,
+        T0137_StaticConditionConstantValueNotKnown,
 
         // Literal diagnostics
         T0041_NumberLiteralOutOfRange,

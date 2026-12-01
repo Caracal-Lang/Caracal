@@ -1,0 +1,9 @@
+enum Mode
+{
+    Fast :: "fast"
+    Slow :: "slow"
+}
+
+static if Mode.Fast < Mode.Slow
+{
+}

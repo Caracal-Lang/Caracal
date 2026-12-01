@@ -1,0 +1,13 @@
+ Error T0012 Unknown enum field
+    ,-[Diagnostics/Input/staticConditionUnknownEnumField.cara:6:20]
+  3 |     Windows
+  4 | }
+  5 | 
+  6 | static if Platform.Mac == Platform.Windows
+    .                    ---
+    .                     `-- Enum 'Platform' has no field 'Mac'
+  7 | {
+  8 | }
+  9 | 
+    `----
+  Fix: Use an existing enum field name, or rename this member access.

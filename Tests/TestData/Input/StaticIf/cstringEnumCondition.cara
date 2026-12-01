@@ -1,0 +1,26 @@
+enum Mode : cstring
+{
+    Fast :: "fast"
+    Slow :: "slow"
+}
+
+static if Mode.Fast == Mode.Fast
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if Mode.Fast == Mode.Slow
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

@@ -1,0 +1,13 @@
+ Error T0065 Binary operator cannot be applied to this type
+     ,-[Diagnostics/Input/staticConditionOrdersStringEnums.cara:7:21]
+   4 |     Slow :: "slow"
+   5 | }
+   6 | 
+   7 | static if Mode.Fast < Mode.Slow
+     .                     -
+     .                     `-- Operator '<' cannot be applied to 'Mode'
+   8 | {
+   9 | }
+  10 | 
+     `----
+  Fix: Operator '<' expects numeric operands.

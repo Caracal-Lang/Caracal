@@ -1,0 +1,13 @@
+ Error T0025 Arithmetic operand type mismatch
+     ,-[Diagnostics/Input/staticConditionArithmeticEnumWithInteger.cara:7:20]
+   4 |     B
+   5 | }
+   6 | 
+   7 | static if Values.A %+ 1 == Values.B
+     .                    --
+     .                     `-- Operator '%+' cannot be applied to 'Values' and 'i32'
+   8 | {
+   9 | }
+  10 | 
+     `----
+  Fix: Use matching operand types for this arithmetic operation.

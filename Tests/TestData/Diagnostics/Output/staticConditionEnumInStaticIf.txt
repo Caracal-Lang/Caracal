@@ -1,0 +1,13 @@
+ Error T0135 The condition of a static if uses a constant from inside a static if
+     ,-[Diagnostics/Input/staticConditionEnumInStaticIf.cara:9:11]
+   6 |     }
+   7 | }
+   8 | 
+   9 | static if Platform.Windows == 0'u8
+     .           --------
+     .               `-- 'Platform' is declared inside a static if
+  10 | {
+  11 | }
+  12 | 
+     `----
+  Fix: Declare 'Platform' outside every static if.

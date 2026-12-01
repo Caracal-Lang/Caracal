@@ -1,0 +1,38 @@
+ Error T0137 The condition of a static if uses a value that is not known at compile time
+     ,-[Diagnostics/Input/staticConditionEnumFieldWithError.cara:7:11]
+   4 |     B
+   5 | }
+   6 | 
+   7 | static if Values.B == 1
+     .           --------
+     .               `-- The value of 'Values.B' is not known at compile time
+   8 | {
+   9 | }
+  10 | 
+     `----
+  Fix: Use only literals and arithmetic in the enum field values.
+ Error T0027 Enum field value type mismatch
+    ,-[Diagnostics/Input/staticConditionEnumFieldWithError.cara:3:10]
+  1 | enum Values : i32
+  2 | {
+  3 |     A :: true
+    .          ----
+    .            `-- Enum base type is 'i32', but this field's initializer has type 'bool'
+  4 |     B
+  5 | }
+  6 | 
+    `----
+  Fix: Use a value of the enum base type for this field.
+ Error T0108 This enum value does not fit in the base type
+    ,-[Diagnostics/Input/staticConditionEnumFieldWithError.cara:4:5]
+  1 | enum Values : i32
+  2 | {
+  3 |     A :: true
+  4 |     B
+    .     -
+    .     `-- The value of 'B' does not fit in 'i32'.
+  5 | }
+  6 | 
+  7 | static if Values.B == 1
+    `----
+  Fix: Give this field a value that fits. You can also use a larger base type.

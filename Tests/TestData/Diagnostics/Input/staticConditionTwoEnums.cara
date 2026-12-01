@@ -1,0 +1,13 @@
+enum Platform
+{
+    Windows
+}
+
+enum Values : u8
+{
+    A
+}
+
+static if Values.A == Platform.Windows
+{
+}

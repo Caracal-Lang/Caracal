@@ -1,0 +1,36 @@
+#step(2)
+enum Even
+{
+    Zero
+    Two
+    Four
+}
+
+#flag
+enum Access
+{
+    Read
+    Write
+    Execute
+}
+
+static if Even.Four == 4'u8 and Access.Execute == 4'u8
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if Even.Two == 1'u8 or Access.Write == 1'u8
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

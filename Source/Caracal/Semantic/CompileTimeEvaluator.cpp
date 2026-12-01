@@ -1,6 +1,8 @@
 #include <Caracal/Semantic/CompileTimeEvaluator.h>
 
+#include <Caracal/Constants.h>
 #include <Caracal/Diagnostics/DiagnosticFormatting.h>
+#include <Caracal/Semantic/EnumNumbering.h>
 #include <Caracal/Semantic/NumberLiteralParsing.h>
 #include <Caracal/Syntax/BinaryOperatorKind.h>
 #include <Caracal/Syntax/NodeLayout.h>
@@ -9,10 +11,64 @@
 #include <Caracal/Syntax/TokenBuffer.h>
 
 #include <string>
+#include <type_traits>
 #include <variant>
 
 namespace Caracal
 {
+    [[nodiscard]] static CompileTimeValue BaseValueOf(const CompileTimeValue& value)
+    {
+        if (const auto* enumeration = value.enumValue())
+        {
+            return std::visit([](const auto& baseValue) { return CompileTimeValue{ baseValue }; }, enumeration->baseValue);
+        }
+
+        return value;
+    }
+
+    [[nodiscard]] static bool IsEnumOfBaseType(const CompileTimeValue& value, std::string_view typeName) noexcept
+    {
+        const auto* enumeration = value.enumValue();
+        return enumeration != nullptr && enumeration->baseTypeName == typeName;
+    }
+
+    struct EnumIntegerType
+    {
+        bool isSigned;
+        i32 bits;
+    };
+
+    [[nodiscard]] static std::optional<EnumIntegerType> EnumIntegerTypeOf(std::string_view baseTypeName)
+    {
+        const auto zero = zeroOfNumberType(baseTypeName);
+        if (!zero || !isIntegerFoldValue(*zero))
+        {
+            return std::nullopt;
+        }
+
+        return std::visit([](const auto number)
+            {
+                using Number = std::remove_const_t<decltype(number)>;
+                return EnumIntegerType{ std::is_signed_v<Number>, static_cast<i32>(sizeof(Number) * 8) };
+            }, *zero);
+    }
+
+    [[nodiscard]] static std::optional<FoldValue> EnumNumberOfType(std::string_view baseTypeName, i64 number)
+    {
+        if (baseTypeName == "bool")
+        {
+            return FoldValue{ number != 0 };
+        }
+
+        const auto zero = zeroOfNumberType(baseTypeName);
+        if (!zero)
+        {
+            return std::nullopt;
+        }
+
+        return std::visit([number](const auto typeZero) { return FoldValue{ static_cast<std::remove_const_t<decltype(typeZero)>>(number) }; }, *zero);
+    }
+
     [[nodiscard]] static BinaryFoldFunction BinaryFoldOf(BinaryOperatorKind operatorKind) noexcept
     {
         switch (operatorKind)
@@ -99,9 +155,14 @@ namespace Caracal
             }
             case NodeKind::FunctionDefinitionStatement:
             case NodeKind::TypeDefinitionStatement:
+            {
+                addNonConstant(unit, statementIndex, NonConstantKind::Declaration);
+                break;
+            }
             case NodeKind::EnumDefinitionStatement:
             {
                 addNonConstant(unit, statementIndex, NonConstantKind::Declaration);
+                addEnum(unit, statementIndex);
                 break;
             }
             default:
@@ -129,9 +190,13 @@ namespace Caracal
             }
             case NodeKind::FunctionDefinitionStatement:
             case NodeKind::TypeDefinitionStatement:
-            case NodeKind::EnumDefinitionStatement:
             {
                 addNonConstant(unit, statementIndex, NonConstantKind::Declaration);
+                break;
+            }
+            case NodeKind::EnumDefinitionStatement:
+            {
+                addNonConstant(unit, statementIndex, NonConstantKind::EnumInStaticIf);
                 break;
             }
             default:
@@ -163,6 +228,12 @@ namespace Caracal
         m_constantsByNameId.try_emplace(m_tokenNameIds.nameIdOf(unit, declarationLayout.left), constant);
     }
 
+    void CompileTimeEvaluator::addEnum(const CompilationUnit& unit, u32 enumIndex)
+    {
+        const auto enumDeclaration = EnumDeclaration{ &unit, enumIndex, ConstantState::NotEvaluated, {}, {} };
+        m_enumsByNameId.try_emplace(m_tokenNameIds.nameIdOf(unit, enumIndex), enumDeclaration);
+    }
+
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluate(const CompilationUnit& unit, u32 expressionNode)
     {
         return evaluateExpression(unit, expressionNode, std::nullopt);
@@ -170,10 +241,15 @@ namespace Caracal
 
     std::optional<bool> CompileTimeEvaluator::evaluateCondition(const CompilationUnit& unit, u32 conditionNode)
     {
-        const auto condition = evaluate(unit, conditionNode);
+        auto condition = evaluate(unit, conditionNode);
         if (!condition)
         {
             return std::nullopt;
+        }
+
+        if (IsEnumOfBaseType(*condition, "bool"))
+        {
+            condition = BaseValueOf(*condition);
         }
 
         if (!condition->isBool())
@@ -402,6 +478,11 @@ namespace Caracal
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateBinary(const CompilationUnit& unit, u32 binaryNode, const std::optional<FoldValue>& literalType)
     {
         const auto operatorKind = ConvertToBinaryOperator(tokenKindOf(unit, binaryNode));
+        if (operatorKind == BinaryOperatorKind::MemberAccess)
+        {
+            return evaluateEnumField(unit, binaryNode);
+        }
+
         const auto fold = BinaryFoldOf(operatorKind);
         if (fold == nullptr)
         {
@@ -424,33 +505,42 @@ namespace Caracal
             || operatorKind == BinaryOperatorKind::SubtractionWrapping
             || operatorKind == BinaryOperatorKind::MultiplicationWrapping;
         const auto isArithmetic = isWrapping || operatorKind == BinaryOperatorKind::Division;
-        if (left->typeName() != right->typeName())
+        const auto leftTypeName = left->typeName();
+        const auto rightTypeName = right->typeName();
+        const auto isEnumWithBaseType = !isArithmetic && (IsEnumOfBaseType(*left, rightTypeName) || IsEnumOfBaseType(*right, leftTypeName));
+        if (leftTypeName != rightTypeName && !isEnumWithBaseType)
         {
             if (!isInsideConstantValue())
             {
                 const auto& operatorLocation = m_compilationContext.sourceLocation(unit.fileId, unit.nodeBuffer.mainToken(binaryNode));
                 const auto operatorName = formatBinaryOperator(operatorKind);
-                const auto leftTypeName = std::string(left->typeName());
-                const auto rightTypeName = std::string(right->typeName());
                 if (isArithmetic)
                 {
-                    m_diagnostics.addArithmeticOperandTypeMismatchError(unit.source, operatorLocation, operatorName, leftTypeName, rightTypeName);
+                    m_diagnostics.addArithmeticOperandTypeMismatchError(unit.source, operatorLocation, operatorName, std::string(leftTypeName), std::string(rightTypeName));
                 }
                 else
                 {
-                    m_diagnostics.addComparisonOperandTypeMismatchError(unit.source, operatorLocation, operatorName, leftTypeName, rightTypeName);
+                    m_diagnostics.addComparisonOperandTypeMismatchError(unit.source, operatorLocation, operatorName, std::string(leftTypeName), std::string(rightTypeName));
                 }
             }
 
             return std::nullopt;
         }
 
+        auto leftOperand = *left;
+        auto rightOperand = *right;
+        if (!isArithmetic)
+        {
+            leftOperand = BaseValueOf(*left);
+            rightOperand = BaseValueOf(*right);
+        }
+
         auto expectedOperands = std::string_view{};
-        if (isLogical && !left->isBool())
+        if (isLogical && !leftOperand.isBool())
         {
             expectedOperands = "'bool' operands";
         }
-        else if (!isLogical && !isEquality && !left->isNumber())
+        else if (!isLogical && !isEquality && !leftOperand.isNumber())
         {
             expectedOperands = "numeric operands";
         }
@@ -463,16 +553,16 @@ namespace Caracal
                     unit.source,
                     m_compilationContext.sourceLocation(unit.fileId, unit.nodeBuffer.mainToken(binaryNode)),
                     formatBinaryOperator(operatorKind),
-                    std::string(left->typeName()),
+                    std::string(leftTypeName),
                     std::string(expectedOperands));
             }
 
             return std::nullopt;
         }
 
-        if (const auto* leftText = left->text())
+        if (const auto* leftText = leftOperand.text())
         {
-            const auto isEqual = *leftText == *right->text();
+            const auto isEqual = *leftText == *rightOperand.text();
             if (operatorKind == BinaryOperatorKind::Equal)
             {
                 return CompileTimeValue{ FoldValue{ isEqual } };
@@ -481,8 +571,8 @@ namespace Caracal
             return CompileTimeValue{ FoldValue{ !isEqual } };
         }
 
-        const auto result = fold(*left->foldValue(), *right->foldValue());
-        if (result.kind == FoldResultKind::DivideByZero && isIntegerFoldValue(*left->foldValue()))
+        const auto result = fold(*leftOperand.foldValue(), *rightOperand.foldValue());
+        if (result.kind == FoldResultKind::DivideByZero && isIntegerFoldValue(*leftOperand.foldValue()))
         {
             if (!isInsideConstantValue())
             {
@@ -502,8 +592,259 @@ namespace Caracal
         return CompileTimeValue{ result.value };
     }
 
+    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateEnumField(const CompilationUnit& unit, u32 memberAccessNode)
+    {
+        // the type checker reports errors for enum fields
+        if (m_isInsideEnumValue)
+        {
+            return std::nullopt;
+        }
+
+        const auto& buffer = unit.nodeBuffer;
+        const auto memberLayout = NodeLayout::binary(buffer, memberAccessNode);
+        if (buffer.kind(memberLayout.left) != NodeKind::NameExpression || buffer.subtreeSize(memberLayout.left) > 1
+            || buffer.kind(memberLayout.right) != NodeKind::NameExpression || buffer.subtreeSize(memberLayout.right) > 1)
+        {
+            reportFormNotSupported(unit, memberAccessNode);
+            return std::nullopt;
+        }
+
+        const auto enumNameId = m_tokenNameIds.nameIdOf(unit, memberLayout.left);
+        const auto entry = m_enumsByNameId.find(enumNameId);
+        if (entry == m_enumsByNameId.end())
+        {
+            reportNotAnEnum(unit, memberAccessNode, memberLayout.left, enumNameId);
+            return std::nullopt;
+        }
+
+        auto& enumDeclaration = entry->second;
+        if (enumDeclaration.state == ConstantState::NotEvaluated)
+        {
+            evaluateEnum(enumDeclaration);
+        }
+
+        const auto enumName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(memberLayout.left));
+        const auto fieldName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(memberLayout.right));
+        const auto fieldNameId = m_tokenNameIds.nameIdOf(unit, memberLayout.right);
+        const EnumFieldValue* field = nullptr;
+        for (const auto& candidate : enumDeclaration.fields)
+        {
+            if (candidate.nameId == fieldNameId)
+            {
+                field = &candidate;
+                break;
+            }
+        }
+
+        if (field == nullptr)
+        {
+            if (!isInsideConstantValue())
+            {
+                m_diagnostics.addUnknownEnumFieldError(unit.source, locationOf(unit, memberLayout.right), std::string(enumName), std::string(fieldName));
+            }
+
+            return std::nullopt;
+        }
+
+        if (!field->value)
+        {
+            m_diagnostics.addStaticConditionConstantValueNotKnownError(
+                unit.source,
+                locationOf(unit, memberAccessNode),
+                std::string(enumName) + "." + std::string(fieldName));
+            return std::nullopt;
+        }
+
+        return CompileTimeValue{ CompileTimeEnumValue{ enumName, enumDeclaration.baseTypeName, *field->value } };
+    }
+
+    // temporary copy of TypeChecker::typeCheckEnumDefinitionStatement that reports no errors
+    void CompileTimeEvaluator::evaluateEnum(EnumDeclaration& enumDeclaration)
+    {
+        const auto& unit = *enumDeclaration.unit;
+        const auto& buffer = unit.nodeBuffer;
+        const auto numbering = enumNumberingOf(unit, enumDeclaration.declarationIndex);
+        auto children = std::vector<u32>{};
+        NodeLayout::collectChildren(buffer, enumDeclaration.declarationIndex, children);
+        auto firstField = size_t{ 0 };
+        auto baseTypeName = std::optional<std::string_view>{};
+        auto isBaseTypeKnown = true;
+        if (!children.empty() && buffer.kind(children.front()) != NodeKind::EnumFieldDeclaration)
+        {
+            baseTypeName = explicitTypeName(unit, children.front());
+            isBaseTypeKnown = baseTypeName.has_value();
+            firstField = 1;
+        }
+
+        const auto defaultBaseTypeName = std::string_view{ m_compilationContext.options().defaultEnumBaseType };
+        auto numbers = std::vector<std::optional<i64>>{};
+        auto nextNumber = std::optional<i64>{ 0 };
+        auto flagIndex = size_t{ 0 };
+        for (auto fieldPosition = firstField; fieldPosition < children.size(); ++fieldPosition)
+        {
+            const auto fieldNode = children[fieldPosition];
+            const auto nameId = m_tokenNameIds.nameIdOf(unit, fieldNode);
+            auto isDuplicate = false;
+            for (const auto& field : enumDeclaration.fields)
+            {
+                isDuplicate = isDuplicate || field.nameId == nameId;
+            }
+
+            if (isDuplicate)
+            {
+                continue;
+            }
+
+            enumDeclaration.fields.push_back(EnumFieldValue{ nameId, std::nullopt });
+            numbers.push_back(std::nullopt);
+            if (!numbering || !isBaseTypeKnown)
+            {
+                continue;
+            }
+
+            const auto fieldBaseTypeName = baseTypeName.value_or(defaultBaseTypeName);
+            const auto valueExpression = NodeLayout::optionalChild(buffer, fieldNode);
+            if (numbering->isFlag)
+            {
+                const auto integerType = EnumIntegerTypeOf(fieldBaseTypeName);
+                const auto fits = !integerType || flagIndex < static_cast<size_t>(enumValueBits(integerType->isSigned, integerType->bits));
+                if (!valueExpression.hasChild && fits)
+                {
+                    auto flagNumber = i64{ 0 };
+                    if (flagIndex < 64)
+                    {
+                        flagNumber = static_cast<i64>(u64{ 1 } << flagIndex);
+                    }
+
+                    numbers.back() = flagNumber;
+                }
+
+                ++flagIndex;
+            }
+            else if (valueExpression.hasChild)
+            {
+                const auto isInsideEnumValue = m_isInsideEnumValue;
+                m_isInsideEnumValue = true;
+                const auto value = evaluateExpression(unit, valueExpression.child, zeroOfNumberType(fieldBaseTypeName));
+                m_isInsideEnumValue = isInsideEnumValue;
+                if (!value)
+                {
+                    nextNumber = std::nullopt;
+                    continue;
+                }
+
+                // a string literal is a cstring in a cstring enum
+                auto valueTypeName = value->typeName();
+                if (value->text() != nullptr && baseTypeName == "cstring")
+                {
+                    valueTypeName = "cstring";
+                }
+
+                if (!baseTypeName)
+                {
+                    baseTypeName = valueTypeName;
+                }
+                else if (*baseTypeName != valueTypeName)
+                {
+                    nextNumber = std::nullopt;
+                    continue;
+                }
+
+                if (const auto* folded = value->foldValue())
+                {
+                    enumDeclaration.fields.back().value = *folded;
+                    if (isIntegerFoldValue(*folded))
+                    {
+                        nextNumber = addEnumStep(enumIntegerOf(*folded), numbering->step);
+                    }
+                }
+                else
+                {
+                    enumDeclaration.fields.back().value = *value->text();
+                }
+            }
+            else
+            {
+                const auto integerType = EnumIntegerTypeOf(fieldBaseTypeName);
+                if (nextNumber && (!integerType || enumNumberFits(integerType->isSigned, integerType->bits, *nextNumber)))
+                {
+                    numbers.back() = nextNumber;
+                }
+
+                nextNumber = addEnumStep(nextNumber, numbering->step);
+            }
+        }
+
+        enumDeclaration.baseTypeName = baseTypeName.value_or(defaultBaseTypeName);
+        for (size_t fieldIndex = 0; fieldIndex < numbers.size(); ++fieldIndex)
+        {
+            if (numbers[fieldIndex])
+            {
+                if (const auto value = EnumNumberOfType(enumDeclaration.baseTypeName, *numbers[fieldIndex]))
+                {
+                    enumDeclaration.fields[fieldIndex].value = *value;
+                }
+            }
+        }
+
+        enumDeclaration.state = ConstantState::Evaluated;
+    }
+
+    std::optional<CompileTimeEvaluator::EnumNumbering> CompileTimeEvaluator::enumNumberingOf(const CompilationUnit& unit, u32 enumIndex) const
+    {
+        const auto& buffer = unit.nodeBuffer;
+        auto annotations = std::vector<u32>{};
+        NodeLayout::collectAnnotationsBefore(buffer, enumIndex, annotations);
+        auto numbering = EnumNumbering{ false, 1 };
+        auto hasStep = false;
+        for (const auto annotation : annotations)
+        {
+            const auto name = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(annotation));
+            auto arguments = std::vector<u32>{};
+            NodeLayout::collectChildren(buffer, annotation, arguments);
+            if (name == FlagAnnotationName && arguments.empty())
+            {
+                numbering.isFlag = true;
+                continue;
+            }
+
+            if (name != StepAnnotationName || arguments.size() != 1 || buffer.kind(arguments.front()) != NodeKind::NumberLiteral)
+            {
+                return std::nullopt;
+            }
+
+            const auto type = numberTypeOf(unit, arguments.front(), std::nullopt);
+            if (!type || !std::holds_alternative<i32>(*type))
+            {
+                return std::nullopt;
+            }
+
+            const auto step = tryParseNumberFoldValue(m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(arguments.front())), *type);
+            if (!step)
+            {
+                return std::nullopt;
+            }
+
+            numbering.step = std::get<i32>(*step);
+            hasStep = true;
+        }
+
+        if (numbering.isFlag && hasStep)
+        {
+            return std::nullopt;
+        }
+
+        return numbering;
+    }
+
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateName(const CompilationUnit& unit, u32 nameNode)
     {
+        // the type checker reports errors for enum fields
+        if (m_isInsideEnumValue)
+        {
+            return std::nullopt;
+        }
+
         if (unit.nodeBuffer.subtreeSize(nameNode) > 1)
         {
             reportFormNotSupported(unit, nameNode);
@@ -580,6 +921,7 @@ namespace Caracal
         switch (entry->second)
         {
             case NonConstantKind::Declaration:
+            case NonConstantKind::EnumInStaticIf:
             {
                 m_diagnostics.addStaticConditionUsesNonConstantError(unit.source, location, name);
                 break;
@@ -613,6 +955,25 @@ namespace Caracal
         m_diagnostics.addConstantUsesItselfError(unit.source, locationOf(unit, nameNode), cycleNames);
     }
 
+    void CompileTimeEvaluator::reportNotAnEnum(const CompilationUnit& unit, u32 memberAccessNode, u32 nameNode, u32 nameId)
+    {
+        const auto entry = m_nonConstantsByNameId.find(nameId);
+        if (entry != m_nonConstantsByNameId.end() && entry->second == NonConstantKind::EnumInStaticIf)
+        {
+            const auto name = std::string(m_compilationContext.getLexeme(unit.fileId, unit.nodeBuffer.mainToken(nameNode)));
+            m_diagnostics.addStaticConditionUsesConstantInStaticIfError(unit.source, locationOf(unit, nameNode), name);
+            return;
+        }
+
+        if (entry != m_nonConstantsByNameId.end() || m_constantsByNameId.contains(nameId))
+        {
+            reportFormNotSupported(unit, memberAccessNode);
+            return;
+        }
+
+        reportNonConstant(unit, nameNode, nameId);
+    }
+
     std::string_view CompileTimeEvaluator::constantName(const Constant& constant) const
     {
         const auto& buffer = constant.unit->nodeBuffer;
@@ -632,7 +993,7 @@ namespace Caracal
 
     bool CompileTimeEvaluator::isInsideConstantValue() const noexcept
     {
-        return !m_constantsInProgress.empty();
+        return !m_constantsInProgress.empty() || m_isInsideEnumValue;
     }
 
     TokenKind CompileTimeEvaluator::tokenKindOf(const CompilationUnit& unit, u32 node) const
@@ -655,6 +1016,12 @@ namespace Caracal
 
     void CompileTimeEvaluator::reportFormNotSupported(const CompilationUnit& unit, u32 expressionNode)
     {
+        // the type checker reports errors for enum fields
+        if (m_isInsideEnumValue)
+        {
+            return;
+        }
+
         m_diagnostics.addStaticConditionFormNotSupportedError(unit.source, locationOf(unit, expressionNode));
     }
 }

@@ -1,0 +1,9 @@
+enum Values : i32
+{
+    A :: true
+    B
+}
+
+static if Values.B == 1
+{
+}
