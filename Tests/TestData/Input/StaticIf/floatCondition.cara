@@ -1,7 +1,7 @@
 ratio :: 1.5;
 precise : f64 : 2.25;
 
-static if ratio < 2.0 and precise == 2.25'f64
+static if ratio < 2.0 and precise >= 2.25'f64 and precise <= 2.25'f64
 {
     def taken() i32
     {

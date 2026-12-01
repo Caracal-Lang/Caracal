@@ -21,20 +21,77 @@ StaticIfStatement: {
                         BinaryExpression: {
                             Type: undefined
                             Left: {
-                                NameExpression: {
+                                BinaryExpression: {
                                     Type: undefined
-                                    Name: level
+                                    Left: {
+                                        BinaryExpression: {
+                                            Type: undefined
+                                            Left: {
+                                                NameExpression: {
+                                                    Type: undefined
+                                                    Name: level
+                                                }
+                                            }
+                                            Operation: Division
+                                            Right: {
+                                                NumberLiteral: 2
+                                            }
+                                        }
+                                    }
+                                    Operation: GreaterOrEqual
+                                    Right: {
+                                        NumberLiteral: 3.5
+                                    }
                                 }
                             }
-                            Operation: Division
+                            Operation: LogicalAnd
                             Right: {
-                                NumberLiteral: 2
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        BinaryExpression: {
+                                            Type: undefined
+                                            Left: {
+                                                NameExpression: {
+                                                    Type: undefined
+                                                    Name: level
+                                                }
+                                            }
+                                            Operation: Division
+                                            Right: {
+                                                NumberLiteral: 2
+                                            }
+                                        }
+                                    }
+                                    Operation: LessOrEqual
+                                    Right: {
+                                        NumberLiteral: 3.5
+                                    }
+                                }
                             }
                         }
                     }
-                    Operation: Equal
+                    Operation: LogicalAnd
                     Right: {
-                        NumberLiteral: 3.5
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        NumberLiteral: 3.0
+                                    }
+                                    Operation: Division
+                                    Right: {
+                                        NumberLiteral: 2.0
+                                    }
+                                }
+                            }
+                            Operation: GreaterOrEqual
+                            Right: {
+                                NumberLiteral: 1.5
+                            }
+                        }
                     }
                 }
             }
@@ -54,7 +111,7 @@ StaticIfStatement: {
                             }
                         }
                     }
-                    Operation: Equal
+                    Operation: LessOrEqual
                     Right: {
                         NumberLiteral: 1.5
                     }

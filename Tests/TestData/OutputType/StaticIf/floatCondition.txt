@@ -36,14 +36,39 @@ StaticIfStatement: {
                 BinaryExpression: {
                     Type: undefined
                     Left: {
-                        NameExpression: {
+                        BinaryExpression: {
                             Type: undefined
-                            Name: ratio
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: ratio
+                                }
+                            }
+                            Operation: LessThan
+                            Right: {
+                                NumberLiteral: 2.0
+                            }
                         }
                     }
-                    Operation: LessThan
+                    Operation: LogicalAnd
                     Right: {
-                        NumberLiteral: 2.0
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: precise
+                                }
+                            }
+                            Operation: GreaterOrEqual
+                            Right: {
+                                NumberLiteral: 2.25
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: f64
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -57,7 +82,7 @@ StaticIfStatement: {
                             Name: precise
                         }
                     }
-                    Operation: Equal
+                    Operation: LessOrEqual
                     Right: {
                         NumberLiteral: 2.25
                         TypeNameNode: {

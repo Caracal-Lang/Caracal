@@ -21,20 +21,50 @@ StaticIfStatement: {
                         BinaryExpression: {
                             Type: undefined
                             Left: {
-                                NameExpression: {
+                                BinaryExpression: {
                                     Type: undefined
-                                    Name: ratio
+                                    Left: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: ratio
+                                        }
+                                    }
+                                    Operation: AdditionWrapping
+                                    Right: {
+                                        NumberLiteral: 2.5
+                                    }
                                 }
                             }
-                            Operation: AdditionWrapping
+                            Operation: GreaterOrEqual
                             Right: {
-                                NumberLiteral: 2.5
+                                NumberLiteral: 4.0
                             }
                         }
                     }
-                    Operation: Equal
+                    Operation: LogicalAnd
                     Right: {
-                        NumberLiteral: 4.0
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: ratio
+                                        }
+                                    }
+                                    Operation: AdditionWrapping
+                                    Right: {
+                                        NumberLiteral: 2.5
+                                    }
+                                }
+                            }
+                            Operation: LessOrEqual
+                            Right: {
+                                NumberLiteral: 4.0
+                            }
+                        }
                     }
                 }
             }
@@ -93,20 +123,50 @@ StaticIfStatement: {
                 BinaryExpression: {
                     Type: undefined
                     Left: {
-                        NameExpression: {
+                        BinaryExpression: {
                             Type: undefined
-                            Name: ratio
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: ratio
+                                }
+                            }
+                            Operation: MultiplicationWrapping
+                            Right: {
+                                NumberLiteral: 2.0
+                            }
                         }
                     }
-                    Operation: MultiplicationWrapping
+                    Operation: LessThan
                     Right: {
-                        NumberLiteral: 2.0
+                        NumberLiteral: 3.0
                     }
                 }
             }
-            Operation: NotEqual
+            Operation: LogicalOr
             Right: {
-                NumberLiteral: 3.0
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: ratio
+                                }
+                            }
+                            Operation: MultiplicationWrapping
+                            Right: {
+                                NumberLiteral: 2.0
+                            }
+                        }
+                    }
+                    Operation: GreaterThan
+                    Right: {
+                        NumberLiteral: 3.0
+                    }
+                }
             }
         }
     }

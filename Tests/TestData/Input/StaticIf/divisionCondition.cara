@@ -1,6 +1,6 @@
 level :: 7;
 
-static if level / 2 == 3.5 and 3.0 / 2.0 == 1.5
+static if level / 2 >= 3.5 and level / 2 <= 3.5 and 3.0 / 2.0 >= 1.5 and 3.0 / 2.0 <= 1.5
 {
     def taken() i32
     {

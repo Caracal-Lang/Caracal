@@ -544,6 +544,10 @@ namespace Caracal
         {
             expectedOperands = "numeric operands";
         }
+        else if (isEquality && leftOperand.isFloat())
+        {
+            expectedOperands = "operands that can be compared for equality";
+        }
 
         if (!expectedOperands.empty())
         {

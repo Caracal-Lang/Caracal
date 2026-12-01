@@ -66,6 +66,12 @@ namespace Caracal
             return folded != nullptr && std::holds_alternative<bool>(*folded);
         }
 
+        [[nodiscard]] bool isFloat() const noexcept
+        {
+            const auto* folded = foldValue();
+            return folded != nullptr && isFloatFoldValue(*folded);
+        }
+
         [[nodiscard]] bool isNumber() const noexcept
         {
             const auto* folded = foldValue();

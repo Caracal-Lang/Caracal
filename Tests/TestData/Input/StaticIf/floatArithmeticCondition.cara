@@ -1,6 +1,6 @@
 ratio :: 1.5;
 
-static if ratio %+ 2.5 == 4.0 and -ratio < 0.0
+static if ratio %+ 2.5 >= 4.0 and ratio %+ 2.5 <= 4.0 and -ratio < 0.0
 {
     def taken() i32
     {
@@ -8,7 +8,7 @@ static if ratio %+ 2.5 == 4.0 and -ratio < 0.0
     }
 }
 
-static if ratio %* 2.0 != 3.0
+static if ratio %* 2.0 < 3.0 or ratio %* 2.0 > 3.0
 {
     def notTaken() i32
     {

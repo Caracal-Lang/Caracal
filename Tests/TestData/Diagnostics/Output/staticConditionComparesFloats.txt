@@ -1,0 +1,10 @@
+ Error T0065 Binary operator cannot be applied to this type
+    ,-[Diagnostics/Input/staticConditionComparesFloats.cara:1:15]
+  1 | static if 1.5 == 1.5
+    .               --
+    .                `-- Operator '==' cannot be applied to 'f32'
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Operator '==' expects operands that can be compared for equality.
