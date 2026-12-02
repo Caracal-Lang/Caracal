@@ -626,6 +626,19 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
+    void DiagnosticsBag::addStaticIfInEnumBodyError(const SourceTextSharedPtr& source, const SourceLocation& location)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::P0026_StaticIfInEnumBody,
+            source,
+            location,
+            "Put the whole enum in a static if, with one enum for each branch.");
+        diagnostic.addPrimaryLabel(location, "This static if is in an enum body");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
     void DiagnosticsBag::addStaticConditionFormNotSupportedError(const SourceTextSharedPtr& source, const SourceLocation& location)
     {
         auto diagnostic = Diagnostic(

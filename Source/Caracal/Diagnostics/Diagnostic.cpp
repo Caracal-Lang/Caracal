@@ -67,6 +67,8 @@ namespace Caracal
                 return "P0024";
             case DiagnosticKind::P0025_StaticAfterElse:
                 return "P0025";
+            case DiagnosticKind::P0026_StaticIfInEnumBody:
+                return "P0026";
 
             // Annotation diagnostics
             case DiagnosticKind::T0001_UnknownAnnotation:
@@ -426,6 +428,8 @@ namespace Caracal
                 return "The keyword static can only start a static if";
             case DiagnosticKind::P0025_StaticAfterElse:
                 return "Static cannot follow else";
+            case DiagnosticKind::P0026_StaticIfInEnumBody:
+                return "A static if cannot be in an enum body";
 
             // Annotation diagnostics
             case DiagnosticKind::T0001_UnknownAnnotation:

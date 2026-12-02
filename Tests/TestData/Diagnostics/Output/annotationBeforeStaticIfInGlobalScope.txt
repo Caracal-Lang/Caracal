@@ -1,0 +1,10 @@
+ Error P0007 Dangling annotation
+    ,-[Diagnostics/Input/annotationBeforeStaticIfInGlobalScope.cara:1:1]
+  1 | #extern(symbol = "abs")
+    . -------
+    .    `-- This annotation is not attached to any declaration.
+  2 | static if true
+  3 | {
+  4 |     def absolute(value: i32) i32
+    `----
+  Fix: Remove the extra annotation or attach it to the next supported declaration.

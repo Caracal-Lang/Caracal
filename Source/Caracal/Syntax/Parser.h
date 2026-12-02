@@ -151,6 +151,7 @@ namespace Caracal
         CARACAL_NO_INLINE Token reportExpectedToken(TokenKind kind1, TokenKind kind2, const Token& current);
         [[nodiscard]] std::optional<Token> tryMatchKind(TokenKind kind);
         void skipUntil(std::initializer_list<TokenKind> syncKinds);
+        void skipStaticIfChain();
         void synchronizeToNextStatement();
 
         const TokenBuffer& m_tokens;

@@ -1,0 +1,12 @@
+ Error P0007 Dangling annotation
+    ,-[Diagnostics/Input/annotationBeforeStaticIfInTypeBody.cara:3:5]
+  1 | type Counter
+  2 | {
+  3 |     #extern(symbol = "abs")
+    .     -------
+    .        `-- This annotation is not attached to any declaration.
+  4 |     static if true
+  5 |     {
+  6 |         def Counter.absolute(value: i32) i32
+    `----
+  Fix: Remove the extra annotation or attach it to the next supported declaration.

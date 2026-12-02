@@ -503,7 +503,13 @@ namespace Caracal
         auto current = currentToken();
         while (current.kind != TokenKind::CloseBrace && current.kind != TokenKind::EndOfFile)
         {
-            if (isIdentifierKind(current.kind))
+            if (current.kind == TokenKind::StaticKeyword && nextToken().kind == TokenKind::IfKeyword)
+            {
+                const auto staticIndex = static_cast<i32>(tokenIndexOf(current));
+                m_diagnostics.addStaticIfInEnumBodyError(m_tokens.source(), tokenRangeLocation(staticIndex, staticIndex + 1));
+                skipStaticIfChain();
+            }
+            else if (isIdentifierKind(current.kind))
             {
                 const auto subtreeStart = m_nodeBuffer.nodeCount();
                 auto nameToken = advanceOnIdentifier();
@@ -1617,6 +1623,44 @@ namespace Caracal
             {
                 if (kind == syncKind)
                     return;
+            }
+
+            advanceCurrentIndex();
+        }
+    }
+
+    void Parser::skipStaticIfChain()
+    {
+        while (true)
+        {
+            skipUntil({ TokenKind::OpenBrace, TokenKind::CloseBrace });
+            if (currentToken().kind != TokenKind::OpenBrace)
+            {
+                return;
+            }
+
+            auto depth = 0;
+            while (currentToken().kind != TokenKind::EndOfFile)
+            {
+                const auto kind = currentToken().kind;
+                advanceCurrentIndex();
+                if (kind == TokenKind::OpenBrace)
+                {
+                    ++depth;
+                }
+                else if (kind == TokenKind::CloseBrace)
+                {
+                    --depth;
+                    if (depth == 0)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            if (currentToken().kind != TokenKind::ElseKeyword)
+            {
+                return;
             }
 
             advanceCurrentIndex();

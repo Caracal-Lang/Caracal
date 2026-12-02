@@ -38,6 +38,7 @@ namespace Caracal
         P0023_StaticIfInFunctionBody,
         P0024_StaticWithoutIf,
         P0025_StaticAfterElse,
+        P0026_StaticIfInEnumBody,
 
         // Annotation diagnostics
         T0001_UnknownAnnotation,

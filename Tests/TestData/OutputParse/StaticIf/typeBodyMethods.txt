@@ -1,0 +1,390 @@
+TypeDefinitionStatement: {
+    Type: undefined
+    Name: Counter
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: start
+            TypeNameNode: {
+                Type: undefined
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(5): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: value
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: undefined
+                    Name: start
+                }
+            }
+        }
+        StaticIfStatement: {
+            Condition: {
+                BoolLiteral: true
+            }
+            Then: {
+                BlockNode(1): {
+                    MethodDefinitionStatement: {
+                        Type: undefined
+                        Modifier: Public
+                        MethodNameNode: {
+                            MethodName: increased
+                        }
+                        ParametersNode(0): {
+                        }
+                        ReturnTypesNode(1): {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: i32
+                            }
+                        }
+                        BlockNode(1): {
+                            ReturnStatement: {
+                                Type: undefined
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        MemberAccessExpression: {
+                                            NameExpression: {
+                                                Type: undefined
+                                                Name: value
+                                            }
+                                        }
+                                    }
+                                    Operation: AdditionWrapping
+                                    Right: {
+                                        NumberLiteral: 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        StaticIfStatement: {
+            Condition: {
+                BoolLiteral: false
+            }
+            Then: {
+                BlockNode(1): {
+                    MethodDefinitionStatement: {
+                        Type: undefined
+                        Modifier: Public
+                        MethodNameNode: {
+                            MethodName: decreased
+                        }
+                        ParametersNode(0): {
+                        }
+                        ReturnTypesNode(1): {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: i32
+                            }
+                        }
+                        BlockNode(1): {
+                            ReturnStatement: {
+                                Type: undefined
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        MemberAccessExpression: {
+                                            NameExpression: {
+                                                Type: undefined
+                                                Name: value
+                                            }
+                                        }
+                                    }
+                                    Operation: SubtractionWrapping
+                                    Right: {
+                                        NumberLiteral: 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        StaticIfStatement: {
+            Condition: {
+                BoolLiteral: false
+            }
+            Then: {
+                BlockNode(1): {
+                    MethodDefinitionStatement: {
+                        Type: undefined
+                        Modifier: Public
+                        MethodNameNode: {
+                            MethodName: step
+                        }
+                        ParametersNode(0): {
+                        }
+                        ReturnTypesNode(1): {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: i32
+                            }
+                        }
+                        BlockNode(1): {
+                            ReturnStatement: {
+                                Type: undefined
+                                NumberLiteral: 1
+                            }
+                        }
+                    }
+                }
+            }
+            Else: {
+                BlockNode(1): {
+                    MethodDefinitionStatement: {
+                        Type: undefined
+                        Modifier: Public
+                        MethodNameNode: {
+                            MethodName: step
+                        }
+                        ParametersNode(0): {
+                        }
+                        ReturnTypesNode(1): {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: i32
+                            }
+                        }
+                        BlockNode(1): {
+                            ReturnStatement: {
+                                Type: undefined
+                                NumberLiteral: 2
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        StaticIfStatement: {
+            Condition: {
+                BoolLiteral: false
+            }
+            Then: {
+                BlockNode(1): {
+                    MethodDefinitionStatement: {
+                        Type: undefined
+                        Modifier: Static
+                        MethodNameNode: {
+                            MethodName: Counter.absolute
+                        }
+                        ParametersNode(1): {
+                            ParameterNode: {
+                                Name: value
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: i32
+                                }
+                            }
+                        }
+                        ReturnTypesNode(1): {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: i32
+                            }
+                        }
+                        BlockNode(1): {
+                            ReturnStatement: {
+                                Type: undefined
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: value
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Else: {
+                BlockNode(1): {
+                    MethodDefinitionStatement: {
+                        Type: undefined
+                        Modifier: Static
+                        MethodNameNode: {
+                            MethodName: Counter.absolute
+                        }
+                        Annotation: {
+                            Name: extern
+                            ArgumentsNode(1): {
+                                NamedArgument: {
+                                    Name: symbol
+                                    StringLiteral: "abs"
+                                }
+                            }
+                        }
+                        ParametersNode(1): {
+                            ParameterNode: {
+                                Name: value
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: i32
+                                }
+                            }
+                        }
+                        ReturnTypesNode(1): {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: i32
+                            }
+                        }
+                        BlockNode(0): {
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: counter
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: Counter
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 5
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: undefined
+            BinaryExpression: {
+                Type: undefined
+                Left: {
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: counter
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    FunctionCallExpression: {
+                                        Type: undefined
+                                        Function type: undefined
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: increased
+                                        }
+                                        ArgumentsNode(0): {
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Operation: AdditionWrapping
+                        Right: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: counter
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    FunctionCallExpression: {
+                                        Type: undefined
+                                        Function type: undefined
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: step
+                                        }
+                                        ArgumentsNode(0): {
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Operation: AdditionWrapping
+                Right: {
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: Counter
+                            }
+                        }
+                        Operation: MemberAccess
+                        Right: {
+                            FunctionCallExpression: {
+                                Type: undefined
+                                Function type: undefined
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: absolute
+                                }
+                                ArgumentsNode(1): {
+                                    UnaryExpression: {
+                                        Type: undefined
+                                        Operation: ValueNegation
+                                        Expression: {
+                                            NumberLiteral: 3
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,17 @@
+enum Platform
+{
+    Windows
+    static if false
+    {
+        Linux
+    }
+    else if true
+    {
+        Mac
+    }
+    else
+    {
+        Other
+    }
+    Web
+}
