@@ -1,23 +1,24 @@
 {
-  "name": "caracal-vscode-extension",
+  "name": "caracal",
   "displayName": "Caracal",
   "description": "Caracal language support for VS Code",
-  "version": "2026.12.2000",
-  "publisher": "Armin Herling",
+  "version": "2026.12.2001",
+  "publisher": "caracal-lang",
   "readme": "README.md",
   "author": {
     "name": "Armin Herling"
   },
   "license": "MIT",
+  "icon": "icon.png",
   "engines": {
     "vscode": "^1.98.0"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/arminherling/Caracal.git"
+    "url": "https://github.com/Caracal-Lang/Caracal.git"
   },
-  "homepage": "https://github.com/arminherling/Caracal",
-  "qna": "https://github.com/arminherling/Caracal/issues",
+  "homepage": "https://github.com/Caracal-Lang/Caracal",
+  "qna": "https://github.com/Caracal-Lang/Caracal/issues",
   "categories": [
     "Programming Languages"
   ],
@@ -26,8 +27,7 @@
       {
         "id": "caracal",
         "aliases": [
-          "Caracal",
-          ""
+          "Caracal"
         ],
         "extensions": [
           ".cara"
@@ -46,6 +46,11 @@
       {
         "language": "caracal"
       }
-    ]
+    ],
+    "configurationDefaults": {
+      "[caracal]": {
+        "files.encoding": "utf8"
+      }
+    }
   }
 }

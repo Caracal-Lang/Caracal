@@ -6,6 +6,8 @@ $sharedFolder = "$rootDir/Shared"  # Path to the Shared folder
 $vsCodeExtensionFolder = "$rootDir/CaracalVSCodeExtension"  # Path to the CaracalVSCodeExtension folder
 $tmLanguageFile = "caracal.tmLanguage.json"  # Name of the file to copy
 $targetSyntaxesFolder = "$vsCodeExtensionFolder/syntaxes"  # Path where the file should go
+$logoFile = "$rootDir/../Assets/caracal-logo.png"  # the Marketplace shows it as the extension icon
+$iconFile = "$vsCodeExtensionFolder/icon.png"  # the icon path in package.json
 
 # Ensure the syntaxes folder exists
 if (-not (Test-Path -Path $targetSyntaxesFolder)) {
@@ -17,21 +19,18 @@ if (-not (Test-Path -Path $targetSyntaxesFolder)) {
 Write-Host "Copying $tmLanguageFile from $sharedFolder to $targetSyntaxesFolder..."
 Copy-Item -Path "$sharedFolder/$tmLanguageFile" -Destination $targetSyntaxesFolder -Force
 
-# Check if vsce is installed and run vsce package
-$vscePath = (Get-Command vsce -ErrorAction SilentlyContinue).Source
-if (-not $vscePath) {
-    Write-Host "vsce is not installed. Installing vsce..."
-    npm install -g vsce
-}
+Write-Host "Copying $logoFile to $iconFile..."
+Copy-Item -Path $logoFile -Destination $iconFile -Force
 
 # Ensure we are in the correct directory (VSCodeExtension folder) before running vsce package
 Write-Host "Changing to VSCodeExtension folder and running vsce package..."
 Set-Location -Path $vsCodeExtensionFolder
-vsce package
+npx --yes @vscode/vsce@4.1.1 package
 
 # After packaging, delete the previously copied tmLanguage file from the syntaxes folder
 Write-Host "Deleting previously copied tmLanguage file from syntaxes folder..."
 Remove-Item -Path "$targetSyntaxesFolder/$tmLanguageFile" -Force
+Remove-Item -Path $iconFile -Force
 
 # Move the packaged .vsix file to the root folder
 $vsixFile = Get-ChildItem -Path $vsCodeExtensionFolder -Filter *.vsix | Sort-Object LastWriteTime -Descending | Select-Object -First 1
