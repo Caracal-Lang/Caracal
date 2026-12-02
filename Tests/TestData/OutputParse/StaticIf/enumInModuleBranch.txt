@@ -1,0 +1,196 @@
+StaticIfStatement: {
+    Condition: {
+        BoolLiteral: true
+    }
+    Then: {
+        BlockNode(1): {
+            EnumDefinitionStatement: {
+                Type: undefined
+                Name: Platform
+                FieldNodes(3): {
+                    EnumFieldDeclaration: {
+                        Name: Windows
+                    }
+                    EnumFieldDeclaration: {
+                        Name: Linux
+                    }
+                    EnumFieldDeclaration: {
+                        Name: Mac
+                    }
+                }
+            }
+        }
+    }
+    Else: {
+        BlockNode(1): {
+            EnumDefinitionStatement: {
+                Type: undefined
+                Name: Platform
+                FieldNodes(1): {
+                    EnumFieldDeclaration: {
+                        Name: Linux
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: isDesktop
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: platform
+            TypeNameNode: {
+                Type: undefined
+                Lexeme: Platform
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: bool
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: undefined
+            BinaryExpression: {
+                Type: undefined
+                Left: {
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: platform
+                            }
+                        }
+                        Operation: Equal
+                        Right: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: Platform
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: Windows
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Operation: LogicalOr
+                Right: {
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: platform
+                            }
+                        }
+                        Operation: Equal
+                        Right: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: Platform
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: Mac
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(3): {
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: platform
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: Platform
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: Mac
+                        }
+                    }
+                }
+            }
+        }
+        IfStatement: {
+            Condition: {
+                FunctionCallExpression: {
+                    Type: undefined
+                    Function type: undefined
+                    NameExpression: {
+                        Type: undefined
+                        Name: isDesktop
+                    }
+                    ArgumentsNode(1): {
+                        NameExpression: {
+                            Type: undefined
+                            Name: platform
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        NumberLiteral: 1
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: undefined
+            NumberLiteral: 0
+        }
+    }
+}
