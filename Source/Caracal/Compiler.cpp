@@ -1,7 +1,7 @@
 #include <Caracal/Compiler.h>
-#include <Caracal/Check/ProjectCheck.h>
 #include <Caracal/Compilation.h>
 #include <Caracal/Compilation/BuildCommand.h>
+#include <Caracal/Compilation/ProjectCheck.h>
 #include <Caracal/CompilationContext.h>
 #include <Caracal/Debug/IRPrinter.h>
 #include <Caracal/Debug/ParseTreePrinter.h>

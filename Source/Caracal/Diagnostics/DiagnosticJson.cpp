@@ -1,0 +1,193 @@
+#include <Caracal/Diagnostics/DiagnosticJson.h>
+
+#include <nlohmann/json.hpp>
+
+#include <algorithm>
+#include <system_error>
+
+namespace Caracal
+{
+    struct DiagnosticJsonFile
+    {
+        SourceText* source = nullptr;
+        nlohmann::ordered_json diagnostics = nlohmann::ordered_json::array();
+    };
+
+    static bool IsContinuationByte(u8 byte)
+    {
+        return (byte & 0xC0) == 0x80;
+    }
+
+    static i32 StartOfCodePointBefore(const std::string& text, i32 offset)
+    {
+        auto index = offset - 1;
+        while (index > 0 && IsContinuationByte(static_cast<u8>(text[index])))
+        {
+            index--;
+        }
+
+        return index;
+    }
+
+    static int LspSeverity(DiagnosticLevel level)
+    {
+        switch (level)
+        {
+            case DiagnosticLevel::Error:
+            {
+                return 1;
+            }
+            case DiagnosticLevel::Warning:
+            {
+                return 2;
+            }
+            case DiagnosticLevel::Unknown:
+            default:
+            {
+                return 3;
+            }
+        }
+    }
+
+    static nlohmann::ordered_json PositionJson(const LspPosition& position)
+    {
+        return { { "line", position.line }, { "character", position.character } };
+    }
+
+    static std::string JsonPath(const std::filesystem::path& path, const std::filesystem::path& pathBase)
+    {
+        if (pathBase.empty() || !path.is_absolute())
+            return path.generic_string();
+
+        std::error_code errorCode;
+        const auto relativePath = std::filesystem::relative(path, pathBase, errorCode);
+        if (errorCode || relativePath.empty())
+            return path.generic_string();
+
+        return relativePath.generic_string();
+    }
+
+    static DiagnosticJsonFile& FindOrAddFile(std::vector<DiagnosticJsonFile>& files, SourceText* source)
+    {
+        for (auto& file : files)
+        {
+            if (file.source == source)
+                return file;
+        }
+
+        files.push_back({ .source = source });
+        return files.back();
+    }
+
+    LspPosition lspPositionAt(SourceText& source, i32 offset)
+    {
+        const auto textSize = static_cast<i32>(source.text.size());
+        const auto clampedOffset = std::clamp(offset, 0, textSize);
+
+        const auto& starts = source.lineStarts();
+        const auto lineAfter = std::upper_bound(starts.begin(), starts.end(), clampedOffset);
+        const auto line = static_cast<i32>(lineAfter - starts.begin()) - 1;
+
+        auto countStart = starts[line];
+        if (line == 0 && source.startsWithByteOrderMark())
+        {
+            countStart = std::min(SourceText::ByteOrderMarkSize, clampedOffset);
+        }
+
+        i32 character = 0;
+        for (auto index = countStart; index < clampedOffset; index++)
+        {
+            const auto byte = static_cast<u8>(source.text[index]);
+            if (IsContinuationByte(byte))
+                continue;
+
+            character++;
+
+            // the leading byte of a 4 byte code point, which is 2 UTF-16 code units
+            if (byte >= 0xF0)
+                character++;
+        }
+
+        return { .line = line, .character = character };
+    }
+
+    LspRange lspRangeOf(SourceText& source, const SourceLocation& location)
+    {
+        if (location.startIndex < 0 || location.endIndex < location.startIndex)
+            return {};
+
+        const auto textSize = static_cast<i32>(source.text.size());
+        auto startIndex = std::min(location.startIndex, textSize);
+        const auto endIndex = std::min(location.endIndex, textSize);
+
+        if (startIndex == endIndex && startIndex > 0)
+        {
+            startIndex = StartOfCodePointBefore(source.text, startIndex);
+        }
+
+        return { .start = lspPositionAt(source, startIndex), .end = lspPositionAt(source, endIndex) };
+    }
+
+    std::string formatDiagnosticsJson(
+        const CompilationContext& compilationContext,
+        const DiagnosticsBag& diagnostics,
+        const std::vector<std::string>& errorLines,
+        const std::filesystem::path& pathBase)
+    {
+        std::vector<DiagnosticJsonFile> files;
+        for (const auto& unit : compilationContext.units())
+        {
+            if (unit.origin == UnitOrigin::User)
+                FindOrAddFile(files, unit.source.get());
+        }
+
+        auto allErrorLines = errorLines;
+        for (const auto& diagnostic : diagnostics.diagnostics())
+        {
+            const auto& source = diagnostic.source();
+            if (!source || source->filePath.empty())
+            {
+                allErrorLines.push_back(std::string(diagnostic.code()) + " " + diagnostic.message());
+                continue;
+            }
+
+            const auto range = lspRangeOf(*source, diagnostic.location());
+            auto& file = FindOrAddFile(files, source.get());
+            file.diagnostics.push_back({
+                { "range", { { "start", PositionJson(range.start) }, { "end", PositionJson(range.end) } } },
+                { "severity", LspSeverity(diagnostic.level()) },
+                { "code", std::string(diagnostic.code()) },
+                { "source", "caracal" },
+                { "message", diagnostic.message() },
+                { "relatedInformation", nlohmann::ordered_json::array() },
+            });
+        }
+
+        auto filesJson = nlohmann::ordered_json::array();
+        for (auto& file : files)
+        {
+            filesJson.push_back({
+                { "path", JsonPath(file.source->filePath, pathBase) },
+                { "diagnostics", std::move(file.diagnostics) },
+            });
+        }
+
+        nlohmann::ordered_json errorJson = nullptr;
+        if (!allErrorLines.empty())
+        {
+            std::string errorText;
+            for (const auto& line : allErrorLines)
+            {
+                if (!errorText.empty())
+                    errorText += "\n";
+
+                errorText += line;
+            }
+
+            errorJson = errorText;
+        }
+
+        const nlohmann::ordered_json diagnosticsJson = { { "files", std::move(filesJson) }, { "error", std::move(errorJson) } };
+        return diagnosticsJson.dump(2, ' ', false, nlohmann::ordered_json::error_handler_t::replace) + "\n";
+    }
+}

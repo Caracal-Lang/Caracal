@@ -50,4 +50,13 @@ namespace Caracal
         const auto column = offset - starts[line - 1] + 1;
         return { .line = line, .column = column };
     }
+
+    bool SourceText::startsWithByteOrderMark() const
+    {
+        // UTF-8 BOM is EF BB BF
+        return text.size() >= ByteOrderMarkSize
+            && static_cast<u8>(text[0]) == 0xEF
+            && static_cast<u8>(text[1]) == 0xBB
+            && static_cast<u8>(text[2]) == 0xBF;
+    }
 }

@@ -1,4 +1,4 @@
-#include <Caracal/Check/ProjectCheck.h>
+#include <Caracal/Compilation/ProjectCheck.h>
 #include <Caracal/Compilation.h>
 #include <Caracal/Project/ProjectConstants.h>
 #include <Caracal/Text/File.h>
