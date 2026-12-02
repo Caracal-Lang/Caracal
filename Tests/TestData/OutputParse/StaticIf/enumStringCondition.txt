@@ -1,0 +1,194 @@
+EnumDefinitionStatement: {
+    Type: undefined
+    Name: Mode
+    FieldNodes(2): {
+        EnumFieldDeclaration: {
+            Name: Fast
+            StringLiteral: "fast"
+        }
+        EnumFieldDeclaration: {
+            Name: Slow
+            StringLiteral: "slow"
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: Mode
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: Fast
+                                }
+                            }
+                        }
+                    }
+                    Operation: Equal
+                    Right: {
+                        StringLiteral: "fast"
+                    }
+                }
+            }
+            Operation: LogicalAnd
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: Mode
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: Fast
+                                }
+                            }
+                        }
+                    }
+                    Operation: NotEqual
+                    Right: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: Mode
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: Slow
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            FunctionDefinitionStatement: {
+                Type: undefined
+                Name: taken
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: i32
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        NumberLiteral: 1
+                    }
+                }
+            }
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: Mode
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: Slow
+                        }
+                    }
+                }
+            }
+            Operation: Equal
+            Right: {
+                StringLiteral: "fast"
+            }
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            FunctionDefinitionStatement: {
+                Type: undefined
+                Name: notTaken
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: i32
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        NameExpression: {
+                            Type: undefined
+                            Name: missing
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: undefined
+            FunctionCallExpression: {
+                Type: undefined
+                Function type: undefined
+                NameExpression: {
+                    Type: undefined
+                    Name: taken
+                }
+                ArgumentsNode(0): {
+                }
+            }
+        }
+    }
+}

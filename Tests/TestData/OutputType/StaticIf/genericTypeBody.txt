@@ -1,0 +1,740 @@
+TypeDefinitionStatement: {
+    Type: Box
+    Name: Box
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+    }
+    BlockNode(3): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: T
+                    Name: value
+                }
+            }
+        }
+        StaticIfStatement: {
+            Condition: {
+                BoolLiteral: true
+            }
+            Then: {
+                BlockNode(3): {
+                    TypeFieldDeclaration: {
+                        IsConstant: false
+                        Left: {
+                            NameExpression: {
+                                Type: T
+                                Name: copy
+                            }
+                        }
+                        ExplicitType: {
+                            TypeNameNode: {
+                                Type: T
+                                Lexeme: T
+                            }
+                        }
+                        Right: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: value
+                            }
+                        }
+                    }
+                    MethodDefinitionStatement: {
+                        Type: (ref Box) -> T
+                        Modifier: Public
+                        MethodNameNode: {
+                            MethodName: get
+                        }
+                        ParametersNode(0): {
+                        }
+                        ReturnTypesNode(1): {
+                            TypeNameNode: {
+                                Type: T
+                                Lexeme: T
+                            }
+                        }
+                        BlockNode(1): {
+                            ReturnStatement: {
+                                Type: undefined
+                                MemberAccessExpression: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: copy
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    MethodDefinitionStatement: {
+                        Type: () -> i32
+                        Modifier: Static
+                        MethodNameNode: {
+                            MethodName: Box.ten
+                        }
+                        ParametersNode(0): {
+                        }
+                        ReturnTypesNode(1): {
+                            TypeNameNode: {
+                                Type: i32
+                                Lexeme: i32
+                            }
+                        }
+                        BlockNode(1): {
+                            ReturnStatement: {
+                                Type: undefined
+                                NumberLiteral: 10
+                            }
+                        }
+                    }
+                }
+            }
+            Else: {
+                BlockNode(2): {
+                    TypeFieldDeclaration: {
+                        IsConstant: false
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: other
+                            }
+                        }
+                        ExplicitType: {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: T
+                            }
+                        }
+                        Right: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: value
+                            }
+                        }
+                    }
+                    MethodDefinitionStatement: {
+                        Type: undefined
+                        Modifier: Public
+                        MethodNameNode: {
+                            MethodName: get
+                        }
+                        ParametersNode(0): {
+                        }
+                        ReturnTypesNode(1): {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: T
+                            }
+                        }
+                        BlockNode(1): {
+                            ReturnStatement: {
+                                Type: undefined
+                                MemberAccessExpression: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: other
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        StaticIfStatement: {
+            Condition: {
+                BoolLiteral: false
+            }
+            Then: {
+                BlockNode(1): {
+                    TypeFieldDeclaration: {
+                        IsConstant: false
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: extra
+                            }
+                        }
+                        Right: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Box'i32
+        Name: Box'i32
+        BlockNode(3): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: value
+                    }
+                }
+            }
+            StaticIfStatement: {
+                Condition: {
+                    BoolLiteral: true
+                }
+                Then: {
+                    BlockNode(3): {
+                        TypeFieldDeclaration: {
+                            IsConstant: false
+                            Left: {
+                                NameExpression: {
+                                    Type: i32
+                                    Name: copy
+                                }
+                            }
+                            ExplicitType: {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: T
+                                }
+                            }
+                            Right: {
+                                NameExpression: {
+                                    Type: i32
+                                    Name: value
+                                }
+                            }
+                        }
+                        MethodDefinitionStatement: {
+                            Type: (ref Box'i32) -> i32
+                            Modifier: Public
+                            MethodNameNode: {
+                                MethodName: get
+                            }
+                            ParametersNode(0): {
+                            }
+                            ReturnTypesNode(1): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: T
+                                }
+                            }
+                            BlockNode(1): {
+                                ReturnStatement: {
+                                    Type: i32
+                                    MemberAccessExpression: {
+                                        NameExpression: {
+                                            Type: i32
+                                            Name: copy
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        MethodDefinitionStatement: {
+                            Type: () -> i32
+                            Modifier: Static
+                            MethodNameNode: {
+                                MethodName: Box.ten
+                            }
+                            ParametersNode(0): {
+                            }
+                            ReturnTypesNode(1): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: i32
+                                }
+                            }
+                            BlockNode(1): {
+                                ReturnStatement: {
+                                    Type: i32
+                                    NumberLiteral: 10
+                                }
+                            }
+                        }
+                    }
+                }
+                Else: {
+                    BlockNode(2): {
+                        TypeFieldDeclaration: {
+                            IsConstant: false
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: other
+                                }
+                            }
+                            ExplicitType: {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: T
+                                }
+                            }
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: value
+                                }
+                            }
+                        }
+                        MethodDefinitionStatement: {
+                            Type: undefined
+                            Modifier: Public
+                            MethodNameNode: {
+                                MethodName: get
+                            }
+                            ParametersNode(0): {
+                            }
+                            ReturnTypesNode(1): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: T
+                                }
+                            }
+                            BlockNode(1): {
+                                ReturnStatement: {
+                                    Type: undefined
+                                    MemberAccessExpression: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: other
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            StaticIfStatement: {
+                Condition: {
+                    BoolLiteral: false
+                }
+                Then: {
+                    BlockNode(1): {
+                        TypeFieldDeclaration: {
+                            IsConstant: false
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: extra
+                                }
+                            }
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: value
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Box'i64
+        Name: Box'i64
+        BlockNode(3): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: i64
+                        Name: value
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: i64
+                        Name: value
+                    }
+                }
+            }
+            StaticIfStatement: {
+                Condition: {
+                    BoolLiteral: true
+                }
+                Then: {
+                    BlockNode(3): {
+                        TypeFieldDeclaration: {
+                            IsConstant: false
+                            Left: {
+                                NameExpression: {
+                                    Type: i64
+                                    Name: copy
+                                }
+                            }
+                            ExplicitType: {
+                                TypeNameNode: {
+                                    Type: i64
+                                    Lexeme: T
+                                }
+                            }
+                            Right: {
+                                NameExpression: {
+                                    Type: i64
+                                    Name: value
+                                }
+                            }
+                        }
+                        MethodDefinitionStatement: {
+                            Type: (ref Box'i64) -> i64
+                            Modifier: Public
+                            MethodNameNode: {
+                                MethodName: get
+                            }
+                            ParametersNode(0): {
+                            }
+                            ReturnTypesNode(1): {
+                                TypeNameNode: {
+                                    Type: i64
+                                    Lexeme: T
+                                }
+                            }
+                            BlockNode(1): {
+                                ReturnStatement: {
+                                    Type: i64
+                                    MemberAccessExpression: {
+                                        NameExpression: {
+                                            Type: i64
+                                            Name: copy
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        MethodDefinitionStatement: {
+                            Type: undefined
+                            Modifier: Static
+                            MethodNameNode: {
+                                MethodName: Box.ten
+                            }
+                            ParametersNode(0): {
+                            }
+                            ReturnTypesNode(1): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: i32
+                                }
+                            }
+                            BlockNode(1): {
+                                ReturnStatement: {
+                                    Type: undefined
+                                    NumberLiteral: 10
+                                }
+                            }
+                        }
+                    }
+                }
+                Else: {
+                    BlockNode(2): {
+                        TypeFieldDeclaration: {
+                            IsConstant: false
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: other
+                                }
+                            }
+                            ExplicitType: {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: T
+                                }
+                            }
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: value
+                                }
+                            }
+                        }
+                        MethodDefinitionStatement: {
+                            Type: undefined
+                            Modifier: Public
+                            MethodNameNode: {
+                                MethodName: get
+                            }
+                            ParametersNode(0): {
+                            }
+                            ReturnTypesNode(1): {
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: T
+                                }
+                            }
+                            BlockNode(1): {
+                                ReturnStatement: {
+                                    Type: undefined
+                                    MemberAccessExpression: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: other
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            StaticIfStatement: {
+                Condition: {
+                    BoolLiteral: false
+                }
+                Then: {
+                    BlockNode(1): {
+                        TypeFieldDeclaration: {
+                            IsConstant: false
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: extra
+                                }
+                            }
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: value
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(4): {
+        VariableDeclaration: {
+            Type: Box'i32
+            Left: {
+                NameExpression: {
+                    Type: Box'i32
+                    Name: small
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Box'i32
+                    Left: {
+                        TypeNameNode: {
+                            Type: Box'i32
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i32
+                                    Lexeme: i32
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box'i32
+                            Function type: (ref Box'i32, i32) -> void
+                            NameExpression: {
+                                Type: (ref Box'i32, i32) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 5
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: Box'i64
+            Left: {
+                NameExpression: {
+                    Type: Box'i64
+                    Name: large
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Box'i64
+                    Left: {
+                        TypeNameNode: {
+                            Type: Box'i64
+                            Lexeme: Box
+                            TypeArgumentsNode(1): {
+                                TypeNameNode: {
+                                    Type: i64
+                                    Lexeme: i64
+                                }
+                            }
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box'i64
+                            Function type: (ref Box'i64, i64) -> void
+                            NameExpression: {
+                                Type: (ref Box'i64, i64) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 7
+                                TypeNameNode: {
+                                    Type: i64
+                                    Lexeme: i64
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: i64
+                            Left: {
+                                NameExpression: {
+                                    Type: Box'i64
+                                    Name: large
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: i64
+                                    Function type: (ref Box'i64) -> i64
+                                    NameExpression: {
+                                        Type: (ref Box'i64) -> i64
+                                        Name: get
+                                    }
+                                    ArgumentsNode(0): {
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: Equal
+                    Right: {
+                        NumberLiteral: 7
+                        TypeNameNode: {
+                            Type: i64
+                            Lexeme: i64
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        BinaryExpression: {
+                            Type: i32
+                            Left: {
+                                BinaryExpression: {
+                                    Type: i32
+                                    Left: {
+                                        NameExpression: {
+                                            Type: Box'i32
+                                            Name: small
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        FunctionCallExpression: {
+                                            Type: i32
+                                            Function type: (ref Box'i32) -> i32
+                                            NameExpression: {
+                                                Type: (ref Box'i32) -> i32
+                                                Name: get
+                                            }
+                                            ArgumentsNode(0): {
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: AdditionWrapping
+                            Right: {
+                                BinaryExpression: {
+                                    Type: i32
+                                    Left: {
+                                        TypeNameNode: {
+                                            Type: Box'i32
+                                            Lexeme: Box
+                                            TypeArgumentsNode(1): {
+                                                TypeNameNode: {
+                                                    Type: i32
+                                                    Lexeme: i32
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        FunctionCallExpression: {
+                                            Type: i32
+                                            Function type: () -> i32
+                                            NameExpression: {
+                                                Type: () -> i32
+                                                Name: ten
+                                            }
+                                            ArgumentsNode(0): {
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

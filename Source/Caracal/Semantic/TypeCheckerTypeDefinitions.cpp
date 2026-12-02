@@ -26,6 +26,7 @@ namespace Caracal
 
     [[nodiscard]] static std::optional<SourceLocation> TypeFieldLocation(
         const CompilationContext& compilationContext,
+        const StaticIfBranches& staticIfBranches,
         const TypeDefinition& typeDefinition,
         const FieldDefinition& fieldDefinition)
     {
@@ -38,7 +39,7 @@ namespace Caracal
         const auto& buffer = compilationContext.nodeBuffer(definitionNode.fileId);
         const auto typeLayout = NodeLayout::typeDefinition(buffer, definitionNode.index);
         std::vector<u32> bodyStatements;
-        NodeLayout::collectChildren(buffer, typeLayout.body, bodyStatements);
+        staticIfBranches.collectActiveChildren(compilationContext.units()[definitionNode.fileId], typeLayout.body, bodyStatements);
 
         auto remaining = fieldDefinition.index();
         for (const auto statement : bodyStatements)
@@ -85,7 +86,7 @@ namespace Caracal
             NodeLayout::collectAnnotationsBefore(unit.nodeBuffer, typeIndex, annotations);
             const auto isBuiltin = NodeLayout::annotationsContain(unit.nodeBuffer, tokens, annotations, BuiltinAnnotationName);
             auto bodyStatements = std::vector<u32>{};
-            NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+            m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
             for (const auto bodyStatement : bodyStatements)
             {
                 if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::MethodDefinitionStatement)
@@ -212,7 +213,7 @@ namespace Caracal
         }
 
         auto bodyStatements = std::vector<u32>{};
-        NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+        m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
         for (const auto bodyStatement : bodyStatements)
         {
             if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::MethodDefinitionStatement)
@@ -432,7 +433,7 @@ namespace Caracal
             }
 
             selfContainingFields.push_back(position);
-            const auto location = TypeFieldLocation(m_compilationContext, templateDefinition, fields[position]);
+            const auto location = TypeFieldLocation(m_compilationContext, m_staticIfBranches, templateDefinition, fields[position]);
             if (location.has_value())
             {
                 m_diagnostics.addTypeContainsItselfError(
@@ -600,7 +601,7 @@ namespace Caracal
     {
         const auto& templateDefinition = m_module.getTypeDefinition(templateType);
         const auto& field = templateDefinition.fields()[fieldIndex];
-        const auto location = TypeFieldLocation(m_compilationContext, templateDefinition, field);
+        const auto location = TypeFieldLocation(m_compilationContext, m_staticIfBranches, templateDefinition, field);
         if (!location.has_value())
         {
             return;
@@ -641,7 +642,7 @@ namespace Caracal
         {
             nesting.nestingFieldName = nestingField.name();
             nesting.nestingSource = unitFor(nestingTemplateDefinition.definitionNode()).source;
-            nesting.nestingLocation = TypeFieldLocation(m_compilationContext, nestingTemplateDefinition, nestingField);
+            nesting.nestingLocation = TypeFieldLocation(m_compilationContext, m_staticIfBranches, nestingTemplateDefinition, nestingField);
         }
 
         m_diagnostics.addTypeArgumentsNestWithoutEndError(unitFor(templateDefinition.definitionNode()).source, location.value(), nesting);
@@ -723,7 +724,7 @@ namespace Caracal
                 continue;
             }
 
-            const auto location = TypeFieldLocation(m_compilationContext, definition, field);
+            const auto location = TypeFieldLocation(m_compilationContext, m_staticIfBranches, definition, field);
             if (location.has_value())
             {
                 m_diagnostics.addTypeContainsItselfError(
@@ -772,7 +773,7 @@ namespace Caracal
             {
                 const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
                 std::vector<u32> bodyStatements;
-                NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+                m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
                 for (const auto bodyStatement : bodyStatements)
                 {
                     if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::TypeFieldDeclaration)
@@ -814,7 +815,7 @@ namespace Caracal
 
             auto fieldIndex = 0;
             std::vector<u32> bodyStatements;
-            NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+            m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
             for (const auto bodyStatement : bodyStatements)
             {
                 if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::TypeFieldDeclaration)
@@ -877,7 +878,7 @@ namespace Caracal
             {
                 const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
                 std::vector<u32> bodyStatements;
-                NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+                m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
                 for (const auto bodyStatement : bodyStatements)
                 {
                     if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::MethodDefinitionStatement)
@@ -907,14 +908,14 @@ namespace Caracal
                 addVariableBinding(
                     internName(fieldDefinition.name()),
                     fieldDefinition.type(),
-                    TypeFieldLocation(m_compilationContext, typeDefinition, fieldDefinition),
+                    TypeFieldLocation(m_compilationContext, m_staticIfBranches, typeDefinition, fieldDefinition),
                     unit.source,
                     VariableBindingKind::Field);
             }
 
             const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
             std::vector<u32> bodyStatements;
-            NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+            m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
             for (const auto bodyStatement : bodyStatements)
             {
                 if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::MethodDefinitionStatement)
@@ -953,7 +954,7 @@ namespace Caracal
                 unit.source,
                 nameLocation(unit, declarationLayout.left),
                 std::string(fieldName),
-                TypeFieldLocation(m_compilationContext, m_module.getTypeDefinition(typeType), existingField));
+                TypeFieldLocation(m_compilationContext, m_staticIfBranches, m_module.getTypeDefinition(typeType), existingField));
             return;
         }
 
@@ -1021,7 +1022,7 @@ namespace Caracal
                 unit.source,
                 nameLocation(unit, declarationLayout.left),
                 std::string(fieldName),
-                TypeFieldLocation(m_compilationContext, m_module.getTypeDefinition(templateType), existingField));
+                TypeFieldLocation(m_compilationContext, m_staticIfBranches, m_module.getTypeDefinition(templateType), existingField));
             return;
         }
 
@@ -1364,7 +1365,7 @@ namespace Caracal
             addVariableBinding(
                 internName(fieldDefinition.name()),
                 fieldDefinition.type(),
-                TypeFieldLocation(m_compilationContext, m_module.getTypeDefinition(type), fieldDefinition),
+                TypeFieldLocation(m_compilationContext, m_staticIfBranches, m_module.getTypeDefinition(type), fieldDefinition),
                 unit.source,
                 VariableBindingKind::Field);
         }

@@ -1,0 +1,23 @@
+mode :: "Debug";
+typed : string : "Release";
+
+static if mode == "Debug" and typed != "Debug"
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if mode == "debug"
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

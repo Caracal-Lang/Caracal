@@ -1,0 +1,5 @@
+isDebug :: true;
+
+static if isDebgu
+{
+}

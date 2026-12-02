@@ -1,0 +1,146 @@
+TypeDefinitionStatement: {
+    Type: Settings
+    Name: Settings
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: size
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(2): {
+        StaticIfStatement: {
+            Condition: {
+                BoolLiteral: true
+            }
+            Then: {
+                BlockNode(1): {
+                    TypeFieldDeclaration: {
+                        IsConstant: false
+                        Left: {
+                            NameExpression: {
+                                Type: i32
+                                Name: width
+                            }
+                        }
+                        Right: {
+                            NameExpression: {
+                                Type: i32
+                                Name: size
+                            }
+                        }
+                    }
+                }
+            }
+            Else: {
+                BlockNode(1): {
+                    TypeFieldDeclaration: {
+                        IsConstant: false
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: width
+                            }
+                        }
+                        Right: {
+                            NumberLiteral: 0
+                        }
+                    }
+                }
+            }
+        }
+        StaticIfStatement: {
+            Condition: {
+                BoolLiteral: false
+            }
+            Then: {
+                BlockNode(1): {
+                    TypeFieldDeclaration: {
+                        IsConstant: false
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: height
+                            }
+                        }
+                        Right: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: size
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        VariableDeclaration: {
+            Type: Settings
+            Left: {
+                NameExpression: {
+                    Type: Settings
+                    Name: settings
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Settings
+                    Left: {
+                        NameExpression: {
+                            Type: Settings
+                            Name: Settings
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Settings
+                            Function type: (ref Settings, i32) -> void
+                            NameExpression: {
+                                Type: (ref Settings, i32) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 5
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: Settings
+                        Name: settings
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: width
+                    }
+                }
+            }
+        }
+    }
+}

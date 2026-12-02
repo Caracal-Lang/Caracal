@@ -587,6 +587,122 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
+    void DiagnosticsBag::addStaticIfInFunctionBodyError(const SourceTextSharedPtr& source, const SourceLocation& location)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::P0023_StaticIfInFunctionBody,
+            source,
+            location,
+            "Use an if here, or move the static if to the top level.");
+        diagnostic.addPrimaryLabel(location, "This static if is in a function body");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addStaticWithoutIfError(const SourceTextSharedPtr& source, const SourceLocation& location)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::P0024_StaticWithoutIf,
+            source,
+            location,
+            "Write if after static, or remove static.");
+        diagnostic.addPrimaryLabel(location, "No if follows this static");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addStaticAfterElseError(const SourceTextSharedPtr& source, const SourceLocation& location)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::P0025_StaticAfterElse,
+            source,
+            location,
+            "Write else if instead of else static if.");
+        diagnostic.addPrimaryLabel(location, "The static before the first if makes the whole chain static");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addStaticIfInEnumBodyError(const SourceTextSharedPtr& source, const SourceLocation& location)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::P0026_StaticIfInEnumBody,
+            source,
+            location,
+            "Put the whole enum in a static if, with one enum for each branch.");
+        diagnostic.addPrimaryLabel(location, "This static if is in an enum body");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addStaticConditionFormNotSupportedError(const SourceTextSharedPtr& source, const SourceLocation& location)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0132_StaticConditionFormNotSupported,
+            source,
+            location);
+        diagnostic.addPrimaryLabel(location, "A static if cannot compute this expression");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addStaticConditionUsesNonConstantError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0134_StaticConditionUsesNonConstant,
+            source,
+            location,
+            "Use a constant or a literal in the condition.");
+        diagnostic.addPrimaryLabel(location, "'" + name + "' is not a constant");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addStaticConditionUsesConstantInStaticIfError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0135_StaticConditionUsesConstantInStaticIf,
+            source,
+            location,
+            "Declare '" + name + "' outside every static if.");
+        diagnostic.addPrimaryLabel(location, "'" + name + "' is declared inside a static if");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addStaticConditionUsesInitConstantError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0136_StaticConditionUsesInitConstant,
+            source,
+            location,
+            "Use a constant whose value is known at compile time.");
+        diagnostic.addPrimaryLabel(location, "'" + name + "' gets its value when the program starts");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addStaticConditionConstantValueNotKnownError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0137_StaticConditionConstantValueNotKnown,
+            source,
+            location,
+            "Use only literals and arithmetic in the enum field values.");
+        diagnostic.addPrimaryLabel(location, "The value of '" + name + "' is not known at compile time");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
     void DiagnosticsBag::addDanglingAnnotationError(const SourceTextSharedPtr& source, const SourceLocation& location)
     {
         auto diagnostic = Diagnostic(
@@ -1732,13 +1848,13 @@ namespace Caracal
             DiagnosticKind::T0105_EnumBaseTypeCannotBeBuilt,
             source,
             location,
-            "Use an integer, bool, float or cstring type.");
+            "Use an integer, bool, float, string or cstring type.");
         diagnostic.addPrimaryLabel(location, "An enum cannot use '" + typeName + "' as its base type.");
 
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
-    void DiagnosticsBag::addEnumFieldWithoutValueError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName)
+    void DiagnosticsBag::addEnumFieldWithoutValueError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName, const std::string& baseTypeName)
     {
         auto diagnostic = Diagnostic(
             DiagnosticLevel::Error,
@@ -1746,7 +1862,7 @@ namespace Caracal
             source,
             location,
             "Give this field a string literal.");
-        diagnostic.addPrimaryLabel(location, "A cstring enum has no default value for '" + fieldName + "'.");
+        diagnostic.addPrimaryLabel(location, "A " + baseTypeName + " enum has no default value for '" + fieldName + "'.");
 
         m_diagnostics.push_back(std::move(diagnostic));
     }
@@ -2084,6 +2200,36 @@ namespace Caracal
             location,
             "Initialize '" + name + "' with values that are known at compile time.");
         diagnostic.addPrimaryLabel(location, "This initializer uses values that are not known until the program runs");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    // 'a' uses 'b', 'b' uses 'c', and 'c' uses 'a'
+    void DiagnosticsBag::addConstantUsesItselfError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::vector<std::string>& cycleNames)
+    {
+        auto label = std::string{};
+        for (size_t index = 0; index < cycleNames.size(); ++index)
+        {
+            if (index > 0)
+            {
+                label += ", ";
+            }
+            if (index > 0 && index + 1 == cycleNames.size())
+            {
+                label += "and ";
+            }
+
+            const auto& usedName = cycleNames[(index + 1) % cycleNames.size()];
+            label += "'" + cycleNames[index] + "' uses '" + usedName + "'";
+        }
+
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0133_ConstantUsesItself,
+            source,
+            location,
+            "Give one constant of the cycle a value that does not use the others.");
+        diagnostic.addPrimaryLabel(location, label);
 
         m_diagnostics.push_back(std::move(diagnostic));
     }

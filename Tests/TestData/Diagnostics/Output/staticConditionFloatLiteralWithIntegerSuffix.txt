@@ -1,0 +1,10 @@
+ Error T0041 Number literal out of range
+    ,-[Diagnostics/Input/staticConditionFloatLiteralWithIntegerSuffix.cara:1:11]
+  1 | static if 3.5'i32 == 3
+    .           ---
+    .            `-- Literal '3.5' does not fit in type 'i32'
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Use a smaller literal that fits in type 'i32', or change the target type.

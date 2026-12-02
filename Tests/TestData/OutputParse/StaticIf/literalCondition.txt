@@ -1,0 +1,111 @@
+StaticIfStatement: {
+    Condition: {
+        BoolLiteral: true
+    }
+    Then: {
+        BlockNode(1): {
+            FunctionDefinitionStatement: {
+                Type: undefined
+                Name: answer
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: i32
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        NumberLiteral: 42
+                    }
+                }
+            }
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BoolLiteral: false
+    }
+    Then: {
+        BlockNode(2): {
+            TypeDefinitionStatement: {
+                Type: undefined
+                Name: Broken
+                BlockNode(1): {
+                    TypeFieldDeclaration: {
+                        IsConstant: false
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: value
+                            }
+                        }
+                        Right: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: missingValue
+                            }
+                        }
+                    }
+                }
+            }
+            FunctionDefinitionStatement: {
+                Type: undefined
+                Name: broken
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: i32
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: missingFunction
+                            }
+                            ArgumentsNode(0): {
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: undefined
+            FunctionCallExpression: {
+                Type: undefined
+                Function type: undefined
+                NameExpression: {
+                    Type: undefined
+                    Name: answer
+                }
+                ArgumentsNode(0): {
+                }
+            }
+        }
+    }
+}

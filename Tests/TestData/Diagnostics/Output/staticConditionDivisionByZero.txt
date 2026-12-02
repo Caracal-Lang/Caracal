@@ -1,0 +1,10 @@
+ Error T0061 Division by zero
+    ,-[Diagnostics/Input/staticConditionDivisionByZero.cara:1:15]
+  1 | static if 7 / 0 == 0.0
+    .               -
+    .               `-- Integer division by zero.
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Divide by a non-zero value.

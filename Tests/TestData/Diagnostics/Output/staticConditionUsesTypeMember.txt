@@ -1,0 +1,12 @@
+ Error T0132 The condition of a static if cannot use this kind of expression
+    ,-[Diagnostics/Input/staticConditionUsesTypeMember.cara:6:11]
+  3 |     level := level
+  4 | }
+  5 | 
+  6 | static if Settings.level == 3
+    .           --------------
+    .                  `-- A static if cannot compute this expression
+  7 | {
+  8 | }
+  9 | 
+    `----

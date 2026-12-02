@@ -1,0 +1,259 @@
+EnumDefinitionStatement: {
+    Type: Even(u8)
+    Name: Even
+    Annotation: {
+        Name: step
+        ArgumentsNode(1): {
+            NumberLiteral: 2
+        }
+    }
+    FieldNodes(3): {
+        EnumFieldDeclaration: {
+            Name: Zero
+            Value: 0
+        }
+        EnumFieldDeclaration: {
+            Name: Two
+            Value: 2
+        }
+        EnumFieldDeclaration: {
+            Name: Four
+            Value: 4
+        }
+    }
+}
+EnumDefinitionStatement: {
+    Type: Access(u8)
+    Name: Access
+    Annotation: {
+        Name: flag
+    }
+    FieldNodes(3): {
+        EnumFieldDeclaration: {
+            Name: Read
+            Value: 1
+        }
+        EnumFieldDeclaration: {
+            Name: Write
+            Value: 2
+        }
+        EnumFieldDeclaration: {
+            Name: Execute
+            Value: 4
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: Even
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: Four
+                                }
+                            }
+                        }
+                    }
+                    Operation: Equal
+                    Right: {
+                        NumberLiteral: 4
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: u8
+                        }
+                    }
+                }
+            }
+            Operation: LogicalAnd
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: Access
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: Execute
+                                }
+                            }
+                        }
+                    }
+                    Operation: Equal
+                    Right: {
+                        NumberLiteral: 4
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: u8
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            FunctionDefinitionStatement: {
+                Type: () -> i32
+                Name: taken
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: i32
+                        Lexeme: i32
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 1
+                    }
+                }
+            }
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: Even
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: Two
+                                }
+                            }
+                        }
+                    }
+                    Operation: Equal
+                    Right: {
+                        NumberLiteral: 1
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: u8
+                        }
+                    }
+                }
+            }
+            Operation: LogicalOr
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: Access
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: Write
+                                }
+                            }
+                        }
+                    }
+                    Operation: Equal
+                    Right: {
+                        NumberLiteral: 1
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: u8
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            FunctionDefinitionStatement: {
+                Type: undefined
+                Name: notTaken
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: i32
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        NameExpression: {
+                            Type: undefined
+                            Name: missing
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            FunctionCallExpression: {
+                Type: i32
+                Function type: () -> i32
+                NameExpression: {
+                    Type: () -> i32
+                    Name: taken
+                }
+                ArgumentsNode(0): {
+                }
+            }
+        }
+    }
+}

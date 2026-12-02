@@ -1,0 +1,8 @@
+ Error T0061 Division by zero
+    ,-[Diagnostics/Input/i64DivisionByZero.cara:1:26]
+  1 | dividedByZero :: 1'i64 / 0'i64;
+    .                          -
+    .                          `-- Integer division by zero.
+  2 | 
+    `----
+  Fix: Divide by a non-zero value.

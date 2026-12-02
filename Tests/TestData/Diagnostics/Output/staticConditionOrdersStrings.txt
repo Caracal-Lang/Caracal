@@ -1,0 +1,10 @@
+ Error T0065 Binary operator cannot be applied to this type
+    ,-[Diagnostics/Input/staticConditionOrdersStrings.cara:1:15]
+  1 | static if "a" < "b"
+    .               -
+    .               `-- Operator '<' cannot be applied to 'string'
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Operator '<' expects numeric operands.

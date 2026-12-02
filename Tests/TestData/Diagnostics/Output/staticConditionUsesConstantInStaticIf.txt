@@ -1,0 +1,26 @@
+ Error T0135 The condition of a static if uses a constant from inside a static if
+     ,-[Diagnostics/Input/staticConditionUsesConstantInStaticIf.cara:11:11]
+   8 |     isFast :: true;
+   9 | }
+  10 | 
+  11 | static if isDebug
+     .           -------
+     .              `-- 'isDebug' is declared inside a static if
+  12 | {
+  13 | }
+  14 | 
+     `----
+  Fix: Declare 'isDebug' outside every static if.
+ Error T0135 The condition of a static if uses a constant from inside a static if
+     ,-[Diagnostics/Input/staticConditionUsesConstantInStaticIf.cara:15:11]
+  12 | {
+  13 | }
+  14 | 
+  15 | static if isFast
+     .           ------
+     .              `-- 'isFast' is declared inside a static if
+  16 | {
+  17 | }
+  18 | 
+     `----
+  Fix: Declare 'isFast' outside every static if.

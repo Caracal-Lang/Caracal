@@ -1,0 +1,20 @@
+static if 1.5 / 0.0 > 1000000.0 and -1.5 / 0.0 < -1000000.0
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if 0.0 / 0.0 < 0.0 or 0.0 / 0.0 >= 0.0
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

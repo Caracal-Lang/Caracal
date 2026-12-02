@@ -1,0 +1,17 @@
+static if true
+{
+    isDebug :: true;
+}
+
+static if false
+{
+    isFast :: true;
+}
+
+static if isDebug
+{
+}
+
+static if isFast
+{
+}

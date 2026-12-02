@@ -1,0 +1,11 @@
+isDebug :: init bool;
+
+static if isDebug
+{
+}
+
+def main() i32
+{
+    isDebug = true;
+    return 0;
+}

@@ -1,0 +1,26 @@
+ Error T0007 Unknown name
+    ,-[Diagnostics/Input/unknownNameInTakenBranch.cara:5:16]
+  2 | {
+  3 |     def first() i32
+  4 |     {
+  5 |         return missingFirst;
+    .                ------------
+    .                      `-- Unknown name 'missingFirst'
+  6 |     }
+  7 | }
+  8 | 
+    `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.
+ Error T0007 Unknown name
+     ,-[Diagnostics/Input/unknownNameInTakenBranch.cara:20:16]
+  17 | {
+  18 |     def second() i32
+  19 |     {
+  20 |         return missingSecond;
+     .                -------------
+     .                      `-- Unknown name 'missingSecond'
+  21 |     }
+  22 | }
+  23 | 
+     `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.

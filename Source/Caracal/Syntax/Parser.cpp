@@ -141,7 +141,7 @@ namespace Caracal
                 }
                 case TokenKind::CloseBrace:
                 {
-                    if (scope == StatementScope::Global)
+                    if (scope == StatementScope::Global && m_staticIfBlockDepth == 0)
                     {
                         const auto& location = m_tokens.getSourceLocation(current);
                         m_diagnostics.addUnexpectedTopLevelTokenError(m_tokens.source(), location, current.kind);
@@ -211,6 +211,11 @@ namespace Caracal
                     return;
                 }
                 break;
+            }
+            case TokenKind::StaticKeyword:
+            {
+                parseStaticIfStatement(scope);
+                return;
             }
             case TokenKind::WhileKeyword:
             {
@@ -498,7 +503,13 @@ namespace Caracal
         auto current = currentToken();
         while (current.kind != TokenKind::CloseBrace && current.kind != TokenKind::EndOfFile)
         {
-            if (isIdentifierKind(current.kind))
+            if (current.kind == TokenKind::StaticKeyword && nextToken().kind == TokenKind::IfKeyword)
+            {
+                const auto staticIndex = static_cast<i32>(tokenIndexOf(current));
+                m_diagnostics.addStaticIfInEnumBodyError(m_tokens.source(), tokenRangeLocation(staticIndex, staticIndex + 1));
+                skipStaticIfChain();
+            }
+            else if (isIdentifierKind(current.kind))
             {
                 const auto subtreeStart = m_nodeBuffer.nodeCount();
                 auto nameToken = advanceOnIdentifier();
@@ -717,6 +728,69 @@ namespace Caracal
         }
 
         append(NodeKind::IfStatement, tokenIndexOf(ifKeyword), subtreeStart);
+    }
+
+    void Parser::parseStaticIfStatement(StatementScope scope)
+    {
+        flushDanglingAnnotations();
+
+        auto staticKeyword = advanceOnMatch(TokenKind::StaticKeyword);
+        if (currentToken().kind != TokenKind::IfKeyword)
+        {
+            m_diagnostics.addStaticWithoutIfError(m_tokens.source(), m_tokens.getSourceLocation(staticKeyword));
+            return;
+        }
+
+        if (scope != StatementScope::Global && scope != StatementScope::Type)
+        {
+            const auto staticIndex = static_cast<i32>(tokenIndexOf(staticKeyword));
+            m_diagnostics.addStaticIfInFunctionBodyError(m_tokens.source(), tokenRangeLocation(staticIndex, staticIndex + 1));
+        }
+
+        parseStaticIfBranch(scope, tokenIndexOf(staticKeyword));
+    }
+
+    void Parser::parseStaticIfBranch(StatementScope scope, u32 mainToken)
+    {
+        const auto subtreeStart = m_nodeBuffer.nodeCount();
+        static_cast<void>(advanceOnMatch(TokenKind::IfKeyword));
+        parseExpression(scope, true, false);
+        parseStaticIfBlock(scope);
+
+        if (currentToken().kind == TokenKind::ElseKeyword)
+        {
+            static_cast<void>(advanceOnMatch(TokenKind::ElseKeyword));
+            if (currentToken().kind == TokenKind::StaticKeyword)
+            {
+                m_diagnostics.addStaticAfterElseError(m_tokens.source(), m_tokens.getSourceLocation(currentToken()));
+                advanceCurrentIndex();
+            }
+
+            if (currentToken().kind == TokenKind::IfKeyword)
+            {
+                parseStaticIfBranch(scope, tokenIndexOf(currentToken()));
+            }
+            else
+            {
+                parseStaticIfBlock(scope);
+            }
+        }
+
+        append(NodeKind::StaticIfStatement, mainToken, subtreeStart);
+    }
+
+    void Parser::parseStaticIfBlock(StatementScope scope)
+    {
+        const auto blockStart = m_nodeBuffer.nodeCount();
+        auto openBrace = advanceOnMatch(TokenKind::OpenBrace);
+        {
+            const ScopedValue<i32> blockDepthScope{ m_staticIfBlockDepth, m_staticIfBlockDepth + 1 };
+            parseStatements(scope);
+        }
+
+        flushDanglingAnnotations();
+        static_cast<void>(advanceOnMatch(TokenKind::CloseBrace));
+        append(NodeKind::BlockNode, tokenIndexOf(openBrace), blockStart);
     }
 
     void Parser::parseWhileStatement(StatementScope scope)
@@ -1322,10 +1396,11 @@ namespace Caracal
         while (current.kind != TokenKind::CloseParenthesis && current.kind != TokenKind::EndOfFile)
         {
             const auto positionBeforeParameter = m_currentIndex;
-            if (isIdentifierKind(current.kind))
+            if (isIdentifierKind(current.kind) || current.kind == TokenKind::Underscore)
             {
                 const auto parameterStart = m_nodeBuffer.nodeCount();
-                auto nameToken = advanceOnIdentifier();
+                auto nameToken = current;
+                advanceCurrentIndex();
                 static_cast<void>(advanceOnMatch(TokenKind::Colon));
                 parseTypeNameNode();
 
@@ -1554,6 +1629,44 @@ namespace Caracal
         }
     }
 
+    void Parser::skipStaticIfChain()
+    {
+        while (true)
+        {
+            skipUntil({ TokenKind::OpenBrace, TokenKind::CloseBrace });
+            if (currentToken().kind != TokenKind::OpenBrace)
+            {
+                return;
+            }
+
+            auto depth = 0;
+            while (currentToken().kind != TokenKind::EndOfFile)
+            {
+                const auto kind = currentToken().kind;
+                advanceCurrentIndex();
+                if (kind == TokenKind::OpenBrace)
+                {
+                    ++depth;
+                }
+                else if (kind == TokenKind::CloseBrace)
+                {
+                    --depth;
+                    if (depth == 0)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            if (currentToken().kind != TokenKind::ElseKeyword)
+            {
+                return;
+            }
+
+            advanceCurrentIndex();
+        }
+    }
+
     void Parser::synchronizeToNextStatement()
     {
         skipUntil({
@@ -1565,6 +1678,7 @@ namespace Caracal
             TokenKind::EnumKeyword,
             TokenKind::TypeKeyword,
             TokenKind::IfKeyword,
+            TokenKind::StaticKeyword,
             TokenKind::WhileKeyword,
             TokenKind::BreakKeyword,
             TokenKind::SkipKeyword,

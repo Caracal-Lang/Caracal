@@ -86,7 +86,7 @@
 			"patterns": [
 				{
 					"name": "keyword.control.caracal",
-					"match": "\\b(if|else|while|return|break|skip)\\b"
+					"match": "\\b(static|if|else|while|return|break|skip)\\b"
 				},
 				{
 					"name": "storage.type.function.caracal",
@@ -101,7 +101,7 @@
 					"match": "\\b(type|enum)\\b"
 				},
 				{
-					"name": "keyword.operator.logical.caracal",
+					"name": "keyword.operator.wordlike.caracal",
 					"match": "\\b(and|or)\\b"
 				},
 				{

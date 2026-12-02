@@ -1,0 +1,8 @@
+type Settings(level: i32)
+{
+    level := level
+}
+
+static if Settings.level == 3
+{
+}

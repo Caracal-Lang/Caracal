@@ -1,0 +1,13 @@
+ Error T0026 Comparison operand type mismatch
+     ,-[Diagnostics/Input/staticConditionTwoEnums.cara:11:20]
+   8 |     A
+   9 | }
+  10 | 
+  11 | static if Values.A == Platform.Windows
+     .                    --
+     .                     `-- Operator '==' cannot compare 'Values' and 'Platform'
+  12 | {
+  13 | }
+  14 | 
+     `----
+  Fix: Use comparable operand types for this comparison.

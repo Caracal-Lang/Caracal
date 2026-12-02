@@ -64,6 +64,7 @@ enum class TokenKind : u8
     AndKeyword,
     OrKeyword,
     RefKeyword,
+    StaticKeyword,
 
     EndOfFile
 };

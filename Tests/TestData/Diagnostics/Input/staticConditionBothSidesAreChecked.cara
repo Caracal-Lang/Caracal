@@ -1,0 +1,12 @@
+def isDebug() bool
+{
+    return true;
+}
+
+static if false and isDebug()
+{
+}
+
+static if true or isDebug()
+{
+}

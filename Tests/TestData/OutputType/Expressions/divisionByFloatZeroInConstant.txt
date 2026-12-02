@@ -1,0 +1,306 @@
+ConstantDeclaration: {
+    Type: f32
+    Left: {
+        NameExpression: {
+            Type: f32
+            Name: positive
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f32
+            Left: {
+                NumberLiteral: 1.5
+            }
+            Operation: Division
+            Right: {
+                NumberLiteral: 0.0
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: f32
+    Left: {
+        NameExpression: {
+            Type: f32
+            Name: negative
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f32
+            Left: {
+                UnaryExpression: {
+                    Type: f32
+                    Operation: ValueNegation
+                    Expression: {
+                        NumberLiteral: 1.5
+                    }
+                }
+            }
+            Operation: Division
+            Right: {
+                NumberLiteral: 0.0
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: f32
+    Left: {
+        NameExpression: {
+            Type: f32
+            Name: notANumber
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f32
+            Left: {
+                NumberLiteral: 0.0
+            }
+            Operation: Division
+            Right: {
+                NumberLiteral: 0.0
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: f64
+    Left: {
+        NameExpression: {
+            Type: f64
+            Name: widePositive
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f64
+            Left: {
+                NumberLiteral: 1.5
+                TypeNameNode: {
+                    Type: f64
+                    Lexeme: f64
+                }
+            }
+            Operation: Division
+            Right: {
+                NumberLiteral: 0.0
+                TypeNameNode: {
+                    Type: f64
+                    Lexeme: f64
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (f32) -> bool
+    Name: isNotANumber
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: f32
+                Lexeme: f32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: bool
+            Lexeme: bool
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: bool
+            BinaryExpression: {
+                Type: bool
+                Left: {
+                    UnaryExpression: {
+                        Type: bool
+                        Operation: LogicalNegation
+                        Expression: {
+                            GroupingExpression: {
+                                Type: bool
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        NameExpression: {
+                                            Type: f32
+                                            Name: value
+                                        }
+                                    }
+                                    Operation: LessThan
+                                    Right: {
+                                        NumberLiteral: 0.0
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Operation: LogicalAnd
+                Right: {
+                    UnaryExpression: {
+                        Type: bool
+                        Operation: LogicalNegation
+                        Expression: {
+                            GroupingExpression: {
+                                Type: bool
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        NameExpression: {
+                                            Type: f32
+                                            Name: value
+                                        }
+                                    }
+                                    Operation: GreaterOrEqual
+                                    Right: {
+                                        NumberLiteral: 0.0
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(3): {
+        VariableDeclaration: {
+            Type: bool
+            Left: {
+                NameExpression: {
+                    Type: bool
+                    Name: hasInfinity
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        NameExpression: {
+                                            Type: f32
+                                            Name: positive
+                                        }
+                                    }
+                                    Operation: GreaterThan
+                                    Right: {
+                                        NumberLiteral: 1000000.0
+                                    }
+                                }
+                            }
+                            Operation: LogicalAnd
+                            Right: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        NameExpression: {
+                                            Type: f32
+                                            Name: negative
+                                        }
+                                    }
+                                    Operation: LessThan
+                                    Right: {
+                                        UnaryExpression: {
+                                            Type: f32
+                                            Operation: ValueNegation
+                                            Expression: {
+                                                NumberLiteral: 1000000.0
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                NameExpression: {
+                                    Type: f64
+                                    Name: widePositive
+                                }
+                            }
+                            Operation: GreaterThan
+                            Right: {
+                                NumberLiteral: 1000000.0
+                                TypeNameNode: {
+                                    Type: f64
+                                    Lexeme: f64
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        NameExpression: {
+                            Type: bool
+                            Name: hasInfinity
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: bool
+                            Function type: (f32) -> bool
+                            NameExpression: {
+                                Type: (f32) -> bool
+                                Name: isNotANumber
+                            }
+                            ArgumentsNode(1): {
+                                NameExpression: {
+                                    Type: f32
+                                    Name: notANumber
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 1
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

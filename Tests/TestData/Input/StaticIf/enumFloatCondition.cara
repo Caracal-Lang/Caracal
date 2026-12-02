@@ -1,0 +1,32 @@
+enum Scale : f64
+{
+    Half :: 0.5
+    Whole :: 1.0
+}
+
+enum Steps : f64
+{
+    First
+    Second
+}
+
+static if Scale.Half < Scale.Whole and Steps.Second > 0.5'f64 and Steps.Second < 1.5'f64
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if Scale.Half > Scale.Whole
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

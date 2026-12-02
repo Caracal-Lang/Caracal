@@ -1,0 +1,22 @@
+big :: 2147483647 %+ 1;
+
+static if big == -2147483648
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if 255'u8 %+ 1'u8 != 0'u8
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

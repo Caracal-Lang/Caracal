@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Caracal/Optimization/OperatorFolding.h>
 #include <Caracal/Semantic/SemanticContext.h>
 
 #include <optional>
@@ -18,4 +19,6 @@ namespace Caracal
     [[nodiscard]] CARACAL_API std::optional<NumberLiteralValue> tryParseNumberLiteralValue(std::string_view lexeme, Type type, const SemanticContext& module);
     [[nodiscard]] CARACAL_API std::optional<NumberLiteralValue> tryParseIntegerLiteral(std::string_view lexeme, const BuiltinTypeDescription& description);
     [[nodiscard]] CARACAL_API std::optional<NumberLiteralValue> tryParseNegatedIntegerLiteral(std::string_view lexeme, const BuiltinTypeDescription& description);
+    [[nodiscard]] CARACAL_API FoldValue foldValueOf(const NumberLiteralValue& value) noexcept;
+    [[nodiscard]] CARACAL_API std::optional<FoldValue> tryParseNumberFoldValue(std::string_view lexeme, const FoldValue& type);
 }

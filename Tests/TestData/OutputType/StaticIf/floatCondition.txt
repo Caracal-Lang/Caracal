@@ -1,0 +1,188 @@
+ConstantDeclaration: {
+    Type: f32
+    Left: {
+        NameExpression: {
+            Type: f32
+            Name: ratio
+        }
+    }
+    Right: {
+        NumberLiteral: 1.5
+    }
+}
+ConstantDeclaration: {
+    Type: f64
+    Left: {
+        NameExpression: {
+            Type: f64
+            Name: precise
+        }
+    }
+    ExplicitType: {
+        TypeNameNode: {
+            Type: f64
+            Lexeme: f64
+        }
+    }
+    Right: {
+        NumberLiteral: 2.25
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: ratio
+                                }
+                            }
+                            Operation: LessThan
+                            Right: {
+                                NumberLiteral: 2.0
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: precise
+                                }
+                            }
+                            Operation: GreaterOrEqual
+                            Right: {
+                                NumberLiteral: 2.25
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: f64
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Operation: LogicalAnd
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: precise
+                        }
+                    }
+                    Operation: LessOrEqual
+                    Right: {
+                        NumberLiteral: 2.25
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: f64
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            FunctionDefinitionStatement: {
+                Type: () -> i32
+                Name: taken
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: i32
+                        Lexeme: i32
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 1
+                    }
+                }
+            }
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: ratio
+                }
+            }
+            Operation: GreaterThan
+            Right: {
+                NumberLiteral: 1.5
+            }
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            FunctionDefinitionStatement: {
+                Type: undefined
+                Name: notTaken
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: i32
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        NameExpression: {
+                            Type: undefined
+                            Name: missing
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            FunctionCallExpression: {
+                Type: i32
+                Function type: () -> i32
+                NameExpression: {
+                    Type: () -> i32
+                    Name: taken
+                }
+                ArgumentsNode(0): {
+                }
+            }
+        }
+    }
+}

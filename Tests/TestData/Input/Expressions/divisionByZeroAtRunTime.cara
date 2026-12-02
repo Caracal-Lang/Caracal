@@ -1,0 +1,31 @@
+def divideIntegers(numerator: i32, denominator: i32) f32
+{
+    return numerator / denominator;
+}
+
+def divideFloats(numerator: f32, denominator: f32) f32
+{
+    return numerator / denominator;
+}
+
+def isNotANumber(value: f32) bool
+{
+    return !(value < 0.0) and !(value >= 0.0);
+}
+
+def main() i32
+{
+    positive := divideIntegers(1, 0);
+    negative := divideIntegers(-1, 0);
+    zeroByZero := divideIntegers(0, 0);
+    floatPositive := divideFloats(1.5, 0.0);
+    floatZeroByZero := divideFloats(0.0, 0.0);
+    hasInfinity := positive > 1000000.0 and negative < -1000000.0 and floatPositive > 1000000.0;
+    hasNotANumber := isNotANumber(zeroByZero) and isNotANumber(floatZeroByZero);
+    if hasInfinity and hasNotANumber
+    {
+        return 1;
+    }
+
+    return 0;
+}

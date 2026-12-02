@@ -36,69 +36,6 @@ namespace Caracal
         }
     }
 
-    [[nodiscard]] static BinaryOperatorKind ConvertToBinaryOperator(TokenKind kind) noexcept
-    {
-        switch (kind)
-        {
-            case TokenKind::Dot:
-            {
-                return BinaryOperatorKind::MemberAccess;
-            }
-            case TokenKind::PercentPlus:
-            {
-                return BinaryOperatorKind::AdditionWrapping;
-            }
-            case TokenKind::PercentMinus:
-            {
-                return BinaryOperatorKind::SubtractionWrapping;
-            }
-            case TokenKind::PercentStar:
-            {
-                return BinaryOperatorKind::MultiplicationWrapping;
-            }
-            case TokenKind::Slash:
-            {
-                return BinaryOperatorKind::Division;
-            }
-            case TokenKind::EqualEqual:
-            {
-                return BinaryOperatorKind::Equal;
-            }
-            case TokenKind::BangEqual:
-            {
-                return BinaryOperatorKind::NotEqual;
-            }
-            case TokenKind::LessThan:
-            {
-                return BinaryOperatorKind::LessThan;
-            }
-            case TokenKind::LessThanEqual:
-            {
-                return BinaryOperatorKind::LessOrEqual;
-            }
-            case TokenKind::GreaterThan:
-            {
-                return BinaryOperatorKind::GreaterThan;
-            }
-            case TokenKind::GreaterThanEqual:
-            {
-                return BinaryOperatorKind::GreaterOrEqual;
-            }
-            case TokenKind::AndKeyword:
-            {
-                return BinaryOperatorKind::LogicalAnd;
-            }
-            case TokenKind::OrKeyword:
-            {
-                return BinaryOperatorKind::LogicalOr;
-            }
-            default:
-            {
-                return BinaryOperatorKind::Invalid;
-            }
-        }
-    }
-
     static void WriteIndentedTypeName(StringBuilder& builder, SemanticContext* module, Type type, std::string_view prefix = "Type: ")
     {
         builder.appendIndented(prefix);
@@ -1102,6 +1039,26 @@ namespace Caracal
             m_builder.appendIndentedLine("}");
         }
 
+        void printStaticIfStatement(u32 index)
+        {
+            const auto staticIfLayout = NodeLayout::staticIfStatement(m_buffer, index);
+
+            m_builder
+                .appendIndented(stringify(NodeKind::StaticIfStatement))
+                .appendLine(": {");
+            m_builder.pushIndentation();
+
+            printBracedNode("Condition", staticIfLayout.condition);
+            printBracedNode("Then", staticIfLayout.thenBlock);
+            if (staticIfLayout.hasElse)
+            {
+                printBracedNode("Else", staticIfLayout.elseBranch);
+            }
+
+            m_builder.popIndentation();
+            m_builder.appendIndentedLine("}");
+        }
+
         void printTrailingIfStatement(u32 index)
         {
             const auto trailingIfLayout = NodeLayout::trailingIf(m_buffer, index);
@@ -1375,6 +1332,11 @@ namespace Caracal
                 case NodeKind::TrailingIfStatement:
                 {
                     printTrailingIfStatement(index);
+                    break;
+                }
+                case NodeKind::StaticIfStatement:
+                {
+                    printStaticIfStatement(index);
                     break;
                 }
                 case NodeKind::WhileStatement:

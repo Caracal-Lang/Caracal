@@ -63,6 +63,10 @@ namespace Caracal
         void addMissingCallError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& calleeText);
         void addEmptyTypeArgumentsError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
         void addEmptyTypeParametersError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
+        void addStaticIfInFunctionBodyError(const SourceTextSharedPtr& source, const SourceLocation& location);
+        void addStaticWithoutIfError(const SourceTextSharedPtr& source, const SourceLocation& location);
+        void addStaticAfterElseError(const SourceTextSharedPtr& source, const SourceLocation& location);
+        void addStaticIfInEnumBodyError(const SourceTextSharedPtr& source, const SourceLocation& location);
 
         // Annotation diagnostics
         void addDanglingAnnotationError(const SourceTextSharedPtr& source, const SourceLocation& location);
@@ -148,7 +152,7 @@ namespace Caracal
         void addEnumFieldValueTypeMismatchError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& expectedTypeName, const std::string& actualTypeName);
         void addNonConstantEnumValueError(const SourceTextSharedPtr& source, const SourceLocation& location, bool callsFunction);
         void addEnumBaseTypeCannotBeBuiltError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& typeName);
-        void addEnumFieldWithoutValueError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName);
+        void addEnumFieldWithoutValueError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName, const std::string& baseTypeName);
         void addEnumValueDoesNotFitError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName, const std::string& valueText, const std::string& typeName);
         void addArrayElementTypeMismatchError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& expectedTypeName, const std::string& actualTypeName);
         void addArrayLengthMismatchError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& expectedTypeName, i32 expectedLength, i32 actualLength);
@@ -173,6 +177,7 @@ namespace Caracal
         void addGlobalConstantDynamicArrayError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
         void addTypeContainsItselfError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName, const std::string& typeName, const std::string& fieldTypeName);
         void addGlobalConstantNotComputableError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
+        void addConstantUsesItselfError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::vector<std::string>& cycleNames);
 
         // Duplicate declaration diagnostics
         void addDuplicateDeclarationError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name, const SourceTextSharedPtr& otherSource = nullptr, std::optional<SourceLocation> otherLocation = std::nullopt);
@@ -207,6 +212,13 @@ namespace Caracal
         void addConflictingTypeInferenceError(const SourceTextSharedPtr& source, const SourceLocation& location, const SourceLocation& firstLocation, const std::string& calleeName, const std::string& memberName, const std::string& receiverText, const std::string& typeParameterName, const std::string& firstType, const std::string& secondType);
         void addCompilerCalledFunctionHasOverloadsError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, const SourceTextSharedPtr& otherSource, std::optional<SourceLocation> otherLocation);
         void addExternOverloadsShareSymbolError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& functionName, const std::string& symbolName, const SourceTextSharedPtr& otherSource, std::optional<SourceLocation> otherLocation);
+
+        // Static if diagnostics
+        void addStaticConditionFormNotSupportedError(const SourceTextSharedPtr& source, const SourceLocation& location);
+        void addStaticConditionUsesNonConstantError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
+        void addStaticConditionUsesConstantInStaticIfError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
+        void addStaticConditionUsesInitConstantError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
+        void addStaticConditionConstantValueNotKnownError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
 
         // Literal diagnostics
         void addNumberLiteralOutOfRangeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& literalText, const std::string& targetTypeName);

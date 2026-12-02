@@ -1,0 +1,24 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+@positive = local_unnamed_addr constant float 0x7FF0000000000000
+@negative = local_unnamed_addr constant float 0xFFF0000000000000
+@notANumber = local_unnamed_addr constant float 0xFFF8000000000000
+@widePositive = local_unnamed_addr constant double 0x7FF0000000000000
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i1 @"isNotANumber$f32"(float %0) local_unnamed_addr #0 {
+entry:
+  %phi = fcmp uno float %0, 0.000000e+00
+  ret i1 %phi
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define noundef range(i32 0, 2) i32 @main() local_unnamed_addr #0 {
+entry:
+  ret i32 1
+}
+
+attributes #0 = { mustprogress nofree norecurse nosync nounwind willreturn memory(none) }

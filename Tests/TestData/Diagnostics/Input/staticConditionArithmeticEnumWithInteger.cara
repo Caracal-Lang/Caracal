@@ -1,0 +1,9 @@
+enum Values : i32
+{
+    A
+    B
+}
+
+static if Values.A %+ 1 == Values.B
+{
+}

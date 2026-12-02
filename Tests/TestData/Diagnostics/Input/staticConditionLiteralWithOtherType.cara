@@ -1,0 +1,9 @@
+level : u8 : 3;
+
+static if level == 3
+{
+}
+
+static if 3 == level
+{
+}

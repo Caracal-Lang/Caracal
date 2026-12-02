@@ -1,0 +1,22 @@
+isDebug :: true;
+
+static if isDebug == true
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if isDebug != true
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

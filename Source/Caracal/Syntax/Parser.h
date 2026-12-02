@@ -46,6 +46,9 @@ namespace Caracal
         void parseTestDefinitionStatement();
         void parseTestBody();
         void parseIfStatement(StatementScope scope);
+        void parseStaticIfStatement(StatementScope scope);
+        void parseStaticIfBranch(StatementScope scope, u32 mainToken);
+        void parseStaticIfBlock(StatementScope scope);
         void parseWhileStatement(StatementScope scope);
         void parseBreakStatement();
         void parseSkipStatement();
@@ -148,6 +151,7 @@ namespace Caracal
         CARACAL_NO_INLINE Token reportExpectedToken(TokenKind kind1, TokenKind kind2, const Token& current);
         [[nodiscard]] std::optional<Token> tryMatchKind(TokenKind kind);
         void skipUntil(std::initializer_list<TokenKind> syncKinds);
+        void skipStaticIfChain();
         void synchronizeToNextStatement();
 
         const TokenBuffer& m_tokens;
@@ -156,5 +160,6 @@ namespace Caracal
         NodeBuffer m_nodeBuffer;
         std::vector<u32> m_pendingAnnotations;
         bool m_inTypeArgumentParentheses = false;
+        i32 m_staticIfBlockDepth = 0;
     };
 }

@@ -1,0 +1,25 @@
+ Error T0026 Comparison operand type mismatch
+    ,-[Diagnostics/Input/staticConditionLiteralWithOtherType.cara:3:17]
+  1 | level : u8 : 3;
+  2 | 
+  3 | static if level == 3
+    .                 --
+    .                  `-- Operator '==' cannot compare 'u8' and 'i32'
+  4 | {
+  5 | }
+  6 | 
+    `----
+  Fix: Use comparable operand types for this comparison.
+ Error T0026 Comparison operand type mismatch
+     ,-[Diagnostics/Input/staticConditionLiteralWithOtherType.cara:7:13]
+   4 | {
+   5 | }
+   6 | 
+   7 | static if 3 == level
+     .             --
+     .              `-- Operator '==' cannot compare 'i32' and 'u8'
+   8 | {
+   9 | }
+  10 | 
+     `----
+  Fix: Use comparable operand types for this comparison.

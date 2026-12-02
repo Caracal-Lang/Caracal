@@ -1,0 +1,10 @@
+ Error T0062 Constant expression overflows its type
+    ,-[Diagnostics/Input/staticConditionConstantNegationOverflow.cara:1:8]
+  1 | big :: -(-2147483648);
+    .        --------------
+    .               `-- This constant expression does not fit in 'i32'.
+  2 | 
+  3 | static if big == 0
+  4 | {
+    `----
+  Fix: Use a wider type, or values that fit in 'i32'.

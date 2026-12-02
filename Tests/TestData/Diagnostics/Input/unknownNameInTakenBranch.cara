@@ -1,0 +1,27 @@
+static if true
+{
+    def first() i32
+    {
+        return missingFirst;
+    }
+}
+
+static if false
+{
+    def second() i32
+    {
+        return 2;
+    }
+}
+else
+{
+    def second() i32
+    {
+        return missingSecond;
+    }
+}
+
+def main() i32
+{
+    return 0;
+}

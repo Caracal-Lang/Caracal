@@ -4,6 +4,8 @@
 #include <charconv>
 #include <cmath>
 #include <limits>
+#include <type_traits>
+#include <variant>
 
 namespace Caracal
 {
@@ -212,5 +214,55 @@ namespace Caracal
         }
 
         return IntegerLiteralValue(u64{ 0 } - magnitude, description);
+    }
+
+    FoldValue foldValueOf(const NumberLiteralValue& value) noexcept
+    {
+        return std::visit([](const auto number) { return FoldValue{ number }; }, value);
+    }
+
+    std::optional<FoldValue> tryParseNumberFoldValue(std::string_view lexeme, const FoldValue& type)
+    {
+        return std::visit(
+            [lexeme](const auto alternative) -> std::optional<FoldValue>
+            {
+                using Alternative = std::decay_t<decltype(alternative)>;
+                if constexpr (std::is_integral_v<Alternative> && !std::is_same_v<Alternative, bool>)
+                {
+                    const auto description = BuiltinTypeDescription{ BuiltinTypeKind::Int, static_cast<i32>(sizeof(Alternative) * 8), std::is_signed_v<Alternative> };
+                    const auto parsed = tryParseIntegerLiteral(lexeme, description);
+                    if (!parsed)
+                    {
+                        return std::nullopt;
+                    }
+
+                    return foldValueOf(*parsed);
+                }
+                else if constexpr (std::is_same_v<Alternative, f32>)
+                {
+                    const auto parsed = tryParseF32Literal(lexeme);
+                    if (!parsed)
+                    {
+                        return std::nullopt;
+                    }
+
+                    return FoldValue{ *parsed };
+                }
+                else if constexpr (std::is_same_v<Alternative, f64>)
+                {
+                    const auto parsed = tryParseF64Literal(lexeme);
+                    if (!parsed)
+                    {
+                        return std::nullopt;
+                    }
+
+                    return FoldValue{ *parsed };
+                }
+                else
+                {
+                    return std::nullopt;
+                }
+            },
+            type);
     }
 }

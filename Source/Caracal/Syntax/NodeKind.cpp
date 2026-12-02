@@ -25,6 +25,7 @@ namespace Caracal
             { NodeKind::TestDefinitionStatement,        std::string_view("TestDefinitionStatement") },
             { NodeKind::IfStatement,                    std::string_view("IfStatement") },
             { NodeKind::TrailingIfStatement,            std::string_view("TrailingIfStatement") },
+            { NodeKind::StaticIfStatement,              std::string_view("StaticIfStatement") },
             { NodeKind::WhileStatement,                 std::string_view("WhileStatement") },
             { NodeKind::BreakStatement,                 std::string_view("BreakStatement") },
             { NodeKind::SkipStatement,                  std::string_view("SkipStatement") },

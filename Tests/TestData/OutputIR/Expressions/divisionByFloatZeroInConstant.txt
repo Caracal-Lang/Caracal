@@ -1,0 +1,47 @@
+global positive : f32 = inf
+global negative : f32 = -inf
+global notANumber : f32 = nan
+global widePositive : f64 = inf
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define isNotANumber$f32(%0: f32 "value") bool
+block entry(0):
+    %0 = parameter 0 : f32 "value"
+    %1 = const 0.000000 : f32
+    %2 = less_than %0, %1 : bool
+    %3 = logical_negate %2 : bool
+    branch if %3, and.rhs(1), and.merge(2)
+block and.rhs(1):
+    %4 = const 0.000000 : f32
+    %5 = greater_or_equal %0, %4 : bool
+    %6 = logical_negate %5 : bool
+    jump and.merge(2)
+block and.merge(2):
+    %7 = phi [entry(0): %3], [and.rhs(1): %6] : bool
+    return %7
+
+define main() i32
+block entry(0):
+    %8 = const true : bool
+    branch if %8, and.rhs(1), and.merge(2)
+block and.rhs(1):
+    %9 = address_of_global @notANumber : ref f32
+    %10 = load_value %9 : f32
+    %11 = call isNotANumber$f32(%10) : bool
+    jump and.merge(2)
+block and.merge(2):
+    %12 = phi [entry(0): %8], [and.rhs(1): %11] : bool
+    branch if %12, if.true(3), if.continuation(4)
+block if.true(3):
+    %13 = const 1 : i32
+    return %13
+block if.continuation(4):
+    %14 = const 0 : i32
+    return %14

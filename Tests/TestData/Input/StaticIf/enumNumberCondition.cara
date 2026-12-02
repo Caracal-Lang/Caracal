@@ -1,0 +1,27 @@
+enum Values : i32
+{
+    A :: 2 %+ 3
+    B
+    C :: 6
+}
+
+static if Values.B == Values.C and Values.A == 5
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if Values.A != 5 or Values.B == 5
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

@@ -1,0 +1,10 @@
+ Warning T0044 Unused parameter
+    ,-[Diagnostics/Input/discardParameterNextToUnusedParameter.cara:1:18]
+  1 | def pick(_: i32, value: i32) i32
+    .                  ----------
+    .                       `-- Parameter 'value' is never used
+  2 | {
+  3 |     return 1;
+  4 | }
+    `----
+  Fix: Remove this parameter, rename it to '_', or use its value.

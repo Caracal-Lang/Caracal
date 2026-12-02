@@ -1,0 +1,13 @@
+ Error T0026 Comparison operand type mismatch
+    ,-[Diagnostics/Input/staticConditionEnumWithInteger.cara:6:28]
+  3 |     Windows
+  4 | }
+  5 | 
+  6 | static if Platform.Windows == 0
+    .                            --
+    .                             `-- Operator '==' cannot compare 'Platform' and 'i32'
+  7 | {
+  8 | }
+  9 | 
+    `----
+  Fix: Use comparable operand types for this comparison.

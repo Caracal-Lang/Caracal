@@ -1,0 +1,12 @@
+ Error T0136 The condition of a static if uses a constant that gets its value at startup
+    ,-[Diagnostics/Input/staticConditionUsesInitConstant.cara:3:11]
+  1 | isDebug :: init bool;
+  2 | 
+  3 | static if isDebug
+    .           -------
+    .              `-- 'isDebug' gets its value when the program starts
+  4 | {
+  5 | }
+  6 | 
+    `----
+  Fix: Use a constant whose value is known at compile time.

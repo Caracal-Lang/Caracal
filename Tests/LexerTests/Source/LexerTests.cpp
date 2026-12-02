@@ -89,6 +89,7 @@ static std::vector<std::tuple<std::string, std::string, TokenKind>> Keyword_Data
         std::make_tuple("And", "and", TokenKind::AndKeyword),
         std::make_tuple("Or", "or", TokenKind::OrKeyword),
         std::make_tuple("Ref", "ref", TokenKind::RefKeyword),
+        std::make_tuple("Static", "static", TokenKind::StaticKeyword),
     };
 }
 
@@ -162,6 +163,7 @@ static std::vector<std::tuple<std::string, std::string_view, TokenKind>> Identif
         std::make_tuple("initial", "initial", TokenKind::Identifier),
         std::make_tuple("news", "news", TokenKind::Identifier),
         std::make_tuple("tests", "tests", TokenKind::Identifier),
+        std::make_tuple("statics", "statics", TokenKind::Identifier),
     };
 }
 

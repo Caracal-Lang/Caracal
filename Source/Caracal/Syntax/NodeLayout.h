@@ -203,6 +203,25 @@ namespace Caracal
             return layout;
         }
 
+        struct StaticIfNodeLayout
+        {
+            u32 condition;
+            u32 thenBlock;
+            u32 elseBranch;
+            bool hasElse;
+        };
+
+        [[nodiscard]] inline StaticIfNodeLayout staticIfStatement(const NodeBuffer& buffer, u32 index)
+        {
+            const auto ifLayout = ifStatement(buffer, index);
+            StaticIfNodeLayout layout{};
+            layout.condition = ifLayout.condition;
+            layout.thenBlock = ifLayout.trueStatement;
+            layout.elseBranch = ifLayout.falseStatement;
+            layout.hasElse = ifLayout.hasFalse;
+            return layout;
+        }
+
         struct TrailingIfNodeLayout
         {
             u32 statement;

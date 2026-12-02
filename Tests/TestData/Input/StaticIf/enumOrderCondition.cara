@@ -1,0 +1,26 @@
+enum Platform
+{
+    Windows
+    Linux
+}
+
+static if Platform.Windows < Platform.Linux and Platform.Linux == 1'u8
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if Platform.Linux <= Platform.Windows
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

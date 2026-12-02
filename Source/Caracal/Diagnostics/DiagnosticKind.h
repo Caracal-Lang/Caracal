@@ -35,6 +35,10 @@ namespace Caracal
         P0020_UnknownAnnotationExpression,
         P0021_MissingCall,
         P0022_EmptyTypeList,
+        P0023_StaticIfInFunctionBody,
+        P0024_StaticWithoutIf,
+        P0025_StaticAfterElse,
+        P0026_StaticIfInEnumBody,
 
         // Annotation diagnostics
         T0001_UnknownAnnotation,
@@ -98,6 +102,7 @@ namespace Caracal
         T0081_CallReturnsNoValue,
         T0082_GlobalConstantWithCall,
         T0084_GlobalConstantNotComputable,
+        T0133_ConstantUsesItself,
         T0109_GlobalConstantDynamicArray,
         T0085_ReferenceOrSliceField,
         T0110_TypeContainsItself,
@@ -142,6 +147,13 @@ namespace Caracal
         T0129_MethodTypeParameterHidesTypeParameter,
         T0130_TypeArgumentsNestWithoutEnd,
         T0131_GenericBuiltinType,
+
+        // Static if diagnostics
+        T0132_StaticConditionFormNotSupported,
+        T0134_StaticConditionUsesNonConstant,
+        T0135_StaticConditionUsesConstantInStaticIf,
+        T0136_StaticConditionUsesInitConstant,
+        T0137_StaticConditionConstantValueNotKnown,
 
         // Literal diagnostics
         T0041_NumberLiteralOutOfRange,

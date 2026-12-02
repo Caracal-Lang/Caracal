@@ -63,6 +63,7 @@ std::string stringify(TokenKind kind)
         { TokenKind::AndKeyword,        std::string_view("AndKeyword") },
         { TokenKind::OrKeyword,         std::string_view("OrKeyword") },
         { TokenKind::RefKeyword,        std::string_view("RefKeyword") },
+        { TokenKind::StaticKeyword,     std::string_view("StaticKeyword") },
 
         { TokenKind::EndOfFile,         std::string_view("EndOfFile") },
     };

@@ -1,0 +1,8 @@
+enum Answer : bool
+{
+    Yes :: true
+}
+
+static if !Answer.Yes
+{
+}

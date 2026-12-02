@@ -1,0 +1,36 @@
+enum Names : cstring
+    First = "a\0"
+    Second = "b\0"
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define main() i32
+block entry(0):
+    %0 = const Names.First (= "a\0") : Names
+    %1 = const Names.First (= "a\0") : Names
+    %2 = call strcmp(%0, %1) : i32
+    %3 = const 0 : i32
+    %4 = equal %2, %3 : bool
+    branch if %4, and.rhs(1), and.merge(2)
+block and.rhs(1):
+    %5 = const Names.First (= "a\0") : Names
+    %6 = const Names.Second (= "b\0") : Names
+    %7 = call strcmp(%5, %6) : i32
+    %8 = const 0 : i32
+    %9 = not_equal %7, %8 : bool
+    jump and.merge(2)
+block and.merge(2):
+    %10 = phi [entry(0): %4], [and.rhs(1): %9] : bool
+    branch if %10, if.true(3), if.continuation(4)
+block if.true(3):
+    %11 = const 1 : i32
+    return %11
+block if.continuation(4):
+    %12 = const 0 : i32
+    return %12

@@ -1,0 +1,13 @@
+ Error T0065 Binary operator cannot be applied to this type
+    ,-[Diagnostics/Input/staticConditionComparesFloatEnums.cara:6:22]
+  3 |     Half :: 0.5
+  4 | }
+  5 | 
+  6 | static if Scale.Half != Scale.Half
+    .                      --
+    .                       `-- Operator '!=' cannot be applied to 'Scale'
+  7 | {
+  8 | }
+  9 | 
+    `----
+  Fix: Operator '!=' expects operands that can be compared for equality.

@@ -8,9 +8,12 @@
 #include <Caracal/Diagnostics/DiagnosticsBag.h>
 #include <Caracal/IR/ValueRef.h>
 #include <Caracal/Semantic/BuiltinTypeDescription.h>
+#include <Caracal/Semantic/CompileTimeEvaluator.h>
 #include <Caracal/Semantic/Parameter.h>
 #include <Caracal/Semantic/Scope.h>
 #include <Caracal/Semantic/SemanticContext.h>
+#include <Caracal/Semantic/StaticIfBranches.h>
+#include <Caracal/Semantic/TokenNameIds.h>
 #include <Caracal/Semantic/TypeCheckerOptions.h>
 #include <Caracal/Syntax/NodeBuffer.h>
 #include <Caracal/Syntax/NodeIndex.h>
@@ -231,6 +234,9 @@ namespace Caracal
 
         void collectDeclarations();
         void collectUnitDeclarations(CompilationUnit& unit);
+        void collectStatementDeclarations(CompilationUnit& unit, std::span<const u32> statements);
+        void evaluateStaticConditions();
+        void addEvaluatorDeclarations(CompileTimeEvaluator& evaluator);
         void collectFunctionDeclaration(const CompilationUnit& unit, u32 index);
         void collectTestDeclaration(const CompilationUnit& unit, u32 index);
         void collectEnumDeclaration(const CompilationUnit& unit, u32 index);
@@ -325,7 +331,7 @@ namespace Caracal
 
         [[nodiscard]] u32 nameIdOf(const CompilationUnit& unit, u32 index) const noexcept
         {
-            return m_tokenNameIds[unit.fileId][unit.nodeBuffer.mainToken(index)];
+            return m_tokenNameIds.nameIdOf(unit, index);
         }
 
         void addVariableBinding(u32 nameId, Type type, std::optional<SourceLocation> location, const SourceTextSharedPtr& source, VariableBindingKind kind, bool referencesConstant = false);
@@ -529,6 +535,7 @@ namespace Caracal
         std::unordered_set<size_t> m_tooDeepChainStarts;
         std::unordered_set<SourcePosition, SourcePositionHash> m_reportedUnusedVariables;
         std::optional<size_t> m_checkedPendingIndex;
+        StaticIfBranches m_staticIfBranches;
 
         std::vector<u32> m_pendingAnnotations;
         std::vector<u32> m_childrenScratch;
@@ -559,7 +566,7 @@ namespace Caracal
 
         std::unordered_map<std::string_view, u32, TransparentStringHash, std::equal_to<>> m_nameIds;
         std::vector<std::string_view> m_nameLexemes;
-        std::vector<std::vector<u32>> m_tokenNameIds;
+        TokenNameIds m_tokenNameIds;
         std::vector<std::vector<LexicalBinding>> m_bindingsByName;
         std::vector<ConstructorDestination> m_constructorDestinations;
         std::unordered_map<u64, std::vector<CapturedArrayElement>> m_arrayLiteralElements;

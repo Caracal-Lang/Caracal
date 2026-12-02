@@ -1,0 +1,48 @@
+static if false
+{
+    def pick() i32
+    {
+        return 1;
+    }
+}
+else
+{
+    def pick() i32
+    {
+        return 2;
+    }
+}
+
+static if false
+{
+    def level() i32
+    {
+        return 1;
+    }
+}
+else if false
+{
+    def level() i32
+    {
+        return 2;
+    }
+}
+else if true
+{
+    def level() i32
+    {
+        return 3;
+    }
+}
+else
+{
+    def level() i32
+    {
+        return 4;
+    }
+}
+
+def main() i32
+{
+    return pick() %+ level();
+}

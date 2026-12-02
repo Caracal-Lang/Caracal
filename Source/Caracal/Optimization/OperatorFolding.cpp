@@ -1,5 +1,6 @@
 #include <Caracal/Optimization/OperatorFolding.h>
 
+#include <array>
 #include <cstdint>
 #include <limits>
 #include <type_traits>
@@ -320,11 +321,6 @@ namespace Caracal
                 }
                 else if constexpr (std::is_same_v<Left, float> || std::is_same_v<Left, f64>)
                 {
-                    if (right == Left{ 0 })
-                    {
-                        return FoldResult{ FoldResultKind::DivideByZero, FoldValue{} };
-                    }
-
                     return FoldResult{ FoldResultKind::Value, FoldValue{ left / right } };
                 }
                 else if constexpr (IsSubWordInteger<Left>)
@@ -588,5 +584,40 @@ namespace Caracal
             { 
                 return left >> maskedAmount; 
             });
+    }
+
+    std::string_view foldValueTypeName(const FoldValue& value) noexcept
+    {
+        return FoldValueTypeNames[value.index()];
+    }
+
+    bool isIntegerFoldValue(const FoldValue& value) noexcept
+    {
+        return std::visit(
+            [](const auto alternative)
+            {
+                using Alternative = std::decay_t<decltype(alternative)>;
+                return std::is_integral_v<Alternative> && !std::is_same_v<Alternative, bool>;
+            },
+            value);
+    }
+
+    bool isFloatFoldValue(const FoldValue& value) noexcept
+    {
+        return std::holds_alternative<f32>(value) || std::holds_alternative<f64>(value);
+    }
+
+    std::optional<FoldValue> zeroOfNumberType(std::string_view typeName)
+    {
+        static const std::array<FoldValue, 11> zeros{ FoldValue{ false }, FoldValue{ u8{ 0 } }, FoldValue{ u16{ 0 } }, FoldValue{ u32{ 0 } }, FoldValue{ u64{ 0 } }, FoldValue{ i8{ 0 } }, FoldValue{ i16{ 0 } }, FoldValue{ i32{ 0 } }, FoldValue{ i64{ 0 } }, FoldValue{ f32{ 0 } }, FoldValue{ f64{ 0 } } };
+        for (size_t index = 0; index < zeros.size(); ++index)
+        {
+            if (FoldValueTypeNames[index] == typeName && (isIntegerFoldValue(zeros[index]) || isFloatFoldValue(zeros[index])))
+            {
+                return zeros[index];
+            }
+        }
+
+        return std::nullopt;
     }
 }

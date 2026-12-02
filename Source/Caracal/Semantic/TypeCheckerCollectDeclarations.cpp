@@ -9,6 +9,7 @@
 
 #include <filesystem>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -40,10 +41,79 @@ namespace Caracal
         }
     }
 
+    void TypeChecker::evaluateStaticConditions()
+    {
+        CARACAL_ZONE_NAMED("check.evaluateStaticConditions");
+        auto rootsOfUnits = std::vector<std::vector<u32>>{};
+        auto hasStaticIf = false;
+        for (const auto* unit : m_units)
+        {
+            rootsOfUnits.push_back(collectRootStatements(unit->nodeBuffer));
+            hasStaticIf = hasStaticIf || m_staticIfBranches.containsStaticIf(*unit, rootsOfUnits.back());
+        }
+
+        if (!hasStaticIf)
+        {
+            return;
+        }
+
+        auto evaluator = CompileTimeEvaluator(m_compilationContext, m_tokenNameIds, m_diagnostics);
+        addEvaluatorDeclarations(evaluator);
+        for (size_t unitIndex = 0; unitIndex < m_units.size(); ++unitIndex)
+        {
+            m_staticIfBranches.recordActiveBlocksInRoots(evaluator, *m_units[unitIndex], rootsOfUnits[unitIndex]);
+        }
+
+        for (size_t unitIndex = 0; unitIndex < m_units.size(); ++unitIndex)
+        {
+            m_staticIfBranches.recordActiveBlocksInTypeBodies(evaluator, *m_units[unitIndex], rootsOfUnits[unitIndex]);
+        }
+    }
+
+    void TypeChecker::addEvaluatorDeclarations(CompileTimeEvaluator& evaluator)
+    {
+        if (!m_isPreludePass)
+        {
+            for (const auto& unit : m_compilationContext.units())
+            {
+                if (unit.origin != UnitOrigin::Prelude)
+                {
+                    continue;
+                }
+
+                for (const auto index : collectRootStatements(unit.nodeBuffer))
+                {
+                    const auto kind = unit.nodeBuffer.kind(index);
+                    if (kind == NodeKind::TypeDefinitionStatement
+                        || kind == NodeKind::FunctionDefinitionStatement
+                        || kind == NodeKind::EnumDefinitionStatement)
+                    {
+                        evaluator.addPreludeDeclaration(internName(nameOf(unit, index)));
+                    }
+                }
+            }
+        }
+
+        for (const auto* unit : m_units)
+        {
+            for (const auto index : collectRootStatements(unit->nodeBuffer))
+            {
+                evaluator.addDeclaration(*unit, index);
+            }
+        }
+    }
+
     void TypeChecker::collectUnitDeclarations(CompilationUnit& unit)
     {
         m_pendingAnnotations.clear();
-        for (const auto index : collectRootStatements(unit.nodeBuffer))
+        auto statements = collectRootStatements(unit.nodeBuffer);
+        m_staticIfBranches.expandActiveBranches(unit, statements);
+        collectStatementDeclarations(unit, statements);
+    }
+
+    void TypeChecker::collectStatementDeclarations(CompilationUnit& unit, std::span<const u32> statements)
+    {
+        for (const auto index : statements)
         {
             const auto kind = unit.nodeBuffer.kind(index);
             if (kind == NodeKind::AnnotationNode)

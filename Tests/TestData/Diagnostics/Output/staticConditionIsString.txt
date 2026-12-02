@@ -1,0 +1,10 @@
+ Error T0018 Non-bool if condition
+    ,-[Diagnostics/Input/staticConditionIsString.cara:1:11]
+  1 | static if "Debug"
+    .           -------
+    .              `-- If condition must have type 'bool', but got 'string'
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Change the if condition to a bool expression.

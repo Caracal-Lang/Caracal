@@ -1,0 +1,22 @@
+type Settings(size: i32)
+{
+    static if true
+    {
+        width := size
+    }
+    else
+    {
+        width := 0
+    }
+
+    static if false
+    {
+        height := size
+    }
+}
+
+def main() i32
+{
+    settings := Settings.new(5);
+    return settings.width;
+}

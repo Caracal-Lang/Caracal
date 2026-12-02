@@ -488,7 +488,8 @@ namespace Caracal
         const CompilationContext& context,
         SemanticContext& module,
         const std::vector<NodeIndex>& functionDeclarations,
-        const std::vector<NodeIndex>& typeDeclarations)
+        const std::vector<NodeIndex>& typeDeclarations,
+        const StaticIfBranches& staticIfBranches)
     {
         auto candidates = std::vector<SlicePromotionCandidate>{};
         auto candidateIndexByKey = std::unordered_map<u64, size_t>{};
@@ -520,7 +521,7 @@ namespace Caracal
 
             const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, typeDeclaration.index);
             auto bodyStatements = std::vector<u32>{};
-            NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.body, bodyStatements);
+            staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
             for (const auto bodyStatement : bodyStatements)
             {
                 if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::MethodDefinitionStatement)

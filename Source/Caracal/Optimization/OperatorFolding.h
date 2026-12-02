@@ -3,12 +3,16 @@
 #include <Caracal/API.h>
 #include <Caracal/Defines.h>
 
+#include <array>
 #include <optional>
+#include <string_view>
 #include <variant>
 
 namespace Caracal
 {
     using FoldValue = std::variant<bool, u8, u16, u32, u64, i8, i16, i32, i64, float, f64>;
+    inline constexpr std::array<std::string_view, 11> FoldValueTypeNames{ "bool", "u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64", "f32", "f64" };
+    static_assert(FoldValueTypeNames.size() == std::variant_size_v<FoldValue>);
 
     enum class FoldResultKind
     {
@@ -26,6 +30,11 @@ namespace Caracal
 
     using BinaryFoldFunction = FoldResult (*)(const FoldValue& lhs, const FoldValue& rhs);
     using UnaryFoldFunction = FoldResult (*)(const FoldValue& value);
+
+    [[nodiscard]] CARACAL_API std::string_view foldValueTypeName(const FoldValue& value) noexcept;
+    [[nodiscard]] CARACAL_API bool isIntegerFoldValue(const FoldValue& value) noexcept;
+    [[nodiscard]] CARACAL_API bool isFloatFoldValue(const FoldValue& value) noexcept;
+    [[nodiscard]] CARACAL_API std::optional<FoldValue> zeroOfNumberType(std::string_view typeName);
 
     [[nodiscard]] CARACAL_API FoldResult foldAddition(const FoldValue& lhs, const FoldValue& rhs);
     [[nodiscard]] CARACAL_API FoldResult foldSubtraction(const FoldValue& lhs, const FoldValue& rhs);

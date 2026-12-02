@@ -1,0 +1,25 @@
+def ignore(_: i32) i32
+{
+    return 1;
+}
+
+def ignoreBoth(_: i32, _: bool) i32
+{
+    return 2;
+}
+
+type Counter
+{
+    count := 3
+
+    def add(_: i32) i32
+    {
+        return .count;
+    }
+}
+
+def main() i32
+{
+    counter := Counter.new();
+    return ignore(5) %+ ignoreBoth(6, true) %+ counter.add(7);
+}

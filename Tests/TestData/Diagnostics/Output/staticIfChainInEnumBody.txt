@@ -1,0 +1,13 @@
+ Error P0026 A static if cannot be in an enum body
+    ,-[Diagnostics/Input/staticIfChainInEnumBody.cara:4:5]
+  1 | enum Platform
+  2 | {
+  3 |     Windows
+  4 |     static if false
+    .     ---------
+    .         `-- This static if is in an enum body
+  5 |     {
+  6 |         Linux
+  7 |     }
+    `----
+  Fix: Put the whole enum in a static if, with one enum for each branch.

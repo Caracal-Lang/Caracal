@@ -1,0 +1,14 @@
+static if false
+{
+    def value() i32
+    {
+        return 1;
+    }
+}
+else static if true
+{
+    def value() i32
+    {
+        return 2;
+    }
+}

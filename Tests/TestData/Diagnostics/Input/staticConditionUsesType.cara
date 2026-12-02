@@ -1,0 +1,8 @@
+type Settings
+{
+    verbose := true
+}
+
+static if Settings
+{
+}

@@ -1,0 +1,54 @@
+type Counter(start: i32)
+{
+    value := start
+
+    static if true
+    {
+        def increased() i32
+        {
+            return .value %+ 1;
+        }
+    }
+
+    static if false
+    {
+        def decreased() i32
+        {
+            return .value %- 1;
+        }
+    }
+
+    static if false
+    {
+        def step() i32
+        {
+            return 1;
+        }
+    }
+    else
+    {
+        def step() i32
+        {
+            return 2;
+        }
+    }
+
+    static if false
+    {
+        def Counter.absolute(value: i32) i32
+        {
+            return value;
+        }
+    }
+    else
+    {
+        #extern(symbol = "abs")
+        def Counter.absolute(value: i32) i32 {}
+    }
+}
+
+def main() i32
+{
+    counter := Counter.new(5);
+    return counter.increased() %+ counter.step() %+ Counter.absolute(-3);
+}

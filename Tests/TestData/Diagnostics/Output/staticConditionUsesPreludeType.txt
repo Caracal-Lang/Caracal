@@ -1,0 +1,10 @@
+ Error T0134 The condition of a static if uses a name that is not a constant
+    ,-[Diagnostics/Input/staticConditionUsesPreludeType.cara:1:11]
+  1 | static if bool
+    .           ----
+    .             `-- 'bool' is not a constant
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Use a constant or a literal in the condition.

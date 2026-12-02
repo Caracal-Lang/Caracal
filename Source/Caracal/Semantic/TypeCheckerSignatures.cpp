@@ -58,7 +58,7 @@ namespace Caracal
 
         reportInvalidOverloadSets();
         copyTestsStubParameters();
-        promoteReadOnlySliceParameters(m_compilationContext, m_module, m_functionDeclarations, m_typeDeclarations);
+        promoteReadOnlySliceParameters(m_compilationContext, m_module, m_functionDeclarations, m_typeDeclarations, m_staticIfBranches);
     }
 
     void TypeChecker::typeCheckSignatureDefaultValues()
@@ -487,6 +487,11 @@ namespace Caracal
         // finally add parameter names into the current scope
         for (const auto parameterIndex : parameterNodes)
         {
+            if (nameOf(unit, parameterIndex) == "_")
+            {
+                continue;
+            }
+
             auto nameId = 0u;
             if (NodeLayout::isVariadicParameter(unit.nodeBuffer, parameterIndex))
             {

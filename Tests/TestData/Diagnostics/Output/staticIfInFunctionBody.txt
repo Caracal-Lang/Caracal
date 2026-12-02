@@ -1,0 +1,12 @@
+ Error P0023 A static if cannot be in a function body
+    ,-[Diagnostics/Input/staticIfInFunctionBody.cara:3:5]
+  1 | def main() i32
+  2 | {
+  3 |     static if true
+    .     ---------
+    .         `-- This static if is in a function body
+  4 |     {
+  5 |         return 1;
+  6 |     }
+    `----
+  Fix: Use an if here, or move the static if to the top level.

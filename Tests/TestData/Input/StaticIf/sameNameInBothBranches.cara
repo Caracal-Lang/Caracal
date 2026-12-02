@@ -1,0 +1,19 @@
+static if true
+{
+    def log(text: string) i32
+    {
+        return 1;
+    }
+}
+else
+{
+    def log(text: string) i32
+    {
+        return 2;
+    }
+}
+
+def main() i32
+{
+    return log("message");
+}

@@ -1,0 +1,11 @@
+type Counter
+{
+    #extern(symbol = "abs")
+    static if true
+    {
+        def Counter.absolute(value: i32) i32
+        {
+            return value;
+        }
+    }
+}

@@ -1,0 +1,13 @@
+ Error P0025 Static cannot follow else
+     ,-[Diagnostics/Input/staticAfterElse.cara:8:6]
+   5 |         return 1;
+   6 |     }
+   7 | }
+   8 | else static if true
+     .      ------
+     .         `-- The static before the first if makes the whole chain static
+   9 | {
+  10 |     def value() i32
+  11 |     {
+     `----
+  Fix: Write else if instead of else static if.

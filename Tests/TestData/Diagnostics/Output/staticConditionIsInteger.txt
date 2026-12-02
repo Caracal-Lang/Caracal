@@ -1,0 +1,12 @@
+ Error T0018 Non-bool if condition
+    ,-[Diagnostics/Input/staticConditionIsInteger.cara:3:11]
+  1 | level :: 3;
+  2 | 
+  3 | static if level
+    .           -----
+    .             `-- If condition must have type 'bool', but got 'i32'
+  4 | {
+  5 | }
+  6 | 
+    `----
+  Fix: Change the if condition to a bool expression.

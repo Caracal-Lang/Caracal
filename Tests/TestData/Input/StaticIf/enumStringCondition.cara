@@ -1,0 +1,26 @@
+enum Mode
+{
+    Fast :: "fast"
+    Slow :: "slow"
+}
+
+static if Mode.Fast == "fast" and Mode.Fast != Mode.Slow
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if Mode.Slow == "fast"
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

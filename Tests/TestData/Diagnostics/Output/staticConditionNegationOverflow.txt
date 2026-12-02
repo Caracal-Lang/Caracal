@@ -1,0 +1,10 @@
+ Error T0062 Constant expression overflows its type
+    ,-[Diagnostics/Input/staticConditionNegationOverflow.cara:1:11]
+  1 | static if -3'u8 == 0'u8
+    .           --
+    .            `-- This constant expression does not fit in 'u8'.
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Use a wider type, or values that fit in 'u8'.
