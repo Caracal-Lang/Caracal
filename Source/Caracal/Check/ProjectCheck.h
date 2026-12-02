@@ -1,0 +1,24 @@
+#pragma once
+
+#include <Caracal/API.h>
+#include <Caracal/Compilation/BuildCommand.h>
+#include <Caracal/CompilationContext.h>
+#include <Caracal/Diagnostics/DiagnosticsBag.h>
+#include <Caracal/IR/Module.h>
+#include <string>
+#include <vector>
+
+namespace Caracal
+{
+    struct CARACAL_API ProjectCheckResult
+    {
+        bool succeeded = false;
+        std::vector<std::string> messages;
+    };
+
+    [[nodiscard]] CARACAL_API ProjectCheckResult checkProject(
+        const BuildCommand& buildCommand,
+        CompilationContext& compilationContext,
+        DiagnosticsBag& diagnostics,
+        Module& irModule);
+}

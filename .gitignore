@@ -462,3 +462,6 @@ Source/Caracal/Version.h
 
 # editor extension packages from the package scripts in Editors
 *.vsix
+
+# the bundle of the VS Code extension
+Editors/CaracalVSCodeExtension/out/

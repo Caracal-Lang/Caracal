@@ -1,4 +1,5 @@
 #include <Caracal/Compiler.h>
+#include <Caracal/Check/ProjectCheck.h>
 #include <Caracal/Compilation.h>
 #include <Caracal/Compilation/BuildCommand.h>
 #include <Caracal/CompilationContext.h>
@@ -52,30 +53,6 @@ namespace Caracal
         }
 
         return exitCode;
-    }
-
-    static std::vector<std::filesystem::path> CollectCaraFiles(
-        const std::filesystem::path& directoryPath) noexcept
-    {
-        std::vector<std::filesystem::path> caraFilePaths{};
-
-        if (!std::filesystem::exists(directoryPath) || !std::filesystem::is_directory(directoryPath))
-            return caraFilePaths;
-
-        for (const auto& file : std::filesystem::recursive_directory_iterator(directoryPath))
-        {
-            if (!file.is_regular_file() || file.path().extension() != ".cara")
-                continue;
-
-            // the prelude is loaded separately through loadPrelude
-            if (file.path().parent_path().filename() == "Prelude")
-                continue;
-
-            caraFilePaths.push_back(file.path());
-        }
-
-        std::ranges::sort(caraFilePaths);
-        return caraFilePaths;
     }
 
     std::filesystem::path compilerDirectory()
@@ -145,70 +122,21 @@ namespace Caracal
         Module& irModule)
     {
         const auto& projectConstantsPath = buildCommand.projectConstantsPath;
-        auto projectConstantsSource = createProjectConstantsSource(buildCommand.projectConstants);
-        if (!Caracal::File::writeText(projectConstantsPath, projectConstantsSource))
+        if (!Caracal::File::writeText(projectConstantsPath, createProjectConstantsSource(buildCommand.projectConstants)))
         {
             std::cout << "Could not write " << projectConstantsPath.string() << "\n";
             return false;
         }
 
-        compilationContext.addSource(std::move(projectConstantsSource), projectConstantsPath, Caracal::UnitOrigin::Project);
-
         Caracal::DiagnosticsBag diagnostics;
-        for (const auto& libraryDirectory : buildCommand.libraryDirectories)
+        const auto checkResult = checkProject(buildCommand, compilationContext, diagnostics, irModule);
+        for (const auto& message : checkResult.messages)
         {
-            const auto& testedDirectories = buildCommand.testedLibraryDirectories;
-            const auto runsItsTests = std::find(testedDirectories.begin(), testedDirectories.end(), libraryDirectory) != testedDirectories.end();
-            for (const auto& caraFilePath : CollectCaraFiles(libraryDirectory))
-            {
-                auto content = Caracal::File::readText(caraFilePath);
-                if (!content.has_value())
-                {
-                    std::cout << "Failed to read file: " << caraFilePath << "\n";
-                    continue;
-                }
-
-                compilationContext.addSource(std::move(content.value()), caraFilePath, Caracal::UnitOrigin::Core, runsItsTests);
-            }
+            std::cout << message << "\n";
         }
 
-        for (const auto& sourceFilePath : buildCommand.sourceFiles)
+        if (!checkResult.succeeded)
         {
-            auto fileContent = Caracal::File::readText(sourceFilePath);
-            if (!fileContent.has_value())
-            {
-                std::cout << "Failed to read the file content.\n";
-                return false;
-            }
-
-            compilationContext.addSource(std::move(fileContent.value()), sourceFilePath, Caracal::UnitOrigin::User);
-        }
-
-        Caracal::lexAndParse(compilationContext, diagnostics);
-
-        if (diagnostics.hasErrors())
-        {
-            Caracal::writeDiagnostics(std::cout, diagnostics, buildCommand.diagnosticOptions);
-            return false;
-        }
-
-        auto preludeSources = Caracal::collectPreludeSources(buildCommand.preludeDirectory);
-        if (preludeSources.empty())
-            std::cout << "Warning: no prelude found!! operators will not type check!!\n";
-
-        if (!Caracal::loadPrelude(compilationContext, preludeSources, diagnostics))
-        {
-            Caracal::writeDiagnostics(std::cout, diagnostics, buildCommand.diagnosticOptions);
-            return false;
-        }
-
-        auto wasSuccessful = typeCheck(compilationContext, diagnostics, irModule);
-        if (!wasSuccessful)
-        {
-            if (!diagnostics.hasErrors())
-            {
-                std::cout << "internal error: this program type checks but the compiler could not lower it\n";
-            }
             Caracal::writeDiagnostics(std::cout, diagnostics, buildCommand.diagnosticOptions);
             return false;
         }

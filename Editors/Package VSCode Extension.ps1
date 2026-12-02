@@ -9,6 +9,25 @@ $targetSyntaxesFolder = "$vsCodeExtensionFolder/syntaxes"  # Path where the file
 $logoFile = "$rootDir/../Assets/caracal-logo.png"  # the Marketplace shows it as the extension icon
 $iconFile = "$vsCodeExtensionFolder/icon.png"  # the icon path in package.json
 
+function Invoke-NpmStep {
+    param([string[]]$NpmArguments)
+    Write-Host "Running npm $NpmArguments..."
+    & npm @NpmArguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "npm $NpmArguments failed with exit code $LASTEXITCODE"
+    }
+}
+
+# type check and bundle the client
+Push-Location -Path $vsCodeExtensionFolder
+try {
+    Invoke-NpmStep "ci"
+    Invoke-NpmStep "run", "check-types"
+    Invoke-NpmStep "run", "bundle"
+} finally {
+    Pop-Location
+}
+
 # Ensure the syntaxes folder exists
 if (-not (Test-Path -Path $targetSyntaxesFolder)) {
     Write-Host "Creating syntaxes folder..."
