@@ -321,11 +321,6 @@ namespace Caracal
                 }
                 else if constexpr (std::is_same_v<Left, float> || std::is_same_v<Left, f64>)
                 {
-                    if (right == Left{ 0 })
-                    {
-                        return FoldResult{ FoldResultKind::DivideByZero, FoldValue{} };
-                    }
-
                     return FoldResult{ FoldResultKind::Value, FoldValue{ left / right } };
                 }
                 else if constexpr (IsSubWordInteger<Left>)

@@ -1,0 +1,92 @@
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define divideIntegers$i32,i32(%0: i32 "numerator", %1: i32 "denominator") f32
+block entry(0):
+    %0 = parameter 0 : i32 "numerator"
+    %1 = parameter 1 : i32 "denominator"
+    %2 = int_to_float %0 : i32 -> f32
+    %3 = int_to_float %1 : i32 -> f32
+    %4 = divide %2, %3 : f32
+    return %4
+
+define divideFloats$f32,f32(%0: f32 "numerator", %1: f32 "denominator") f32
+block entry(0):
+    %0 = parameter 0 : f32 "numerator"
+    %1 = parameter 1 : f32 "denominator"
+    %2 = divide %0, %1 : f32
+    return %2
+
+define isNotANumber$f32(%0: f32 "value") bool
+block entry(0):
+    %0 = parameter 0 : f32 "value"
+    %1 = const 0.000000 : f32
+    %2 = less_than %0, %1 : bool
+    %3 = logical_negate %2 : bool
+    branch if %3, and.rhs(1), and.merge(2)
+block and.rhs(1):
+    %4 = const 0.000000 : f32
+    %5 = greater_or_equal %0, %4 : bool
+    %6 = logical_negate %5 : bool
+    jump and.merge(2)
+block and.merge(2):
+    %7 = phi [entry(0): %3], [and.rhs(1): %6] : bool
+    return %7
+
+define main() i32
+block entry(0):
+    %0 = const 1 : i32
+    %1 = const 0 : i32
+    %2 = call divideIntegers$i32,i32(%0, %1) : f32
+    %3 = const -1 : i32
+    %4 = const 0 : i32
+    %5 = call divideIntegers$i32,i32(%3, %4) : f32
+    %6 = const 0 : i32
+    %7 = const 0 : i32
+    %8 = call divideIntegers$i32,i32(%6, %7) : f32
+    %9 = const 1.500000 : f32
+    %10 = const 0.000000 : f32
+    %11 = call divideFloats$f32,f32(%9, %10) : f32
+    %12 = const 0.000000 : f32
+    %13 = const 0.000000 : f32
+    %14 = call divideFloats$f32,f32(%12, %13) : f32
+    %15 = const 1000000.000000 : f32
+    %16 = greater_than %2, %15 : bool
+    branch if %16, and.rhs(1), and.merge(2)
+block and.rhs(1):
+    %17 = const -1000000.000000 : f32
+    %18 = less_than %5, %17 : bool
+    jump and.merge(2)
+block and.merge(2):
+    %19 = phi [entry(0): %16], [and.rhs(1): %18] : bool
+    branch if %19, and.rhs(3), and.merge(4)
+block and.rhs(3):
+    %20 = const 1000000.000000 : f32
+    %21 = greater_than %11, %20 : bool
+    jump and.merge(4)
+block and.merge(4):
+    %22 = phi [and.merge(2): %19], [and.rhs(3): %21] : bool
+    %23 = call isNotANumber$f32(%8) : bool
+    branch if %23, and.rhs(5), and.merge(6)
+block and.rhs(5):
+    %24 = call isNotANumber$f32(%14) : bool
+    jump and.merge(6)
+block and.merge(6):
+    %25 = phi [and.merge(4): %23], [and.rhs(5): %24] : bool
+    branch if %22, and.rhs(7), and.merge(8)
+block and.rhs(7):
+    jump and.merge(8)
+block and.merge(8):
+    %26 = phi [and.merge(6): %22], [and.rhs(7): %25] : bool
+    branch if %26, if.true(9), if.continuation(10)
+block if.true(9):
+    %27 = const 1 : i32
+    return %27
+block if.continuation(10):
+    %28 = const 0 : i32
+    return %28

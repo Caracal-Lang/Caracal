@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <charconv>
+#include <cmath>
 #include <string_view>
 #include <string>
 #include <type_traits>
@@ -109,6 +110,22 @@ namespace Caracal
 
                 if constexpr (std::is_same_v<Payload, f32> || std::is_same_v<Payload, f64>)
                 {
+                    // std::to_chars writes NaN as "-nan(ind)" on MSVC
+                    if (std::isnan(payload))
+                    {
+                        return "nan";
+                    }
+
+                    if (std::isinf(payload))
+                    {
+                        if (payload < 0)
+                        {
+                            return "-inf";
+                        }
+
+                        return "inf";
+                    }
+
                     char buffer[40]{};
                     const auto [end, error] = std::to_chars(buffer, buffer + sizeof(buffer), payload, std::chars_format::fixed, 6);
                     if (error != std::errc{})

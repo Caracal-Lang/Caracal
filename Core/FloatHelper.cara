@@ -15,6 +15,31 @@ def approxEquals(left: f32, right: f32, tolerance: f32) bool
     return difference <= tolerance;
 }
 
+test "float division returns NaN for zero divided by zero"
+{
+    zero := 0.0;
+    Assert.isTrue(isNan(zero / zero));
+}
+
+test "float division returns infinity for float zero divisor"
+{
+    infinity :: 1.0 / 0.0;
+    zero := 0.0;
+    Assert.isTrue(infinity > 1000000.0);
+    Assert.isTrue(-1.0 / 0.0 < -1000000.0);
+    Assert.isTrue(1.0 / zero >= infinity and 1.0 / zero <= infinity);
+    Assert.isTrue(-1.0 / zero < -1000000.0);
+}
+
+test "float division returns infinity or NaN for integer zero divisor"
+{
+    one := 1;
+    zero := 0;
+    Assert.isTrue(one / zero > 1000000.0);
+    Assert.isTrue(-one / zero < -1000000.0);
+    Assert.isTrue(isNan(zero / zero));
+}
+
 test "isNan returns true for NaN"
 {
     Assert.isTrue(isNan(0.0 / 0.0));

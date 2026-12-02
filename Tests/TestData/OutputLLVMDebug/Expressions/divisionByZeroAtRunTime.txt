@@ -1,0 +1,91 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define float @"divideIntegers$i32,i32"(i32 %0, i32 %1) {
+entry:
+  %int_to_float = sitofp i32 %0 to float
+  %int_to_float1 = sitofp i32 %1 to float
+  %divide = fdiv float %int_to_float, %int_to_float1
+  ret float %divide
+}
+
+define float @"divideFloats$f32,f32"(float %0, float %1) {
+entry:
+  %divide = fdiv float %0, %1
+  ret float %divide
+}
+
+define i1 @"isNotANumber$f32"(float %0) {
+entry:
+  %less_than = fcmp olt float %0, 0.000000e+00
+  %1 = xor i1 %less_than, true
+  br i1 %1, label %and.rhs, label %and.merge
+
+and.rhs:                                          ; preds = %entry
+  %greater_or_equal = fcmp oge float %0, 0.000000e+00
+  %2 = xor i1 %greater_or_equal, true
+  br label %and.merge
+
+and.merge:                                        ; preds = %and.rhs, %entry
+  %phi = phi i1 [ %1, %entry ], [ %2, %and.rhs ]
+  ret i1 %phi
+}
+
+define i32 @main() {
+entry:
+  %call = call float @"divideIntegers$i32,i32"(i32 1, i32 0)
+  %call7 = call float @"divideIntegers$i32,i32"(i32 -1, i32 0)
+  %call8 = call float @"divideIntegers$i32,i32"(i32 0, i32 0)
+  %call9 = call float @"divideFloats$f32,f32"(float 1.500000e+00, float 0.000000e+00)
+  %call10 = call float @"divideFloats$f32,f32"(float 0.000000e+00, float 0.000000e+00)
+  %greater_than = fcmp ogt float %call, 1.000000e+06
+  br i1 %greater_than, label %and.rhs, label %and.merge
+
+and.rhs:                                          ; preds = %entry
+  %less_than = fcmp olt float %call7, -1.000000e+06
+  br label %and.merge
+
+and.merge:                                        ; preds = %and.rhs, %entry
+  %phi = phi i1 [ %greater_than, %entry ], [ %less_than, %and.rhs ]
+  br i1 %phi, label %and.rhs1, label %and.merge2
+
+and.rhs1:                                         ; preds = %and.merge
+  %greater_than11 = fcmp ogt float %call9, 1.000000e+06
+  br label %and.merge2
+
+and.merge2:                                       ; preds = %and.rhs1, %and.merge
+  %phi12 = phi i1 [ %phi, %and.merge ], [ %greater_than11, %and.rhs1 ]
+  %call13 = call i1 @"isNotANumber$f32"(float %call8)
+  br i1 %call13, label %and.rhs3, label %and.merge4
+
+and.rhs3:                                         ; preds = %and.merge2
+  %call14 = call i1 @"isNotANumber$f32"(float %call10)
+  br label %and.merge4
+
+and.merge4:                                       ; preds = %and.rhs3, %and.merge2
+  %phi15 = phi i1 [ %call13, %and.merge2 ], [ %call14, %and.rhs3 ]
+  br i1 %phi12, label %and.rhs5, label %and.merge6
+
+and.rhs5:                                         ; preds = %and.merge4
+  br label %and.merge6
+
+and.merge6:                                       ; preds = %and.rhs5, %and.merge4
+  %phi16 = phi i1 [ %phi12, %and.merge4 ], [ %phi15, %and.rhs5 ]
+  br i1 %phi16, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %and.merge6
+  ret i32 1
+
+if.continuation:                                  ; preds = %and.merge6
+  ret i32 0
+}
