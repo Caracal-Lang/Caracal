@@ -1,0 +1,45 @@
+type Box'T(value: T)
+{
+    value := value
+
+    static if true
+    {
+        copy: T = value
+
+        def get() T
+        {
+            return .copy;
+        }
+
+        def Box.ten() i32
+        {
+            return 10;
+        }
+    }
+    else
+    {
+        other: T = value
+
+        def get() T
+        {
+            return .other;
+        }
+    }
+
+    static if false
+    {
+        extra := value
+    }
+}
+
+def main() i32
+{
+    small := Box'i32.new(5);
+    large := Box'i64.new(7'i64);
+    if large.get() == 7'i64
+    {
+        return small.get() %+ Box'i32.ten();
+    }
+
+    return 0;
+}
