@@ -101,7 +101,7 @@
 					"match": "\\b(type|enum)\\b"
 				},
 				{
-					"name": "keyword.operator.logical.caracal",
+					"name": "keyword.operator.wordlike.caracal",
 					"match": "\\b(and|or)\\b"
 				},
 				{
