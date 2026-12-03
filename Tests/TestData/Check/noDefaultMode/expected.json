@@ -1,0 +1,5 @@
+{
+  "files": [],
+  "error": "No mode in caracal.json has \"default\": true, pass one with -mode, the project has Debug",
+  "warnings": []
+}

@@ -1,4 +1,4 @@
-﻿#include <Caracal/Compiler.h>
+#include <Caracal/Compiler.h>
 #include <Caracal/Project/ProjectCreator.h>
 #include <Caracal/Project/ProjectLoader.h>
 #include <Caracal/Project/ProjectRepository.h>
@@ -23,8 +23,24 @@ void printHelp()
     std::cout << "  caracal build [path] [-mode <name>]            builds the project in the current folder, or in [path]\n";
     std::cout << "  caracal run [path] [-mode <name>]              builds and runs the project in the current folder, or in [path]\n";
     std::cout << "  caracal test [path] [-all] [-libs <a>,<b>]     builds and runs the tests in the current folder, or in [path]\n";
+    std::cout << "  caracal check [path] [-mode <name>] [-json]    checks the project in the current folder, or in [path]\n";
     std::cout << "  caracal update [path] [-dry]                   updates the libraries of the project in the current folder, or in [path]\n";
     std::cout << "  caracal help\n";
+}
+
+static void PrintUnknownOption(std::string_view argument)
+{
+    std::cout << "Unknown option " << argument << ". Use \"caracal help\" to see the available options.\n";
+}
+
+static void PrintModeWithoutName()
+{
+    std::cout << "-mode has to be followed by a mode from caracal.json, for example -mode Release.\n";
+}
+
+static void PrintSecondPath(std::string_view command, const std::filesystem::path& firstPath, std::string_view secondPath)
+{
+    std::cout << "\"caracal " << command << "\" takes one path but got " << firstPath.string() << " and " << secondPath << ".\n";
 }
 
 std::chrono::year_month_day today()
@@ -52,7 +68,7 @@ int createNewProject(int argc, char* argv[])
         }
         else if (argument.starts_with("-"))
         {
-            std::cout << "Unknown option " << argument << ". Use \"caracal help\" to see the available options.\n";
+            PrintUnknownOption(argument);
             return 1;
         }
         else if (name.has_value())
@@ -121,7 +137,7 @@ std::optional<ProjectArguments> findProjectFromArguments(int argc, char* argv[],
         {
             if (argumentIndex + 1 == argc)
             {
-                std::cout << "-mode has to be followed by a mode from caracal.json, for example -mode Release.\n";
+                PrintModeWithoutName();
                 return std::nullopt;
             }
 
@@ -143,12 +159,12 @@ std::optional<ProjectArguments> findProjectFromArguments(int argc, char* argv[],
         }
         else if (argument.starts_with("-"))
         {
-            std::cout << "Unknown option " << argument << ". Use \"caracal help\" to see the available options.\n";
+            PrintUnknownOption(argument);
             return std::nullopt;
         }
         else if (path.has_value())
         {
-            std::cout << "\"caracal " << argv[1] << "\" takes one path but got " << path->string() << " and " << argument << ".\n";
+            PrintSecondPath(argv[1], path.value(), argument);
             return std::nullopt;
         }
         else
@@ -200,6 +216,52 @@ int testProject(int argc, char* argv[])
     return Caracal::testProject(projectArguments->project, projectArguments->testSelection);
 }
 
+int checkPath(int argc, char* argv[])
+{
+    Caracal::CheckRequest request{ .workingDirectory = std::filesystem::current_path(), .buildDate = today() };
+    for (int argumentIndex = 2; argumentIndex < argc; ++argumentIndex)
+    {
+        const auto argument = std::string_view(argv[argumentIndex]);
+        if (argument == "-json")
+        {
+            request.format = Caracal::CheckOutputFormat::Json;
+        }
+        else if (argument == "-mode")
+        {
+            if (argumentIndex + 1 == argc)
+            {
+                PrintModeWithoutName();
+                return 1;
+            }
+
+            request.modeName = argv[++argumentIndex];
+        }
+        else if (argument.starts_with("-"))
+        {
+            PrintUnknownOption(argument);
+            return 1;
+        }
+        else if (request.path.has_value())
+        {
+            PrintSecondPath("check", request.path.value(), argument);
+            return 1;
+        }
+        else
+        {
+            request.path = argument;
+        }
+    }
+
+    const auto output = Caracal::checkPath(request);
+    std::cout << output.text;
+    if (output.hasErrors)
+    {
+        return 1;
+    }
+
+    return 0;
+}
+
 void printUpdatedFiles(std::string_view label, const std::vector<std::filesystem::path>& filePaths)
 {
     for (const auto& filePath : filePaths)
@@ -221,12 +283,12 @@ int updateProject(int argc, char* argv[])
         }
         else if (argument.starts_with("-"))
         {
-            std::cout << "Unknown option " << argument << ". Use \"caracal help\" to see the available options.\n";
+            PrintUnknownOption(argument);
             return 1;
         }
         else if (path.has_value())
         {
-            std::cout << "\"caracal update\" takes one path but got " << path->string() << " and " << argument << ".\n";
+            PrintSecondPath("update", path.value(), argument);
             return 1;
         }
         else
@@ -337,6 +399,11 @@ int main(int argc, char* argv[])
         return testProject(argc, argv);
     }
 
+    if (std::string_view(argv[1]) == "check")
+    {
+        return checkPath(argc, argv);
+    }
+
     if (std::string_view(argv[1]) == "update")
     {
         return updateProject(argc, argv);
@@ -361,7 +428,7 @@ int main(int argc, char* argv[])
         }
         else if (argument.starts_with("-"))
         {
-            std::cout << "Unknown option " << argument << ". Use \"caracal help\" to see the available options.\n";
+            PrintUnknownOption(argument);
             return 1;
         }
         else if (!parameterFilePath.empty())

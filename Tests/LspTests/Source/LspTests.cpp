@@ -1,11 +1,5 @@
 #include <CaraTest.h>
-#include <Caracal/Compilation/ProjectCheck.h>
-#include <Caracal/CompilationContext.h>
 #include <Caracal/Compiler.h>
-#include <Caracal/Diagnostics/DiagnosticJson.h>
-#include <Caracal/Diagnostics/DiagnosticsBag.h>
-#include <Caracal/IR/Module.h>
-#include <Caracal/Project/ProjectLoader.h>
 
 #include <chrono>
 #include <filesystem>
@@ -16,7 +10,7 @@
 
 namespace
 {
-    constexpr std::chrono::year_month_day BuildDay{ std::chrono::year(2026), std::chrono::month(12), std::chrono::day(1) };
+    constexpr std::chrono::year_month_day BuildDate{ std::chrono::year(2026), std::chrono::month(12), std::chrono::day(1) };
 
     std::filesystem::path CheckDataDirectory()
     {
@@ -24,18 +18,23 @@ namespace
         return std::filesystem::absolute(currentDirectory / "../../TestData/Check").lexically_normal();
     }
 
-    std::optional<Caracal::BuildCommand> CaseBuildCommand(const std::filesystem::path& caseDirectory)
+    std::optional<std::filesystem::path> CasePath(const std::filesystem::path& caseDirectory)
     {
-        const auto projectFilePath = caseDirectory / "caracal.json";
-        if (!std::filesystem::exists(projectFilePath))
-            return Caracal::createFileBuildCommand(caseDirectory / "main.cara", BuildDay);
-
-        const auto projectResult = Caracal::loadProject(projectFilePath);
-        CaraTest::areEqual(std::string{}, projectResult.error);
-        if (!projectResult.project.has_value())
+        if (std::filesystem::exists(caseDirectory / "caracal.json"))
             return std::nullopt;
 
-        return Caracal::createProjectBuildCommand(projectResult.project.value());
+        return std::filesystem::path("main.cara");
+    }
+
+    Caracal::CheckOutput CheckCase(const std::filesystem::path& caseDirectory)
+    {
+        return Caracal::checkPath({
+            .workingDirectory = caseDirectory,
+            .path = CasePath(caseDirectory),
+            .buildDate = BuildDate,
+            .format = Caracal::CheckOutputFormat::Json,
+            .baseDirectory = caseDirectory,
+        });
     }
 
     void CheckTests(
@@ -46,17 +45,14 @@ namespace
         if (!std::filesystem::exists(expectedFilePath))
             CaraTest::skip();
 
-        const auto buildCommand = CaseBuildCommand(caseDirectory);
-        if (!buildCommand.has_value())
-            CaraTest::fail();
+        CaraTest::equalsFile(expectedFilePath, CheckCase(caseDirectory).text);
+    }
 
-        Caracal::CompilationContext compilationContext{ buildCommand->typeCheckerOptions };
-        Caracal::DiagnosticsBag diagnostics;
-        Caracal::Module irModule{};
-        const auto checkResult = Caracal::checkProject(buildCommand.value(), compilationContext, diagnostics, irModule);
-
-        const auto diagnosticsJson = Caracal::formatDiagnosticsJson(compilationContext, diagnostics, checkResult.messages, caseDirectory);
-        CaraTest::equalsFile(expectedFilePath, diagnosticsJson);
+    void CheckHasErrorsOnlyWithAnError()
+    {
+        CaraTest::isFalse(CheckCase(CheckDataDirectory() / "noErrors").hasErrors);
+        CaraTest::isTrue(CheckCase(CheckDataDirectory() / "typeErrorInMain").hasErrors);
+        CaraTest::isTrue(CheckCase(CheckDataDirectory() / "projectLoadError").hasErrors);
     }
 
     using CheckTestData = std::tuple<std::string, std::filesystem::path, std::filesystem::path>;
@@ -85,4 +81,5 @@ namespace
 static auto tests =
 {
     CaraTest::addTest("CheckTests", CheckTests, CheckTests_Data),
+    CaraTest::addTest("CheckHasErrorsOnlyWithAnError", CheckHasErrorsOnlyWithAnError),
 };

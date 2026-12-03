@@ -1,4 +1,4 @@
-#include <Caracal/Compilation/ProjectCheck.h>
+#include <Caracal/Project/ProjectCheck.h>
 #include <Caracal/Compilation.h>
 #include <Caracal/Project/ProjectConstants.h>
 #include <Caracal/Text/File.h>
@@ -59,7 +59,7 @@ namespace Caracal
                 auto content = File::readText(caraFilePath);
                 if (!content.has_value())
                 {
-                    result.messages.push_back("Failed to read file: " + QuotedPath(caraFilePath));
+                    result.errors.push_back("Failed to read file: " + QuotedPath(caraFilePath));
                     continue;
                 }
 
@@ -72,7 +72,7 @@ namespace Caracal
             auto fileContent = File::readText(sourceFilePath);
             if (!fileContent.has_value())
             {
-                result.messages.push_back("Failed to read the file content.");
+                result.errors.push_back("Failed to read the file content.");
                 return result;
             }
 
@@ -85,7 +85,7 @@ namespace Caracal
 
         auto preludeSources = collectPreludeSources(buildCommand.preludeDirectory);
         if (preludeSources.empty())
-            result.messages.push_back("Warning: no prelude found!! operators will not type check!!");
+            result.warnings.push_back("Warning: no prelude found!! operators will not type check!!");
 
         if (!loadPrelude(compilationContext, preludeSources, diagnostics))
             return result;
@@ -93,7 +93,7 @@ namespace Caracal
         if (!typeCheck(compilationContext, diagnostics, irModule))
         {
             if (!diagnostics.hasErrors())
-                result.messages.push_back("internal error: this program type checks but the compiler could not lower it");
+                result.errors.push_back("internal error: this program type checks but the compiler could not lower it");
 
             return result;
         }

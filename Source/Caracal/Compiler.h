@@ -17,21 +17,44 @@
 
 namespace Caracal
 {
+    enum class CheckOutputFormat
+    {
+        Text,
+        Json,
+    };
+
+    struct CARACAL_API CheckRequest
+    {
+        std::filesystem::path workingDirectory;
+        std::optional<std::filesystem::path> path;
+        std::optional<std::string> modeName;
+        std::chrono::year_month_day buildDate{};
+        CheckOutputFormat format = CheckOutputFormat::Text;
+        DiagnosticOptions diagnosticOptions;
+        std::filesystem::path baseDirectory;
+    };
+
+    struct CARACAL_API CheckOutput
+    {
+        bool hasErrors = false;
+        std::string text;
+    };
+
     [[nodiscard]] CARACAL_API std::filesystem::path compilerDirectory();
 
-    [[nodiscard]] CARACAL_API BuildCommand createFileBuildCommand(
+    [[nodiscard]] CARACAL_API BuildCommandResult createFileBuildCommand(
         const std::filesystem::path& filePath,
-        std::chrono::year_month_day buildDay,
+        std::chrono::year_month_day buildDate,
         const DiagnosticOptions& diagnosticOptions = {},
         const PrintOptions& printOptions = {});
 
     CARACAL_API int compileFile(
         const std::filesystem::path& filePath,
-        std::chrono::year_month_day buildDay,
+        std::chrono::year_month_day buildDate,
         const DiagnosticOptions& diagnosticOptions = {},
         const PrintOptions& printOptions = {});
 
-    [[nodiscard]] CARACAL_API std::optional<BuildCommand> createProjectBuildCommand(
+    [[nodiscard]] CARACAL_API BuildCommandResult createProjectBuildCommand(
         const Project& project,
         std::optional<std::string_view> modeName = std::nullopt,
         const DiagnosticOptions& diagnosticOptions = {},
@@ -52,6 +75,8 @@ namespace Caracal
         const Project& project,
         const TestSelection& testSelection = {},
         const DiagnosticOptions& diagnosticOptions = {});
+
+    [[nodiscard]] CARACAL_API CheckOutput checkPath(const CheckRequest& request);
 
     CARACAL_API std::pair<bool, std::string> generateLLVMIRFromModule(
         Module& irModule,

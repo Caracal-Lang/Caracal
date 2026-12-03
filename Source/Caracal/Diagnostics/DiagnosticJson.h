@@ -34,5 +34,6 @@ namespace Caracal
         const CompilationContext& compilationContext,
         const DiagnosticsBag& diagnostics,
         const std::vector<std::string>& errorLines,
-        const std::filesystem::path& pathBase = {});
+        const std::vector<std::string>& warningLines,
+        const std::filesystem::path& baseDirectory = {});
 }

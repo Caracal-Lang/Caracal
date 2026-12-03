@@ -728,7 +728,7 @@ static void CreatingBuildCommandUsesTempAndOutputFoldersFromCaracalJson()
 
     auto project = ProjectWithDefaultModes("Hello", workingDirectory);
     project.folders = { "Libraries", "Obj", "Out" };
-    const auto buildCommand = Caracal::createProjectBuildCommand(project);
+    const auto buildCommand = Caracal::createProjectBuildCommand(project).buildCommand;
 
     CaraTest::isTrue(buildCommand.has_value());
     CaraTest::areEqual(workingDirectory / "Obj" / "Debug" / "Hello.o", buildCommand->objectFilePath);
@@ -742,7 +742,7 @@ static void CreatingBuildCommandUsesProjectPreludeAndLibraries()
 
     auto project = ProjectWithDefaultModes("Hello", workingDirectory);
     project.dependencies = { { "Prelude", true }, { "Core", false } };
-    const auto buildCommand = Caracal::createProjectBuildCommand(project);
+    const auto buildCommand = Caracal::createProjectBuildCommand(project).buildCommand;
 
     CaraTest::isTrue(buildCommand.has_value());
     CaraTest::areEqual((workingDirectory / "Libraries" / "Prelude").string(), buildCommand->preludeDirectory.string());
@@ -757,7 +757,7 @@ static void CreatingBuildCommandWithoutPreludeUsesCompilerPrelude()
 
     auto project = ProjectWithDefaultModes("Hello", workingDirectory);
     project.dependencies = { { "Core", false } };
-    const auto buildCommand = Caracal::createProjectBuildCommand(project);
+    const auto buildCommand = Caracal::createProjectBuildCommand(project).buildCommand;
 
     CaraTest::isTrue(buildCommand.has_value());
     CaraTest::areEqual((Caracal::compilerDirectory() / "Prelude").string(), buildCommand->preludeDirectory.string());
@@ -770,7 +770,7 @@ static void CreatingBuildCommandWithoutDependenciesUsesCompilerLibraries()
     const auto workingDirectory = EmptyScratchDirectory("BuildCommandCompilerLibraries");
     Caracal::File::writeText(workingDirectory / "main.cara", "");
 
-    const auto buildCommand = Caracal::createProjectBuildCommand(ProjectWithDefaultModes("Hello", workingDirectory));
+    const auto buildCommand = Caracal::createProjectBuildCommand(ProjectWithDefaultModes("Hello", workingDirectory)).buildCommand;
 
     CaraTest::isTrue(buildCommand.has_value());
     CaraTest::areEqual((Caracal::compilerDirectory() / "Prelude").string(), buildCommand->preludeDirectory.string());
@@ -991,7 +991,7 @@ static void CreatingBuildCommandForDebugBuildsIntoTheModesFolders()
     const auto workingDirectory = EmptyScratchDirectory("BuildCommandDebug");
     Caracal::File::writeText(workingDirectory / "main.cara", "");
 
-    const auto buildCommand = Caracal::createProjectBuildCommand(ProjectWithDefaultModes("Hello", workingDirectory));
+    const auto buildCommand = Caracal::createProjectBuildCommand(ProjectWithDefaultModes("Hello", workingDirectory)).buildCommand;
 
     CaraTest::isTrue(buildCommand.has_value());
     CaraTest::areEqual((workingDirectory / "Temp" / "Debug" / "Hello.o").string(), buildCommand->objectFilePath.string());
@@ -1006,7 +1006,7 @@ static void CreatingBuildCommandForModeWithoutOutputUsesModesName()
     const auto& project = result.project.value();
     Caracal::File::writeText(project.rootDirectory / "main.cara", "");
 
-    const auto buildCommand = Caracal::createProjectBuildCommand(project, "release");
+    const auto buildCommand = Caracal::createProjectBuildCommand(project, "release").buildCommand;
 
     CaraTest::isTrue(buildCommand.has_value());
     CaraTest::areEqual((project.rootDirectory / "Temp" / "release" / "Hello.o").string(), buildCommand->objectFilePath.string());
@@ -1021,7 +1021,7 @@ static void CreatingBuildCommandWithoutModeUsesDefaultMode()
     const auto& project = result.project.value();
     Caracal::File::writeText(project.rootDirectory / "main.cara", "");
 
-    const auto buildCommand = Caracal::createProjectBuildCommand(project);
+    const auto buildCommand = Caracal::createProjectBuildCommand(project).buildCommand;
 
     CaraTest::isTrue(buildCommand.has_value());
     CaraTest::areEqual((project.rootDirectory / "Output" / "slow" / "Hello.exe").string(), buildCommand->executablePath.string());
@@ -1049,8 +1049,8 @@ static void BuildCommandForModeUsesModesConstantValues()
     const auto& project = result.project.value();
     Caracal::File::writeText(project.rootDirectory / "main.cara", "");
 
-    const auto debugCommand = Caracal::createProjectBuildCommand(project, "Debug");
-    const auto releaseCommand = Caracal::createProjectBuildCommand(project, "Release");
+    const auto debugCommand = Caracal::createProjectBuildCommand(project, "Debug").buildCommand;
+    const auto releaseCommand = Caracal::createProjectBuildCommand(project, "Release").buildCommand;
 
     CaraTest::isTrue(debugCommand.has_value());
     CaraTest::isTrue(releaseCommand.has_value());
@@ -1066,8 +1066,8 @@ static void BuildCommandForProjectAddsItsModeNameAsConstant()
     Caracal::File::writeText(workingDirectory / "main.cara", "");
     const auto project = ProjectWithDefaultModes("Hello", workingDirectory);
 
-    const auto debugCommand = Caracal::createProjectBuildCommand(project, "Debug");
-    const auto releaseCommand = Caracal::createProjectBuildCommand(project, "Release");
+    const auto debugCommand = Caracal::createProjectBuildCommand(project, "Debug").buildCommand;
+    const auto releaseCommand = Caracal::createProjectBuildCommand(project, "Release").buildCommand;
 
     CaraTest::isTrue(debugCommand.has_value());
     CaraTest::isTrue(releaseCommand.has_value());
@@ -1082,7 +1082,7 @@ static bool ProjectBuildDeclaresConstant(const std::string& scratchName, std::st
     const auto& project = result.project.value();
     Caracal::File::writeText(project.rootDirectory / "main.cara", "");
 
-    const auto buildCommand = Caracal::createProjectBuildCommand(project, "Debug");
+    const auto buildCommand = Caracal::createProjectBuildCommand(project, "Debug").buildCommand;
 
     CaraTest::isTrue(buildCommand.has_value());
     const auto& constants = buildCommand->projectConstants;
@@ -1101,7 +1101,7 @@ static void BuildCommandForProjectAddsItsConstants()
     const auto& project = result.project.value();
     Caracal::File::writeText(project.rootDirectory / "main.cara", "");
 
-    const auto buildCommand = Caracal::createProjectBuildCommand(project, "Debug");
+    const auto buildCommand = Caracal::createProjectBuildCommand(project, "Debug").buildCommand;
 
     CaraTest::isTrue(buildCommand.has_value());
     const auto text = Caracal::createProjectConstantsSource(buildCommand->projectConstants);
@@ -1117,7 +1117,7 @@ static void BuildCommandForProjectWritesEveryType(const std::string& /*testName*
     const auto& project = result.project.value();
     Caracal::File::writeText(project.rootDirectory / "main.cara", "");
 
-    const auto buildCommand = Caracal::createProjectBuildCommand(project, "Debug");
+    const auto buildCommand = Caracal::createProjectBuildCommand(project, "Debug").buildCommand;
 
     CaraTest::isTrue(buildCommand.has_value());
     const auto text = Caracal::createProjectConstantsSource(buildCommand->projectConstants);
@@ -1229,7 +1229,7 @@ static void CreatingBuildCommandForUnknownModeFails()
     const auto workingDirectory = EmptyScratchDirectory("BuildCommandUnknownMode");
     Caracal::File::writeText(workingDirectory / "main.cara", "");
 
-    CaraTest::isFalse(Caracal::createProjectBuildCommand(Caracal::Project{ "Hello", workingDirectory }, "fast").has_value());
+    CaraTest::isFalse(Caracal::createProjectBuildCommand(Caracal::Project{ "Hello", workingDirectory }, "fast").buildCommand.has_value());
 }
 
 static void CheckingProjectNameRejectsNamesWindowsCannotUseAsFileName(const std::string& /*testName*/, const std::string& name, const std::string& expectedProblem)
@@ -1279,7 +1279,7 @@ static void ModeWithDebugInformationBuildsWithDebugInformation()
     const auto& project = result.project.value();
     Caracal::File::writeText(project.rootDirectory / "main.cara", "");
 
-    const auto buildCommand = Caracal::createProjectBuildCommand(project, "debug");
+    const auto buildCommand = Caracal::createProjectBuildCommand(project, "debug").buildCommand;
 
     CaraTest::isTrue(buildCommand.has_value());
     CaraTest::isTrue(buildCommand->debugInfo);
@@ -1292,7 +1292,7 @@ static void ModeWithDebugInformationRecordsSourceLocations()
     const auto& project = result.project.value();
     Caracal::File::writeText(project.rootDirectory / "main.cara", "");
 
-    const auto buildCommand = Caracal::createProjectBuildCommand(project, "debug");
+    const auto buildCommand = Caracal::createProjectBuildCommand(project, "debug").buildCommand;
 
     CaraTest::isTrue(buildCommand.has_value());
     CaraTest::isTrue(buildCommand->typeCheckerOptions.recordsSourceLocations);
@@ -1305,7 +1305,7 @@ static void ModeWithoutDebugInformationRecordsNoSourceLocations()
     const auto& project = result.project.value();
     Caracal::File::writeText(project.rootDirectory / "main.cara", "");
 
-    const auto buildCommand = Caracal::createProjectBuildCommand(project, "debug");
+    const auto buildCommand = Caracal::createProjectBuildCommand(project, "debug").buildCommand;
 
     CaraTest::isTrue(buildCommand.has_value());
     CaraTest::isFalse(buildCommand->debugInfo);
@@ -1319,8 +1319,8 @@ static void BuildCommandForTestModeRunsTests()
     const auto& project = result.project.value();
     Caracal::File::writeText(project.rootDirectory / "main.cara", "");
 
-    const auto debugCommand = Caracal::createProjectBuildCommand(project, "Debug");
-    const auto testCommand = Caracal::createProjectBuildCommand(project, "Test");
+    const auto debugCommand = Caracal::createProjectBuildCommand(project, "Debug").buildCommand;
+    const auto testCommand = Caracal::createProjectBuildCommand(project, "Test").buildCommand;
 
     CaraTest::isTrue(debugCommand.has_value());
     CaraTest::isTrue(testCommand.has_value());
@@ -1342,7 +1342,7 @@ static std::string TestedLibraries(const std::string& scratchName, const std::st
     const auto& project = result.project.value();
     Caracal::File::writeText(project.rootDirectory / "main.cara", "");
 
-    const auto buildCommand = Caracal::createProjectBuildCommand(project, modeName, {}, false, testSelection);
+    const auto buildCommand = Caracal::createProjectBuildCommand(project, modeName, {}, false, testSelection).buildCommand;
     CaraTest::isTrue(buildCommand.has_value());
 
     std::vector<std::string> names{};
@@ -1404,7 +1404,7 @@ static void BuildCommandForFileRunsNoTests()
 {
     const auto workingDirectory = EmptyScratchDirectory("FileBuildCommandRunsNoTests");
 
-    const auto buildCommand = Caracal::createFileBuildCommand(workingDirectory / "main.cara", CreationDay);
+    const auto buildCommand = Caracal::createFileBuildCommand(workingDirectory / "main.cara", CreationDay).buildCommand.value();
 
     CaraTest::isFalse(buildCommand.runsTests);
     CaraTest::isFalse(buildCommand.typeCheckerOptions.emitsTests);

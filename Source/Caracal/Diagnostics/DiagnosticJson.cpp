@@ -54,13 +54,13 @@ namespace Caracal
         return { { "line", position.line }, { "character", position.character } };
     }
 
-    static std::string JsonPath(const std::filesystem::path& path, const std::filesystem::path& pathBase)
+    static std::string JsonPath(const std::filesystem::path& path, const std::filesystem::path& baseDirectory)
     {
-        if (pathBase.empty() || !path.is_absolute())
+        if (baseDirectory.empty() || !path.is_absolute())
             return path.generic_string();
 
         std::error_code errorCode;
-        const auto relativePath = std::filesystem::relative(path, pathBase, errorCode);
+        const auto relativePath = std::filesystem::relative(path, baseDirectory, errorCode);
         if (errorCode || relativePath.empty())
             return path.generic_string();
 
@@ -132,7 +132,8 @@ namespace Caracal
         const CompilationContext& compilationContext,
         const DiagnosticsBag& diagnostics,
         const std::vector<std::string>& errorLines,
-        const std::filesystem::path& pathBase)
+        const std::vector<std::string>& warningLines,
+        const std::filesystem::path& baseDirectory)
     {
         std::vector<DiagnosticJsonFile> files;
         for (const auto& unit : compilationContext.units())
@@ -142,12 +143,27 @@ namespace Caracal
         }
 
         auto allErrorLines = errorLines;
+        auto warningsJson = nlohmann::ordered_json::array();
+        for (const auto& line : warningLines)
+        {
+            warningsJson.push_back(line);
+        }
+
         for (const auto& diagnostic : diagnostics.diagnostics())
         {
             const auto& source = diagnostic.source();
             if (!source || source->filePath.empty())
             {
-                allErrorLines.push_back(std::string(diagnostic.code()) + " " + diagnostic.message());
+                auto line = std::string(diagnostic.code()) + " " + diagnostic.message();
+                if (diagnostic.level() == DiagnosticLevel::Error)
+                {
+                    allErrorLines.push_back(std::move(line));
+                }
+                else
+                {
+                    warningsJson.push_back(std::move(line));
+                }
+
                 continue;
             }
 
@@ -167,7 +183,7 @@ namespace Caracal
         for (auto& file : files)
         {
             filesJson.push_back({
-                { "path", JsonPath(file.source->filePath, pathBase) },
+                { "path", JsonPath(file.source->filePath, baseDirectory) },
                 { "diagnostics", std::move(file.diagnostics) },
             });
         }
@@ -187,7 +203,11 @@ namespace Caracal
             errorJson = errorText;
         }
 
-        const nlohmann::ordered_json diagnosticsJson = { { "files", std::move(filesJson) }, { "error", std::move(errorJson) } };
+        const nlohmann::ordered_json diagnosticsJson = {
+            { "files", std::move(filesJson) },
+            { "error", std::move(errorJson) },
+            { "warnings", std::move(warningsJson) },
+        };
         return diagnosticsJson.dump(2, ' ', false, nlohmann::ordered_json::error_handler_t::replace) + "\n";
     }
 }

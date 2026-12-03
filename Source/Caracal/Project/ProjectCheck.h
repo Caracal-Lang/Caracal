@@ -13,7 +13,8 @@ namespace Caracal
     struct CARACAL_API ProjectCheckResult
     {
         bool succeeded = false;
-        std::vector<std::string> messages;
+        std::vector<std::string> errors;
+        std::vector<std::string> warnings;
     };
 
     [[nodiscard]] CARACAL_API ProjectCheckResult checkProject(

@@ -7,6 +7,8 @@
 #include <Caracal/Project/Project.h>
 #include <Caracal/Semantic/TypeCheckerOptions.h>
 #include <filesystem>
+#include <optional>
+#include <string>
 #include <vector>
 
 namespace Caracal
@@ -28,5 +30,12 @@ namespace Caracal
         std::filesystem::path objectFilePath;
         std::filesystem::path executablePath;
         bool shouldRunAfterBuild = false;
+    };
+
+    struct CARACAL_API BuildCommandResult
+    {
+        std::optional<BuildCommand> buildCommand;
+        std::string error;
+        std::vector<std::string> warnings;
     };
 }

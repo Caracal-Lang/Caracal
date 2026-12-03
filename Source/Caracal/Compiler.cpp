@@ -1,17 +1,19 @@
 #include <Caracal/Compiler.h>
 #include <Caracal/Compilation.h>
 #include <Caracal/Compilation/BuildCommand.h>
-#include <Caracal/Compilation/ProjectCheck.h>
 #include <Caracal/CompilationContext.h>
 #include <Caracal/Debug/IRPrinter.h>
 #include <Caracal/Debug/ParseTreePrinter.h>
 #include <Caracal/Profiling.h>
+#include <Caracal/Project/ProjectCheck.h>
 #include <Caracal/Project/ProjectConstants.h>
 #include <Caracal/Project/ProjectCreator.h>
+#include <Caracal/Project/ProjectLoader.h>
 #include <Caracal/Project/ProjectModes.h>
 #include <Caracal/Project/ProjectSources.h>
 #include <Caracal/Semantic/TypeCheckerOptions.h>
 #include <Caracal/Text/File.h>
+#include <Caracal/Diagnostics/DiagnosticJson.h>
 #include <Caracal/Diagnostics/DiagnosticsBag.h>
 #include <Caracal/Diagnostics/DiagnosticPrinter.h>
 #include <Caracal/CodeGen/LLVMCodeGenerator.h>
@@ -64,40 +66,86 @@ namespace Caracal
         return std::filesystem::path(executablePath).parent_path();
     }
 
-    static std::filesystem::path ResolveCoreDirectory()
+    static std::filesystem::path ResolveCoreDirectory(std::vector<std::string>& warnings)
     {
         const auto directory = compilerDirectory();
         if (directory.empty())
         {
-            std::cout << "Warning: could not determine the compiler location, compiling without the Core directory\n";
+            warnings.push_back("Warning: could not determine the compiler location, compiling without the Core directory");
             return {};
         }
 
         auto coreDirectory = directory / "Core";
         if (!std::filesystem::exists(coreDirectory))
         {
-            std::cout << "Warning: no Core directory found next to the compiler, compiling without it\n";
+            warnings.push_back("Warning: no Core directory found next to the compiler, compiling without it");
         }
 
         return coreDirectory;
     }
 
-    static std::filesystem::path ResolvePreludeDirectory()
+    static std::filesystem::path ResolvePreludeDirectory(std::vector<std::string>& warnings)
     {
         const auto directory = compilerDirectory();
         if (directory.empty())
         {
-            std::cout << "Warning: could not determine the compiler location, compiling without the Prelude directory\n";
+            warnings.push_back("Warning: could not determine the compiler location, compiling without the Prelude directory");
             return {};
         }
 
         auto preludeDirectory = directory / "Prelude";
         if (!std::filesystem::exists(preludeDirectory))
         {
-            std::cout << "Warning: no Prelude directory found next to the compiler, compiling without it\n";
+            warnings.push_back("Warning: no Prelude directory found next to the compiler, compiling without it");
         }
 
         return preludeDirectory;
+    }
+
+    static void PrintLines(const std::vector<std::string>& lines)
+    {
+        for (const auto& line : lines)
+        {
+            std::cout << line << "\n";
+        }
+    }
+
+    static void AppendLines(std::string& text, const std::vector<std::string>& lines)
+    {
+        for (const auto& line : lines)
+        {
+            text += line + "\n";
+        }
+    }
+
+    static BuildCommandResult FailedBuildCommand(std::string error)
+    {
+        BuildCommandResult result{};
+        result.error = std::move(error);
+        return result;
+    }
+
+    static BuildCommandResult CreateCheckBuildCommand(const CheckRequest& request)
+    {
+        const auto& path = request.path;
+        if (path.has_value() && path->extension() == ".cara")
+        {
+            const auto filePath = request.workingDirectory / path.value();
+            if (!std::filesystem::is_regular_file(filePath))
+                return FailedBuildCommand(filePath.string() + " does not exist");
+
+            return createFileBuildCommand(filePath, request.buildDate, request.diagnosticOptions);
+        }
+
+        const auto projectResult = findProject(request.workingDirectory, path);
+        if (!projectResult.project.has_value())
+            return FailedBuildCommand(projectResult.error);
+
+        std::optional<std::string_view> modeName{};
+        if (request.modeName.has_value())
+            modeName = request.modeName.value();
+
+        return createProjectBuildCommand(projectResult.project.value(), modeName, request.diagnosticOptions);
     }
 
     // catches malformed IR before it is emitted, verifyModule returns true when broken
@@ -130,10 +178,8 @@ namespace Caracal
 
         Caracal::DiagnosticsBag diagnostics;
         const auto checkResult = checkProject(buildCommand, compilationContext, diagnostics, irModule);
-        for (const auto& message : checkResult.messages)
-        {
-            std::cout << message << "\n";
-        }
+        PrintLines(checkResult.warnings);
+        PrintLines(checkResult.errors);
 
         if (!checkResult.succeeded)
         {
@@ -490,13 +536,13 @@ namespace Caracal
         };
     }
 
-    static std::filesystem::path ResolveTemporaryDirectory(const std::filesystem::path& filePath)
+    static std::filesystem::path ResolveTemporaryDirectory(const std::filesystem::path& filePath, std::vector<std::string>& warnings)
     {
         std::error_code errorCode;
         const auto temporaryDirectory = std::filesystem::temp_directory_path(errorCode);
         if (errorCode)
         {
-            std::cout << "Warning: could not find the temp folder, writing the object file to the current folder\n";
+            warnings.push_back("Warning: could not find the temp folder, writing the object file to the current folder");
             return {};
         }
 
@@ -514,20 +560,23 @@ namespace Caracal
             { "__caracal_run_tests", runsTests } };
     }
 
-    BuildCommand createFileBuildCommand(
+    BuildCommandResult createFileBuildCommand(
         const std::filesystem::path& filePath,
-        std::chrono::year_month_day buildDay,
+        std::chrono::year_month_day buildDate,
         const DiagnosticOptions& diagnosticOptions,
         const PrintOptions& printOptions)
     {
+        BuildCommandResult result{};
         const auto inputFileName = filePath.stem().string();
-        const auto temporaryDirectory = ResolveTemporaryDirectory(filePath);
-        return CreateBuildCommand(
+        const auto temporaryDirectory = ResolveTemporaryDirectory(filePath, result.warnings);
+        auto preludeDirectory = ResolvePreludeDirectory(result.warnings);
+        auto coreDirectory = ResolveCoreDirectory(result.warnings);
+        result.buildCommand = CreateBuildCommand(
             { filePath },
-            CompilerConstants(inputFileName, projectVersion(buildDay), "File", false),
+            CompilerConstants(inputFileName, projectVersion(buildDate), "File", false),
             temporaryDirectory / "ProjectConstants.cara",
-            ResolvePreludeDirectory(),
-            { ResolveCoreDirectory() },
+            std::move(preludeDirectory),
+            { std::move(coreDirectory) },
             {},
             temporaryDirectory / (inputFileName + ".o"),
             inputFileName + ".exe",
@@ -537,43 +586,57 @@ namespace Caracal
             diagnosticOptions,
             printOptions,
             true);
+        return result;
+    }
+
+    static int BuildWithResult(const BuildCommandResult& result)
+    {
+        PrintLines(result.warnings);
+        if (!result.buildCommand.has_value())
+        {
+            std::cout << result.error << "\n";
+            return 1;
+        }
+
+        return Build(result.buildCommand.value());
     }
 
     int compileFile(
         const std::filesystem::path& filePath,
-        std::chrono::year_month_day buildDay,
+        std::chrono::year_month_day buildDate,
         const DiagnosticOptions& diagnosticOptions,
         const PrintOptions& printOptions)
     {
         CARACAL_ZONE_NAMED("compileFile");
-        return Build(createFileBuildCommand(filePath, buildDay, diagnosticOptions, printOptions));
+        return BuildWithResult(createFileBuildCommand(filePath, buildDate, diagnosticOptions, printOptions));
     }
 
-    std::optional<BuildCommand> createProjectBuildCommand(
+    BuildCommandResult createProjectBuildCommand(
         const Project& project,
         std::optional<std::string_view> modeName,
         const DiagnosticOptions& diagnosticOptions,
         bool shouldRunAfterBuild,
         const TestSelection& testSelection)
     {
+        BuildCommandResult result{};
         const auto modeResult = findProjectMode(project, modeName);
         if (!modeResult.mode.has_value())
         {
-            std::cout << modeResult.error << "\n";
-            return std::nullopt;
+            result.error = modeResult.error;
+            return result;
         }
 
         auto sources = collectProjectSources(project);
         if (!sources.error.empty())
         {
-            std::cout << sources.error << "\n";
-            return std::nullopt;
+            result.error = sources.error;
+            return result;
         }
 
         if (sources.sourceFiles.empty())
         {
-            std::cout << "No .cara files in " << project.rootDirectory.string() << "\n";
-            return std::nullopt;
+            result.error = "No .cara files in " + project.rootDirectory.string();
+            return result;
         }
 
         const auto& mode = modeResult.mode.value();
@@ -600,10 +663,10 @@ namespace Caracal
         }
 
         if (project.dependencies.empty())
-            libraryDirectories.push_back(ResolveCoreDirectory());
+            libraryDirectories.push_back(ResolveCoreDirectory(result.warnings));
 
         if (preludeDirectory.empty())
-            preludeDirectory = ResolvePreludeDirectory();
+            preludeDirectory = ResolvePreludeDirectory(result.warnings);
 
         std::vector<std::filesystem::path> testedLibraryDirectories{};
         if (mode.test)
@@ -611,8 +674,8 @@ namespace Caracal
             const auto listedLibraries = findListedLibraries(project, testSelection);
             if (!listedLibraries.error.empty())
             {
-                std::cout << listedLibraries.error << "\n";
-                return std::nullopt;
+                result.error = listedLibraries.error;
+                return result;
             }
 
             if (testSelection.allLibraries)
@@ -626,7 +689,7 @@ namespace Caracal
             }
         }
 
-        return CreateBuildCommand(
+        result.buildCommand = CreateBuildCommand(
             std::move(sources.sourceFiles),
             std::move(projectConstants),
             std::move(projectConstantsPath),
@@ -641,6 +704,7 @@ namespace Caracal
             diagnosticOptions,
             {},
             shouldRunAfterBuild);
+        return result;
     }
 
     int buildProject(
@@ -649,11 +713,7 @@ namespace Caracal
         const DiagnosticOptions& diagnosticOptions)
     {
         CARACAL_ZONE_NAMED("buildProject");
-        const auto buildCommand = createProjectBuildCommand(project, modeName, diagnosticOptions);
-        if (!buildCommand.has_value())
-            return 1;
-
-        return Build(buildCommand.value());
+        return BuildWithResult(createProjectBuildCommand(project, modeName, diagnosticOptions));
     }
 
     int runProject(
@@ -662,11 +722,7 @@ namespace Caracal
         const DiagnosticOptions& diagnosticOptions)
     {
         CARACAL_ZONE_NAMED("runProject");
-        const auto buildCommand = createProjectBuildCommand(project, modeName, diagnosticOptions, true);
-        if (!buildCommand.has_value())
-            return 1;
-
-        return Build(buildCommand.value());
+        return BuildWithResult(createProjectBuildCommand(project, modeName, diagnosticOptions, true));
     }
 
     int testProject(
@@ -682,11 +738,48 @@ namespace Caracal
             return 1;
         }
 
-        const auto buildCommand = createProjectBuildCommand(project, modeResult.mode->name, diagnosticOptions, true, testSelection);
-        if (!buildCommand.has_value())
-            return 1;
+        return BuildWithResult(createProjectBuildCommand(project, modeResult.mode->name, diagnosticOptions, true, testSelection));
+    }
 
-        return Build(buildCommand.value());
+    CheckOutput checkPath(const CheckRequest& request)
+    {
+        const auto buildCommandResult = CreateCheckBuildCommand(request);
+        const auto& buildCommand = buildCommandResult.buildCommand;
+
+        std::vector<std::string> buildCommandErrors{};
+        if (!buildCommandResult.error.empty())
+            buildCommandErrors.push_back(buildCommandResult.error);
+
+        TypeCheckerOptions typeCheckerOptions{};
+        if (buildCommand.has_value())
+            typeCheckerOptions = buildCommand->typeCheckerOptions;
+
+        CompilationContext compilationContext{ typeCheckerOptions };
+        DiagnosticsBag diagnostics;
+        Module irModule{};
+        ProjectCheckResult checkResult{};
+        if (buildCommand.has_value())
+            checkResult = checkProject(buildCommand.value(), compilationContext, diagnostics, irModule);
+
+        CheckOutput output{};
+        output.hasErrors = !checkResult.succeeded || !checkResult.errors.empty() || diagnostics.hasErrors();
+        if (request.format == CheckOutputFormat::Json)
+        {
+            auto errors = buildCommandErrors;
+            errors.insert(errors.end(), checkResult.errors.begin(), checkResult.errors.end());
+            auto warnings = buildCommandResult.warnings;
+            warnings.insert(warnings.end(), checkResult.warnings.begin(), checkResult.warnings.end());
+            output.text = formatDiagnosticsJson(compilationContext, diagnostics, errors, warnings, request.baseDirectory);
+            return output;
+        }
+
+        // the order of BuildWithResult and RunFrontEnd
+        AppendLines(output.text, buildCommandResult.warnings);
+        AppendLines(output.text, buildCommandErrors);
+        AppendLines(output.text, checkResult.warnings);
+        AppendLines(output.text, checkResult.errors);
+        output.text += formatDiagnostics(diagnostics, request.diagnosticOptions);
+        return output;
     }
 
     std::pair<bool, std::string> generateLLVMIRFromModule(Module& irModule, std::string targetTriple, OptimizationLevel optimizationLevel, bool debugInfo)
