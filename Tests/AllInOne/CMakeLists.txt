@@ -7,6 +7,7 @@ add_executable(
     "${PROJECT_SOURCE_DIR}/../LLVMCodeGenTests/Source/LLVMCodeGenTests.cpp"
     "${PROJECT_SOURCE_DIR}/../LexerTests/Source/LexerTests.cpp"
     "${PROJECT_SOURCE_DIR}/../LexerTests/Source/NumberLiteralParsingTests.cpp"
+    "${PROJECT_SOURCE_DIR}/../LspTests/Source/LspMessageTests.cpp"
     "${PROJECT_SOURCE_DIR}/../LspTests/Source/LspTests.cpp"
     "${PROJECT_SOURCE_DIR}/../ParserTests/Source/ParserTests.cpp"
     "${PROJECT_SOURCE_DIR}/../ProjectTests/Source/ProjectTests.cpp"

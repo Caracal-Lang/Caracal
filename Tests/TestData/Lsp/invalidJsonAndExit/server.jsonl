@@ -1,0 +1,2 @@
+{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"The message is not valid JSON"}}
+{"test":"exit","code":1}
