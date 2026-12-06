@@ -1,5 +1,6 @@
 #include <CaraTest.h>
 #include <Caracal/Compiler.h>
+#include <Caracal/Lsp/ChildProcessCheck.h>
 #include <Caracal/Lsp/FileUri.h>
 #include <Caracal/Lsp/LanguageServer.h>
 
@@ -16,7 +17,11 @@
 
 namespace
 {
-    static constexpr std::chrono::year_month_day BuildDate{ std::chrono::year(2026), std::chrono::month(12), std::chrono::day(1) };
+    static constexpr std::chrono::year_month_day BuildDate{
+        std::chrono::year(2026),
+        std::chrono::month(12),
+        std::chrono::day(1),
+    };
     
     static std::filesystem::path TestDataDirectory(const std::string& name)
     {
@@ -25,7 +30,9 @@ namespace
     }
     
     using CaseTestData = std::tuple<std::string, std::filesystem::path, std::filesystem::path>;
-    static std::vector<CaseTestData> CaseData(const std::filesystem::path& dataDirectory, const std::string& expectedFileName)
+    static std::vector<CaseTestData> CaseData(
+        const std::filesystem::path& dataDirectory,
+        const std::string& expectedFileName)
     {
         std::vector<CaseTestData> data{};
         if (!std::filesystem::exists(dataDirectory))
@@ -198,10 +205,26 @@ namespace
     {
         return CaseData(TestDataDirectory("Lsp"), "server.jsonl");
     }
+
+    static void CheckInChildProcessMatchesTheCheckInProcess()
+    {
+        const auto executablePath = Caracal::compilerDirectory() / "Caracal.exe";
+        if (!std::filesystem::exists(executablePath))
+            CaraTest::skip();
+
+        const auto projectDirectory = TestDataDirectory("Check") / "parseErrorGatesTypeErrors";
+        const auto outputFilePath = std::filesystem::temp_directory_path() / "CaracalLspTests" / "check.json";
+        std::filesystem::create_directories(outputFilePath.parent_path());
+
+        const auto childJson = Caracal::checkInChildProcess(executablePath, projectDirectory, outputFilePath);
+        CaraTest::areEqual(CheckInProcess(projectDirectory), CaraTest::normalizeNewlines(childJson));
+    }
 }
 
 static auto tests =
 {
     CaraTest::addTest("CheckTests", CheckTests, CheckTests_Data),
     CaraTest::addTest("CheckHasErrorsOnlyWithAnError", CheckHasErrorsOnlyWithAnError),
-    CaraTest::addTest("LspCaseTests", LspCaseTests, LspCaseTests_Data),};
+    CaraTest::addTest("LspCaseTests", LspCaseTests, LspCaseTests_Data),
+    CaraTest::addTest("CheckInChildProcessMatchesTheCheckInProcess", CheckInChildProcessMatchesTheCheckInProcess),
+};
