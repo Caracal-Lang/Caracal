@@ -1,4 +1,5 @@
 #include <Caracal/Lsp/LanguageServer.h>
+#include <Caracal/Lsp/FileUri.h>
 
 #include <nlohmann/json.hpp>
 
@@ -32,6 +33,40 @@ namespace Caracal
         });
     }
 
+    static std::string PublishDiagnosticsMessage(const std::string& uri, const nlohmann::ordered_json& diagnostics)
+    {
+        return MessageText({
+            { "jsonrpc", "2.0" },
+            { "method", "textDocument/publishDiagnostics" },
+            { "params", { { "uri", uri }, { "diagnostics", diagnostics } } },
+        });
+    }
+
+    static std::optional<std::filesystem::path> WorkspaceFolder(const nlohmann::ordered_json& params)
+    {
+        if (!params.is_object())
+            return std::nullopt;
+
+        const auto folders = params.find("workspaceFolders");
+        if (folders != params.end() && folders->is_array() && !folders->empty())
+        {
+            const auto& folder = folders->front();
+            if (folder.is_object() && folder.contains("uri") && folder["uri"].is_string())
+                return pathFromFileUri(folder["uri"].get<std::string>());
+        }
+
+        const auto rootUri = params.find("rootUri");
+        if (rootUri != params.end() && rootUri->is_string())
+            return pathFromFileUri(rootUri->get<std::string>());
+
+        return std::nullopt;
+    }
+
+    static std::filesystem::path PathFromUtf8(const std::string& text)
+    {
+        return std::filesystem::path(std::u8string(text.begin(), text.end()));
+    }
+
     static nlohmann::ordered_json InitializeResult()
     {
         const nlohmann::ordered_json textDocumentSync = {
@@ -40,6 +75,54 @@ namespace Caracal
             { "save", true },
         };
         return { { "capabilities", { { "textDocumentSync", textDocumentSync } } } };
+    }
+
+    LanguageServer::LanguageServer(CheckFunction checkFunction)
+        : m_checkFunction(std::move(checkFunction))
+    {
+    }
+
+    void LanguageServer::runCheck()
+    {
+        m_isCheckDue = false;
+        if (!m_workspaceFolder.has_value())
+            return;
+
+        const auto checkJson = m_checkFunction(m_workspaceFolder.value());
+        const auto result = nlohmann::ordered_json::parse(checkJson, nullptr, false);
+        if (!result.is_object() || !result.contains("files") || !result["files"].is_array())
+            return;
+
+        std::set<std::string> publishedUris;
+        std::set<std::string> urisWithDiagnostics;
+        for (const auto& file : result["files"])
+        {
+            if (!file.is_object() || !file.contains("path") || !file["path"].is_string())
+                continue;
+
+            const auto diagnostics = file.find("diagnostics");
+            if (diagnostics == file.end() || !diagnostics->is_array())
+                continue;
+
+            const auto path = m_workspaceFolder.value() / PathFromUtf8(file["path"].get<std::string>());
+            const auto uri = fileUriFromPath(path);
+            m_messagesToSend.push_back(PublishDiagnosticsMessage(uri, *diagnostics));
+            publishedUris.insert(uri);
+            if (!diagnostics->empty())
+            {
+                urisWithDiagnostics.insert(uri);
+            }
+        }
+
+        for (const auto& uri : m_urisWithDiagnostics)
+        {
+            if (!publishedUris.contains(uri))
+            {
+                m_messagesToSend.push_back(PublishDiagnosticsMessage(uri, nlohmann::ordered_json::array()));
+            }
+        }
+
+        m_urisWithDiagnostics = std::move(urisWithDiagnostics);
     }
 
     void LanguageServer::handleMessage(std::string_view content)
@@ -63,6 +146,7 @@ namespace Caracal
         {
             if (method == "initialize")
             {
+                m_workspaceFolder = WorkspaceFolder(message.value("params", nlohmann::ordered_json()));
                 m_messagesToSend.push_back(ResultMessage(*idIterator, InitializeResult()));
             }
             else if (method == "shutdown")
@@ -92,7 +176,10 @@ namespace Caracal
         }
         else if (method == "textDocument/didOpen" || method == "textDocument/didSave")
         {
-            m_isCheckDue = true;
+            if (m_workspaceFolder.has_value())
+            {
+                m_isCheckDue = true;
+            }
         }
     }
 

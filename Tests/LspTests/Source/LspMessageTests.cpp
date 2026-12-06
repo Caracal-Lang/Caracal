@@ -5,7 +5,7 @@
 
 namespace
 {
-    std::string ResultText(const Caracal::LspReadResult& result)
+    static std::string ResultText(const Caracal::LspReadResult& result)
     {
         switch (result.status)
         {
@@ -26,7 +26,7 @@ namespace
         return "?";
     }
 
-    void MessageSplitAcrossTwoReadsIsReadWhole()
+    static void MessageSplitAcrossTwoReadsIsReadWhole()
     {
         Caracal::LspMessageReader reader;
         reader.append("Content-Length: 14\r\n\r\n{\"a\":\"\xC3\xA4");
@@ -37,7 +37,7 @@ namespace
         CaraTest::areEqual("NeedMoreBytes", ResultText(reader.next()));
     }
 
-    void TwoMessagesInOneReadAreTwoMessages()
+    static void TwoMessagesInOneReadAreTwoMessages()
     {
         Caracal::LspMessageReader reader;
         reader.append("Content-Length: 2\r\n\r\n{}Content-Length: 7\r\n\r\n{\"a\":1}");
@@ -46,7 +46,7 @@ namespace
         CaraTest::areEqual("NeedMoreBytes", ResultText(reader.next()));
     }
 
-    void HeaderWithoutContentLengthIsAnError()
+    static void HeaderWithoutContentLengthIsAnError()
     {
         Caracal::LspMessageReader reader;
         reader.append("Content-Type: application/vscode-jsonrpc; charset=utf-8\r\n\r\n{}");
@@ -54,7 +54,7 @@ namespace
         CaraTest::areEqual("Error The LSP message header has no Content-Length", ResultText(reader.next()));
     }
 
-    void ContentLengthThatIsNotANumberIsAnError()
+    static void ContentLengthThatIsNotANumberIsAnError()
     {
         Caracal::LspMessageReader reader;
         reader.append("Content-Length: 2a\r\n\r\n{}");
@@ -63,7 +63,7 @@ namespace
             ResultText(reader.next()));
     }
 
-    void WrittenContentLengthCountsBytes()
+    static void WrittenContentLengthCountsBytes()
     {
         CaraTest::areEqual(
             "Content-Length: 6\r\n\r\n\"\xC3\xA4\xC3\xB6\"",

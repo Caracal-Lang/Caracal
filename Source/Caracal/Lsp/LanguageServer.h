@@ -1,17 +1,25 @@
 #pragma once
 
 #include <Caracal/API.h>
+#include <filesystem>
+#include <functional>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
 
 namespace Caracal
 {
+    using CheckFunction = std::function<std::string(const std::filesystem::path& projectDirectory)>;
+
     class CARACAL_API LanguageServer
     {
     public:
+        explicit LanguageServer(CheckFunction checkFunction);
+
         void handleMessage(std::string_view content);
+        void runCheck();
         [[nodiscard]] std::vector<std::string> takeMessagesToSend();
         [[nodiscard]] bool isCheckDue() const;
 
@@ -19,6 +27,9 @@ namespace Caracal
         [[nodiscard]] std::optional<int> exitCode() const;
 
     private:
+        CheckFunction m_checkFunction;
+        std::optional<std::filesystem::path> m_workspaceFolder;
+        std::set<std::string> m_urisWithDiagnostics;
         std::vector<std::string> m_messagesToSend;
         bool m_isCheckDue = false;
         bool m_shutdownReceived = false;

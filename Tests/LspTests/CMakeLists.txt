@@ -5,7 +5,7 @@ file(GLOB HEADERS CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/Source/*.h")
 
 add_executable(${PROJECT_NAME} ${SOURCES} ${HEADERS})
 
-target_link_libraries(${PROJECT_NAME} PRIVATE Caracal CaraTest)
+target_link_libraries(${PROJECT_NAME} PRIVATE Caracal CaraTest nlohmann_json::nlohmann_json)
 
 add_test(NAME ${PROJECT_NAME} COMMAND ${PROJECT_NAME})
 
