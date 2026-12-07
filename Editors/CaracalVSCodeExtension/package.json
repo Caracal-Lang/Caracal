@@ -2,7 +2,7 @@
   "name": "caracal",
   "displayName": "Caracal",
   "description": "Caracal language support for VS Code",
-  "version": "2026.12.2002",
+  "version": "2026.12.7001",
   "publisher": "caracal-lang",
   "readme": "README.md",
   "author": {
@@ -22,7 +22,16 @@
   "main": "./out/extension.js",
   "scripts": {
     "check-types": "tsc --noEmit",
-    "bundle": "esbuild Source/extension.ts --bundle --outfile=out/extension.js --format=cjs --platform=node --external:vscode"
+    "bundle": "esbuild Source/extension.ts --bundle --outfile=out/extension.js --format=cjs --platform=node --external:vscode --minify"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In Restricted Mode, the workspace value of caracal.compilerPath is ignored.",
+      "restrictedConfigurations": [
+        "caracal.compilerPath"
+      ]
+    }
   },
   "categories": [
     "Programming Languages"
@@ -52,6 +61,16 @@
         "language": "caracal"
       }
     ],
+    "configuration": {
+      "title": "Caracal",
+      "properties": {
+        "caracal.compilerPath": {
+          "type": "string",
+          "default": "",
+          "description": "The absolute path of caracal.exe. Empty means caracal from PATH."
+        }
+      }
+    },
     "configurationDefaults": {
       "[caracal]": {
         "files.encoding": "utf8"
@@ -59,8 +78,12 @@
     }
   },
   "devDependencies": {
+    "@types/node": "20.19.43",
     "@types/vscode": "1.98.0",
     "esbuild": "0.28.2",
     "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
   }
 }

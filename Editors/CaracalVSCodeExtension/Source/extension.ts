@@ -1,14 +1,98 @@
+import * as fs from "fs";
+import * as path from "path";
 import * as vscode from "vscode";
+import { LanguageClient, LanguageClientOptions, ServerOptions } from "vscode-languageclient/node";
+
+let client: LanguageClient | undefined;
+
+function isFile(filePath: string): boolean
+{
+    const stats = fs.statSync(filePath, { throwIfNoEntry: false });
+    return stats !== undefined && stats.isFile();
+}
+
+function compilerFileName(): string
+{
+    if (process.platform === "win32")
+        return "caracal.exe";
+
+    return "caracal";
+}
+
+function findOnPath(fileName: string): string | undefined
+{
+    const folders = (process.env.PATH ?? "").split(path.delimiter);
+    for (const folder of folders)
+    {
+        if (folder === "")
+            continue;
+
+        const filePath = path.join(folder, fileName);
+        if (isFile(filePath))
+            return filePath;
+    }
+
+    return undefined;
+}
+
+async function showCompilerNotFound(compiler: string): Promise<void>
+{
+    const openSettings = "Open Settings";
+    const choice = await vscode.window.showErrorMessage(
+        `Caracal: the compiler "${compiler}" was not found. ` +
+        `Set "caracal.compilerPath" or add the compiler folder to PATH.`,
+        openSettings);
+    if (choice === openSettings)
+        await vscode.commands.executeCommand("workbench.action.openSettings", "caracal.compilerPath");
+}
 
 export function activate(context: vscode.ExtensionContext): void
 {
-    const outputChannel = vscode.window.createOutputChannel("Caracal");
+    const outputChannel = vscode.window.createOutputChannel("Caracal", { log: true });
     context.subscriptions.push(outputChannel);
 
     const version: string = context.extension.packageJSON.version;
     outputChannel.appendLine(`Caracal extension ${version} started`);
+
+    // without a compiler, client.start shows a notification of the library with no help for the user
+    const compilerPath = vscode.workspace.getConfiguration("caracal").get<string>("compilerPath", "");
+    let compiler: string | undefined;
+    if (compilerPath === "")
+    {
+        compiler = findOnPath(compilerFileName());
+    }
+    else if (isFile(compilerPath))
+    {
+        compiler = compilerPath;
+    }
+
+    if (compiler === undefined)
+    {
+        let compilerName = compilerPath;
+        if (compilerName === "")
+            compilerName = "caracal";
+
+        outputChannel.appendLine(`The compiler "${compilerName}" was not found`);
+        void showCompilerNotFound(compilerName);
+        return;
+    }
+
+    const serverOptions: ServerOptions = { command: compiler, args: ["lsp"] };
+    const clientOptions: LanguageClientOptions = {
+        documentSelector: [{ scheme: "file", language: "caracal" }],
+        outputChannel: outputChannel,
+    };
+    client = new LanguageClient("caracal", "Caracal", serverOptions, clientOptions);
+    outputChannel.appendLine(`Language server: "${compiler}" lsp`);
+
+    // client writes the start error to output
+    client.start().catch(() => {});
 }
 
-export function deactivate(): void
+export function deactivate(): Thenable<void> | undefined
 {
+    if (client === undefined)
+        return undefined;
+
+    return client.stop();
 }
