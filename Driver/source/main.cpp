@@ -1,16 +1,19 @@
-#include <Caracal/Compiler.h>
+﻿#include <Caracal/Compiler.h>
+#include <Caracal/Lsp/ChildProcessCheck.h>
+#include <Caracal/Lsp/LanguageServerLoop.h>
 #include <Caracal/Project/ProjectCreator.h>
 #include <Caracal/Project/ProjectLoader.h>
 #include <Caracal/Project/ProjectRepository.h>
 #include <Caracal/Project/ProjectUpdater.h>
 #include <Caracal/Version.h>
+#include "Platform.h"
 #include <chrono>
-#include <ctime>
 #include <filesystem>
 #include <iostream>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <vector>
 
 void printHelp()
@@ -25,6 +28,7 @@ void printHelp()
     std::cout << "  caracal test [path] [-all] [-libs <a>,<b>]     builds and runs the tests in the current folder, or in [path]\n";
     std::cout << "  caracal check [path] [-mode <name>] [-json]    checks the project in the current folder, or in [path]\n";
     std::cout << "  caracal update [path] [-dry]                   updates the libraries of the project in the current folder, or in [path]\n";
+    std::cout << "  caracal lsp                                    starts the language server, for editors only\n";
     std::cout << "  caracal help\n";
 }
 
@@ -41,18 +45,6 @@ static void PrintModeWithoutName()
 static void PrintSecondPath(std::string_view command, const std::filesystem::path& firstPath, std::string_view secondPath)
 {
     std::cout << "\"caracal " << command << "\" takes one path but got " << firstPath.string() << " and " << secondPath << ".\n";
-}
-
-std::chrono::year_month_day today()
-{
-    const auto now = std::time(nullptr);
-    std::tm localTime{};
-#ifdef _WIN32
-    localtime_s(&localTime, &now);
-#else
-    localtime_r(&now, &localTime);
-#endif
-    return std::chrono::year(localTime.tm_year + 1900) / (localTime.tm_mon + 1) / localTime.tm_mday;
 }
 
 int createNewProject(int argc, char* argv[])
@@ -364,6 +356,35 @@ int updateProject(int argc, char* argv[])
     return 0;
 }
 
+int startLanguageServer()
+{
+    setStandardStreamsToBinary();
+
+    std::error_code errorCode;
+    const auto temporaryDirectory = std::filesystem::temp_directory_path(errorCode);
+    const auto sessionDirectory = temporaryDirectory / "Caracal" / ("lsp-" + std::to_string(processId()));
+    if (!temporaryDirectory.empty())
+    {
+        std::filesystem::create_directories(sessionDirectory, errorCode);
+    }
+
+    const auto executablePath = Caracal::compilerExecutablePath();
+    const auto checkFilePath = sessionDirectory / "check.json";
+    auto check = [executablePath, checkFilePath](const std::filesystem::path& projectDirectory)
+    {
+        return Caracal::checkInChildProcess(executablePath, projectDirectory, checkFilePath);
+    };
+
+    const auto exitCode = Caracal::runLanguageServer(readStandardInput, writeStandardOutput, check);
+
+    if (!temporaryDirectory.empty())
+    {
+        std::filesystem::remove_all(sessionDirectory, errorCode);
+    }
+
+    return exitCode;
+}
+
 int main(int argc, char* argv[])
 {
     if (argc < 2)
@@ -407,6 +428,11 @@ int main(int argc, char* argv[])
     if (std::string_view(argv[1]) == "update")
     {
         return updateProject(argc, argv);
+    }
+
+    if (std::string_view(argv[1]) == "lsp")
+    {
+        return startLanguageServer();
     }
 
     std::filesystem::path parameterFilePath{};

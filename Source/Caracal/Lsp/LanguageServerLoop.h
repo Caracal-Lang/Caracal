@@ -1,0 +1,19 @@
+#pragma once
+
+#include <Caracal/API.h>
+#include <Caracal/Lsp/LanguageServer.h>
+#include <cstddef>
+#include <functional>
+#include <string_view>
+
+namespace Caracal
+{
+    // returns the number of bytes read, 0 at the end of the input
+    using ReadFunction = std::function<size_t(char* buffer, size_t size)>;
+    using WriteFunction = std::function<void(std::string_view bytes)>;
+
+    [[nodiscard]] CARACAL_API int runLanguageServer(
+        ReadFunction read,
+        const WriteFunction& write,
+        CheckFunction checkFunction);
+}

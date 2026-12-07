@@ -40,6 +40,7 @@ namespace Caracal
         std::string text;
     };
 
+    [[nodiscard]] CARACAL_API std::filesystem::path compilerExecutablePath();
     [[nodiscard]] CARACAL_API std::filesystem::path compilerDirectory();
 
     [[nodiscard]] CARACAL_API BuildCommandResult createFileBuildCommand(

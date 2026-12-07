@@ -57,13 +57,18 @@ namespace Caracal
         return exitCode;
     }
 
+    std::filesystem::path compilerExecutablePath()
+    {
+        return std::filesystem::path(llvm::sys::fs::getMainExecutable(nullptr, nullptr));
+    }
+
     std::filesystem::path compilerDirectory()
     {
-        const auto executablePath = llvm::sys::fs::getMainExecutable(nullptr, nullptr);
+        const auto executablePath = compilerExecutablePath();
         if (executablePath.empty())
             return {};
 
-        return std::filesystem::path(executablePath).parent_path();
+        return executablePath.parent_path();
     }
 
     static std::filesystem::path ResolveCoreDirectory(std::vector<std::string>& warnings)

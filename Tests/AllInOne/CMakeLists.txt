@@ -8,6 +8,7 @@ add_executable(
     "${PROJECT_SOURCE_DIR}/../LexerTests/Source/LexerTests.cpp"
     "${PROJECT_SOURCE_DIR}/../LexerTests/Source/NumberLiteralParsingTests.cpp"
     "${PROJECT_SOURCE_DIR}/../LspTests/Source/FileUriTests.cpp"
+    "${PROJECT_SOURCE_DIR}/../LspTests/Source/LanguageServerLoopTests.cpp"
     "${PROJECT_SOURCE_DIR}/../LspTests/Source/LspMessageTests.cpp"
     "${PROJECT_SOURCE_DIR}/../LspTests/Source/LspTests.cpp"
     "${PROJECT_SOURCE_DIR}/../ParserTests/Source/ParserTests.cpp"
