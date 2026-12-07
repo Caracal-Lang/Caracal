@@ -16,6 +16,14 @@ if (WIN32)
         COMMAND_EXPAND_LISTS
     )
 
+    # lets the linker write the file while a language server uses the old file
+    add_custom_command(
+        TARGET ${PROJECT_NAME} PRE_LINK
+        COMMAND ${CMAKE_COMMAND}
+            -DCARA_FILE="$<TARGET_FILE:${PROJECT_NAME}>"
+            -P "${CARA_ROOT_DIR}/CMake/MoveFileInUse.cmake"
+    )
+
     # copy the lld-link from the linked LLVM
     find_program(CARA_LLD_LINK lld-link HINTS "${LLVM_TOOLS_BINARY_DIR}" NO_DEFAULT_PATH)
     if (CARA_LLD_LINK)

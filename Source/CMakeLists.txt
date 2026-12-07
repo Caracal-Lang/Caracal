@@ -26,6 +26,16 @@ endif()
 
 set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "CaracalCore")
 
+if(WIN32)
+    # lets the linker write the file while a language server uses the old file
+    add_custom_command(
+        TARGET ${PROJECT_NAME} PRE_LINK
+        COMMAND ${CMAKE_COMMAND}
+            -DCARA_FILE="$<TARGET_FILE:${PROJECT_NAME}>"
+            -P "${CARA_ROOT_DIR}/CMake/MoveFileInUse.cmake"
+    )
+endif()
+
 include(GenerateExportHeader)
 generate_export_header(${PROJECT_NAME}
     BASE_NAME ${PROJECT_NAME}
