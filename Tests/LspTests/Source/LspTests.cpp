@@ -216,8 +216,9 @@ namespace
         const auto outputFilePath = std::filesystem::temp_directory_path() / "CaracalLspTests" / "check.json";
         std::filesystem::create_directories(outputFilePath.parent_path());
 
-        const auto childJson = Caracal::checkInChildProcess(executablePath, projectDirectory, outputFilePath);
-        CaraTest::areEqual(CheckInProcess(projectDirectory), CaraTest::normalizeNewlines(childJson));
+        const auto result = Caracal::checkInChildProcess(executablePath, projectDirectory, outputFilePath);
+        CaraTest::isTrue(result.status == Caracal::CheckStatus::Checked);
+        CaraTest::areEqual(CheckInProcess(projectDirectory), CaraTest::normalizeNewlines(result.json));
     }
 }
 
