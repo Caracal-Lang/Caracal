@@ -8,6 +8,7 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace
 {
@@ -16,7 +17,7 @@ namespace
         R"("params":{"capabilities":{},"rootUri":"file:///c%3A/project"}})";
     static constexpr std::string_view InitializeReply =
         R"({"jsonrpc":"2.0","id":1,"result":{"capabilities":)"
-        R"({"textDocumentSync":{"openClose":true,"change":0,"save":true}}}})";
+        R"({"textDocumentSync":{"openClose":true,"change":1,"save":true}}}})";
     static constexpr std::string_view DidOpen =
         R"({"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":)"
         R"({"uri":"file:///c%3A/project/main.cara","languageId":"caracal","version":1,"text":""}}})";
@@ -31,9 +32,14 @@ namespace
         int exitCode = 0;
     };
 
-    static Caracal::CheckResult NoCheck(const std::filesystem::path&)
+    static Caracal::CheckResult NoCheck(const std::filesystem::path&, const std::vector<Caracal::SourceOverlay>&)
     {
         return {};
+    }
+
+    static std::chrono::milliseconds StartTime()
+    {
+        return std::chrono::milliseconds(0);
     }
 
     static LoopRun RunLoop(std::string input, size_t readSize, Caracal::CheckFunction checkFunction)
@@ -50,13 +56,13 @@ namespace
         LoopRun run;
         auto write = [&run](std::string_view bytes) { run.output += bytes; };
         auto log = [&run](std::string_view line) { run.log += std::string(line) + "\n"; };
-        run.exitCode = Caracal::runLanguageServer(std::move(read), write, log, std::move(checkFunction));
+        run.exitCode = Caracal::runLanguageServer(std::move(read), write, log, StartTime, std::move(checkFunction));
         return run;
     }
 
     static std::string LogOfOpenedFile(const Caracal::CheckResult& checkResult)
     {
-        auto check = [checkResult](const std::filesystem::path&) { return checkResult; };
+        auto check = [checkResult](const std::filesystem::path&, const std::vector<Caracal::SourceOverlay>&) { return checkResult; };
         const auto input = Caracal::formatLspMessage(Initialize) + Caracal::formatLspMessage(DidOpen);
         return RunLoop(input, 4096, check).log;
     }
@@ -77,7 +83,7 @@ namespace
     static void OpenedFileIsCheckedAndPublished()
     {
         std::string checkedDirectory;
-        auto check = [&checkedDirectory](const std::filesystem::path& projectDirectory)
+        auto check = [&checkedDirectory](const std::filesystem::path& projectDirectory, const std::vector<Caracal::SourceOverlay>&)
         {
             checkedDirectory = projectDirectory.generic_string();
             return Caracal::CheckResult{

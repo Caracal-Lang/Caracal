@@ -1,4 +1,5 @@
 #include <Caracal/Lsp/ChildProcessCheck.h>
+#include <Caracal/Text/File.h>
 
 #include <llvm/Support/Program.h>
 #include <nlohmann/json.hpp>
@@ -14,12 +15,6 @@
 
 namespace Caracal
 {
-    static std::string Utf8Path(const std::filesystem::path& path)
-    {
-        const auto text = path.u8string();
-        return std::string(text.begin(), text.end());
-    }
-
     static CheckResult RunCheckCommand(
         const std::vector<std::string>& command,
         const std::filesystem::path& outputFilePath,
@@ -28,7 +23,7 @@ namespace Caracal
         std::error_code errorCode;
         std::filesystem::remove(outputFilePath, errorCode);
 
-        const auto output = Utf8Path(outputFilePath);
+        const auto output = File::utf8FromPath(outputFilePath);
         const std::vector<llvm::StringRef> arguments(command.begin(), command.end());
         const std::optional<llvm::StringRef> redirects[] = {
             llvm::StringRef(),
@@ -68,14 +63,24 @@ namespace Caracal
     CheckResult checkInChildProcess(
         const std::filesystem::path& executablePath,
         const std::filesystem::path& projectDirectory,
-        const std::filesystem::path& outputFilePath)
+        const std::vector<SourceOverlay>& overlays,
+        const std::filesystem::path& sessionDirectory)
     {
+        const auto overlaysFilePath = sessionDirectory / "overlays.json";
+        if (!writeSourceOverlays(overlaysFilePath, overlays))
+        {
+            std::error_code errorCode;
+            std::filesystem::remove(overlaysFilePath, errorCode);
+        }
+
         const std::vector<std::string> command = {
-            Utf8Path(executablePath),
+            File::utf8FromPath(executablePath),
             "check",
-            Utf8Path(projectDirectory),
+            File::utf8FromPath(projectDirectory),
             "-json",
+            "-overlays",
+            File::utf8FromPath(overlaysFilePath),
         };
-        return RunCheckCommand(command, outputFilePath, CheckTimeout);
+        return RunCheckCommand(command, sessionDirectory / "check.json", CheckTimeout);
     }
 }

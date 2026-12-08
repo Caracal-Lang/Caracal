@@ -1,4 +1,4 @@
-{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":{"openClose":true,"change":0,"save":true}}}}
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":{"openClose":true,"change":1,"save":true}}}}
 {"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"${root}/main.cara","diagnostics":[{"range":{"start":{"line":0,"character":24},"end":{"line":0,"character":28}},"severity":1,"code":"T0020","source":"caracal","message":"Return type mismatch","relatedInformation":[]}]}}
 {"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"${root}/main.cara","diagnostics":[]}}
 {"jsonrpc":"2.0","id":2,"result":null}

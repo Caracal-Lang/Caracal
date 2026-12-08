@@ -1,6 +1,7 @@
 #include <Caracal/Lsp/LanguageServerLoop.h>
 #include <Caracal/Lsp/LspMessage.h>
 
+#include <algorithm>
 #include <array>
 #include <condition_variable>
 #include <memory>
@@ -38,10 +39,24 @@ namespace Caracal
         }
     }
 
+    static void SendOutput(LanguageServer& server, const WriteFunction& write, const LogFunction& log)
+    {
+        for (const auto& message : server.takeMessagesToSend())
+        {
+            write(formatLspMessage(message));
+        }
+
+        for (const auto& line : server.takeLogLines())
+        {
+            log(line);
+        }
+    }
+
     int runLanguageServer(
         ReadFunction read,
         const WriteFunction& write,
         const LogFunction& log,
+        const ClockFunction& clock,
         CheckFunction checkFunction)
     {
         auto queue = std::make_shared<ReadQueue>();
@@ -55,7 +70,18 @@ namespace Caracal
             bool ended = false;
             {
                 std::unique_lock lock(queue->mutex);
-                queue->changed.wait(lock, [&queue] { return !queue->bytes.empty() || queue->ended; });
+                const auto hasInput = [&queue] { return !queue->bytes.empty() || queue->ended; };
+                const auto checkTime = server.checkTime();
+                if (checkTime.has_value())
+                {
+                    const auto waitTime = std::max(checkTime.value() - clock(), std::chrono::milliseconds(0));
+                    queue->changed.wait_for(lock, waitTime, hasInput);
+                }
+                else
+                {
+                    queue->changed.wait(lock, hasInput);
+                }
+
                 bytes = std::exchange(queue->bytes, {});
                 ended = queue->ended;
             }
@@ -70,25 +96,22 @@ namespace Caracal
                 if (result.status == LspReadStatus::Error)
                     return 1;
 
-                server.handleMessage(result.content);
-                if (server.isCheckDue())
+                server.handleMessage(result.content, clock());
+                if (server.isCheckDue(clock()))
                 {
                     server.runCheck();
                 }
 
-                for (const auto& message : server.takeMessagesToSend())
-                {
-                    write(formatLspMessage(message));
-                }
-
-                for (const auto& line : server.takeLogLines())
-                {
-                    log(line);
-                }
-
+                SendOutput(server, write, log);
                 const auto exitCode = server.exitCode();
                 if (exitCode.has_value())
                     return exitCode.value();
+            }
+
+            if (server.isCheckDue(clock()))
+            {
+                server.runCheck();
+                SendOutput(server, write, log);
             }
 
             if (ended)

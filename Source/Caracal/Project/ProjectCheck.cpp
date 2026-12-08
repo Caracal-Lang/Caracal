@@ -4,7 +4,9 @@
 #include <Caracal/Text/File.h>
 
 #include <algorithm>
+#include <optional>
 #include <sstream>
+#include <system_error>
 
 namespace Caracal
 {
@@ -39,13 +41,54 @@ namespace Caracal
         return stream.str();
     }
 
+    static std::filesystem::path ComparablePath(const std::filesystem::path& path)
+    {
+        std::error_code errorCode;
+        auto canonicalPath = std::filesystem::weakly_canonical(path, errorCode);
+        if (errorCode)
+            return path.lexically_normal();
+
+        return canonicalPath;
+    }
+
+    static std::vector<std::filesystem::path> ComparablePaths(const std::vector<SourceOverlay>& overlays)
+    {
+        std::vector<std::filesystem::path> paths{};
+        for (const auto& overlay : overlays)
+        {
+            paths.push_back(ComparablePath(overlay.path));
+        }
+
+        return paths;
+    }
+
+    static std::optional<std::string> ReadSourceText(
+        const std::filesystem::path& filePath,
+        const std::vector<SourceOverlay>& overlays,
+        const std::vector<std::filesystem::path>& overlayPaths)
+    {
+        if (!overlays.empty())
+        {
+            const auto comparableFilePath = ComparablePath(filePath);
+            for (size_t index = 0; index < overlays.size(); ++index)
+            {
+                if (overlayPaths[index] == comparableFilePath)
+                    return overlays[index].text;
+            }
+        }
+
+        return File::readText(filePath);
+    }
+
     ProjectCheckResult checkProject(
         const BuildCommand& buildCommand,
+        const std::vector<SourceOverlay>& overlays,
         CompilationContext& compilationContext,
         DiagnosticsBag& diagnostics,
         Module& irModule)
     {
         ProjectCheckResult result;
+        const auto overlayPaths = ComparablePaths(overlays);
 
         auto projectConstantsSource = createProjectConstantsSource(buildCommand.projectConstants);
         compilationContext.addSource(std::move(projectConstantsSource), buildCommand.projectConstantsPath, UnitOrigin::Project);
@@ -56,7 +99,7 @@ namespace Caracal
             const auto runsItsTests = std::find(testedDirectories.begin(), testedDirectories.end(), libraryDirectory) != testedDirectories.end();
             for (const auto& caraFilePath : CollectCaraFiles(libraryDirectory))
             {
-                auto content = File::readText(caraFilePath);
+                auto content = ReadSourceText(caraFilePath, overlays, overlayPaths);
                 if (!content.has_value())
                 {
                     result.errors.push_back("Failed to read file: " + QuotedPath(caraFilePath));
@@ -69,7 +112,7 @@ namespace Caracal
 
         for (const auto& sourceFilePath : buildCommand.sourceFiles)
         {
-            auto fileContent = File::readText(sourceFilePath);
+            auto fileContent = ReadSourceText(sourceFilePath, overlays, overlayPaths);
             if (!fileContent.has_value())
             {
                 result.errors.push_back("Failed to read the file content.");

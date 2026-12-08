@@ -1,0 +1,28 @@
+{
+  "files": [
+    {
+      "path": "main.cara",
+      "diagnostics": [
+        {
+          "range": {
+            "start": {
+              "line": 0,
+              "character": 24
+            },
+            "end": {
+              "line": 0,
+              "character": 28
+            }
+          },
+          "severity": 1,
+          "code": "T0020",
+          "source": "caracal",
+          "message": "Return type mismatch",
+          "relatedInformation": []
+        }
+      ]
+    }
+  ],
+  "error": null,
+  "warnings": []
+}

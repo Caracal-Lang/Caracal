@@ -6,6 +6,7 @@
 #include <Caracal/Syntax/NodeLayout.h>
 #include <Caracal/Syntax/TokenBuffer.h>
 #include <Caracal/Text/AsciiName.h>
+#include <Caracal/Text/File.h>
 
 #include <filesystem>
 #include <optional>
@@ -21,8 +22,8 @@ namespace Caracal
     [[nodiscard]] static std::string TestFunctionBaseName(const std::filesystem::path& filePath, std::string_view testName)
     {
         auto name = std::string(TestFunctionNamePrefix);
-        const auto stem = filePath.stem().u8string();
-        name.append(stem.begin(), stem.end());
+        const auto stem = File::utf8FromPath(filePath.stem());
+        name += stem;
         if (!stem.empty() && !testName.empty())
         {
             name.push_back('_');

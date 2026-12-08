@@ -3,6 +3,7 @@
 #include <Caracal/Lsp/ChildProcessCheck.h>
 #include <Caracal/Lsp/FileUri.h>
 #include <Caracal/Lsp/LanguageServer.h>
+#include <Caracal/Project/SourceOverlays.h>
 
 #include <nlohmann/json.hpp>
 
@@ -61,11 +62,21 @@ namespace
         return std::filesystem::path("main.cara");
     }
 
+    static std::optional<std::filesystem::path> CaseOverlaysPath(const std::filesystem::path& caseDirectory)
+    {
+        const auto overlaysPath = caseDirectory / "overlays.json";
+        if (!std::filesystem::exists(overlaysPath))
+            return std::nullopt;
+
+        return overlaysPath;
+    }
+
     static Caracal::CheckOutput CheckCase(const std::filesystem::path& caseDirectory)
     {
         return Caracal::checkPath({
             .workingDirectory = caseDirectory,
             .path = CasePath(caseDirectory),
+            .overlaysPath = CaseOverlaysPath(caseDirectory),
             .buildDate = BuildDate,
             .format = Caracal::CheckOutputFormat::Json,
             .baseDirectory = caseDirectory,
@@ -96,10 +107,22 @@ namespace
         CaraTest::isTrue(CheckCase(checkDataDirectory / "projectLoadError").hasErrors);
     }
 
-    static std::string CheckInProcess(const std::filesystem::path& projectDirectory)
+    static std::filesystem::path TestsDirectory()
     {
+        return std::filesystem::temp_directory_path() / "CaracalLspTests";
+    }
+
+    static std::string CheckInProcess(
+        const std::filesystem::path& projectDirectory,
+        const std::vector<Caracal::SourceOverlay>& overlays)
+    {
+        const auto overlaysPath = TestsDirectory() / "overlays.json";
+        std::filesystem::create_directories(overlaysPath.parent_path());
+        CaraTest::isTrue(Caracal::writeSourceOverlays(overlaysPath, overlays));
+
         return Caracal::checkPath({
             .workingDirectory = projectDirectory,
+            .overlaysPath = overlaysPath,
             .buildDate = BuildDate,
             .format = Caracal::CheckOutputFormat::Json,
         }).text;
@@ -120,8 +143,7 @@ namespace
 
     static std::filesystem::path CopyProject(const std::filesystem::path& caseDirectory)
     {
-        const auto testsDirectory = std::filesystem::temp_directory_path() / "CaracalLspTests";
-        const auto copyDirectory = testsDirectory / caseDirectory.filename();
+        const auto copyDirectory = TestsDirectory() / caseDirectory.filename();
         std::filesystem::remove_all(copyDirectory);
         std::filesystem::create_directories(copyDirectory);
 
@@ -164,6 +186,7 @@ namespace
 
     // each line of client.jsonl is 1 message or 1 test line
     // ${root} is the URI of the copy of project/
+    // the test line pause moves the time past the pause after a change
     // each message to send is 1 line of the output
     // after exit, the last line is a test line with the exit code
     static std::string RunLspCase(const std::filesystem::path& caseDirectory)
@@ -171,14 +194,17 @@ namespace
         const auto projectDirectory = CopyProject(caseDirectory);
         const auto rootUri = Caracal::fileUriFromPath(projectDirectory);
         std::optional<Caracal::CheckResult> nextCheckResult;
-        auto check = [&nextCheckResult](const std::filesystem::path& checkedDirectory) -> Caracal::CheckResult
+        auto check = [&nextCheckResult](
+            const std::filesystem::path& checkedDirectory,
+            const std::vector<Caracal::SourceOverlay>& overlays) -> Caracal::CheckResult
         {
             if (nextCheckResult.has_value())
                 return std::exchange(nextCheckResult, std::nullopt).value();
 
-            return Caracal::CheckResult{ .json = CheckInProcess(checkedDirectory) };
+            return Caracal::CheckResult{ .json = CheckInProcess(checkedDirectory, overlays) };
         };
         Caracal::LanguageServer server(check);
+        std::chrono::milliseconds now{ 0 };
         std::string output;
 
         std::ifstream clientFile(caseDirectory / "client.jsonl", std::ios::binary);
@@ -190,14 +216,20 @@ namespace
 
             ReplaceAll(line, "${root}", rootUri);
             const auto testLine = nlohmann::json::parse(line, nullptr, false);
-            if (testLine.is_object() && testLine.contains("test"))
+            if (testLine.is_object() && testLine.value("test", "") == "pause")
+            {
+                now += Caracal::CheckPause;
+            }
+            else if (testLine.is_object() && testLine.contains("test"))
             {
                 HandleTestLine(testLine, projectDirectory, nextCheckResult);
-                continue;
+            }
+            else
+            {
+                server.handleMessage(line, now);
             }
 
-            server.handleMessage(line);
-            if (server.isCheckDue())
+            if (server.isCheckDue(now))
             {
                 server.runCheck();
             }
@@ -241,12 +273,11 @@ namespace
             CaraTest::skip();
 
         const auto projectDirectory = TestDataDirectory("Check") / "parseErrorGatesTypeErrors";
-        const auto outputFilePath = std::filesystem::temp_directory_path() / "CaracalLspTests" / "check.json";
-        std::filesystem::create_directories(outputFilePath.parent_path());
+        std::filesystem::create_directories(TestsDirectory());
 
-        const auto result = Caracal::checkInChildProcess(executablePath, projectDirectory, outputFilePath);
+        const auto result = Caracal::checkInChildProcess(executablePath, projectDirectory, {}, TestsDirectory());
         CaraTest::isTrue(result.status == Caracal::CheckStatus::Checked);
-        CaraTest::areEqual(CheckInProcess(projectDirectory), CaraTest::normalizeNewlines(result.json));
+        CaraTest::areEqual(CheckInProcess(projectDirectory, {}), CaraTest::normalizeNewlines(result.json));
     }
 }
 

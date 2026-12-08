@@ -1,5 +1,6 @@
 #include <Caracal/Lsp/LanguageServer.h>
 #include <Caracal/Lsp/FileUri.h>
+#include <Caracal/Text/File.h>
 
 #include <nlohmann/json.hpp>
 
@@ -14,7 +15,7 @@ namespace Caracal
     static constexpr int MethodNotFound = -32601;
 
     // https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocumentSyncKind
-    static constexpr int TextDocumentSyncNone = 0;
+    static constexpr int TextDocumentSyncFull = 1;
 
     // https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#diagnosticSeverity
     static constexpr int DiagnosticSeverityError = 1;
@@ -68,14 +69,23 @@ namespace Caracal
         return std::nullopt;
     }
 
-    static std::optional<std::string> DocumentUri(const nlohmann::ordered_json& message)
+    static const nlohmann::ordered_json* TextDocument(const nlohmann::ordered_json& message)
     {
         const auto params = message.find("params");
         if (params == message.end() || !params->is_object())
-            return std::nullopt;
+            return nullptr;
 
         const auto document = params->find("textDocument");
         if (document == params->end() || !document->is_object())
+            return nullptr;
+
+        return &*document;
+    }
+
+    static std::optional<std::string> DocumentUri(const nlohmann::ordered_json& message)
+    {
+        const auto document = TextDocument(message);
+        if (document == nullptr)
             return std::nullopt;
 
         const auto uri = document->find("uri");
@@ -83,6 +93,42 @@ namespace Caracal
             return std::nullopt;
 
         return uri->get<std::string>();
+    }
+
+    static std::optional<OpenDocument> OpenedDocument(const nlohmann::ordered_json& message)
+    {
+        const auto document = TextDocument(message);
+        if (document == nullptr)
+            return std::nullopt;
+
+        const auto version = document->find("version");
+        const auto text = document->find("text");
+        if (version == document->end() || !version->is_number_integer() || text == document->end() || !text->is_string())
+            return std::nullopt;
+
+        return OpenDocument{ .version = version->get<int>(), .text = text->get<std::string>() };
+    }
+
+    static std::optional<OpenDocument> ChangedDocument(const nlohmann::ordered_json& message)
+    {
+        const auto document = TextDocument(message);
+        if (document == nullptr)
+            return std::nullopt;
+
+        const auto version = document->find("version");
+        if (version == document->end() || !version->is_number_integer())
+            return std::nullopt;
+
+        const auto& params = message["params"];
+        const auto changes = params.find("contentChanges");
+        if (changes == params.end() || !changes->is_array() || changes->empty())
+            return std::nullopt;
+
+        const auto& change = changes->back();
+        if (!change.is_object() || !change.contains("text") || !change["text"].is_string())
+            return std::nullopt;
+
+        return OpenDocument{ .version = version->get<int>(), .text = change["text"].get<std::string>() };
     }
 
     static nlohmann::ordered_json FirstLineDiagnostic(const std::string& code, const std::string& message)
@@ -170,20 +216,14 @@ namespace Caracal
 
     static std::string FolderText(std::filesystem::path folder)
     {
-        const auto text = folder.make_preferred().u8string();
-        return std::string(text.begin(), text.end());
-    }
-
-    static std::filesystem::path PathFromUtf8(const std::string& text)
-    {
-        return std::filesystem::path(std::u8string(text.begin(), text.end()));
+        return File::utf8FromPath(folder.make_preferred());
     }
 
     static nlohmann::ordered_json InitializeResult()
     {
         const nlohmann::ordered_json textDocumentSync = {
             { "openClose", true },
-            { "change", TextDocumentSyncNone },
+            { "change", TextDocumentSyncFull },
             { "save", true },
         };
         return { { "capabilities", { { "textDocumentSync", textDocumentSync } } } };
@@ -196,11 +236,11 @@ namespace Caracal
 
     void LanguageServer::runCheck()
     {
-        m_isCheckDue = false;
+        m_checkTime.reset();
         if (!m_workspaceFolder.has_value())
             return;
 
-        const auto checkResult = m_checkFunction(m_workspaceFolder.value());
+        const auto checkResult = m_checkFunction(m_workspaceFolder.value(), openDocumentOverlays());
         const auto logPrefix = "check " + FolderText(m_workspaceFolder.value()) + ": ";
         if (checkResult.status != CheckStatus::Checked)
         {
@@ -224,7 +264,7 @@ namespace Caracal
             if (diagnostics == file.end() || !diagnostics->is_array())
                 continue;
 
-            const auto path = m_workspaceFolder.value() / PathFromUtf8(file["path"].get<std::string>());
+            const auto path = m_workspaceFolder.value() / File::pathFromUtf8(file["path"].get<std::string>());
             const auto uri = fileUriFromPath(path);
             m_messagesToSend.push_back(PublishDiagnosticsMessage(uri, *diagnostics));
             publishedUris.insert(uri);
@@ -265,7 +305,30 @@ namespace Caracal
         m_urisWithDiagnostics = { uri };
     }
 
-    void LanguageServer::handleMessage(std::string_view content)
+    void LanguageServer::scheduleCheck(std::chrono::milliseconds time)
+    {
+        if (m_workspaceFolder.has_value())
+        {
+            m_checkTime = time;
+        }
+    }
+
+    std::vector<SourceOverlay> LanguageServer::openDocumentOverlays() const
+    {
+        std::vector<SourceOverlay> overlays{};
+        for (const auto& [uri, document] : m_openDocuments)
+        {
+            const auto path = pathFromFileUri(uri);
+            if (path.has_value())
+            {
+                overlays.push_back({ path.value(), document.text });
+            }
+        }
+
+        return overlays;
+    }
+
+    void LanguageServer::handleMessage(std::string_view content, std::chrono::milliseconds now)
     {
         const auto message = nlohmann::ordered_json::parse(content, nullptr, false);
         if (message.is_discarded() || !message.is_object())
@@ -322,10 +385,37 @@ namespace Caracal
                 m_lastEventUri = uri;
             }
 
-            if (m_workspaceFolder.has_value())
+            if (method == "textDocument/didOpen" && uri.has_value())
             {
-                m_isCheckDue = true;
+                auto document = OpenedDocument(message);
+                if (document.has_value())
+                {
+                    m_openDocuments[uri.value()] = std::move(document.value());
+                }
             }
+
+            scheduleCheck(now);
+        }
+        else if (method == "textDocument/didChange")
+        {
+            const auto uri = DocumentUri(message);
+            auto document = ChangedDocument(message);
+            if (uri.has_value() && document.has_value())
+            {
+                m_lastEventUri = uri;
+                m_openDocuments[uri.value()] = std::move(document.value());
+                scheduleCheck(now + CheckPause);
+            }
+        }
+        else if (method == "textDocument/didClose")
+        {
+            const auto uri = DocumentUri(message);
+            if (uri.has_value())
+            {
+                m_openDocuments.erase(uri.value());
+            }
+
+            scheduleCheck(now);
         }
     }
 
@@ -339,9 +429,14 @@ namespace Caracal
         return std::exchange(m_logLines, {});
     }
 
-    bool LanguageServer::isCheckDue() const
+    bool LanguageServer::isCheckDue(std::chrono::milliseconds now) const
     {
-        return m_isCheckDue;
+        return m_checkTime.has_value() && now >= m_checkTime.value();
+    }
+
+    std::optional<std::chrono::milliseconds> LanguageServer::checkTime() const
+    {
+        return m_checkTime;
     }
 
     std::optional<int> LanguageServer::exitCode() const

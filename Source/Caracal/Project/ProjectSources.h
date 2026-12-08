@@ -16,4 +16,5 @@ namespace Caracal
 
     // skips the project's libraries, temp and output folders and any subfolder with a caracal.json
     [[nodiscard]] CARACAL_API ProjectSourcesResult collectProjectSources(const Project& project);
+    [[nodiscard]] CARACAL_API bool isProjectSourcePath(const Project& project, const std::filesystem::path& filePath);
 }

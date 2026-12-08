@@ -5,6 +5,7 @@
 #include <Caracal/CompilationContext.h>
 #include <Caracal/Diagnostics/DiagnosticsBag.h>
 #include <Caracal/IR/Module.h>
+#include <Caracal/Project/SourceOverlays.h>
 #include <string>
 #include <vector>
 
@@ -19,6 +20,7 @@ namespace Caracal
 
     [[nodiscard]] CARACAL_API ProjectCheckResult checkProject(
         const BuildCommand& buildCommand,
+        const std::vector<SourceOverlay>& overlays,
         CompilationContext& compilationContext,
         DiagnosticsBag& diagnostics,
         Module& irModule);

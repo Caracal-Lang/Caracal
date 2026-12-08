@@ -27,6 +27,7 @@ namespace Caracal
     {
         std::filesystem::path workingDirectory;
         std::optional<std::filesystem::path> path;
+        std::optional<std::filesystem::path> overlaysPath;
         std::optional<std::string> modeName;
         std::chrono::year_month_day buildDate{};
         CheckOutputFormat format = CheckOutputFormat::Text;

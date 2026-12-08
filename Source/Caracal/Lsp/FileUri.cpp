@@ -1,4 +1,5 @@
 #include <Caracal/Lsp/FileUri.h>
+#include <Caracal/Text/File.h>
 
 namespace Caracal
 {
@@ -116,6 +117,6 @@ namespace Caracal
             text.erase(0, 1);
         }
 
-        return std::filesystem::path(std::u8string(text.begin(), text.end()));
+        return File::pathFromUtf8(text);
     }
 }

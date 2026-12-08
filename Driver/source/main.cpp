@@ -42,6 +42,11 @@ static void PrintModeWithoutName()
     std::cout << "-mode has to be followed by a mode from caracal.json, for example -mode Release.\n";
 }
 
+static void PrintOverlaysWithoutFile()
+{
+    std::cout << "-overlays has to be followed by a JSON file, for example -overlays overlays.json.\n";
+}
+
 static void PrintSecondPath(std::string_view command, const std::filesystem::path& firstPath, std::string_view secondPath)
 {
     std::cout << "\"caracal " << command << "\" takes one path but got " << firstPath.string() << " and " << secondPath << ".\n";
@@ -228,6 +233,16 @@ int checkPath(int argc, char* argv[])
 
             request.modeName = argv[++argumentIndex];
         }
+        else if (argument == "-overlays")
+        {
+            if (argumentIndex + 1 == argc)
+            {
+                PrintOverlaysWithoutFile();
+                return 1;
+            }
+
+            request.overlaysPath = argv[++argumentIndex];
+        }
         else if (argument.starts_with("-"))
         {
             PrintUnknownOption(argument);
@@ -356,6 +371,11 @@ int updateProject(int argc, char* argv[])
     return 0;
 }
 
+static std::chrono::milliseconds SteadyClockTime()
+{
+    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch());
+}
+
 int startLanguageServer()
 {
     setStandardStreamsToBinary();
@@ -369,13 +389,19 @@ int startLanguageServer()
     }
 
     const auto executablePath = Caracal::compilerExecutablePath();
-    const auto checkFilePath = sessionDirectory / "check.json";
-    auto check = [executablePath, checkFilePath](const std::filesystem::path& projectDirectory)
+    auto check = [executablePath, sessionDirectory](
+        const std::filesystem::path& projectDirectory,
+        const std::vector<Caracal::SourceOverlay>& overlays)
     {
-        return Caracal::checkInChildProcess(executablePath, projectDirectory, checkFilePath);
+        return Caracal::checkInChildProcess(executablePath, projectDirectory, overlays, sessionDirectory);
     };
 
-    const auto exitCode = Caracal::runLanguageServer(readStandardInput, writeStandardOutput, writeStandardErrorLine, check);
+    const auto exitCode = Caracal::runLanguageServer(
+        readStandardInput,
+        writeStandardOutput,
+        writeStandardErrorLine,
+        SteadyClockTime,
+        check);
 
     if (!temporaryDirectory.empty())
     {

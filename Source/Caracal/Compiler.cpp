@@ -11,6 +11,7 @@
 #include <Caracal/Project/ProjectLoader.h>
 #include <Caracal/Project/ProjectModes.h>
 #include <Caracal/Project/ProjectSources.h>
+#include <Caracal/Project/SourceOverlays.h>
 #include <Caracal/Semantic/TypeCheckerOptions.h>
 #include <Caracal/Text/File.h>
 #include <Caracal/Diagnostics/DiagnosticJson.h>
@@ -130,7 +131,21 @@ namespace Caracal
         return result;
     }
 
-    static BuildCommandResult CreateCheckBuildCommand(const CheckRequest& request)
+    static void AddOverlaysNotOnDisk(
+        const Project& project,
+        const std::vector<SourceOverlay>& overlays,
+        std::vector<std::filesystem::path>& sourceFiles)
+    {
+        for (const auto& overlay : overlays)
+        {
+            if (!std::filesystem::exists(overlay.path) && isProjectSourcePath(project, overlay.path))
+                sourceFiles.push_back(overlay.path);
+        }
+
+        std::ranges::sort(sourceFiles);
+    }
+
+    static BuildCommandResult CreateCheckBuildCommand(const CheckRequest& request, const std::vector<SourceOverlay>& overlays)
     {
         const auto& path = request.path;
         if (path.has_value() && path->extension() == ".cara")
@@ -150,7 +165,19 @@ namespace Caracal
         if (request.modeName.has_value())
             modeName = request.modeName.value();
 
-        return createProjectBuildCommand(projectResult.project.value(), modeName, request.diagnosticOptions);
+        auto result = createProjectBuildCommand(projectResult.project.value(), modeName, request.diagnosticOptions);
+        if (result.buildCommand.has_value())
+            AddOverlaysNotOnDisk(projectResult.project.value(), overlays, result.buildCommand->sourceFiles);
+
+        return result;
+    }
+
+    static SourceOverlaysResult ReadCheckOverlays(const CheckRequest& request)
+    {
+        if (!request.overlaysPath.has_value())
+            return {};
+
+        return readSourceOverlays(request.workingDirectory / request.overlaysPath.value(), request.workingDirectory);
     }
 
     // catches malformed IR before it is emitted, verifyModule returns true when broken
@@ -182,7 +209,7 @@ namespace Caracal
         }
 
         Caracal::DiagnosticsBag diagnostics;
-        const auto checkResult = checkProject(buildCommand, compilationContext, diagnostics, irModule);
+        const auto checkResult = checkProject(buildCommand, {}, compilationContext, diagnostics, irModule);
         PrintLines(checkResult.warnings);
         PrintLines(checkResult.errors);
 
@@ -748,7 +775,17 @@ namespace Caracal
 
     CheckOutput checkPath(const CheckRequest& request)
     {
-        const auto buildCommandResult = CreateCheckBuildCommand(request);
+        const auto overlaysResult = ReadCheckOverlays(request);
+        BuildCommandResult buildCommandResult{};
+        if (overlaysResult.error.empty())
+        {
+            buildCommandResult = CreateCheckBuildCommand(request, overlaysResult.overlays);
+        }
+        else
+        {
+            buildCommandResult.error = overlaysResult.error;
+        }
+
         const auto& buildCommand = buildCommandResult.buildCommand;
 
         std::vector<std::string> buildCommandErrors{};
@@ -764,7 +801,7 @@ namespace Caracal
         Module irModule{};
         ProjectCheckResult checkResult{};
         if (buildCommand.has_value())
-            checkResult = checkProject(buildCommand.value(), compilationContext, diagnostics, irModule);
+            checkResult = checkProject(buildCommand.value(), overlaysResult.overlays, compilationContext, diagnostics, irModule);
 
         CheckOutput output{};
         output.hasErrors = !checkResult.succeeded || !checkResult.errors.empty() || diagnostics.hasErrors();
