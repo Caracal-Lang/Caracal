@@ -38,7 +38,11 @@ namespace Caracal
         }
     }
 
-    int runLanguageServer(ReadFunction read, const WriteFunction& write, CheckFunction checkFunction)
+    int runLanguageServer(
+        ReadFunction read,
+        const WriteFunction& write,
+        const LogFunction& log,
+        CheckFunction checkFunction)
     {
         auto queue = std::make_shared<ReadQueue>();
         std::thread(ReadUntilEnd, std::move(read), queue).detach();
@@ -75,6 +79,11 @@ namespace Caracal
                 for (const auto& message : server.takeMessagesToSend())
                 {
                     write(formatLspMessage(message));
+                }
+
+                for (const auto& line : server.takeLogLines())
+                {
+                    log(line);
                 }
 
                 const auto exitCode = server.exitCode();

@@ -18,6 +18,7 @@ namespace Caracal
 
     // https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#diagnosticSeverity
     static constexpr int DiagnosticSeverityError = 1;
+    static constexpr int DiagnosticSeverityWarning = 2;
 
     static std::string MessageText(const nlohmann::ordered_json& message)
     {
@@ -111,6 +112,68 @@ namespace Caracal
         return FirstLineDiagnostic("internal", message);
     }
 
+    static std::string CountText(size_t count, std::string_view word)
+    {
+        auto text = std::to_string(count) + " " + std::string(word);
+        if (count != 1)
+        {
+            text += "s";
+        }
+
+        return text;
+    }
+
+    static std::string CheckLogText(const nlohmann::ordered_json& files, std::chrono::milliseconds duration)
+    {
+        size_t errorCount = 0;
+        size_t warningCount = 0;
+        for (const auto& file : files)
+        {
+            const auto diagnostics = file.find("diagnostics");
+            if (diagnostics == file.end() || !diagnostics->is_array())
+                continue;
+
+            for (const auto& diagnostic : *diagnostics)
+            {
+                if (!diagnostic.is_object())
+                    continue;
+
+                const auto severity = diagnostic.value("severity", 0);
+                if (severity == DiagnosticSeverityError)
+                {
+                    errorCount++;
+                }
+                else if (severity == DiagnosticSeverityWarning)
+                {
+                    warningCount++;
+                }
+            }
+        }
+
+        return std::format(
+            "{}, {} in {}, {} ms",
+            CountText(errorCount, "error"),
+            CountText(warningCount, "warning"),
+            CountText(files.size(), "file"),
+            duration.count());
+    }
+
+    static std::string CheckFailureLogText(const CheckResult& checkResult)
+    {
+        if (checkResult.status == CheckStatus::TimedOut)
+            return std::format("the check took more than {} seconds and was stopped", CheckTimeout.count());
+
+        return std::format(
+            "the compiler stopped with exit code 0x{:08X}",
+            static_cast<uint32_t>(checkResult.exitCode));
+    }
+
+    static std::string FolderText(std::filesystem::path folder)
+    {
+        const auto text = folder.make_preferred().u8string();
+        return std::string(text.begin(), text.end());
+    }
+
     static std::filesystem::path PathFromUtf8(const std::string& text)
     {
         return std::filesystem::path(std::u8string(text.begin(), text.end()));
@@ -138,8 +201,10 @@ namespace Caracal
             return;
 
         const auto checkResult = m_checkFunction(m_workspaceFolder.value());
+        const auto logPrefix = "check " + FolderText(m_workspaceFolder.value()) + ": ";
         if (checkResult.status != CheckStatus::Checked)
         {
+            m_logLines.push_back(logPrefix + CheckFailureLogText(checkResult));
             publishCheckFailure(checkResult);
             return;
         }
@@ -178,6 +243,7 @@ namespace Caracal
         }
 
         m_urisWithDiagnostics = std::move(urisWithDiagnostics);
+        m_logLines.push_back(logPrefix + CheckLogText(result["files"], checkResult.duration));
     }
 
     void LanguageServer::publishCheckFailure(const CheckResult& checkResult)
@@ -266,6 +332,11 @@ namespace Caracal
     std::vector<std::string> LanguageServer::takeMessagesToSend()
     {
         return std::exchange(m_messagesToSend, {});
+    }
+
+    std::vector<std::string> LanguageServer::takeLogLines()
+    {
+        return std::exchange(m_logLines, {});
     }
 
     bool LanguageServer::isCheckDue() const

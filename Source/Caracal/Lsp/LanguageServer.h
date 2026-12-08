@@ -22,6 +22,7 @@ namespace Caracal
         void handleMessage(std::string_view content);
         void runCheck();
         [[nodiscard]] std::vector<std::string> takeMessagesToSend();
+        [[nodiscard]] std::vector<std::string> takeLogLines();
         [[nodiscard]] bool isCheckDue() const;
 
         // 0 if shutdown came before exit, otherwise 1
@@ -35,6 +36,7 @@ namespace Caracal
         std::optional<std::string> m_lastEventUri;
         std::set<std::string> m_urisWithDiagnostics;
         std::vector<std::string> m_messagesToSend;
+        std::vector<std::string> m_logLines;
         bool m_isCheckDue = false;
         bool m_shutdownReceived = false;
         std::optional<int> m_exitCode;

@@ -11,4 +11,5 @@ std::chrono::year_month_day today();
 void setStandardStreamsToBinary();
 size_t readStandardInput(char* buffer, size_t size);
 void writeStandardOutput(std::string_view bytes);
+void writeStandardErrorLine(std::string_view line);
 int processId();

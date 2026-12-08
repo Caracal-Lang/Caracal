@@ -1,5 +1,7 @@
 import * as fs from "fs";
 import * as path from "path";
+import * as readline from "readline";
+import type { Readable } from "stream";
 import * as vscode from "vscode";
 import { LanguageClient, LanguageClientOptions, ServerOptions } from "vscode-languageclient/node";
 
@@ -33,6 +35,12 @@ function findOnPath(fileName: string): string | undefined
     }
 
     return undefined;
+}
+
+function writeLinesAsInfo(input: Readable, outputChannel: vscode.LogOutputChannel): void
+{
+    readline.createInterface({ input: input, crlfDelay: Infinity, terminal: false })
+        .on("line", (line) => outputChannel.info(line));
 }
 
 async function showCompilerNotFound(compiler: string): Promise<void>
@@ -81,6 +89,7 @@ export function activate(context: vscode.ExtensionContext): void
     const clientOptions: LanguageClientOptions = {
         documentSelector: [{ scheme: "file", language: "caracal" }],
         outputChannel: outputChannel,
+        stdioOptions: { stdout: writeLinesAsInfo, stderr: writeLinesAsInfo },
     };
     client = new LanguageClient("caracal", "Caracal", serverOptions, clientOptions);
     outputChannel.appendLine(`Language server: "${compiler}" lsp`);

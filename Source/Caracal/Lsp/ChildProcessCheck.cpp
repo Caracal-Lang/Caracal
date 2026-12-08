@@ -44,6 +44,7 @@ namespace Caracal
         auto json = std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
 
         CheckResult result;
+        result.duration = std::chrono::duration_cast<std::chrono::milliseconds>(elapsed);
         if ((exitCode == 0 || exitCode == 1) && nlohmann::json::accept(json))
         {
             result.status = CheckStatus::Checked;

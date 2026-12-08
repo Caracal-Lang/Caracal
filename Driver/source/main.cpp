@@ -375,7 +375,7 @@ int startLanguageServer()
         return Caracal::checkInChildProcess(executablePath, projectDirectory, checkFilePath);
     };
 
-    const auto exitCode = Caracal::runLanguageServer(readStandardInput, writeStandardOutput, check);
+    const auto exitCode = Caracal::runLanguageServer(readStandardInput, writeStandardOutput, writeStandardErrorLine, check);
 
     if (!temporaryDirectory.empty())
     {

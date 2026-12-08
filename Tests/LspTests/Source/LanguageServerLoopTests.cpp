@@ -3,6 +3,7 @@
 #include <Caracal/Lsp/LspMessage.h>
 
 #include <algorithm>
+#include <chrono>
 #include <filesystem>
 #include <memory>
 #include <string>
@@ -26,6 +27,7 @@ namespace
     struct LoopRun
     {
         std::string output;
+        std::string log;
         int exitCode = 0;
     };
 
@@ -47,8 +49,16 @@ namespace
 
         LoopRun run;
         auto write = [&run](std::string_view bytes) { run.output += bytes; };
-        run.exitCode = Caracal::runLanguageServer(std::move(read), write, std::move(checkFunction));
+        auto log = [&run](std::string_view line) { run.log += std::string(line) + "\n"; };
+        run.exitCode = Caracal::runLanguageServer(std::move(read), write, log, std::move(checkFunction));
         return run;
+    }
+
+    static std::string LogOfOpenedFile(const Caracal::CheckResult& checkResult)
+    {
+        auto check = [checkResult](const std::filesystem::path&) { return checkResult; };
+        const auto input = Caracal::formatLspMessage(Initialize) + Caracal::formatLspMessage(DidOpen);
+        return RunLoop(input, 4096, check).log;
     }
 
     static void MessagesSplitOverManyReadsAreAnswered()
@@ -86,6 +96,18 @@ namespace
         CaraTest::areEqual("c:/project", checkedDirectory);
     }
 
+    static void CheckIsLoggedWithTheCountsAndTheDuration()
+    {
+        const auto log = LogOfOpenedFile({
+            .json =
+                R"({"files":[{"path":"a.cara","diagnostics":[{"severity":1},{"severity":2}]},)"
+                R"({"path":"b.cara","diagnostics":[{"severity":1}]},{"path":"c.cara","diagnostics":[]}],)"
+                R"("error":null,"warnings":[]})",
+            .duration = std::chrono::milliseconds(21),
+        });
+        CaraTest::areEqual("check c:\\project: 2 errors, 1 warning in 3 files, 21 ms\n", log);
+    }
+
     static void InputThatEndsBeforeExitStopsTheServerWithExitCodeOne()
     {
         const auto run = RunLoop(Caracal::formatLspMessage(Initialize), 4096, NoCheck);
@@ -105,6 +127,7 @@ static auto tests =
 {
     CaraTest::addTest("MessagesSplitOverManyReadsAreAnswered", MessagesSplitOverManyReadsAreAnswered),
     CaraTest::addTest("OpenedFileIsCheckedAndPublished", OpenedFileIsCheckedAndPublished),
+    CaraTest::addTest("CheckIsLoggedWithTheCountsAndTheDuration", CheckIsLoggedWithTheCountsAndTheDuration),
     CaraTest::addTest("InputThatEndsBeforeExitStopsTheServerWithExitCodeOne", InputThatEndsBeforeExitStopsTheServerWithExitCodeOne),
     CaraTest::addTest("BrokenHeaderStopsTheServerWithExitCodeOne", BrokenHeaderStopsTheServerWithExitCodeOne),
 };

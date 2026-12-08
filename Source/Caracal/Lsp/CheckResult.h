@@ -19,5 +19,6 @@ namespace Caracal
         CheckStatus status = CheckStatus::Checked;
         std::string json;
         int exitCode = 0;
+        std::chrono::milliseconds duration{};
     };
 }

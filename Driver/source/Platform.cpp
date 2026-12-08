@@ -50,6 +50,13 @@ void writeStandardOutput(std::string_view bytes)
     std::fflush(stdout);
 }
 
+void writeStandardErrorLine(std::string_view line)
+{
+    std::fwrite(line.data(), 1, line.size(), stderr);
+    std::fputc('\n', stderr);
+    std::fflush(stderr);
+}
+
 int processId()
 {
 #ifdef _WIN32
