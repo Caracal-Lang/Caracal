@@ -1,0 +1,9 @@
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":{"openClose":true,"change":0,"save":true}}}}
+{"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"${root}/main.cara","diagnostics":[]}}
+{"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"${root}/other.cara","diagnostics":[{"range":{"start":{"line":0,"character":26},"end":{"line":0,"character":30}},"severity":1,"code":"T0020","source":"caracal","message":"Return type mismatch","relatedInformation":[]}]}}
+{"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"${root}/main.cara","diagnostics":[{"range":{"start":{"line":0,"character":0},"end":{"line":0,"character":0}},"severity":1,"code":"internal","source":"caracal","message":"The compiler stopped with an internal error while it checked this project (exit code 0x80000003). Save your files and report the code that caused it."}]}}
+{"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"${root}/other.cara","diagnostics":[]}}
+{"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"${root}/main.cara","diagnostics":[]}}
+{"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"${root}/other.cara","diagnostics":[{"range":{"start":{"line":0,"character":26},"end":{"line":0,"character":30}},"severity":1,"code":"T0020","source":"caracal","message":"Return type mismatch","relatedInformation":[]}]}}
+{"jsonrpc":"2.0","id":2,"result":null}
+{"test":"exit","code":0}

@@ -3,6 +3,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include <cstdint>
+#include <format>
 #include <utility>
 
 namespace Caracal
@@ -13,6 +15,9 @@ namespace Caracal
 
     // https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocumentSyncKind
     static constexpr int TextDocumentSyncNone = 0;
+
+    // https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#diagnosticSeverity
+    static constexpr int DiagnosticSeverityError = 1;
 
     static std::string MessageText(const nlohmann::ordered_json& message)
     {
@@ -62,6 +67,50 @@ namespace Caracal
         return std::nullopt;
     }
 
+    static std::optional<std::string> DocumentUri(const nlohmann::ordered_json& message)
+    {
+        const auto params = message.find("params");
+        if (params == message.end() || !params->is_object())
+            return std::nullopt;
+
+        const auto document = params->find("textDocument");
+        if (document == params->end() || !document->is_object())
+            return std::nullopt;
+
+        const auto uri = document->find("uri");
+        if (uri == document->end() || !uri->is_string())
+            return std::nullopt;
+
+        return uri->get<std::string>();
+    }
+
+    static nlohmann::ordered_json FirstLineDiagnostic(const std::string& code, const std::string& message)
+    {
+        const nlohmann::ordered_json position = { { "line", 0 }, { "character", 0 } };
+        return {
+            { "range", { { "start", position }, { "end", position } } },
+            { "severity", DiagnosticSeverityError },
+            { "code", code },
+            { "source", "caracal" },
+            { "message", message },
+        };
+    }
+
+    static nlohmann::ordered_json CheckFailureDiagnostic(const CheckResult& checkResult)
+    {
+        if (checkResult.status == CheckStatus::TimedOut)
+        {
+            const auto message = std::format("The check of this project took more than {} seconds and was stopped.", CheckTimeout.count());
+            return FirstLineDiagnostic("timeout", message);
+        }
+
+        const auto message = std::format(
+            "The compiler stopped with an internal error while it checked this project (exit code 0x{:08X}). "
+            "Save your files and report the code that caused it.",
+            static_cast<uint32_t>(checkResult.exitCode));
+        return FirstLineDiagnostic("internal", message);
+    }
+
     static std::filesystem::path PathFromUtf8(const std::string& text)
     {
         return std::filesystem::path(std::u8string(text.begin(), text.end()));
@@ -88,8 +137,14 @@ namespace Caracal
         if (!m_workspaceFolder.has_value())
             return;
 
-        const auto checkJson = m_checkFunction(m_workspaceFolder.value());
-        const auto result = nlohmann::ordered_json::parse(checkJson, nullptr, false);
+        const auto checkResult = m_checkFunction(m_workspaceFolder.value());
+        if (checkResult.status != CheckStatus::Checked)
+        {
+            publishCheckFailure(checkResult);
+            return;
+        }
+
+        const auto result = nlohmann::ordered_json::parse(checkResult.json, nullptr, false);
         if (!result.is_object() || !result.contains("files") || !result["files"].is_array())
             return;
 
@@ -123,6 +178,25 @@ namespace Caracal
         }
 
         m_urisWithDiagnostics = std::move(urisWithDiagnostics);
+    }
+
+    void LanguageServer::publishCheckFailure(const CheckResult& checkResult)
+    {
+        if (!m_lastEventUri.has_value())
+            return;
+
+        const auto& uri = m_lastEventUri.value();
+        const auto diagnostics = nlohmann::ordered_json::array({ CheckFailureDiagnostic(checkResult) });
+        m_messagesToSend.push_back(PublishDiagnosticsMessage(uri, diagnostics));
+        for (const auto& otherUri : m_urisWithDiagnostics)
+        {
+            if (otherUri != uri)
+            {
+                m_messagesToSend.push_back(PublishDiagnosticsMessage(otherUri, nlohmann::ordered_json::array()));
+            }
+        }
+
+        m_urisWithDiagnostics = { uri };
     }
 
     void LanguageServer::handleMessage(std::string_view content)
@@ -176,6 +250,12 @@ namespace Caracal
         }
         else if (method == "textDocument/didOpen" || method == "textDocument/didSave")
         {
+            const auto uri = DocumentUri(message);
+            if (uri.has_value())
+            {
+                m_lastEventUri = uri;
+            }
+
             if (m_workspaceFolder.has_value())
             {
                 m_isCheckDue = true;

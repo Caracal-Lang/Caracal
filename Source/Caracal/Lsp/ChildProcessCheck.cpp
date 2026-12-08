@@ -75,6 +75,6 @@ namespace Caracal
             Utf8Path(projectDirectory),
             "-json",
         };
-        return RunCheckCommand(command, outputFilePath, std::chrono::seconds(10));
+        return RunCheckCommand(command, outputFilePath, CheckTimeout);
     }
 }

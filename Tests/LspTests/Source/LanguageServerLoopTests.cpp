@@ -29,7 +29,7 @@ namespace
         int exitCode = 0;
     };
 
-    static std::string NoCheck(const std::filesystem::path&)
+    static Caracal::CheckResult NoCheck(const std::filesystem::path&)
     {
         return {};
     }
@@ -70,7 +70,9 @@ namespace
         auto check = [&checkedDirectory](const std::filesystem::path& projectDirectory)
         {
             checkedDirectory = projectDirectory.generic_string();
-            return std::string(R"({"files":[{"path":"main.cara","diagnostics":[]}],"error":null,"warnings":[]})");
+            return Caracal::CheckResult{
+                .json = R"({"files":[{"path":"main.cara","diagnostics":[]}],"error":null,"warnings":[]})",
+            };
         };
 
         const auto input = Caracal::formatLspMessage(Initialize) + Caracal::formatLspMessage(DidOpen);

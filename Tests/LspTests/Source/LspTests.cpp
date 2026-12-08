@@ -13,6 +13,7 @@
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 namespace
@@ -133,13 +134,32 @@ namespace
         return copyDirectory;
     }
 
-    static void HandleTestLine(const nlohmann::json& testLine, const std::filesystem::path& projectDirectory)
+    static void HandleTestLine(
+        const nlohmann::json& testLine,
+        const std::filesystem::path& projectDirectory,
+        std::optional<Caracal::CheckResult>& nextCheckResult)
     {
-        if (testLine.value("test", "") != "write")
+        const auto test = testLine.value("test", "");
+        if (test == "write")
+        {
+            std::ofstream file(projectDirectory / testLine.value("path", ""), std::ios::binary);
+            file << testLine.value("text", "");
+        }
+        else if (test == "nextCheckCrashes")
+        {
+            nextCheckResult = Caracal::CheckResult{
+                .status = Caracal::CheckStatus::Crashed,
+                .exitCode = testLine.value("exitCode", 0),
+            };
+        }
+        else if (test == "nextCheckTimesOut")
+        {
+            nextCheckResult = Caracal::CheckResult{ .status = Caracal::CheckStatus::TimedOut };
+        }
+        else
+        {
             CaraTest::fail();
-
-        std::ofstream file(projectDirectory / testLine.value("path", ""), std::ios::binary);
-        file << testLine.value("text", "");
+        }
     }
 
     // each line of client.jsonl is 1 message or 1 test line
@@ -150,7 +170,15 @@ namespace
     {
         const auto projectDirectory = CopyProject(caseDirectory);
         const auto rootUri = Caracal::fileUriFromPath(projectDirectory);
-        Caracal::LanguageServer server(CheckInProcess);
+        std::optional<Caracal::CheckResult> nextCheckResult;
+        auto check = [&nextCheckResult](const std::filesystem::path& checkedDirectory) -> Caracal::CheckResult
+        {
+            if (nextCheckResult.has_value())
+                return std::exchange(nextCheckResult, std::nullopt).value();
+
+            return Caracal::CheckResult{ .json = CheckInProcess(checkedDirectory) };
+        };
+        Caracal::LanguageServer server(check);
         std::string output;
 
         std::ifstream clientFile(caseDirectory / "client.jsonl", std::ios::binary);
@@ -164,7 +192,7 @@ namespace
             const auto testLine = nlohmann::json::parse(line, nullptr, false);
             if (testLine.is_object() && testLine.contains("test"))
             {
-                HandleTestLine(testLine, projectDirectory);
+                HandleTestLine(testLine, projectDirectory, nextCheckResult);
                 continue;
             }
 

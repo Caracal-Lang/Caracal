@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Caracal/API.h>
+#include <Caracal/Lsp/CheckResult.h>
 #include <filesystem>
 #include <functional>
 #include <optional>
@@ -11,7 +12,7 @@
 
 namespace Caracal
 {
-    using CheckFunction = std::function<std::string(const std::filesystem::path& projectDirectory)>;
+    using CheckFunction = std::function<CheckResult(const std::filesystem::path& projectDirectory)>;
 
     class CARACAL_API LanguageServer
     {
@@ -27,8 +28,11 @@ namespace Caracal
         [[nodiscard]] std::optional<int> exitCode() const;
 
     private:
+        void publishCheckFailure(const CheckResult& checkResult);
+
         CheckFunction m_checkFunction;
         std::optional<std::filesystem::path> m_workspaceFolder;
+        std::optional<std::string> m_lastEventUri;
         std::set<std::string> m_urisWithDiagnostics;
         std::vector<std::string> m_messagesToSend;
         bool m_isCheckDue = false;

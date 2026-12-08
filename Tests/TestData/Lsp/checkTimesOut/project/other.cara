@@ -1,0 +1,1 @@
+def helper() i32 { return true; }

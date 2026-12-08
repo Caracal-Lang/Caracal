@@ -372,7 +372,7 @@ int startLanguageServer()
     const auto checkFilePath = sessionDirectory / "check.json";
     auto check = [executablePath, checkFilePath](const std::filesystem::path& projectDirectory)
     {
-        return Caracal::checkInChildProcess(executablePath, projectDirectory, checkFilePath).json;
+        return Caracal::checkInChildProcess(executablePath, projectDirectory, checkFilePath);
     };
 
     const auto exitCode = Caracal::runLanguageServer(readStandardInput, writeStandardOutput, check);
