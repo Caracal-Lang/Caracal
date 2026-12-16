@@ -54,15 +54,9 @@ async function showCompilerNotFound(compiler: string): Promise<void>
         await vscode.commands.executeCommand("workbench.action.openSettings", "caracal.compilerPath");
 }
 
-export function activate(context: vscode.ExtensionContext): void
+// without a compiler, client.start shows a notification of the library with no help for the user
+function findCompiler(outputChannel: vscode.LogOutputChannel): string | undefined
 {
-    const outputChannel = vscode.window.createOutputChannel("Caracal", { log: true });
-    context.subscriptions.push(outputChannel);
-
-    const version: string = context.extension.packageJSON.version;
-    outputChannel.appendLine(`Caracal extension ${version} started`);
-
-    // without a compiler, client.start shows a notification of the library with no help for the user
     const compilerPath = vscode.workspace.getConfiguration("caracal").get<string>("compilerPath", "");
     let compiler: string | undefined;
     if (compilerPath === "")
@@ -82,8 +76,16 @@ export function activate(context: vscode.ExtensionContext): void
 
         outputChannel.appendLine(`The compiler "${compilerName}" was not found`);
         void showCompilerNotFound(compilerName);
-        return;
     }
+
+    return compiler;
+}
+
+function startServer(outputChannel: vscode.LogOutputChannel): void
+{
+    const compiler = findCompiler(outputChannel);
+    if (compiler === undefined)
+        return;
 
     const serverOptions: ServerOptions = { command: compiler, args: ["lsp"] };
     const clientOptions: LanguageClientOptions = {
@@ -98,10 +100,43 @@ export function activate(context: vscode.ExtensionContext): void
     client.start().catch(() => {});
 }
 
-export function deactivate(): Thenable<void> | undefined
+async function stopServer(): Promise<void>
 {
     if (client === undefined)
-        return undefined;
+        return;
 
-    return client.stop();
+    const stoppedClient = client;
+    client = undefined;
+
+    // a client whose start failed throws on stop
+    await stoppedClient.stop().catch(() => {});
+}
+
+async function restartServer(outputChannel: vscode.LogOutputChannel): Promise<void>
+{
+    outputChannel.appendLine(`The setting "caracal.compilerPath" changed`);
+    await stopServer();
+    startServer(outputChannel);
+}
+
+export function activate(context: vscode.ExtensionContext): void
+{
+    const outputChannel = vscode.window.createOutputChannel("Caracal", { log: true });
+    context.subscriptions.push(outputChannel);
+
+    const version: string = context.extension.packageJSON.version;
+    outputChannel.appendLine(`Caracal extension ${version} started`);
+    startServer(outputChannel);
+
+    let lastRestart = Promise.resolve();
+    context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((event) =>
+    {
+        if (event.affectsConfiguration("caracal.compilerPath"))
+            lastRestart = lastRestart.then(() => restartServer(outputChannel));
+    }));
+}
+
+export function deactivate(): Thenable<void>
+{
+    return stopServer();
 }
