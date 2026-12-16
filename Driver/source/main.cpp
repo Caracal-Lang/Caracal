@@ -390,10 +390,10 @@ int startLanguageServer()
 
     const auto executablePath = Caracal::compilerExecutablePath();
     auto check = [executablePath, sessionDirectory](
-        const std::filesystem::path& projectDirectory,
+        const std::filesystem::path& checkPath,
         const std::vector<Caracal::SourceOverlay>& overlays)
     {
-        return Caracal::checkInChildProcess(executablePath, projectDirectory, overlays, sessionDirectory);
+        return Caracal::checkInChildProcess(executablePath, checkPath, overlays, sessionDirectory);
     };
 
     const auto exitCode = Caracal::runLanguageServer(

@@ -355,6 +355,72 @@ static void FindingProjectFromPathToJsonFileLoadsThatFile()
     CaraTest::areEqual(workingDirectory, project.rootDirectory);
 }
 
+static void WriteProjectFile(const std::filesystem::path& directory, const std::string& fields)
+{
+    std::filesystem::create_directories(directory);
+    Caracal::File::writeText(directory / "caracal.json", "{ \"name\": \"Project\", \"type\": \"exe\", \"version\": \"2026.12.16\"" + fields + DebugModeField + " }\n");
+}
+
+static void FindingProjectDirectoryForFileInLibrariesUsesOuterProject()
+{
+    const auto workingDirectory = EmptyScratchDirectory("AboveLibrary");
+    WriteProjectFile(workingDirectory, "");
+    WriteProjectFile(workingDirectory / "Libraries" / "Dependency", "");
+
+    const auto result = Caracal::findProjectDirectoryForFile(workingDirectory / "Libraries" / "Dependency" / "Source" / "main.cara");
+
+    CaraTest::isTrue(result.has_value());
+    CaraTest::areEqual(workingDirectory, result.value());
+}
+
+static void FindingProjectDirectoryForFileInLibraryOfLibraryUsesOutermostProject()
+{
+    const auto workingDirectory = EmptyScratchDirectory("AboveLibraryOfLibrary");
+    WriteProjectFile(workingDirectory, "");
+    WriteProjectFile(workingDirectory / "Libraries" / "First", "");
+    WriteProjectFile(workingDirectory / "Libraries" / "First" / "Libraries" / "Second", "");
+
+    const auto result = Caracal::findProjectDirectoryForFile(workingDirectory / "Libraries" / "First" / "Libraries" / "Second" / "main.cara");
+
+    CaraTest::isTrue(result.has_value());
+    CaraTest::areEqual(workingDirectory, result.value());
+}
+
+static void FindingProjectDirectoryForFileUsesLibrariesFolderOfOuterProject()
+{
+    const auto workingDirectory = EmptyScratchDirectory("AboveVendorFolder");
+    WriteProjectFile(workingDirectory, R"(, "folders": { "libraries": "Vendor" })");
+    WriteProjectFile(workingDirectory / "Vendor" / "Dependency", "");
+    WriteProjectFile(workingDirectory / "Libraries" / "Other", "");
+
+    const auto vendored = Caracal::findProjectDirectoryForFile(workingDirectory / "Vendor" / "Dependency" / "main.cara");
+    const auto notVendored = Caracal::findProjectDirectoryForFile(workingDirectory / "Libraries" / "Other" / "main.cara");
+
+    CaraTest::isTrue(vendored.has_value());
+    CaraTest::areEqual(workingDirectory, vendored.value());
+    CaraTest::isTrue(notVendored.has_value());
+    CaraTest::areEqual(workingDirectory / "Libraries" / "Other", notVendored.value());
+}
+
+static void FindingProjectDirectoryForFileWithBrokenOuterProjectUsesDefaultLibrariesFolder()
+{
+    const auto workingDirectory = EmptyScratchDirectory("AboveBrokenOuter");
+    Caracal::File::writeText(workingDirectory / "caracal.json", "{ \"name\": \"Outer\" }\n");
+    WriteProjectFile(workingDirectory / "Libraries" / "Dependency", "");
+
+    const auto result = Caracal::findProjectDirectoryForFile(workingDirectory / "Libraries" / "Dependency" / "main.cara");
+
+    CaraTest::isTrue(result.has_value());
+    CaraTest::areEqual(workingDirectory, result.value());
+}
+
+static void FindingProjectDirectoryForFileInNoProjectFindsNothing()
+{
+    const auto workingDirectory = EmptyScratchDirectory("AboveNoProject");
+
+    CaraTest::isFalse(Caracal::findProjectDirectoryForFile(workingDirectory / "main.cara").has_value());
+}
+
 static void LoadingCaracalJsonWithNameThatCannotBeFileNameFails()
 {
     const auto result = Caracal::loadProject(FixtureProjectFile("InvalidName"));
@@ -1428,6 +1494,11 @@ static auto tests =
     CaraTest::addTest("InitializingRepositoryCreatesGitFolder", InitializingRepositoryCreatesGitFolder),
     CaraTest::addTest("FindingProjectDoesNotLookInParentFolder", FindingProjectDoesNotLookInParentFolder),
     CaraTest::addTest("FindingProjectFromPathToJsonFileLoadsThatFile", FindingProjectFromPathToJsonFileLoadsThatFile),
+    CaraTest::addTest("FindingProjectDirectoryForFileInLibrariesUsesOuterProject", FindingProjectDirectoryForFileInLibrariesUsesOuterProject),
+    CaraTest::addTest("FindingProjectDirectoryForFileInLibraryOfLibraryUsesOutermostProject", FindingProjectDirectoryForFileInLibraryOfLibraryUsesOutermostProject),
+    CaraTest::addTest("FindingProjectDirectoryForFileUsesLibrariesFolderOfOuterProject", FindingProjectDirectoryForFileUsesLibrariesFolderOfOuterProject),
+    CaraTest::addTest("FindingProjectDirectoryForFileWithBrokenOuterProjectUsesDefaultLibrariesFolder", FindingProjectDirectoryForFileWithBrokenOuterProjectUsesDefaultLibrariesFolder),
+    CaraTest::addTest("FindingProjectDirectoryForFileInNoProjectFindsNothing", FindingProjectDirectoryForFileInNoProjectFindsNothing),
     CaraTest::addTest("LoadingCaracalJsonWithNameThatCannotBeFileNameFails", LoadingCaracalJsonWithNameThatCannotBeFileNameFails),
     CaraTest::addTest("LoadingCaracalJsonWithoutRequiredFieldFails", LoadingCaracalJsonWithoutRequiredFieldFails, LoadingCaracalJsonWithoutRequiredFieldFails_Data),
     CaraTest::addTest("LoadingCaracalJsonWithVersionThatIsNotStringFails", LoadingCaracalJsonWithVersionThatIsNotStringFails),

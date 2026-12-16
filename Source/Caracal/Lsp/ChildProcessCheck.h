@@ -11,7 +11,7 @@ namespace Caracal
 {
     [[nodiscard]] CARACAL_API CheckResult checkInChildProcess(
         const std::filesystem::path& executablePath,
-        const std::filesystem::path& projectDirectory,
+        const std::filesystem::path& checkPath,
         const std::vector<SourceOverlay>& overlays,
         const std::filesystem::path& sessionDirectory);
 }

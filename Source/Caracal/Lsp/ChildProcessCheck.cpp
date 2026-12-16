@@ -62,7 +62,7 @@ namespace Caracal
 
     CheckResult checkInChildProcess(
         const std::filesystem::path& executablePath,
-        const std::filesystem::path& projectDirectory,
+        const std::filesystem::path& checkPath,
         const std::vector<SourceOverlay>& overlays,
         const std::filesystem::path& sessionDirectory)
     {
@@ -76,7 +76,7 @@ namespace Caracal
         const std::vector<std::string> command = {
             File::utf8FromPath(executablePath),
             "check",
-            File::utf8FromPath(projectDirectory),
+            File::utf8FromPath(checkPath),
             "-json",
             "-overlays",
             File::utf8FromPath(overlaysFilePath),

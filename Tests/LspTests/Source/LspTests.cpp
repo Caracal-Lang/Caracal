@@ -113,7 +113,7 @@ namespace
     }
 
     static std::string CheckInProcess(
-        const std::filesystem::path& projectDirectory,
+        const std::filesystem::path& checkPath,
         const std::vector<Caracal::SourceOverlay>& overlays)
     {
         const auto overlaysPath = TestsDirectory() / "overlays.json";
@@ -121,7 +121,8 @@ namespace
         CaraTest::isTrue(Caracal::writeSourceOverlays(overlaysPath, overlays));
 
         return Caracal::checkPath({
-            .workingDirectory = projectDirectory,
+            .workingDirectory = TestsDirectory(),
+            .path = checkPath,
             .overlaysPath = overlaysPath,
             .buildDate = BuildDate,
             .format = Caracal::CheckOutputFormat::Json,
@@ -196,13 +197,13 @@ namespace
         const auto rootUri = Caracal::fileUriFromPath(projectDirectory);
         std::optional<Caracal::CheckResult> nextCheckResult;
         auto check = [&nextCheckResult](
-            const std::filesystem::path& checkedDirectory,
+            const std::filesystem::path& checkPath,
             const std::vector<Caracal::SourceOverlay>& overlays) -> Caracal::CheckResult
         {
             if (nextCheckResult.has_value())
                 return std::exchange(nextCheckResult, std::nullopt).value();
 
-            return Caracal::CheckResult{ .json = CheckInProcess(checkedDirectory, overlays) };
+            return Caracal::CheckResult{ .json = CheckInProcess(checkPath, overlays) };
         };
         Caracal::LanguageServer server(check);
         std::chrono::milliseconds now{ 0 };

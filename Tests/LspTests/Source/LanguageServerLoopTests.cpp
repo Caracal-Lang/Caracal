@@ -82,10 +82,10 @@ namespace
 
     static void OpenedFileIsCheckedAndPublished()
     {
-        std::string checkedDirectory;
-        auto check = [&checkedDirectory](const std::filesystem::path& projectDirectory, const std::vector<Caracal::SourceOverlay>&)
+        std::string checkedPath;
+        auto check = [&checkedPath](const std::filesystem::path& checkPath, const std::vector<Caracal::SourceOverlay>&)
         {
-            checkedDirectory = projectDirectory.generic_string();
+            checkedPath = checkPath.generic_string();
             return Caracal::CheckResult{
                 .json = R"({"files":[{"path":"main.cara","diagnostics":[]}],"error":null,"warnings":[]})",
             };
@@ -99,7 +99,7 @@ namespace
             R"("params":{"uri":"file:///c%3A/project/main.cara","diagnostics":[]}})";
         const auto expectedOutput = Caracal::formatLspMessage(InitializeReply) + Caracal::formatLspMessage(publish);
         CaraTest::areEqual(expectedOutput, run.output);
-        CaraTest::areEqual("c:/project", checkedDirectory);
+        CaraTest::areEqual("c:/project/main.cara", checkedPath);
     }
 
     static void CheckIsLoggedWithTheCountsAndTheDuration()
@@ -111,7 +111,7 @@ namespace
                 R"("error":null,"warnings":[]})",
             .duration = std::chrono::milliseconds(21),
         });
-        CaraTest::areEqual("check c:\\project: 2 errors, 1 warning in 3 files, 21 ms\n", log);
+        CaraTest::areEqual("check c:\\project\\main.cara: 2 errors, 1 warning in 3 files, 21 ms\n", log);
     }
 
     static void InputThatEndsBeforeExitStopsTheServerWithExitCodeOne()

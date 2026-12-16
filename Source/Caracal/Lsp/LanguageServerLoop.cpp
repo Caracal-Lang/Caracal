@@ -121,10 +121,10 @@ namespace Caracal
             {
                 std::unique_lock lock(queue->mutex);
                 const auto hasInput = [&queue] { return !queue->bytes.empty() || queue->ended; };
-                const auto checkTime = server.checkTime();
-                if (checkTime.has_value())
+                const auto nextCheckTime = server.nextCheckTime();
+                if (nextCheckTime.has_value())
                 {
-                    const auto waitTime = std::max(checkTime.value() - clock(), std::chrono::milliseconds(0));
+                    const auto waitTime = std::max(nextCheckTime.value() - clock(), std::chrono::milliseconds(0));
                     queue->changed.wait_for(lock, waitTime, hasInput);
                 }
                 else

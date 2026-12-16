@@ -1,9 +1,11 @@
 #include <Caracal/Lsp/LanguageServer.h>
 #include <Caracal/Lsp/FileUri.h>
+#include <Caracal/Project/ProjectLoader.h>
 #include <Caracal/Text/File.h>
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
 #include <cstdint>
 #include <format>
 #include <utility>
@@ -49,24 +51,28 @@ namespace Caracal
         });
     }
 
-    static std::optional<std::filesystem::path> WorkspaceFolder(const nlohmann::ordered_json& params)
+    static std::optional<std::filesystem::path> FindCheckPath(const std::string& uri)
     {
-        if (!params.is_object())
+        const auto filePath = pathFromFileUri(uri);
+        if (!filePath.has_value())
             return std::nullopt;
 
-        const auto folders = params.find("workspaceFolders");
-        if (folders != params.end() && folders->is_array() && !folders->empty())
-        {
-            const auto& folder = folders->front();
-            if (folder.is_object() && folder.contains("uri") && folder["uri"].is_string())
-                return pathFromFileUri(folder["uri"].get<std::string>());
-        }
+        auto projectDirectory = findProjectDirectoryForFile(filePath.value());
+        if (projectDirectory.has_value())
+            return projectDirectory;
 
-        const auto rootUri = params.find("rootUri");
-        if (rootUri != params.end() && rootUri->is_string())
-            return pathFromFileUri(rootUri->get<std::string>());
+        if (filePath->extension() == ".cara")
+            return filePath;
 
         return std::nullopt;
+    }
+
+    static std::filesystem::path DirectoryOfCheckPath(const std::filesystem::path& checkPath)
+    {
+        if (checkPath.extension() == ".cara")
+            return checkPath.parent_path();
+
+        return checkPath;
     }
 
     static const nlohmann::ordered_json* TextDocument(const nlohmann::ordered_json& message)
@@ -214,9 +220,9 @@ namespace Caracal
             static_cast<uint32_t>(checkResult.exitCode));
     }
 
-    static std::string FolderText(std::filesystem::path folder)
+    static std::string NativePathText(std::filesystem::path path)
     {
-        return File::utf8FromPath(folder.make_preferred());
+        return File::utf8FromPath(path.make_preferred());
     }
 
     static nlohmann::ordered_json InitializeResult()
@@ -236,22 +242,33 @@ namespace Caracal
 
     void LanguageServer::runCheck()
     {
-        m_checkTime.reset();
-        if (!m_workspaceFolder.has_value())
+        const auto nextCheck = std::ranges::min_element(m_pendingChecks, {}, [](const auto& entry) { return entry.second.time; });
+        if (nextCheck == m_pendingChecks.end())
             return;
 
-        m_checkedVersions = openDocumentVersions();
-        m_checkResult = m_checkFunction(m_workspaceFolder.value(), openDocumentOverlays());
+        auto checkPath = nextCheck->first;
+        auto eventUri = nextCheck->second.eventUri;
+        m_pendingChecks.erase(nextCheck);
+
+        auto versions = openDocumentVersions(checkPath);
+        auto result = m_checkFunction(checkPath, openDocumentOverlays());
+        m_completedCheck = CompletedCheck{
+            .checkPath = std::move(checkPath),
+            .eventUri = std::move(eventUri),
+            .versions = std::move(versions),
+            .result = std::move(result),
+        };
     }
 
     void LanguageServer::publishCheckResult()
     {
-        if (!m_checkResult.has_value() || !m_workspaceFolder.has_value())
+        if (!m_completedCheck.has_value())
             return;
 
-        const auto checkResult = std::exchange(m_checkResult, std::nullopt).value();
-        const auto logPrefix = "check " + FolderText(m_workspaceFolder.value()) + ": ";
-        if (openDocumentVersions() != m_checkedVersions)
+        const auto check = std::exchange(m_completedCheck, std::nullopt).value();
+        const auto& checkResult = check.result;
+        const auto logPrefix = "check " + NativePathText(check.checkPath) + ": ";
+        if (openDocumentVersions(check.checkPath) != check.versions)
         {
             m_logLines.push_back(logPrefix + "the server skips the result because the text changed during the check");
             return;
@@ -260,7 +277,7 @@ namespace Caracal
         if (checkResult.status != CheckStatus::Checked)
         {
             m_logLines.push_back(logPrefix + CheckFailureLogText(checkResult));
-            publishCheckFailure(checkResult);
+            publishCheckFailure(check);
             return;
         }
 
@@ -279,7 +296,7 @@ namespace Caracal
             if (diagnostics == file.end() || !diagnostics->is_array())
                 continue;
 
-            const auto path = m_workspaceFolder.value() / File::pathFromUtf8(file["path"].get<std::string>());
+            const auto path = DirectoryOfCheckPath(check.checkPath) / File::pathFromUtf8(file["path"].get<std::string>());
             const auto uri = fileUriFromPath(path);
             m_messagesToSend.push_back(PublishDiagnosticsMessage(uri, *diagnostics));
             publishedUris.insert(uri);
@@ -289,7 +306,8 @@ namespace Caracal
             }
         }
 
-        for (const auto& uri : m_urisWithDiagnostics)
+        auto& previousUris = m_urisWithDiagnostics[check.checkPath];
+        for (const auto& uri : previousUris)
         {
             if (!publishedUris.contains(uri))
             {
@@ -297,19 +315,18 @@ namespace Caracal
             }
         }
 
-        m_urisWithDiagnostics = std::move(urisWithDiagnostics);
+        previousUris = std::move(urisWithDiagnostics);
         m_logLines.push_back(logPrefix + CheckLogText(result["files"], checkResult.duration));
     }
 
-    void LanguageServer::publishCheckFailure(const CheckResult& checkResult)
+    void LanguageServer::publishCheckFailure(const CompletedCheck& check)
     {
-        if (!m_lastEventUri.has_value())
-            return;
-
-        const auto& uri = m_lastEventUri.value();
-        const auto diagnostics = nlohmann::ordered_json::array({ CheckFailureDiagnostic(checkResult) });
+        const auto& uri = check.eventUri;
+        const auto diagnostics = nlohmann::ordered_json::array({ CheckFailureDiagnostic(check.result) });
         m_messagesToSend.push_back(PublishDiagnosticsMessage(uri, diagnostics));
-        for (const auto& otherUri : m_urisWithDiagnostics)
+
+        auto& previousUris = m_urisWithDiagnostics[check.checkPath];
+        for (const auto& otherUri : previousUris)
         {
             if (otherUri != uri)
             {
@@ -317,23 +334,38 @@ namespace Caracal
             }
         }
 
-        m_urisWithDiagnostics = { uri };
+        previousUris = { uri };
     }
 
-    void LanguageServer::scheduleCheck(std::chrono::milliseconds time)
+    void LanguageServer::scheduleCheck(
+        const std::optional<std::filesystem::path>& checkPath,
+        const std::string& eventUri,
+        std::chrono::milliseconds time)
     {
-        if (m_workspaceFolder.has_value())
+        if (checkPath.has_value())
         {
-            m_checkTime = time;
+            m_pendingChecks[checkPath.value()] = { .time = time, .eventUri = eventUri };
         }
     }
 
-    std::map<std::string, int> LanguageServer::openDocumentVersions() const
+    std::optional<std::filesystem::path> LanguageServer::documentCheckPath(const std::string& uri) const
+    {
+        const auto document = m_openDocuments.find(uri);
+        if (document != m_openDocuments.end())
+            return document->second.checkPath;
+
+        return FindCheckPath(uri);
+    }
+
+    std::map<std::string, int> LanguageServer::openDocumentVersions(const std::filesystem::path& checkPath) const
     {
         std::map<std::string, int> versions{};
         for (const auto& [uri, document] : m_openDocuments)
         {
-            versions[uri] = document.version;
+            if (document.checkPath == checkPath)
+            {
+                versions[uri] = document.version;
+            }
         }
 
         return versions;
@@ -375,7 +407,6 @@ namespace Caracal
         {
             if (method == "initialize")
             {
-                m_workspaceFolder = WorkspaceFolder(message.value("params", nlohmann::ordered_json()));
                 m_messagesToSend.push_back(ResultMessage(*idIterator, InitializeResult()));
             }
             else if (method == "shutdown")
@@ -406,21 +437,20 @@ namespace Caracal
         else if (method == "textDocument/didOpen" || method == "textDocument/didSave")
         {
             const auto uri = DocumentUri(message);
-            if (uri.has_value())
-            {
-                m_lastEventUri = uri;
-            }
+            if (!uri.has_value())
+                return;
 
-            if (method == "textDocument/didOpen" && uri.has_value())
+            if (method == "textDocument/didOpen")
             {
                 auto document = OpenedDocument(message);
                 if (document.has_value())
                 {
+                    document->checkPath = FindCheckPath(uri.value());
                     m_openDocuments[uri.value()] = std::move(document.value());
                 }
             }
 
-            scheduleCheck(now);
+            scheduleCheck(documentCheckPath(uri.value()), uri.value(), now);
         }
         else if (method == "textDocument/didChange")
         {
@@ -428,20 +458,21 @@ namespace Caracal
             auto document = ChangedDocument(message);
             if (uri.has_value() && document.has_value())
             {
-                m_lastEventUri = uri;
+                const auto checkPath = documentCheckPath(uri.value());
+                document->checkPath = checkPath;
                 m_openDocuments[uri.value()] = std::move(document.value());
-                scheduleCheck(now + CheckPause);
+                scheduleCheck(checkPath, uri.value(), now + CheckPause);
             }
         }
         else if (method == "textDocument/didClose")
         {
             const auto uri = DocumentUri(message);
-            if (uri.has_value())
-            {
-                m_openDocuments.erase(uri.value());
-            }
+            if (!uri.has_value())
+                return;
 
-            scheduleCheck(now);
+            const auto checkPath = documentCheckPath(uri.value());
+            m_openDocuments.erase(uri.value());
+            scheduleCheck(checkPath, uri.value(), now);
         }
     }
 
@@ -457,12 +488,22 @@ namespace Caracal
 
     bool LanguageServer::isCheckDue(std::chrono::milliseconds now) const
     {
-        return m_checkTime.has_value() && now >= m_checkTime.value();
+        const auto time = nextCheckTime();
+        return time.has_value() && now >= time.value();
     }
 
-    std::optional<std::chrono::milliseconds> LanguageServer::checkTime() const
+    std::optional<std::chrono::milliseconds> LanguageServer::nextCheckTime() const
     {
-        return m_checkTime;
+        std::optional<std::chrono::milliseconds> earliestTime{};
+        for (const auto& [checkPath, pendingCheck] : m_pendingChecks)
+        {
+            if (!earliestTime.has_value() || pendingCheck.time < earliestTime.value())
+            {
+                earliestTime = pendingCheck.time;
+            }
+        }
+
+        return earliestTime;
     }
 
     std::optional<int> LanguageServer::exitCode() const

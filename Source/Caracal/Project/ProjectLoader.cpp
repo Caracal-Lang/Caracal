@@ -141,6 +141,21 @@ namespace Caracal
         return FolderComparisonText(folder).starts_with(FolderComparisonText(outerFolder) + "/");
     }
 
+    static bool IsProjectDirectory(const std::filesystem::path& folder)
+    {
+        std::error_code errorCode;
+        return std::filesystem::is_regular_file(folder / "caracal.json", errorCode);
+    }
+
+    static std::filesystem::path LibrariesFolder(const std::filesystem::path& projectDirectory)
+    {
+        const auto result = loadProject(projectDirectory / "caracal.json");
+        if (!result.project.has_value())
+            return ProjectFolders{}.libraries;
+
+        return result.project.value().folders.libraries;
+    }
+
     static std::optional<std::string> ReadFolders(const nlohmann::json& document, const std::string& fileName, ProjectFolders& folders)
     {
         const std::array<std::pair<std::string_view, std::filesystem::path*>, 3> fields{ {
@@ -727,5 +742,29 @@ namespace Caracal
             return Failure(projectPath.string() + " is neither a folder nor a .json file");
 
         return loadProject(projectPath);
+    }
+
+    std::optional<std::filesystem::path> findProjectDirectoryForFile(const std::filesystem::path& filePath)
+    {
+        std::optional<std::filesystem::path> project{};
+        auto folder = filePath.parent_path();
+        while (true)
+        {
+            if (IsProjectDirectory(folder))
+            {
+                if (!project.has_value())
+                    project = folder;
+                else if (IsFolderInside(project.value().lexically_relative(folder), LibrariesFolder(folder)))
+                    project = folder;
+            }
+
+            const auto parentFolder = folder.parent_path();
+            if (parentFolder == folder)
+                break;
+
+            folder = parentFolder;
+        }
+
+        return project;
     }
 }

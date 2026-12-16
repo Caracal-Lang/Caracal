@@ -17,12 +17,27 @@ namespace Caracal
 {
     inline constexpr std::chrono::milliseconds CheckPause{ 150 };
 
-    using CheckFunction = std::function<CheckResult(const std::filesystem::path& projectDirectory, const std::vector<SourceOverlay>& overlays)>;
+    using CheckFunction = std::function<CheckResult(const std::filesystem::path& checkPath, const std::vector<SourceOverlay>& overlays)>;
 
     struct CARACAL_API OpenDocument
     {
         int version = 0;
         std::string text;
+        std::optional<std::filesystem::path> checkPath;
+    };
+
+    struct CARACAL_API PendingCheck
+    {
+        std::chrono::milliseconds time{};
+        std::string eventUri;
+    };
+
+    struct CARACAL_API CompletedCheck
+    {
+        std::filesystem::path checkPath;
+        std::string eventUri;
+        std::map<std::string, int> versions;
+        CheckResult result;
     };
 
     class CARACAL_API LanguageServer
@@ -36,27 +51,25 @@ namespace Caracal
         [[nodiscard]] std::vector<std::string> takeMessagesToSend();
         [[nodiscard]] std::vector<std::string> takeLogLines();
         [[nodiscard]] bool isCheckDue(std::chrono::milliseconds now) const;
-        [[nodiscard]] std::optional<std::chrono::milliseconds> checkTime() const;
+        [[nodiscard]] std::optional<std::chrono::milliseconds> nextCheckTime() const;
 
         // 0 if shutdown came before exit, otherwise 1
         [[nodiscard]] std::optional<int> exitCode() const;
 
     private:
-        void publishCheckFailure(const CheckResult& checkResult);
-        void scheduleCheck(std::chrono::milliseconds time);
+        void publishCheckFailure(const CompletedCheck& check);
+        void scheduleCheck(const std::optional<std::filesystem::path>& checkPath, const std::string& eventUri, std::chrono::milliseconds time);
+        [[nodiscard]] std::optional<std::filesystem::path> documentCheckPath(const std::string& uri) const;
         [[nodiscard]] std::vector<SourceOverlay> openDocumentOverlays() const;
-        [[nodiscard]] std::map<std::string, int> openDocumentVersions() const;
+        [[nodiscard]] std::map<std::string, int> openDocumentVersions(const std::filesystem::path& checkPath) const;
 
         CheckFunction m_checkFunction;
-        std::optional<std::filesystem::path> m_workspaceFolder;
-        std::optional<std::string> m_lastEventUri;
         std::map<std::string, OpenDocument> m_openDocuments;
-        std::set<std::string> m_urisWithDiagnostics;
+        std::map<std::filesystem::path, PendingCheck> m_pendingChecks;
+        std::optional<CompletedCheck> m_completedCheck;
+        std::map<std::filesystem::path, std::set<std::string>> m_urisWithDiagnostics;
         std::vector<std::string> m_messagesToSend;
         std::vector<std::string> m_logLines;
-        std::optional<std::chrono::milliseconds> m_checkTime;
-        std::optional<CheckResult> m_checkResult;
-        std::map<std::string, int> m_checkedVersions;
         bool m_shutdownReceived = false;
         std::optional<int> m_exitCode;
     };
