@@ -32,6 +32,7 @@ namespace Caracal
 
         void handleMessage(std::string_view content, std::chrono::milliseconds now);
         void runCheck();
+        void publishCheckResult();
         [[nodiscard]] std::vector<std::string> takeMessagesToSend();
         [[nodiscard]] std::vector<std::string> takeLogLines();
         [[nodiscard]] bool isCheckDue(std::chrono::milliseconds now) const;
@@ -44,6 +45,7 @@ namespace Caracal
         void publishCheckFailure(const CheckResult& checkResult);
         void scheduleCheck(std::chrono::milliseconds time);
         [[nodiscard]] std::vector<SourceOverlay> openDocumentOverlays() const;
+        [[nodiscard]] std::map<std::string, int> openDocumentVersions() const;
 
         CheckFunction m_checkFunction;
         std::optional<std::filesystem::path> m_workspaceFolder;
@@ -53,6 +55,8 @@ namespace Caracal
         std::vector<std::string> m_messagesToSend;
         std::vector<std::string> m_logLines;
         std::optional<std::chrono::milliseconds> m_checkTime;
+        std::optional<CheckResult> m_checkResult;
+        std::map<std::string, int> m_checkedVersions;
         bool m_shutdownReceived = false;
         std::optional<int> m_exitCode;
     };

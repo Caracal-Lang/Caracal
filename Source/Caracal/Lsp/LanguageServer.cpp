@@ -240,8 +240,23 @@ namespace Caracal
         if (!m_workspaceFolder.has_value())
             return;
 
-        const auto checkResult = m_checkFunction(m_workspaceFolder.value(), openDocumentOverlays());
+        m_checkedVersions = openDocumentVersions();
+        m_checkResult = m_checkFunction(m_workspaceFolder.value(), openDocumentOverlays());
+    }
+
+    void LanguageServer::publishCheckResult()
+    {
+        if (!m_checkResult.has_value() || !m_workspaceFolder.has_value())
+            return;
+
+        const auto checkResult = std::exchange(m_checkResult, std::nullopt).value();
         const auto logPrefix = "check " + FolderText(m_workspaceFolder.value()) + ": ";
+        if (openDocumentVersions() != m_checkedVersions)
+        {
+            m_logLines.push_back(logPrefix + "the server skips the result because the text changed during the check");
+            return;
+        }
+
         if (checkResult.status != CheckStatus::Checked)
         {
             m_logLines.push_back(logPrefix + CheckFailureLogText(checkResult));
@@ -311,6 +326,17 @@ namespace Caracal
         {
             m_checkTime = time;
         }
+    }
+
+    std::map<std::string, int> LanguageServer::openDocumentVersions() const
+    {
+        std::map<std::string, int> versions{};
+        for (const auto& [uri, document] : m_openDocuments)
+        {
+            versions[uri] = document.version;
+        }
+
+        return versions;
     }
 
     std::vector<SourceOverlay> LanguageServer::openDocumentOverlays() const

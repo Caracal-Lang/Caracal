@@ -187,6 +187,7 @@ namespace
     // each line of client.jsonl is 1 message or 1 test line
     // ${root} is the URI of the copy of project/
     // the test line pause moves the time past the pause after a change
+    // the test line sendDuringNextCheck sends its message while the next check runs
     // each message to send is 1 line of the output
     // after exit, the last line is a test line with the exit code
     static std::string RunLspCase(const std::filesystem::path& caseDirectory)
@@ -205,6 +206,7 @@ namespace
         };
         Caracal::LanguageServer server(check);
         std::chrono::milliseconds now{ 0 };
+        std::vector<std::string> messagesDuringNextCheck;
         std::string output;
 
         std::ifstream clientFile(caseDirectory / "client.jsonl", std::ios::binary);
@@ -220,6 +222,10 @@ namespace
             {
                 now += Caracal::CheckPause;
             }
+            else if (testLine.is_object() && testLine.value("test", "") == "sendDuringNextCheck")
+            {
+                messagesDuringNextCheck.push_back(testLine["message"].dump());
+            }
             else if (testLine.is_object() && testLine.contains("test"))
             {
                 HandleTestLine(testLine, projectDirectory, nextCheckResult);
@@ -232,6 +238,12 @@ namespace
             if (server.isCheckDue(now))
             {
                 server.runCheck();
+                for (const auto& message : std::exchange(messagesDuringNextCheck, {}))
+                {
+                    server.handleMessage(message, now);
+                }
+
+                server.publishCheckResult();
             }
 
             for (const auto& message : server.takeMessagesToSend())

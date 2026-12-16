@@ -6,6 +6,7 @@
 #include <condition_variable>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <thread>
 #include <utility>
@@ -52,6 +53,55 @@ namespace Caracal
         }
     }
 
+    static std::string TakeReceivedBytes(ReadQueue& queue)
+    {
+        std::lock_guard lock(queue.mutex);
+        return std::exchange(queue.bytes, {});
+    }
+
+    static std::optional<int> HandleMessages(
+        LspMessageReader& reader,
+        LanguageServer& server,
+        const ClockFunction& clock,
+        const WriteFunction& write,
+        const LogFunction& log)
+    {
+        while (true)
+        {
+            const auto result = reader.next();
+            if (result.status == LspReadStatus::NeedMoreBytes)
+                return std::nullopt;
+
+            if (result.status == LspReadStatus::Error)
+                return 1;
+
+            server.handleMessage(result.content, clock());
+            SendOutput(server, write, log);
+            const auto exitCode = server.exitCode();
+            if (exitCode.has_value())
+                return exitCode;
+        }
+    }
+
+    static std::optional<int> RunCheck(
+        ReadQueue& queue,
+        LspMessageReader& reader,
+        LanguageServer& server,
+        const ClockFunction& clock,
+        const WriteFunction& write,
+        const LogFunction& log)
+    {
+        server.runCheck();
+        reader.append(TakeReceivedBytes(queue));
+        const auto exitCode = HandleMessages(reader, server, clock, write, log);
+        if (exitCode.has_value())
+            return exitCode;
+
+        server.publishCheckResult();
+        SendOutput(server, write, log);
+        return std::nullopt;
+    }
+
     int runLanguageServer(
         ReadFunction read,
         const WriteFunction& write,
@@ -87,31 +137,15 @@ namespace Caracal
             }
 
             reader.append(bytes);
-            while (true)
-            {
-                const auto result = reader.next();
-                if (result.status == LspReadStatus::NeedMoreBytes)
-                    break;
-
-                if (result.status == LspReadStatus::Error)
-                    return 1;
-
-                server.handleMessage(result.content, clock());
-                if (server.isCheckDue(clock()))
-                {
-                    server.runCheck();
-                }
-
-                SendOutput(server, write, log);
-                const auto exitCode = server.exitCode();
-                if (exitCode.has_value())
-                    return exitCode.value();
-            }
+            auto exitCode = HandleMessages(reader, server, clock, write, log);
+            if (exitCode.has_value())
+                return exitCode.value();
 
             if (server.isCheckDue(clock()))
             {
-                server.runCheck();
-                SendOutput(server, write, log);
+                exitCode = RunCheck(*queue, reader, server, clock, write, log);
+                if (exitCode.has_value())
+                    return exitCode.value();
             }
 
             if (ended)
