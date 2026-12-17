@@ -51,25 +51,72 @@ namespace Caracal
         });
     }
 
+    static bool IsCaraFile(const std::filesystem::path& path)
+    {
+        return path.extension() == ".cara";
+    }
+
+    static std::optional<std::filesystem::path> CheckPathOfFile(const std::filesystem::path& filePath)
+    {
+        auto projectDirectory = findProjectDirectoryForFile(filePath);
+        if (projectDirectory.has_value())
+            return projectDirectory;
+
+        if (IsCaraFile(filePath))
+            return filePath;
+
+        return std::nullopt;
+    }
+
     static std::optional<std::filesystem::path> FindCheckPath(const std::string& uri)
     {
         const auto filePath = pathFromFileUri(uri);
         if (!filePath.has_value())
             return std::nullopt;
 
-        auto projectDirectory = findProjectDirectoryForFile(filePath.value());
-        if (projectDirectory.has_value())
-            return projectDirectory;
+        return CheckPathOfFile(filePath.value());
+    }
 
-        if (filePath->extension() == ".cara")
-            return filePath;
+    static bool IsCurrentCheckPath(const std::filesystem::path& checkPath)
+    {
+        auto filePath = checkPath;
+        if (!IsCaraFile(checkPath))
+            filePath = checkPath / "caracal.json";
 
-        return std::nullopt;
+        return CheckPathOfFile(filePath) == checkPath;
+    }
+
+    static bool IsProjectFileUri(const std::string& uri)
+    {
+        const auto filePath = pathFromFileUri(uri);
+        return filePath.has_value() && filePath->filename() == "caracal.json";
+    }
+
+    static std::vector<std::string> ChangedFileUris(const nlohmann::ordered_json& message)
+    {
+        std::vector<std::string> uris{};
+        const auto params = message.find("params");
+        if (params == message.end() || !params->is_object())
+            return uris;
+
+        const auto changes = params->find("changes");
+        if (changes == params->end() || !changes->is_array())
+            return uris;
+
+        for (const auto& change : *changes)
+        {
+            if (change.is_object() && change.contains("uri") && change["uri"].is_string())
+            {
+                uris.push_back(change["uri"].get<std::string>());
+            }
+        }
+
+        return uris;
     }
 
     static std::filesystem::path DirectoryOfCheckPath(const std::filesystem::path& checkPath)
     {
-        if (checkPath.extension() == ".cara")
+        if (IsCaraFile(checkPath))
             return checkPath.parent_path();
 
         return checkPath;
@@ -348,6 +395,84 @@ namespace Caracal
         }
     }
 
+    void LanguageServer::handleChangedFiles(const std::vector<std::string>& uris, std::chrono::milliseconds now)
+    {
+        for (const auto& uri : uris)
+        {
+            if (IsProjectFileUri(uri))
+                updateCheckPaths(uri, now);
+
+            // didSave triggers check for open files
+            if (m_openDocuments.contains(uri))
+                continue;
+
+            const auto checkPath = documentCheckPath(uri);
+            if (checkPath.has_value() && IsCaraFile(checkPath.value()) && !m_urisWithDiagnostics.contains(checkPath.value()))
+                continue;
+
+            scheduleCheck(checkPath, uri, now);
+        }
+    }
+
+    void LanguageServer::updateCheckPaths(const std::string& eventUri, std::chrono::milliseconds now)
+    {
+        std::set<std::filesystem::path> checkPaths{};
+        if (m_completedCheck.has_value())
+        {
+            const auto& checkPath = m_completedCheck->checkPath;
+            m_logLines.push_back("check " + NativePathText(checkPath) + ": the server skips the result because a caracal.json changed during the check");
+            checkPaths.insert(checkPath);
+            m_completedCheck.reset();
+        }
+
+        for (auto& [uri, document] : m_openDocuments)
+        {
+            if (document.checkPath.has_value())
+                checkPaths.insert(document.checkPath.value());
+
+            document.checkPath = FindCheckPath(uri);
+            if (document.checkPath.has_value())
+                checkPaths.insert(document.checkPath.value());
+        }
+
+        for (const auto& [checkPath, uris] : m_urisWithDiagnostics)
+        {
+            checkPaths.insert(checkPath);
+        }
+
+        for (const auto& [checkPath, pendingCheck] : m_pendingChecks)
+        {
+            checkPaths.insert(checkPath);
+        }
+
+        for (const auto& checkPath : checkPaths)
+        {
+            if (IsCurrentCheckPath(checkPath))
+            {
+                scheduleCheck(checkPath, eventUri, now);
+            }
+            else
+            {
+                clearCheckPath(checkPath);
+            }
+        }
+    }
+
+    void LanguageServer::clearCheckPath(const std::filesystem::path& checkPath)
+    {
+        m_pendingChecks.erase(checkPath);
+        const auto uris = m_urisWithDiagnostics.find(checkPath);
+        if (uris == m_urisWithDiagnostics.end())
+            return;
+
+        for (const auto& uri : uris->second)
+        {
+            m_messagesToSend.push_back(PublishDiagnosticsMessage(uri, nlohmann::ordered_json::array()));
+        }
+
+        m_urisWithDiagnostics.erase(uris);
+    }
+
     std::optional<std::filesystem::path> LanguageServer::documentCheckPath(const std::string& uri) const
     {
         const auto document = m_openDocuments.find(uri);
@@ -473,6 +598,10 @@ namespace Caracal
             const auto checkPath = documentCheckPath(uri.value());
             m_openDocuments.erase(uri.value());
             scheduleCheck(checkPath, uri.value(), now);
+        }
+        else if (method == "workspace/didChangeWatchedFiles")
+        {
+            handleChangedFiles(ChangedFileUris(message), now);
         }
     }
 

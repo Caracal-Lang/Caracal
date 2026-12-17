@@ -81,7 +81,7 @@ function findCompiler(outputChannel: vscode.LogOutputChannel): string | undefine
     return compiler;
 }
 
-function startServer(outputChannel: vscode.LogOutputChannel): void
+function startServer(outputChannel: vscode.LogOutputChannel, fileWatcher: vscode.FileSystemWatcher): void
 {
     const compiler = findCompiler(outputChannel);
     if (compiler === undefined)
@@ -90,6 +90,7 @@ function startServer(outputChannel: vscode.LogOutputChannel): void
     const serverOptions: ServerOptions = { command: compiler, args: ["lsp"] };
     const clientOptions: LanguageClientOptions = {
         documentSelector: [{ scheme: "file", language: "caracal" }],
+        synchronize: { fileEvents: fileWatcher },
         outputChannel: outputChannel,
         stdioOptions: { stdout: writeLinesAsInfo, stderr: writeLinesAsInfo },
     };
@@ -112,11 +113,11 @@ async function stopServer(): Promise<void>
     await stoppedClient.stop().catch(() => {});
 }
 
-async function restartServer(outputChannel: vscode.LogOutputChannel): Promise<void>
+async function restartServer(outputChannel: vscode.LogOutputChannel, fileWatcher: vscode.FileSystemWatcher): Promise<void>
 {
     outputChannel.appendLine(`The setting "caracal.compilerPath" changed`);
     await stopServer();
-    startServer(outputChannel);
+    startServer(outputChannel, fileWatcher);
 }
 
 export function activate(context: vscode.ExtensionContext): void
@@ -126,13 +127,16 @@ export function activate(context: vscode.ExtensionContext): void
 
     const version: string = context.extension.packageJSON.version;
     outputChannel.appendLine(`Caracal extension ${version} started`);
-    startServer(outputChannel);
+
+    const fileWatcher = vscode.workspace.createFileSystemWatcher("**/{*.cara,caracal.json}");
+    context.subscriptions.push(fileWatcher);
+    startServer(outputChannel, fileWatcher);
 
     let lastRestart = Promise.resolve();
     context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((event) =>
     {
         if (event.affectsConfiguration("caracal.compilerPath"))
-            lastRestart = lastRestart.then(() => restartServer(outputChannel));
+            lastRestart = lastRestart.then(() => restartServer(outputChannel, fileWatcher));
     }));
 }
 

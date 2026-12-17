@@ -157,6 +157,12 @@ namespace
         return copyDirectory;
     }
 
+    static void WriteTestFile(const nlohmann::json& testLine, const std::filesystem::path& projectDirectory)
+    {
+        std::ofstream file(projectDirectory / testLine.value("path", ""), std::ios::binary);
+        file << testLine.value("text", "");
+    }
+
     static void HandleTestLine(
         const nlohmann::json& testLine,
         const std::filesystem::path& projectDirectory,
@@ -165,8 +171,7 @@ namespace
         const auto test = testLine.value("test", "");
         if (test == "write")
         {
-            std::ofstream file(projectDirectory / testLine.value("path", ""), std::ios::binary);
-            file << testLine.value("text", "");
+            WriteTestFile(testLine, projectDirectory);
         }
         else if (test == "nextCheckCrashes")
         {
@@ -189,6 +194,7 @@ namespace
     // ${root} is the URI of the copy of project/
     // the test line pause moves the time past the pause after a change
     // the test line sendDuringNextCheck sends its message while the next check runs
+    // the test line writeDuringNextCheck writes its file while the next check runs
     // each message to send is 1 line of the output
     // after exit, the last line is a test line with the exit code
     static std::string RunLspCase(const std::filesystem::path& caseDirectory)
@@ -208,6 +214,7 @@ namespace
         Caracal::LanguageServer server(check);
         std::chrono::milliseconds now{ 0 };
         std::vector<std::string> messagesDuringNextCheck;
+        std::vector<nlohmann::json> writesDuringNextCheck;
         std::string output;
 
         std::ifstream clientFile(caseDirectory / "client.jsonl", std::ios::binary);
@@ -227,6 +234,10 @@ namespace
             {
                 messagesDuringNextCheck.push_back(testLine["message"].dump());
             }
+            else if (testLine.is_object() && testLine.value("test", "") == "writeDuringNextCheck")
+            {
+                writesDuringNextCheck.push_back(testLine);
+            }
             else if (testLine.is_object() && testLine.contains("test"))
             {
                 HandleTestLine(testLine, projectDirectory, nextCheckResult);
@@ -236,9 +247,14 @@ namespace
                 server.handleMessage(line, now);
             }
 
-            if (server.isCheckDue(now))
+            while (server.isCheckDue(now))
             {
                 server.runCheck();
+                for (const auto& write : std::exchange(writesDuringNextCheck, {}))
+                {
+                    WriteTestFile(write, projectDirectory);
+                }
+
                 for (const auto& message : std::exchange(messagesDuringNextCheck, {}))
                 {
                     server.handleMessage(message, now);

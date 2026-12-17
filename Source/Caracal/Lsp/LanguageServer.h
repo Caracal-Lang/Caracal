@@ -59,6 +59,9 @@ namespace Caracal
     private:
         void publishCheckFailure(const CompletedCheck& check);
         void scheduleCheck(const std::optional<std::filesystem::path>& checkPath, const std::string& eventUri, std::chrono::milliseconds time);
+        void handleChangedFiles(const std::vector<std::string>& uris, std::chrono::milliseconds now);
+        void updateCheckPaths(const std::string& eventUri, std::chrono::milliseconds now);
+        void clearCheckPath(const std::filesystem::path& checkPath);
         [[nodiscard]] std::optional<std::filesystem::path> documentCheckPath(const std::string& uri) const;
         [[nodiscard]] std::vector<SourceOverlay> openDocumentOverlays() const;
         [[nodiscard]] std::map<std::string, int> openDocumentVersions(const std::filesystem::path& checkPath) const;
