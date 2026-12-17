@@ -172,6 +172,25 @@ namespace Caracal
         return result;
     }
 
+    static std::optional<std::filesystem::path> FindCheckedProjectFile(const CheckRequest& request)
+    {
+        const auto& path = request.path;
+        if (path.has_value() && path->extension() == ".cara")
+            return std::nullopt;
+
+        auto projectFilePath = request.workingDirectory;
+        if (path.has_value())
+            projectFilePath = request.workingDirectory / path.value();
+
+        if (std::filesystem::is_directory(projectFilePath))
+            projectFilePath = projectFilePath / "caracal.json";
+
+        if (projectFilePath.extension() != ".json" || !std::filesystem::is_regular_file(projectFilePath))
+            return std::nullopt;
+
+        return projectFilePath;
+    }
+
     static SourceOverlaysResult ReadCheckOverlays(const CheckRequest& request)
     {
         if (!request.overlaysPath.has_value())
@@ -807,11 +826,22 @@ namespace Caracal
         output.hasErrors = !checkResult.succeeded || !checkResult.errors.empty() || diagnostics.hasErrors();
         if (request.format == CheckOutputFormat::Json)
         {
-            auto errors = buildCommandErrors;
+            std::vector<FileError> fileErrors{};
+            std::vector<std::string> errors{};
+            const auto projectFilePath = FindCheckedProjectFile(request);
+            if (overlaysResult.error.empty() && !buildCommandResult.error.empty() && projectFilePath.has_value())
+            {
+                fileErrors.push_back({ .path = projectFilePath.value(), .code = "project", .message = buildCommandResult.error });
+            }
+            else
+            {
+                errors = buildCommandErrors;
+            }
+
             errors.insert(errors.end(), checkResult.errors.begin(), checkResult.errors.end());
             auto warnings = buildCommandResult.warnings;
             warnings.insert(warnings.end(), checkResult.warnings.begin(), checkResult.warnings.end());
-            output.text = formatDiagnosticsJson(compilationContext, diagnostics, errors, warnings, request.baseDirectory);
+            output.text = formatDiagnosticsJson(compilationContext, diagnostics, errors, warnings, fileErrors, request.baseDirectory);
             return output;
         }
 

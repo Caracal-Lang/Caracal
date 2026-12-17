@@ -26,6 +26,13 @@ namespace Caracal
         LspPosition end;
     };
 
+    struct CARACAL_API FileError
+    {
+        std::filesystem::path path;
+        std::string code;
+        std::string message;
+    };
+
     // ignores BOM at the start
     [[nodiscard]] CARACAL_API LspPosition lspPositionAt(SourceText& source, i32 offset);
     [[nodiscard]] CARACAL_API LspRange lspRangeOf(SourceText& source, const SourceLocation& location);
@@ -35,5 +42,6 @@ namespace Caracal
         const DiagnosticsBag& diagnostics,
         const std::vector<std::string>& errorLines,
         const std::vector<std::string>& warningLines,
+        const std::vector<FileError>& fileErrors,
         const std::filesystem::path& baseDirectory = {});
 }

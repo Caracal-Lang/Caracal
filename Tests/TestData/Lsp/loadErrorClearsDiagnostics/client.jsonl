@@ -3,5 +3,7 @@
 {"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"${root}/main.cara","languageId":"caracal","version":1,"text":"def main() i32 { return true; }\n"}}}
 {"test":"write","path":"caracal.json","text":"{}\n"}
 {"jsonrpc":"2.0","method":"textDocument/didSave","params":{"textDocument":{"uri":"${root}/main.cara"}}}
+{"test":"write","path":"caracal.json","text":"{\n  \"name\": \"Check\",\n  \"type\": \"exe\",\n  \"version\": \"2026.12.2\",\n  \"modes\": {\n    \"Debug\": {\n      \"default\": true,\n      \"optimize\": \"none\",\n      \"debugInfo\": true,\n      \"output\": \"Debug\"\n    }\n  }\n}\n"}
+{"jsonrpc":"2.0","method":"workspace/didChangeWatchedFiles","params":{"changes":[{"uri":"${root}/caracal.json","type":2}]}}
 {"jsonrpc":"2.0","id":2,"method":"shutdown"}
 {"jsonrpc":"2.0","method":"exit"}
