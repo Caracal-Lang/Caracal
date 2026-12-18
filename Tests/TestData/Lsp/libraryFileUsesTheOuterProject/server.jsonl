@@ -1,5 +1,5 @@
 {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":{"openClose":true,"change":1,"save":true}}}}
 {"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"${root}/Outer/main.cara","diagnostics":[]}}
-{"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"${root}/Outer/Libraries/Dependency/dependency.cara","diagnostics":[{"range":{"start":{"line":0,"character":26},"end":{"line":0,"character":30}},"severity":1,"code":"T0020","source":"caracal","message":"Return type mismatch","relatedInformation":[]}]}}
+{"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"${root}/Outer/Libraries/Dependency/dependency.cara","diagnostics":[{"range":{"start":{"line":0,"character":26},"end":{"line":0,"character":30}},"severity":1,"code":"T0020","source":"caracal","message":"Return type mismatch\nCannot return 'bool' from a function with return type 'i32'\nFix: Return a value of type 'i32' or change the function's return type.","relatedInformation":[]}]}}
 {"jsonrpc":"2.0","id":2,"result":null}
 {"test":"exit","code":0}

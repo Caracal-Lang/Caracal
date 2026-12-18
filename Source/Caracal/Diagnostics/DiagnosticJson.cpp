@@ -67,6 +67,22 @@ namespace Caracal
         return relativePath.generic_string();
     }
 
+    static std::string DiagnosticMessage(const Diagnostic& diagnostic)
+    {
+        auto message = diagnostic.message();
+        for (const auto& label : diagnostic.labels())
+        {
+            if (label.isPrimary && !label.text.empty())
+                message += "\n" + label.text;
+        }
+
+        const auto& fix = diagnostic.fix();
+        if (fix.has_value() && !fix->empty())
+            message += "\nFix: " + fix.value();
+
+        return message;
+    }
+
     static nlohmann::ordered_json FileErrorJson(const FileError& fileError)
     {
         const LspPosition start{};
@@ -188,7 +204,7 @@ namespace Caracal
                 { "severity", LspSeverity(diagnostic.level()) },
                 { "code", std::string(diagnostic.code()) },
                 { "source", "caracal" },
-                { "message", diagnostic.message() },
+                { "message", DiagnosticMessage(diagnostic) },
                 { "relatedInformation", nlohmann::ordered_json::array() },
             });
         }

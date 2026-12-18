@@ -17,7 +17,7 @@
           "severity": 1,
           "code": "T0020",
           "source": "caracal",
-          "message": "Return type mismatch",
+          "message": "Return type mismatch\nCannot return 'bool' from a function with return type 'i32'\nFix: Return a value of type 'i32' or change the function's return type.",
           "relatedInformation": []
         }
       ]

@@ -17,7 +17,7 @@
           "severity": 1,
           "code": "P0001",
           "source": "caracal",
-          "message": "Unexpected token",
+          "message": "Unexpected token\nExpected '}' but got end of file\nFix: Add a '}' before the end of file.",
           "relatedInformation": []
         }
       ]

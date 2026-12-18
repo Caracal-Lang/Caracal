@@ -21,7 +21,7 @@
           "severity": 1,
           "code": "P0001",
           "source": "caracal",
-          "message": "Unexpected token",
+          "message": "Unexpected token\nExpected ';' but got '}'\nFix: Add a ';' at the end of the previous statement.",
           "relatedInformation": []
         }
       ]
