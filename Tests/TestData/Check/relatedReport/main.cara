@@ -1,0 +1,10 @@
+type Number() {
+}
+
+type Number() {
+}
+
+type Shape() {
+}
+
+def main() i32 { return 0; }

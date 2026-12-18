@@ -54,6 +54,11 @@ namespace Caracal
         return { { "line", position.line }, { "character", position.character } };
     }
 
+    static nlohmann::ordered_json RangeJson(const LspRange& range)
+    {
+        return { { "start", PositionJson(range.start) }, { "end", PositionJson(range.end) } };
+    }
+
     static std::string JsonPath(const std::filesystem::path& path, const std::filesystem::path& baseDirectory)
     {
         if (baseDirectory.empty() || !path.is_absolute())
@@ -81,6 +86,48 @@ namespace Caracal
             message += "\nFix: " + fix.value();
 
         return message;
+    }
+
+    static void AddRelatedInformation(
+        nlohmann::ordered_json& relatedInformation,
+        const Diagnostic::Label& label,
+        const SourceTextSharedPtr& diagnosticSource,
+        const std::filesystem::path& baseDirectory)
+    {
+        auto source = label.source;
+        if (!source)
+            source = diagnosticSource;
+
+        if (!source || source->filePath.empty())
+            return;
+
+        relatedInformation.push_back({
+            { "location", {
+                { "path", JsonPath(source->filePath, baseDirectory) },
+                { "range", RangeJson(lspRangeOf(*source, label.location)) },
+            } },
+            { "message", label.text },
+        });
+    }
+
+    static nlohmann::ordered_json RelatedInformationJson(const Diagnostic& diagnostic, const std::filesystem::path& baseDirectory)
+    {
+        auto relatedInformation = nlohmann::ordered_json::array();
+        for (const auto& label : diagnostic.labels())
+        {
+            if (!label.isPrimary)
+                AddRelatedInformation(relatedInformation, label, diagnostic.source(), baseDirectory);
+        }
+
+        for (const auto& related : diagnostic.related())
+        {
+            for (const auto& label : related.labels)
+            {
+                AddRelatedInformation(relatedInformation, label, diagnostic.source(), baseDirectory);
+            }
+        }
+
+        return relatedInformation;
     }
 
     static nlohmann::ordered_json FileErrorJson(const FileError& fileError)
@@ -197,15 +244,14 @@ namespace Caracal
                 continue;
             }
 
-            const auto range = lspRangeOf(*source, diagnostic.location());
             auto& file = FindOrAddFile(files, source.get());
             file.diagnostics.push_back({
-                { "range", { { "start", PositionJson(range.start) }, { "end", PositionJson(range.end) } } },
+                { "range", RangeJson(lspRangeOf(*source, diagnostic.location())) },
                 { "severity", LspSeverity(diagnostic.level()) },
                 { "code", std::string(diagnostic.code()) },
                 { "source", "caracal" },
                 { "message", DiagnosticMessage(diagnostic) },
-                { "relatedInformation", nlohmann::ordered_json::array() },
+                { "relatedInformation", RelatedInformationJson(diagnostic, baseDirectory) },
             });
         }
 

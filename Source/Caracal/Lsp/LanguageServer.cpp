@@ -51,6 +51,31 @@ namespace Caracal
         });
     }
 
+    static void ChangeRelatedPathsToUris(nlohmann::ordered_json& diagnostics, const std::filesystem::path& directory)
+    {
+        for (auto& diagnostic : diagnostics)
+        {
+            if (!diagnostic.is_object() || !diagnostic.contains("relatedInformation") || !diagnostic["relatedInformation"].is_array())
+                continue;
+
+            for (auto& information : diagnostic["relatedInformation"])
+            {
+                if (!information.is_object() || !information.contains("location"))
+                    continue;
+
+                const auto& location = information["location"];
+                if (!location.is_object() || !location.contains("path") || !location["path"].is_string())
+                    continue;
+
+                const auto path = directory / File::pathFromUtf8(location["path"].get<std::string>());
+                information["location"] = {
+                    { "uri", fileUriFromPath(path) },
+                    { "range", location.value("range", nlohmann::ordered_json::object()) },
+                };
+            }
+        }
+    }
+
     static bool IsCaraFile(const std::filesystem::path& path)
     {
         return path.extension() == ".cara";
@@ -328,13 +353,13 @@ namespace Caracal
             return;
         }
 
-        const auto result = nlohmann::ordered_json::parse(checkResult.json, nullptr, false);
+        auto result = nlohmann::ordered_json::parse(checkResult.json, nullptr, false);
         if (!result.is_object() || !result.contains("files") || !result["files"].is_array())
             return;
 
         std::set<std::string> publishedUris;
         std::set<std::string> urisWithDiagnostics;
-        for (const auto& file : result["files"])
+        for (auto& file : result["files"])
         {
             if (!file.is_object() || !file.contains("path") || !file["path"].is_string())
                 continue;
@@ -343,8 +368,10 @@ namespace Caracal
             if (diagnostics == file.end() || !diagnostics->is_array())
                 continue;
 
-            const auto path = DirectoryOfCheckPath(check.checkPath) / File::pathFromUtf8(file["path"].get<std::string>());
+            const auto directory = DirectoryOfCheckPath(check.checkPath);
+            const auto path = directory / File::pathFromUtf8(file["path"].get<std::string>());
             const auto uri = fileUriFromPath(path);
+            ChangeRelatedPathsToUris(*diagnostics, directory);
             m_messagesToSend.push_back(PublishDiagnosticsMessage(uri, *diagnostics));
             publishedUris.insert(uri);
             if (!diagnostics->empty())
