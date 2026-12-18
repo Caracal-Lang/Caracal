@@ -841,7 +841,7 @@ namespace Caracal
             errors.insert(errors.end(), checkResult.errors.begin(), checkResult.errors.end());
             auto warnings = buildCommandResult.warnings;
             warnings.insert(warnings.end(), checkResult.warnings.begin(), checkResult.warnings.end());
-            output.text = formatDiagnosticsJson(compilationContext, diagnostics, errors, warnings, fileErrors, request.baseDirectory);
+            output.text = formatDiagnosticsJson(compilationContext, diagnostics, errors, warnings, fileErrors, projectFilePath, request.baseDirectory);
             return output;
         }
 

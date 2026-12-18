@@ -3,10 +3,12 @@
 #include <Caracal/API.h>
 #include <Caracal/CompilationContext.h>
 #include <Caracal/Defines.h>
+#include <Caracal/Diagnostics/DiagnosticLevel.h>
 #include <Caracal/Diagnostics/DiagnosticsBag.h>
 #include <Caracal/Text/SourceLocation.h>
 #include <Caracal/Text/SourceText.h>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -31,6 +33,7 @@ namespace Caracal
         std::filesystem::path path;
         std::string code;
         std::string message;
+        DiagnosticLevel level = DiagnosticLevel::Error;
     };
 
     // ignores BOM at the start
@@ -43,5 +46,6 @@ namespace Caracal
         const std::vector<std::string>& errorLines,
         const std::vector<std::string>& warningLines,
         const std::vector<FileError>& fileErrors,
+        const std::optional<std::filesystem::path>& projectFilePath,
         const std::filesystem::path& baseDirectory = {});
 }
