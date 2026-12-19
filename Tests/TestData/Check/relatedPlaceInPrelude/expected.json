@@ -1,0 +1,45 @@
+{
+  "files": [
+    {
+      "path": "main.cara",
+      "diagnostics": [
+        {
+          "range": {
+            "start": {
+              "line": 0,
+              "character": 5
+            },
+            "end": {
+              "line": 0,
+              "character": 6
+            }
+          },
+          "severity": 1,
+          "code": "T0040",
+          "source": "caracal",
+          "message": "Duplicate type declaration\nType 'C' is already declared\nFix: Rename this type declaration, or remove the duplicate.",
+          "relatedInformation": [
+            {
+              "location": {
+                "path": "Libraries/Prelude/prelude.cara",
+                "range": {
+                  "start": {
+                    "line": 39,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 39,
+                    "character": 6
+                  }
+                }
+              },
+              "message": "Previous type declaration of 'C' is here."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "error": null,
+  "warnings": []
+}

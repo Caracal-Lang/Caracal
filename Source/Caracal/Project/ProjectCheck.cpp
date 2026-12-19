@@ -126,11 +126,18 @@ namespace Caracal
         if (diagnostics.hasErrors())
             return result;
 
-        auto preludeSources = collectPreludeSources(buildCommand.preludeDirectory);
-        if (preludeSources.empty())
+        const auto preludeFilePaths = collectPreludeFiles(buildCommand.preludeDirectory);
+        if (preludeFilePaths.empty())
             result.warnings.push_back("Warning: no prelude found!! operators will not type check!!");
 
-        if (!loadPrelude(compilationContext, preludeSources, diagnostics))
+        for (const auto& preludeFilePath : preludeFilePaths)
+        {
+            auto content = ReadSourceText(preludeFilePath, overlays, overlayPaths);
+            if (content.has_value())
+                compilationContext.addSource(std::move(content.value()), preludeFilePath, UnitOrigin::Prelude);
+        }
+
+        if (!loadPrelude(compilationContext, diagnostics))
             return result;
 
         if (!typeCheck(compilationContext, diagnostics, irModule))
