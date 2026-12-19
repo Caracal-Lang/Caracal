@@ -10,3 +10,8 @@ The compiler repo can be found at: https://github.com/Caracal-Lang/Caracal
 
 * Syntax highlighting
 * Breakpoints in `.cara` files
+* Compiler diagnostics in editor
+
+## Settings
+
+* `caracal.compilerPath`: The absolute path to the compiler, uses PATH if empty
