@@ -92,6 +92,6 @@ jobs:
         }
         
     - name: Run Test
-      working-directory: ${{ github.workspace }}/build/Tests/AllInOne
+      working-directory: ${{ github.workspace }}/build
       shell: pwsh
       run: ./AllInOne
