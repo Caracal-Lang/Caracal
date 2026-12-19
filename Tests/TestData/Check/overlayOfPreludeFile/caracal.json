@@ -1,0 +1,19 @@
+{
+  "name": "Check",
+  "type": "exe",
+  "version": "2026.12.19",
+  "dependencies": [
+    {
+      "path": "Prelude",
+      "prelude": true
+    }
+  ],
+  "modes": {
+    "Debug": {
+      "default": true,
+      "optimize": "none",
+      "debugInfo": true,
+      "output": "Debug"
+    }
+  }
+}

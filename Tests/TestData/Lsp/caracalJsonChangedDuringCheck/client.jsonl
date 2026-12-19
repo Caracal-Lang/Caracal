@@ -1,0 +1,7 @@
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"processId":null,"rootUri":"${root}","capabilities":{},"workspaceFolders":[{"uri":"${root}","name":"project"}]}}
+{"jsonrpc":"2.0","method":"initialized","params":{}}
+{"test":"writeDuringNextCheck","path":"Outer/caracal.json","text":"{\n  \"name\": \"Outer\",\n  \"type\": \"exe\",\n  \"version\": \"2026.12.17\",\n  \"modes\": {\n    \"Debug\": {\n      \"default\": true,\n      \"optimize\": \"none\",\n      \"debugInfo\": true,\n      \"output\": \"Debug\"\n    }\n  }\n}\n"}
+{"test":"sendDuringNextCheck","message":{"jsonrpc":"2.0","method":"workspace/didChangeWatchedFiles","params":{"changes":[{"uri":"${root}/Outer/caracal.json","type":1}]}}}
+{"jsonrpc":"2.0","method":"workspace/didChangeWatchedFiles","params":{"changes":[{"uri":"${root}/Outer/Libraries/Dependency/dependency.cara","type":2}]}}
+{"jsonrpc":"2.0","id":2,"method":"shutdown"}
+{"jsonrpc":"2.0","method":"exit"}

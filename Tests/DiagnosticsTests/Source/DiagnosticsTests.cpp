@@ -98,6 +98,19 @@ namespace
         return relativePath;
     }
 
+    void AddRepositoryPrelude(Caracal::CompilationContext& compilationContext)
+    {
+        for (const auto& preludeFilePath : Caracal::collectPreludeFiles(RepositoryRootDirectory() / "Prelude"))
+        {
+            auto content = Caracal::File::readText(preludeFilePath);
+            if (!content.has_value())
+                throw std::runtime_error("Could not read prelude file: " + preludeFilePath.string());
+
+            const auto relativePath = std::filesystem::relative(preludeFilePath, RepositoryRootDirectory());
+            compilationContext.addSource(std::move(content.value()), relativePath, Caracal::UnitOrigin::Prelude);
+        }
+    }
+
     constexpr Caracal::DiagnosticOptions TestDiagnosticOptions{
         .contextLines = 3,
         .enableColors = false,
@@ -114,12 +127,11 @@ namespace
         if (!diagnostics.diagnostics().empty())
             return Caracal::formatDiagnostics(diagnostics, TestDiagnosticOptions);
 
-        auto preludeSources = std::vector<std::string>{};
         if (withPrelude)
         {
-            preludeSources = Caracal::collectPreludeSources(RepositoryRootDirectory() / "Prelude");
+            AddRepositoryPrelude(compilationContext);
         }
-        if (!Caracal::loadPrelude(compilationContext, preludeSources, diagnostics))
+        if (!Caracal::loadPrelude(compilationContext, diagnostics))
             return Caracal::formatDiagnostics(diagnostics, TestDiagnosticOptions);
 
         Caracal::Module irModule{};
@@ -147,8 +159,8 @@ namespace
 
         Caracal::DiagnosticsBag diagnostics;
         Caracal::CompilationContext compilationContext;
-        const std::vector<std::string> preludeSources{ input.value() };
-        if (Caracal::loadPrelude(compilationContext, preludeSources, diagnostics))
+        compilationContext.addSource(input.value(), MakeRepositoryRelativePath(inputFilePath), Caracal::UnitOrigin::Prelude);
+        if (Caracal::loadPrelude(compilationContext, diagnostics))
             return {};
 
         return Caracal::formatDiagnostics(diagnostics, TestDiagnosticOptions);

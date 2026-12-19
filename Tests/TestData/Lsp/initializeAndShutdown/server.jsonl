@@ -1,0 +1,4 @@
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":{"openClose":true,"change":1,"save":true}}}}
+{"jsonrpc":"2.0","id":2,"error":{"code":-32601,"message":"The method textDocument/hover is not supported"}}
+{"jsonrpc":"2.0","id":3,"result":null}
+{"test":"exit","code":0}

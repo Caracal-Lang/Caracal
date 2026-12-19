@@ -10,7 +10,7 @@
   Fix: Rename this type declaration, or remove the duplicate.
 
  Info Related Previous type declaration
-    ,-[<prelude>:2:6]
+    ,-[Prelude/C.cara:2:6]
   1 | // Caracal extern C declarations
   2 | type C
     .      -

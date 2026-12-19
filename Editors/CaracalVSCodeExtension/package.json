@@ -1,23 +1,38 @@
 {
-  "name": "caracal-vscode-extension",
+  "name": "caracal",
   "displayName": "Caracal",
   "description": "Caracal language support for VS Code",
-  "version": "2026.12.2000",
-  "publisher": "Armin Herling",
+  "version": "2026.12.19001",
+  "publisher": "caracal-lang",
   "readme": "README.md",
   "author": {
     "name": "Armin Herling"
   },
   "license": "MIT",
+  "icon": "icon.png",
   "engines": {
     "vscode": "^1.98.0"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/arminherling/Caracal.git"
+    "url": "https://github.com/Caracal-Lang/Caracal.git"
   },
-  "homepage": "https://github.com/arminherling/Caracal",
-  "qna": "https://github.com/arminherling/Caracal/issues",
+  "homepage": "https://github.com/Caracal-Lang/Caracal",
+  "qna": "https://github.com/Caracal-Lang/Caracal/issues",
+  "main": "./out/extension.js",
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "bundle": "esbuild Source/extension.ts --bundle --outfile=out/extension.js --format=cjs --platform=node --external:vscode --minify"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In Restricted Mode, the workspace value of caracal.compilerPath is ignored.",
+      "restrictedConfigurations": [
+        "caracal.compilerPath"
+      ]
+    }
+  },
   "categories": [
     "Programming Languages"
   ],
@@ -26,8 +41,7 @@
       {
         "id": "caracal",
         "aliases": [
-          "Caracal",
-          ""
+          "Caracal"
         ],
         "extensions": [
           ".cara"
@@ -46,6 +60,30 @@
       {
         "language": "caracal"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Caracal",
+      "properties": {
+        "caracal.compilerPath": {
+          "type": "string",
+          "default": "",
+          "description": "The absolute path of caracal.exe. Empty means caracal from PATH."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[caracal]": {
+        "files.encoding": "utf8"
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/vscode": "1.98.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
   }
 }

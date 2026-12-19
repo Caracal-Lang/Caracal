@@ -125,7 +125,7 @@ namespace Caracal
     static std::string VisualStudioCodeExtensionsText()
     {
         nlohmann::ordered_json extensionsFile;
-        extensionsFile["recommendations"] = nlohmann::ordered_json::array({ "EditorConfig.EditorConfig", "vadimcn.vscode-lldb" });
+        extensionsFile["recommendations"] = nlohmann::ordered_json::array({ "caracal-lang.caracal", "EditorConfig.EditorConfig", "vadimcn.vscode-lldb" });
 
         return extensionsFile.dump(2) + "\n";
     }

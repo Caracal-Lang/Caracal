@@ -1,0 +1,28 @@
+{
+  "files": [
+    {
+      "path": "caracal.json",
+      "diagnostics": [
+        {
+          "range": {
+            "start": {
+              "line": 0,
+              "character": 0
+            },
+            "end": {
+              "line": 0,
+              "character": 0
+            }
+          },
+          "severity": 1,
+          "code": "project",
+          "source": "caracal",
+          "message": "No mode in caracal.json has \"default\": true, pass one with -mode, the project has Debug",
+          "relatedInformation": []
+        }
+      ]
+    }
+  ],
+  "error": null,
+  "warnings": []
+}

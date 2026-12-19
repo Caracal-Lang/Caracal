@@ -1,0 +1,12 @@
+{
+  "name": "Check",
+  "type": "exe",
+  "version": "2026.12.2",
+  "modes": {
+    "Debug": {
+      "optimize": "none",
+      "debugInfo": true,
+      "output": "Debug"
+    }
+  }
+}

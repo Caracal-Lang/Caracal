@@ -1,0 +1,4 @@
+{"jsonrpc":"2.0","id":1,"result":{"capabilities":{"textDocumentSync":{"openClose":true,"change":1,"save":true}}}}
+{"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":"${root}/Outer/main.cara","diagnostics":[]}}
+{"jsonrpc":"2.0","id":2,"result":null}
+{"test":"exit","code":0}

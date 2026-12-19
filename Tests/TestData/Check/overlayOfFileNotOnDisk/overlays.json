@@ -1,0 +1,6 @@
+{
+  "files": [
+    { "path": "helper.cara", "text": "def helper() i32 { return true; }\n" },
+    { "path": "Output/ignored.cara", "text": "def ignored() i32 { return true; }\n" }
+  ]
+}

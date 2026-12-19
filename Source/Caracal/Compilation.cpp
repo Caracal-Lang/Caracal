@@ -31,7 +31,7 @@ namespace Caracal
         unit.nodeBuffer = parse(unit.tokenBuffer.value(), diagnostics);
     }
 
-    std::vector<std::string> collectPreludeSources(const std::filesystem::path& preludeDirectory) noexcept
+    std::vector<std::filesystem::path> collectPreludeFiles(const std::filesystem::path& preludeDirectory) noexcept
     {
         std::vector<std::filesystem::path> caraFilePaths{};
         if (std::filesystem::exists(preludeDirectory) && std::filesystem::is_directory(preludeDirectory))
@@ -46,18 +46,10 @@ namespace Caracal
         }
         std::sort(caraFilePaths.begin(), caraFilePaths.end());
 
-        std::vector<std::string> sources{};
-        for (const auto& caraFilePath : caraFilePaths)
-        {
-            auto content = File::readText(caraFilePath);
-            if (content.has_value())
-                sources.push_back(std::move(content.value()));
-        }
-
-        return sources;
+        return caraFilePaths;
     }
 
-    bool loadPrelude(CompilationContext& compilationContext, const std::vector<std::string>& preludeSources, DiagnosticsBag& diagnostics)
+    bool loadPrelude(CompilationContext& compilationContext, DiagnosticsBag& diagnostics)
     {
         if (compilationContext.preludeWasLoaded())
         {
@@ -68,20 +60,18 @@ namespace Caracal
 
         const auto diagnosticCount = diagnostics.diagnostics().size();
         const auto errorCount = diagnostics.errorCount();
-        const auto firstPreludeUnit = compilationContext.units().size();
-        const std::filesystem::path preludePath{ "<prelude>" };
-        for (const auto& preludeSource : preludeSources)
+        bool hasPreludeUnits = false;
+        for (auto& unit : compilationContext.units())
         {
-            compilationContext.addSource(preludeSource, preludePath, UnitOrigin::Prelude);
+            if (unit.origin != UnitOrigin::Prelude)
+                continue;
+
+            hasPreludeUnits = true;
+            if (!unit.wasProcessed)
+                LexAndParseUnit(compilationContext, unit, diagnostics);
         }
 
-        auto& units = compilationContext.units();
-        for (auto index = firstPreludeUnit; index < units.size(); index++)
-        {
-            LexAndParseUnit(compilationContext, units[index], diagnostics);
-        }
-
-        if (diagnostics.errorCount() == errorCount && units.size() > firstPreludeUnit)
+        if (diagnostics.errorCount() == errorCount && hasPreludeUnits)
         {
             Module preludeModule{};
             constexpr bool isPreludePass = true;
@@ -100,12 +90,19 @@ namespace Caracal
             return false;
         }
 
-        return compilationContext.semanticContext().finalizePrelude(!preludeSources.empty(), diagnostics);
+        return compilationContext.semanticContext().finalizePrelude(hasPreludeUnits, diagnostics);
     }
 
     bool loadPrelude(CompilationContext& compilationContext, const std::filesystem::path& preludeDirectory, DiagnosticsBag& diagnostics)
     {
-        return loadPrelude(compilationContext, collectPreludeSources(preludeDirectory), diagnostics);
+        for (const auto& preludeFilePath : collectPreludeFiles(preludeDirectory))
+        {
+            auto content = File::readText(preludeFilePath);
+            if (content.has_value())
+                compilationContext.addSource(std::move(content.value()), preludeFilePath, UnitOrigin::Prelude);
+        }
+
+        return loadPrelude(compilationContext, diagnostics);
     }
 
     NodeBuffer parse(const TokenBuffer& tokens, DiagnosticsBag& diagnostics) noexcept

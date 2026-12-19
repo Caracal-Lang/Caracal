@@ -1,0 +1,18 @@
+{
+  "name": "Check",
+  "type": "exe",
+  "version": "2026.12.16",
+  "dependencies": [
+    {
+      "path": "Dependency"
+    }
+  ],
+  "modes": {
+    "Debug": {
+      "default": true,
+      "optimize": "none",
+      "debugInfo": true,
+      "output": "Debug"
+    }
+  }
+}

@@ -12,6 +12,7 @@ namespace Caracal
     {
         // readable NUL bytes guaranteed past text.size() so 16-byte vector loads are safe
         static constexpr i32 TailPaddingSize = 32;
+        static constexpr i32 ByteOrderMarkSize = 3;
 
         SourceText(std::string text, const std::filesystem::path& filePath = std::filesystem::path());
 
@@ -23,6 +24,7 @@ namespace Caracal
 
         [[nodiscard]] const std::vector<i32>& lineStarts();
         [[nodiscard]] LineColumn lineColumnAt(i32 offset);
+        [[nodiscard]] bool startsWithByteOrderMark() const;
 
         std::string text;
         std::filesystem::path filePath;

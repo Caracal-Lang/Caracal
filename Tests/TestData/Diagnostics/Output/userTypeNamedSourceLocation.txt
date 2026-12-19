@@ -10,7 +10,7 @@
   Fix: Rename this type declaration, or remove the duplicate.
 
  Info Related Previous type declaration
-    ,-[<prelude>:1:6]
+    ,-[Prelude/SourceLocation.cara:1:6]
   1 | type SourceLocation(filePath: string, line: i32)
     .      --------------
     .             `-- Previous type declaration of 'SourceLocation' is here.

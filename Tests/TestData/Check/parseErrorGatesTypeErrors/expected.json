@@ -1,0 +1,32 @@
+{
+  "files": [
+    {
+      "path": "main.cara",
+      "diagnostics": []
+    },
+    {
+      "path": "other.cara",
+      "diagnostics": [
+        {
+          "range": {
+            "start": {
+              "line": 3,
+              "character": 0
+            },
+            "end": {
+              "line": 3,
+              "character": 1
+            }
+          },
+          "severity": 1,
+          "code": "P0001",
+          "source": "caracal",
+          "message": "Unexpected token\nExpected ';' but got '}'\nFix: Add a ';' at the end of the previous statement.",
+          "relatedInformation": []
+        }
+      ]
+    }
+  ],
+  "error": null,
+  "warnings": []
+}

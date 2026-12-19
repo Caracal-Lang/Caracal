@@ -1,0 +1,28 @@
+{
+  "files": [
+    {
+      "path": "main.cara",
+      "diagnostics": [
+        {
+          "range": {
+            "start": {
+              "line": 5,
+              "character": 10
+            },
+            "end": {
+              "line": 5,
+              "character": 19
+            }
+          },
+          "severity": 1,
+          "code": "T0132",
+          "source": "caracal",
+          "message": "The condition of a static if cannot use this kind of expression\nA static if cannot compute this expression",
+          "relatedInformation": []
+        }
+      ]
+    }
+  ],
+  "error": null,
+  "warnings": []
+}

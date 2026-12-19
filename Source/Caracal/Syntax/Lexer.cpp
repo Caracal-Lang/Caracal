@@ -229,12 +229,9 @@ namespace Caracal
         const char* currentIndex = source.data();
 
         // skip optional BOM at start of file
-        if (source.length() >= 3 &&
-            static_cast<u8>(source[0]) == 0xEF &&
-            static_cast<u8>(source[1]) == 0xBB &&
-            static_cast<u8>(source[2]) == 0xBF)
+        if (sourceText->startsWithByteOrderMark())
         {
-            currentIndex += 3;
+            currentIndex += SourceText::ByteOrderMarkSize;
         }
 
         // first token's trivia starts where lexing starts
