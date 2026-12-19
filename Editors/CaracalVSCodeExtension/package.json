@@ -2,7 +2,7 @@
   "name": "caracal-language",
   "displayName": "Caracal Language",
   "description": "Caracal language support for VS Code",
-  "version": "2026.12.19003",
+  "version": "2026.12.19004",
   "publisher": "caracal-lang",
   "readme": "README.md",
   "author": {
