@@ -1,6 +1,6 @@
 {
   "recommendations": [
-    "caracal-lang.caracal",
+    "caracal-lang.caracal-language",
     "EditorConfig.EditorConfig",
     "vadimcn.vscode-lldb"
   ]
