@@ -43,8 +43,12 @@ Copy-Item -Path $logoFile -Destination $iconFile -Force
 
 # Ensure we are in the correct directory (VSCodeExtension folder) before running vsce package
 Write-Host "Changing to VSCodeExtension folder and running vsce package..."
-Set-Location -Path $vsCodeExtensionFolder
-npx --yes @vscode/vsce@4.1.1 package
+Push-Location -Path $vsCodeExtensionFolder
+try {
+    npx --yes @vscode/vsce@4.1.1 package
+} finally {
+    Pop-Location
+}
 
 # After packaging, delete the previously copied tmLanguage file from the syntaxes folder
 Write-Host "Deleting previously copied tmLanguage file from syntaxes folder..."
