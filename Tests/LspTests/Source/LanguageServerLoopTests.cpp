@@ -111,7 +111,8 @@ namespace
                 R"("error":null,"warnings":[]})",
             .duration = std::chrono::milliseconds(21),
         });
-        CaraTest::areEqual("check c:\\project\\main.cara: 2 errors, 1 warning in 3 files, 21 ms\n", log);
+        const auto nativePath = std::filesystem::path("c:/project/main.cara").make_preferred().string();
+        CaraTest::areEqual("check " + nativePath + ": 2 errors, 1 warning in 3 files, 21 ms\n", log);
     }
 
     static void InputThatEndsBeforeExitStopsTheServerWithExitCodeOne()
