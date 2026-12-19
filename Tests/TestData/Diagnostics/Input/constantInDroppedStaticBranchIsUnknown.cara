@@ -1,0 +1,11 @@
+static if false
+{
+    LIMIT :: 3;
+}
+
+A :: LIMIT %+ 1;
+
+def main() i32
+{
+    return A;
+}

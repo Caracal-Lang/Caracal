@@ -1,0 +1,13 @@
+ Error T0007 Unknown name
+    ,-[Diagnostics/Input/constantInDroppedStaticBranchIsUnknown.cara:6:6]
+  3 |     LIMIT :: 3;
+  4 | }
+  5 | 
+  6 | A :: LIMIT %+ 1;
+    .      -----
+    .        `-- Unknown name 'LIMIT'
+  7 | 
+  8 | def main() i32
+  9 | {
+    `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.

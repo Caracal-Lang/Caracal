@@ -1,0 +1,12 @@
+ Error T0011 Unknown field
+    ,-[Diagnostics/Input/fieldInitializerReadsUnknownFieldOfLaterType.cara:3:23]
+  1 | type Holder(x: i32)
+  2 | {
+  3 |     c := Later.new(x).nope
+    .                       ----
+    .                         `-- Type 'Later' has no field 'nope'
+  4 | }
+  5 | 
+  6 | type Later(x: i32)
+    `----
+  Fix: Add this field to the type, or rename the access to an existing field.

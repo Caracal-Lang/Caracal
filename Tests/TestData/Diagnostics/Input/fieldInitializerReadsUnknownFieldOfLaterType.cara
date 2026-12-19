@@ -1,0 +1,14 @@
+type Holder(x: i32)
+{
+    c := Later.new(x).nope
+}
+
+type Later(x: i32)
+{
+    x := x
+}
+
+def main() i32
+{
+    return 0;
+}
