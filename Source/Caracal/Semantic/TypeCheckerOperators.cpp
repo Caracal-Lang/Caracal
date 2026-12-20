@@ -459,13 +459,25 @@ namespace Caracal
                     else if (buffer.kind(binaryLayout.right) == NodeKind::NameExpression)
                     {
                         const auto fieldName = nameOf(unit, binaryLayout.right);
-                        const auto& fieldDefinition = typeDefinition.tryGetFieldByName(fieldName);
-                        if (fieldDefinition.type() == Type::Undefined())
+                        const auto* fieldOwner = &typeDefinition;
+                        const auto* fieldDefinition = &typeDefinition.tryGetFieldByName(fieldName);
+                        if (fieldDefinition->type() == Type::Undefined()
+                            && typeDefinition.fieldCheckState() == TypeCheckState::NotChecked
+                            && !typeDefinition.isTemplate()
+                            && !typeDefinition.isSpecialization())
+                        {
+                            requireFields(leftType);
+                            // requireFields can add types and move the type definitions
+                            fieldOwner = &m_module.getTypeDefinition(leftType);
+                            fieldDefinition = &fieldOwner->tryGetFieldByName(fieldName);
+                        }
+
+                        if (fieldDefinition->type() == Type::Undefined())
                         {
                             m_diagnostics.addUnknownFieldError(
                                 unit.source,
                                 nameLocation(unit, binaryLayout.right),
-                                typeDefinition.name(),
+                                fieldOwner->name(),
                                 std::string(fieldName));
                             return Type::Undefined();
                         }
@@ -477,11 +489,11 @@ namespace Caracal
                                 unit.source,
                                 nameLocation(unit, binaryLayout.right),
                                 std::string(fieldName),
-                                typeDefinition.name());
+                                fieldOwner->name());
                             return Type::Undefined();
                         }
 
-                        auto fieldType = fieldDefinition.type();
+                        auto fieldType = fieldDefinition->type();
                         recordType(unit, binaryLayout.right, fieldType);
                         recordType(unit, index, fieldType);
                         auto result = CheckedValue{ fieldType };
@@ -499,7 +511,7 @@ namespace Caracal
                             }
                             if (receiverAddress.id() >= 0)
                             {
-                                const auto fieldAddress = m_emitter.emitFieldAddress(receiverAddress, leftType.toValue(), fieldDefinition.index(), fieldType);
+                                const auto fieldAddress = m_emitter.emitFieldAddress(receiverAddress, leftType.toValue(), fieldDefinition->index(), fieldType);
                                 if (context.receiverPosition)
                                 {
                                     // a field used as a receiver returns its address, not its value
