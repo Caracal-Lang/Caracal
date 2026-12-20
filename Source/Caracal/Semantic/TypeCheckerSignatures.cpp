@@ -51,7 +51,7 @@ namespace Caracal
                 }
                 case SignatureDeclarationKind::Enum:
                 {
-                    typeCheckEnumDefinitionStatement(unit, index);
+                    typeCheckEnumSignature(unit, index);
                     break;
                 }
             }

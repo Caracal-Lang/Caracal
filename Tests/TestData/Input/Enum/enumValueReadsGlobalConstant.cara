@@ -1,0 +1,19 @@
+first :: 3;
+
+enum Level : i32
+{
+    Low :: first
+    Middle :: later %+ 1
+    High
+}
+
+later :: 10;
+
+def main() i32
+{
+    if Level.Low == 3 and Level.Middle == 11 and Level.High == 12
+    {
+        return 12;
+    }
+    return 1;
+}

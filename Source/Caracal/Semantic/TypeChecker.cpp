@@ -70,6 +70,7 @@ namespace Caracal
         collectMethodDeclarations();
 
         typeCheckSignatures();
+        typeCheckEnumValues();
         typeCheckSignatureDefaultValues();
         typeCheckGlobalConstants();
         typeCheckGenericTypeMembers();
@@ -493,11 +494,6 @@ namespace Caracal
             case NodeKind::FunctionDefinitionStatement:
             {
                 typeCheckFunctionDefinitionStatement(unit, index);
-                break;
-            }
-            case NodeKind::EnumDefinitionStatement:
-            {
-                typeCheckEnumDefinitionStatement(unit, index);
                 break;
             }
             case NodeKind::IfStatement:

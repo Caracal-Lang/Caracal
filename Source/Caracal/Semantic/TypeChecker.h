@@ -218,7 +218,35 @@ namespace Caracal
         {
             None,
             GlobalConstant,
-            DefaultValue
+            DefaultValue,
+            EnumValue
+        };
+
+        struct EnumNumbering
+        {
+            bool isFlag = false;
+            i32 step = 1;
+        };
+
+        class TopLevelCheckScope
+        {
+        public:
+            explicit TopLevelCheckScope(TypeChecker& typeChecker);
+            ~TopLevelCheckScope() noexcept;
+            TopLevelCheckScope(const TopLevelCheckScope&) = delete;
+            TopLevelCheckScope& operator=(const TopLevelCheckScope&) = delete;
+
+        private:
+            TypeChecker& m_typeChecker;
+            std::vector<ScopeFrame> m_localScopes;
+            std::vector<std::pair<std::string_view, Type>> m_typeArguments;
+            std::vector<Diagnostic> m_parkedDiagnostics;
+            size_t m_diagnosticCount = 0;
+            Type m_currentType = Type::Undefined();
+            u32 m_suspendedEmissionDepth = 0;
+            bool m_isDeclarationCheck = false;
+            bool m_sawUnfoldedBitwiseCall = false;
+            bool m_leadingDotRootPending = false;
         };
 
         class SuspendedEmissionScope
@@ -261,6 +289,7 @@ namespace Caracal
         void resolveWellKnownTypes();
         void checkUninitializedInitConstants();
         void typeCheckSignatures();
+        void typeCheckEnumValues();
         void typeCheckSignatureDefaultValues();
         void reportInvalidOverloadSets();
         void removeInvalidOverloads(std::vector<NodeIndex>& declarations);
@@ -404,7 +433,10 @@ namespace Caracal
         void bindParameters(const CompilationUnit& unit, u32 parametersNode, const FunctionDefinition& functionDefinition, bool emitBody);
         void typeCheckTestDefinitionStatement(const CompilationUnit& unit, u32 index);
         void emitTestsStubBody();
-        void typeCheckEnumDefinitionStatement(const CompilationUnit& unit, u32 index);
+        void typeCheckEnumSignature(const CompilationUnit& unit, u32 index);
+        void requireEnumValues(u32 index);
+        [[nodiscard]] bool requireEnumValuesOfType(Type enumType);
+        void typeCheckEnumFieldValues(const CompilationUnit& unit, u32 index, EnumNumbering numbering);
         void typeCheckTypeFieldDeclaration(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex);
         void emitTypeFieldInitializer(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex, Type fieldType, const CheckedValue& checkedFieldRight);
         void typeCheckTemplateFieldDeclaration(const CompilationUnit& unit, u32 index, Type templateType, i32 fieldIndex);
@@ -545,6 +577,9 @@ namespace Caracal
         std::vector<NodeIndex> m_typeDeclarations;
         std::vector<NodeIndex> m_genericTypeDeclarations;
         std::vector<NodeIndex> m_enumDeclarations;
+        std::unordered_map<u32, u32> m_enumIndexByTypeId;
+        std::vector<TypeCheckState> m_enumValueStates;
+        std::vector<EnumNumbering> m_enumNumberings;
         std::vector<DefaultValueOwner> m_defaultValueOwners;
         std::vector<SignatureDeclaration> m_signatureDeclarations;
         std::vector<std::pair<std::string_view, Type>> m_typeArguments;

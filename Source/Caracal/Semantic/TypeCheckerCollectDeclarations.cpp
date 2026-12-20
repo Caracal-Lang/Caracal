@@ -271,7 +271,10 @@ namespace Caracal
         auto& enumDefinition = m_module.createEnum(enumName);
         enumDefinition.setDefinitionNode(NodeIndex{ unit.fileId, index });
         m_module.setNodeType(NodeIndex{ unit.fileId, index }, enumDefinition.type());
+        m_enumIndexByTypeId.try_emplace(enumDefinition.type().id(), static_cast<u32>(m_enumDeclarations.size()));
         m_enumDeclarations.push_back(NodeIndex{ unit.fileId, index });
+        m_enumValueStates.push_back(TypeCheckState::NotChecked);
+        m_enumNumberings.push_back(EnumNumbering{});
         m_signatureDeclarations.push_back(SignatureDeclaration{ NodeIndex{ unit.fileId, index }, SignatureDeclarationKind::Enum });
     }
 

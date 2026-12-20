@@ -1,6 +1,8 @@
 #include <Caracal/Semantic/TypeChecker.h>
 
 #include <Caracal/Diagnostics/DiagnosticFormatting.h>
+#include <Caracal/Profiling.h>
+#include <Caracal/ScopedValue.h>
 #include <Caracal/Semantic/EnumNumbering.h>
 #include <Caracal/Semantic/TypeCheckerInternal.h>
 #include <Caracal/Syntax/NodeLayout.h>
@@ -41,34 +43,28 @@ namespace Caracal
         return flagIndex < static_cast<size_t>(enumValueBits(description.isSigned, description.bits));
     }
 
-    void TypeChecker::typeCheckEnumDefinitionStatement(const CompilationUnit& unit, u32 index)
+    void TypeChecker::typeCheckEnumSignature(const CompilationUnit& unit, u32 index)
     {
-        auto baseType = Type::Undefined();
-        const auto defaultBaseType = m_defaultEnumBaseType;
         const auto enumType = m_module.tryGetTypeByName(nameOf(unit, index));
-        if (enumType == Type::Undefined())
+        const auto entry = m_enumIndexByTypeId.find(enumType.id());
+        if (enumType == Type::Undefined() || entry == m_enumIndexByTypeId.end())
         {
             TODO("This shouldn't happen");
         }
 
-        auto& enumDefinition = m_module.getEnumDefinition(enumType);
-        auto isFlag = false;
         auto stepValue = std::optional<i32>{};
+        auto& numbering = m_enumNumberings[entry->second];
         std::vector<u32> annotations;
         NodeLayout::collectAnnotationsBefore(unit.nodeBuffer, index, annotations);
-        validateEnumAnnotation(unit, index, annotations, isFlag, stepValue);
-        auto currentFieldValue = std::optional<i64>{ 0 };
-        auto flagIndex = size_t{ 0 };
-        const auto step = stepValue.value_or(1);
+        validateEnumAnnotation(unit, index, annotations, numbering.isFlag, stepValue);
+        numbering.step = stepValue.value_or(1);
 
         std::vector<u32> children;
         NodeLayout::collectChildren(unit.nodeBuffer, index, children);
-        auto firstField = size_t{ 0 };
         if (!children.empty() && unit.nodeBuffer.kind(children.front()) != NodeKind::EnumFieldDeclaration)
         {
-            baseType = typeCheckTypeNameNode(unit, children.front());
-            enumDefinition.setBaseType(baseType);
-            firstField = 1;
+            const auto baseType = typeCheckTypeNameNode(unit, children.front());
+            m_module.getEnumDefinition(enumType).setBaseType(baseType);
             if (baseType != Type::Undefined() && !canBeEnumBaseType(baseType))
             {
                 m_diagnostics.addEnumBaseTypeCannotBeBuiltError(
@@ -76,6 +72,66 @@ namespace Caracal
                     ExpressionSourceLocation(m_compilationContext, unit, children.front()),
                     formatTypeName(m_module, baseType));
             }
+        }
+    }
+
+    void TypeChecker::typeCheckEnumValues()
+    {
+        CARACAL_ZONE_NAMED("check.enumValues");
+        for (u32 index = 0; index < static_cast<u32>(m_enumDeclarations.size()); ++index)
+        {
+            requireEnumValues(index);
+        }
+    }
+
+    void TypeChecker::requireEnumValues(u32 index)
+    {
+        if (m_enumValueStates[index] != TypeCheckState::NotChecked)
+        {
+            return;
+        }
+
+        const auto declaration = m_enumDeclarations[index];
+        m_enumValueStates[index] = TypeCheckState::InProgress;
+        {
+            const TopLevelCheckScope topLevelCheckScope{ *this };
+            const ScopedValue<DeclarationContext> declarationContextScope{ m_declarationContext, DeclarationContext::EnumValue };
+            const auto emissionPosition = m_emitter.suspendEmission();
+            typeCheckEnumFieldValues(unitFor(declaration), declaration.index, m_enumNumberings[index]);
+            m_emitter.resumeEmission(emissionPosition);
+        }
+        m_enumValueStates[index] = TypeCheckState::Checked;
+    }
+
+    bool TypeChecker::requireEnumValuesOfType(Type enumType)
+    {
+        const auto entry = m_enumIndexByTypeId.find(enumType.toBaseType().id());
+        if (entry == m_enumIndexByTypeId.end() || m_enumValueStates[entry->second] != TypeCheckState::NotChecked)
+        {
+            return false;
+        }
+
+        requireEnumValues(entry->second);
+        return true;
+    }
+
+    void TypeChecker::typeCheckEnumFieldValues(const CompilationUnit& unit, u32 index, EnumNumbering numbering)
+    {
+        const auto defaultBaseType = m_defaultEnumBaseType;
+        const auto enumType = m_module.tryGetTypeByName(nameOf(unit, index));
+        auto& enumDefinition = m_module.getEnumDefinition(enumType);
+        auto baseType = enumDefinition.baseType();
+        const auto isFlag = numbering.isFlag;
+        const auto step = numbering.step;
+        auto currentFieldValue = std::optional<i64>{ 0 };
+        auto flagIndex = size_t{ 0 };
+
+        std::vector<u32> children;
+        NodeLayout::collectChildren(unit.nodeBuffer, index, children);
+        auto firstField = size_t{ 0 };
+        if (!children.empty() && unit.nodeBuffer.kind(children.front()) != NodeKind::EnumFieldDeclaration)
+        {
+            firstField = 1;
         }
 
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);

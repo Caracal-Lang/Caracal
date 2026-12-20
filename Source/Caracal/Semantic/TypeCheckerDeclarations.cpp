@@ -472,6 +472,40 @@ namespace Caracal
         return aggregateType;
     }
 
+    TypeChecker::TopLevelCheckScope::TopLevelCheckScope(TypeChecker& typeChecker)
+        : m_typeChecker{ typeChecker }
+        , m_localScopes{ typeChecker.takeLocalScopes() }
+        , m_typeArguments{ std::exchange(typeChecker.m_typeArguments, {}) }
+        , m_parkedDiagnostics{ std::exchange(typeChecker.m_demandedDiagnostics, {}) }
+        , m_diagnosticCount{ typeChecker.m_diagnostics.diagnostics().size() }
+        , m_currentType{ std::exchange(typeChecker.m_currentType, Type::Undefined()) }
+        , m_suspendedEmissionDepth{ std::exchange(typeChecker.m_suspendedEmissionDepth, 0u) }
+        , m_isDeclarationCheck{ std::exchange(typeChecker.m_isDeclarationCheck, false) }
+        , m_sawUnfoldedBitwiseCall{ std::exchange(typeChecker.m_sawUnfoldedBitwiseCall, false) }
+        , m_leadingDotRootPending{ std::exchange(typeChecker.m_leadingDotRootPending, false) }
+    {
+    }
+
+    TypeChecker::TopLevelCheckScope::~TopLevelCheckScope() noexcept
+    {
+        m_typeChecker.m_leadingDotRootPending = m_leadingDotRootPending;
+        m_typeChecker.m_sawUnfoldedBitwiseCall = m_sawUnfoldedBitwiseCall;
+        m_typeChecker.m_isDeclarationCheck = m_isDeclarationCheck;
+        m_typeChecker.m_suspendedEmissionDepth = m_suspendedEmissionDepth;
+        m_typeChecker.m_currentType = m_currentType;
+        m_typeChecker.m_typeArguments = std::move(m_typeArguments);
+        m_typeChecker.restoreLocalScopes(m_localScopes);
+
+        m_typeChecker.m_demandedDiagnostics = std::move(m_parkedDiagnostics);
+        if (m_suspendedEmissionDepth > 0)
+        {
+            // the SuspendedEmissionScope of the reader removes these diagnostics
+            // the outermost SuspendedEmissionScope adds them again
+            auto diagnostics = m_typeChecker.m_diagnostics.takeDiagnosticsAfter(m_diagnosticCount);
+            m_typeChecker.m_demandedDiagnostics.insert(m_typeChecker.m_demandedDiagnostics.end(), std::make_move_iterator(diagnostics.begin()), std::make_move_iterator(diagnostics.end()));
+        }
+    }
+
     void TypeChecker::requireGlobalConstant(u32 index)
     {
         if (m_globalConstantStates[index] != TypeCheckState::NotChecked)
@@ -481,20 +515,10 @@ namespace Caracal
 
         const auto declaration = m_globalConstantDeclarations[index];
         const auto& unit = unitFor(declaration);
-        const auto isDemandInSuspendedEmission = m_suspendedEmissionDepth > 0;
-        const auto diagnosticStart = m_diagnostics.diagnostics().size();
-        auto parkedDiagnostics = std::exchange(m_demandedDiagnostics, {});
         m_globalConstantStates[index] = TypeCheckState::InProgress;
         m_demandChain.push_back(index);
         {
-            const auto localScopes = takeLocalScopes();
-            auto typeArguments = std::exchange(m_typeArguments, {});
-            const ScopedValue<Type> currentTypeScope{ m_currentType, Type::Undefined() };
-            const ScopedValue<bool> declarationCheckScope{ m_isDeclarationCheck, false };
-            // an overload check of the reader does not stop the check and the emission of the declaration
-            const ScopedValue<u32> suspendedEmissionScope{ m_suspendedEmissionDepth, 0 };
-            const ScopedValue<bool> bitwiseCallScope{ m_sawUnfoldedBitwiseCall, false };
-            const ScopedValue<bool> leadingDotScope{ m_leadingDotRootPending, false };
+            const TopLevelCheckScope topLevelCheckScope{ *this };
             const auto failedBeforeGlobal = m_emitter.emissionFailed();
             if (unit.nodeBuffer.kind(declaration.index) == NodeKind::InitConstantDeclaration)
             {
@@ -505,18 +529,9 @@ namespace Caracal
                 typeCheckConstantDeclaration(unit, declaration.index);
             }
             recordLoweringFailure(unit, declaration.index, failedBeforeGlobal);
-            m_typeArguments = std::move(typeArguments);
-            restoreLocalScopes(localScopes);
         }
         m_demandChain.pop_back();
         m_globalConstantStates[index] = TypeCheckState::Checked;
-
-        m_demandedDiagnostics = std::move(parkedDiagnostics);
-        if (isDemandInSuspendedEmission)
-        {
-            auto diagnostics = m_diagnostics.takeDiagnosticsAfter(diagnosticStart);
-            m_demandedDiagnostics.insert(m_demandedDiagnostics.end(), std::make_move_iterator(diagnostics.begin()), std::make_move_iterator(diagnostics.end()));
-        }
     }
 
     bool TypeChecker::requireGlobalConstantForName(const CompilationUnit& unit, u32 nameNode)

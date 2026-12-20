@@ -1,0 +1,44 @@
+enum Level : i32
+    Low = 3
+    Middle = 11
+    High = 12
+
+global first : i32 = 3
+global later : i32 = 10
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define main() i32
+block entry(0):
+    %0 = const Level.Low (= 3) : Level
+    %1 = const 3 : i32
+    %2 = equal %0, %1 : bool
+    branch if %2, and.rhs(1), and.merge(2)
+block and.rhs(1):
+    %3 = const Level.Middle (= 11) : Level
+    %4 = const 11 : i32
+    %5 = equal %3, %4 : bool
+    jump and.merge(2)
+block and.merge(2):
+    %6 = phi [entry(0): %2], [and.rhs(1): %5] : bool
+    branch if %6, and.rhs(3), and.merge(4)
+block and.rhs(3):
+    %7 = const Level.High (= 12) : Level
+    %8 = const 12 : i32
+    %9 = equal %7, %8 : bool
+    jump and.merge(4)
+block and.merge(4):
+    %10 = phi [and.merge(2): %6], [and.rhs(3): %9] : bool
+    branch if %10, if.true(5), if.continuation(6)
+block if.true(5):
+    %11 = const 12 : i32
+    return %11
+block if.continuation(6):
+    %12 = const 1 : i32
+    return %12

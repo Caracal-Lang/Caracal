@@ -1,0 +1,40 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+@first = constant i32 3
+@later = constant i32 10
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @main() {
+entry:
+  br i1 true, label %and.rhs, label %and.merge
+
+and.rhs:                                          ; preds = %entry
+  br label %and.merge
+
+and.merge:                                        ; preds = %and.rhs, %entry
+  %phi = phi i1 [ true, %entry ], [ true, %and.rhs ]
+  br i1 %phi, label %and.rhs1, label %and.merge2
+
+and.rhs1:                                         ; preds = %and.merge
+  br label %and.merge2
+
+and.merge2:                                       ; preds = %and.rhs1, %and.merge
+  %phi3 = phi i1 [ %phi, %and.merge ], [ true, %and.rhs1 ]
+  br i1 %phi3, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %and.merge2
+  ret i32 12
+
+if.continuation:                                  ; preds = %and.merge2
+  ret i32 1
+}
