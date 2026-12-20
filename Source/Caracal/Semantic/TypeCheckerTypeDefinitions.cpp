@@ -9,6 +9,7 @@
 #include <Caracal/Syntax/NodeLayout.h>
 #include <Caracal/Syntax/NodeSpans.h>
 
+#include <algorithm>
 #include <optional>
 #include <set>
 #include <string>
@@ -767,11 +768,39 @@ namespace Caracal
 
         const auto declaration = m_module.getTypeDefinition(type).definitionNode();
         m_module.getTypeDefinition(type).setFieldCheckState(TypeCheckState::InProgress);
+        m_demandChain.push_back(declaration);
         {
             const TopLevelCheckScope topLevelCheckScope{ *this };
             typeCheckFieldsOfType(unitFor(declaration), declaration.index, type);
         }
+        m_demandChain.pop_back();
         m_module.getTypeDefinition(type).setFieldCheckState(TypeCheckState::Checked);
+    }
+
+    bool TypeChecker::requireFieldsForAccess(const CompilationUnit& unit, u32 memberAccess, Type type)
+    {
+        const auto& typeDefinition = m_module.getTypeDefinition(type);
+        if (typeDefinition.isTemplate() || typeDefinition.isSpecialization())
+        {
+            return true;
+        }
+
+        const auto declaration = typeDefinition.definitionNode();
+        if (typeDefinition.fieldCheckState() == TypeCheckState::InProgress && m_demandChain.back() != declaration)
+        {
+            for (auto entry = std::ranges::find(m_demandChain, declaration); entry != m_demandChain.end(); ++entry)
+            {
+                if (unitFor(*entry).nodeBuffer.kind(entry->index) == NodeKind::TypeDefinitionStatement)
+                {
+                    m_typesInFieldCycle.insert(m_module.typeOfNode(*entry).id());
+                }
+            }
+            reportDependencyCycle(unit, ExpressionSourceLocation(m_compilationContext, unit, memberAccess), declaration);
+            return false;
+        }
+
+        requireFields(type);
+        return true;
     }
 
     void TypeChecker::typeCheckFieldsOfType(const CompilationUnit& unit, u32 index, Type typeType)

@@ -551,7 +551,8 @@ namespace Caracal
         for (auto entry = std::ranges::find(m_demandChain, declaration); entry != m_demandChain.end(); ++entry)
         {
             const auto& declarationUnit = unitFor(*entry);
-            if (declarationUnit.nodeBuffer.kind(entry->index) == NodeKind::EnumDefinitionStatement)
+            const auto kind = declarationUnit.nodeBuffer.kind(entry->index);
+            if (kind == NodeKind::EnumDefinitionStatement || kind == NodeKind::TypeDefinitionStatement)
             {
                 cycleNames.push_back(std::string(nameOf(declarationUnit, entry->index)));
             }

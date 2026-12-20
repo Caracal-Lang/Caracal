@@ -1,0 +1,13 @@
+ Error T0133 A constant cannot depend on itself
+     ,-[Diagnostics/Input/fieldCycle.cara:8:10]
+   5 | 
+   6 | type Second
+   7 | {
+   8 |     b := First.new().a
+     .          -------------
+     .                `-- 'First' depends on 'Second', and 'Second' depends on 'First'
+   9 | }
+  10 | 
+  11 | def main() i32
+     `----
+  Fix: Give one constant of the cycle a value that does not depend on the others.

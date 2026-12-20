@@ -391,6 +391,7 @@ namespace Caracal
         void reportDependencyCycle(const CompilationUnit& unit, const SourceLocation& location, NodeIndex declaration);
         void typeCheckTypeFieldDefinitions();
         void requireFields(Type type);
+        [[nodiscard]] bool requireFieldsForAccess(const CompilationUnit& unit, u32 memberAccess, Type type);
         void typeCheckFieldsOfType(const CompilationUnit& unit, u32 index, Type typeType);
         void typeCheckGenericTypeSignature(NodeIndex declaration);
         void typeCheckGenericTypeMembers();
@@ -585,6 +586,7 @@ namespace Caracal
         std::vector<u32> m_orderedSlotStack;
         std::unordered_set<i32> m_genericFunctionsWithDeclarationErrors;
         std::unordered_set<i32> m_genericTypesWithFieldDeclarationErrors;
+        std::unordered_set<i32> m_typesInFieldCycle;
         std::vector<ValueRef> m_callArgumentValues;
         std::vector<u32> m_addressTakenScratch;
 

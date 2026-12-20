@@ -1,0 +1,14 @@
+type First
+{
+    a := Second.new().b
+}
+
+type Second
+{
+    b := First.new().a
+}
+
+def main() i32
+{
+    return 0;
+}

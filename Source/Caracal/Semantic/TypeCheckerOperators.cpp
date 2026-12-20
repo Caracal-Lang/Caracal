@@ -461,12 +461,13 @@ namespace Caracal
                         const auto fieldName = nameOf(unit, binaryLayout.right);
                         const auto* fieldOwner = &typeDefinition;
                         const auto* fieldDefinition = &typeDefinition.tryGetFieldByName(fieldName);
-                        if (fieldDefinition->type() == Type::Undefined()
-                            && typeDefinition.fieldCheckState() == TypeCheckState::NotChecked
-                            && !typeDefinition.isTemplate()
-                            && !typeDefinition.isSpecialization())
+                        if (fieldDefinition->type() == Type::Undefined())
                         {
-                            requireFields(leftType);
+                            if (!requireFieldsForAccess(unit, index, leftType))
+                            {
+                                return Type::Undefined();
+                            }
+
                             // requireFields can add types and move the type definitions
                             fieldOwner = &m_module.getTypeDefinition(leftType);
                             fieldDefinition = &fieldOwner->tryGetFieldByName(fieldName);
@@ -474,6 +475,12 @@ namespace Caracal
 
                         if (fieldDefinition->type() == Type::Undefined())
                         {
+                            // the cycle error is reported for this type
+                            if (m_typesInFieldCycle.contains(leftType.id()))
+                            {
+                                return Type::Undefined();
+                            }
+
                             m_diagnostics.addUnknownFieldError(
                                 unit.source,
                                 nameLocation(unit, binaryLayout.right),
