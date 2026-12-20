@@ -19,6 +19,7 @@
 #include <Caracal/Syntax/NodeBuffer.h>
 #include <Caracal/Syntax/NodeIndex.h>
 
+#include <deque>
 #include <memory>
 #include <optional>
 #include <set>
@@ -377,11 +378,15 @@ namespace Caracal
 
         [[nodiscard]] const LexicalBinding* tryGetBinding(u32 nameId) const noexcept
         {
-            if (nameId >= m_bindingsByName.size() || m_bindingsByName[nameId].empty())
+            if (nameId < m_bindingsByName.size() && !m_bindingsByName[nameId].empty() && m_bindingsByName[nameId].back().scopeIndex < m_scopeFrames.size())
             {
-                return nullptr;
+                return &m_bindingsByName[nameId].back();
             }
-            return &m_bindingsByName[nameId].back();
+            if (nameId < m_globalBindingIndexByNameId.size() && m_globalBindingIndexByNameId[nameId] != NoGlobalBinding)
+            {
+                return &m_globalBindings[m_globalBindingIndexByNameId[nameId]];
+            }
+            return nullptr;
         }
 
         [[nodiscard]] bool isTypeNameExpression(const CompilationUnit& unit, u32 expression) const noexcept;
@@ -391,11 +396,15 @@ namespace Caracal
 
         [[nodiscard]] LexicalBinding* tryGetBindingMutable(u32 nameId) noexcept
         {
-            if (nameId >= m_bindingsByName.size() || m_bindingsByName[nameId].empty())
+            if (nameId < m_bindingsByName.size() && !m_bindingsByName[nameId].empty() && m_bindingsByName[nameId].back().scopeIndex < m_scopeFrames.size())
             {
-                return nullptr;
+                return &m_bindingsByName[nameId].back();
             }
-            return &m_bindingsByName[nameId].back();
+            if (nameId < m_globalBindingIndexByNameId.size() && m_globalBindingIndexByNameId[nameId] != NoGlobalBinding)
+            {
+                return &m_globalBindings[m_globalBindingIndexByNameId[nameId]];
+            }
+            return nullptr;
         }
 
         void typeCheckGlobalConstants();
@@ -614,6 +623,7 @@ namespace Caracal
         std::string m_currentFunctionName;
 
         static constexpr u32 InvalidNameId = 0xFFFFFFFF;
+        static constexpr u32 NoGlobalBinding = 0xFFFFFFFF;
         u32 m_thisNameId = 0;
         bool m_sawUnfoldedBitwiseCall = false;
 
@@ -621,6 +631,8 @@ namespace Caracal
         std::vector<std::string_view> m_nameLexemes;
         TokenNameIds m_tokenNameIds;
         std::vector<std::vector<LexicalBinding>> m_bindingsByName;
+        std::vector<u32> m_globalBindingIndexByNameId;
+        std::deque<LexicalBinding> m_globalBindings;
         std::vector<ConstructorDestination> m_constructorDestinations;
         std::unordered_map<u64, std::vector<CapturedArrayElement>> m_arrayLiteralElements;
         std::vector<u32> m_boundNames;

@@ -44,6 +44,21 @@ namespace Caracal
 
     void TypeChecker::addVariableBinding(u32 nameId, Type type, std::optional<SourceLocation> location, const SourceTextSharedPtr& source, VariableBindingKind kind, bool referencesConstant)
     {
+        if (currentScopeIsGlobal())
+        {
+            if (m_globalBindingIndexByNameId.size() <= nameId)
+            {
+                m_globalBindingIndexByNameId.resize(static_cast<size_t>(nameId) + 1, NoGlobalBinding);
+            }
+
+            if (m_globalBindingIndexByNameId[nameId] == NoGlobalBinding)
+            {
+                m_globalBindingIndexByNameId[nameId] = static_cast<u32>(m_globalBindings.size());
+                m_globalBindings.push_back(LexicalBinding{ type, source, location, kind, false, referencesConstant, 0 });
+            }
+            return;
+        }
+
         if (m_bindingsByName.size() <= nameId)
         {
             m_bindingsByName.resize(static_cast<size_t>(nameId) + 1);
@@ -141,11 +156,6 @@ namespace Caracal
             return frames;
         }
 
-        if (m_boundNames.size() > m_scopeFrames[1].boundNamesStart)
-        {
-            TODO("only local scopes without bindings are taken out");
-        }
-
         frames.assign(m_scopeFrames.begin() + 1, m_scopeFrames.end());
         m_scopeFrames.resize(1);
         return frames;
@@ -153,17 +163,7 @@ namespace Caracal
 
     void TypeChecker::restoreLocalScopes(const std::vector<ScopeFrame>& frames)
     {
-        if (frames.empty())
-        {
-            return;
-        }
-
-        const auto shift = static_cast<u32>(m_boundNames.size()) - frames.front().boundNamesStart;
-        for (auto frame : frames)
-        {
-            frame.boundNamesStart += shift;
-            m_scopeFrames.push_back(frame);
-        }
+        m_scopeFrames.insert(m_scopeFrames.end(), frames.begin(), frames.end());
     }
 
     ScopeKind TypeChecker::currentScopeKind() const noexcept
