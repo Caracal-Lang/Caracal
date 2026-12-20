@@ -390,6 +390,8 @@ namespace Caracal
         [[nodiscard]] bool requireGlobalConstantForName(const CompilationUnit& unit, u32 nameNode);
         void reportDependencyCycle(const CompilationUnit& unit, const SourceLocation& location, NodeIndex declaration);
         void typeCheckTypeFieldDefinitions();
+        void requireFields(Type type);
+        void typeCheckFieldsOfType(const CompilationUnit& unit, u32 index, Type typeType);
         void typeCheckGenericTypeSignature(NodeIndex declaration);
         void typeCheckGenericTypeMembers();
         void typeCheckTemplateConstructorParameters(const CompilationUnit& unit, u32 parametersNode, const std::vector<Parameter>& parameters);

@@ -748,71 +748,49 @@ namespace Caracal
         CARACAL_ZONE_NAMED("check.typeFieldDefinitions");
         for (const auto declaration : m_typeDeclarations)
         {
-            const auto& unit = unitFor(declaration);
-            const auto index = declaration.index;
-
-            const auto typeType = m_module.tryGetTypeByName(nameOf(unit, index));
+            const auto typeType = m_module.tryGetTypeByName(nameOf(unitFor(declaration), declaration.index));
             if (typeType == Type::Undefined())
             {
                 TODO("This shouldn't happen");
             }
 
-            std::vector<u32> annotations;
-            NodeLayout::collectAnnotationsBefore(unit.nodeBuffer, index, annotations);
-            auto isBuiltin = false;
-            for (const auto annotation : annotations)
+            requireFields(typeType);
+        }
+    }
+
+    void TypeChecker::requireFields(Type type)
+    {
+        if (m_module.getTypeDefinition(type).fieldCheckState() != TypeCheckState::NotChecked)
+        {
+            return;
+        }
+
+        const auto declaration = m_module.getTypeDefinition(type).definitionNode();
+        m_module.getTypeDefinition(type).setFieldCheckState(TypeCheckState::InProgress);
+        {
+            const TopLevelCheckScope topLevelCheckScope{ *this };
+            typeCheckFieldsOfType(unitFor(declaration), declaration.index, type);
+        }
+        m_module.getTypeDefinition(type).setFieldCheckState(TypeCheckState::Checked);
+    }
+
+    void TypeChecker::typeCheckFieldsOfType(const CompilationUnit& unit, u32 index, Type typeType)
+    {
+        std::vector<u32> annotations;
+        NodeLayout::collectAnnotationsBefore(unit.nodeBuffer, index, annotations);
+        auto isBuiltin = false;
+        for (const auto annotation : annotations)
+        {
+            if (nameOf(unit, annotation) == BuiltinAnnotationName)
             {
-                if (nameOf(unit, annotation) == BuiltinAnnotationName)
-                {
-                    isBuiltin = true;
-                    break;
-                }
+                isBuiltin = true;
+                break;
             }
+        }
 
-            if (isBuiltin)
-            {
-                const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
-                std::vector<u32> bodyStatements;
-                m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
-                for (const auto bodyStatement : bodyStatements)
-                {
-                    if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::TypeFieldDeclaration)
-                    {
-                        continue;
-                    }
-
-                    const auto fieldLayout = NodeLayout::declaration(unit.nodeBuffer, bodyStatement);
-                    m_diagnostics.addBuiltinTypeFieldIgnoredWarning(
-                        unit.source,
-                        ExpressionSourceLocation(m_compilationContext, unit, fieldLayout.left),
-                        std::string(nameOf(unit, fieldLayout.left)));
-                }
-
-                continue;
-            }
-
-            pushScope(ScopeKind::Type);
-
+        if (isBuiltin)
+        {
             const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
-            const auto constructorType = tryGetOverload(m_module.getTypeDefinition(typeType).tryGetMethodOverloadSet("new"));
-            const auto emitConstructor = constructorType != Type::Undefined();
-            if (typeLayout.hasConstructorParameters)
-            {
-                static_cast<void>(typeCheckParametersNode(unit, typeLayout.constructorParameters));
-            }
-
-            if (emitConstructor)
-            {
-                auto& constructorDefinition = m_module.getFunctionDefinition(constructorType);
-                m_emitter.beginFunction(constructorDefinition, nameLine(unit, index), {});
-                const auto& constructorParameters = constructorDefinition.parameters();
-                for (size_t i = 0; i < constructorParameters.size(); ++i)
-                {
-                    m_emitter.emitParameter(internName(constructorParameters[i].name()), static_cast<i32>(i), constructorParameters[i]);
-                }
-            }
-
-            auto fieldIndex = 0;
             std::vector<u32> bodyStatements;
             m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
             for (const auto bodyStatement : bodyStatements)
@@ -822,29 +800,69 @@ namespace Caracal
                     continue;
                 }
 
-                const bool failedBeforeField = m_emitter.emissionFailed();
-
-                if (m_options.recordsSourceLocations)
-                {
-                    const ScopedValue<SourceLine> sourceLineScope{ m_emitter.currentSourceLine(), statementLine(unit, bodyStatement) };
-                    typeCheckTypeFieldDeclaration(unit, bodyStatement, typeType, fieldIndex);
-                }
-                else
-                {
-                    typeCheckTypeFieldDeclaration(unit, bodyStatement, typeType, fieldIndex);
-                }
-
-                recordLoweringFailure(unit, bodyStatement, failedBeforeField);
-                ++fieldIndex;
+                const auto fieldLayout = NodeLayout::declaration(unit.nodeBuffer, bodyStatement);
+                m_diagnostics.addBuiltinTypeFieldIgnoredWarning(
+                    unit.source,
+                    ExpressionSourceLocation(m_compilationContext, unit, fieldLayout.left),
+                    std::string(nameOf(unit, fieldLayout.left)));
             }
 
-            if (emitConstructor)
-            {
-                m_emitter.endFunction(closingBraceLine(unit, typeLayout.body));
-            }
-
-            popScope(true);
+            return;
         }
+
+        pushScope(ScopeKind::Type);
+
+        const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
+        const auto constructorType = tryGetOverload(m_module.getTypeDefinition(typeType).tryGetMethodOverloadSet("new"));
+        const auto emitConstructor = constructorType != Type::Undefined();
+        if (typeLayout.hasConstructorParameters)
+        {
+            static_cast<void>(typeCheckParametersNode(unit, typeLayout.constructorParameters));
+        }
+
+        if (emitConstructor)
+        {
+            auto& constructorDefinition = m_module.getFunctionDefinition(constructorType);
+            m_emitter.beginFunction(constructorDefinition, nameLine(unit, index), {});
+            const auto& constructorParameters = constructorDefinition.parameters();
+            for (size_t i = 0; i < constructorParameters.size(); ++i)
+            {
+                m_emitter.emitParameter(internName(constructorParameters[i].name()), static_cast<i32>(i), constructorParameters[i]);
+            }
+        }
+
+        auto fieldIndex = 0;
+        std::vector<u32> bodyStatements;
+        m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
+        for (const auto bodyStatement : bodyStatements)
+        {
+            if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::TypeFieldDeclaration)
+            {
+                continue;
+            }
+
+            const bool failedBeforeField = m_emitter.emissionFailed();
+
+            if (m_options.recordsSourceLocations)
+            {
+                const ScopedValue<SourceLine> sourceLineScope{ m_emitter.currentSourceLine(), statementLine(unit, bodyStatement) };
+                typeCheckTypeFieldDeclaration(unit, bodyStatement, typeType, fieldIndex);
+            }
+            else
+            {
+                typeCheckTypeFieldDeclaration(unit, bodyStatement, typeType, fieldIndex);
+            }
+
+            recordLoweringFailure(unit, bodyStatement, failedBeforeField);
+            ++fieldIndex;
+        }
+
+        if (emitConstructor)
+        {
+            m_emitter.endFunction(closingBraceLine(unit, typeLayout.body));
+        }
+
+        popScope(true);
     }
 
     void TypeChecker::typeCheckTypeMethodDefinitions()
