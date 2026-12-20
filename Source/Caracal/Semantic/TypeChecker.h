@@ -199,7 +199,7 @@ namespace Caracal
             u32 boundNamesStart = 0;
             ScopeKind kind = ScopeKind::Invalid;
         };
-        
+
         struct CapturedArrayElement
         {
             u32 node;
@@ -217,7 +217,8 @@ namespace Caracal
         enum class DeclarationContext : u8
         {
             None,
-            GlobalConstant
+            GlobalConstant,
+            DefaultValue
         };
 
         class SuspendedEmissionScope
@@ -330,6 +331,8 @@ namespace Caracal
         [[nodiscard]] i32 convertToI32(const CompilationUnit& unit, u32 numberLiteralIndex);
         void pushScope(ScopeKind kind);
         void popScope(bool emitUnusedWarnings = false);
+        [[nodiscard]] std::vector<ScopeFrame> takeLocalScopes();
+        void restoreLocalScopes(const std::vector<ScopeFrame>& frames);
         [[nodiscard]] ScopeKind currentScopeKind() const noexcept;
         [[nodiscard]] bool currentScopeIsGlobal() const noexcept;
         void emitUnusedVariableWarnings(const ScopeFrame& frame);

@@ -487,6 +487,10 @@ namespace Caracal
         m_globalConstantStates[index] = TypeCheckState::InProgress;
         m_demandChain.push_back(index);
         {
+            const auto localScopes = takeLocalScopes();
+            auto typeArguments = std::exchange(m_typeArguments, {});
+            const ScopedValue<Type> currentTypeScope{ m_currentType, Type::Undefined() };
+            const ScopedValue<bool> declarationCheckScope{ m_isDeclarationCheck, false };
             // an overload check of the reader does not stop the check and the emission of the declaration
             const ScopedValue<u32> suspendedEmissionScope{ m_suspendedEmissionDepth, 0 };
             const ScopedValue<bool> bitwiseCallScope{ m_sawUnfoldedBitwiseCall, false };
@@ -501,6 +505,8 @@ namespace Caracal
                 typeCheckConstantDeclaration(unit, declaration.index);
             }
             recordLoweringFailure(unit, declaration.index, failedBeforeGlobal);
+            m_typeArguments = std::move(typeArguments);
+            restoreLocalScopes(localScopes);
         }
         m_demandChain.pop_back();
         m_globalConstantStates[index] = TypeCheckState::Checked;
@@ -515,11 +521,6 @@ namespace Caracal
 
     bool TypeChecker::requireGlobalConstantForName(const CompilationUnit& unit, u32 nameNode)
     {
-        if (!currentScopeIsGlobal())
-        {
-            return true;
-        }
-
         const auto entry = m_globalConstantIndexByNameId.find(nameIdOf(unit, nameNode));
         if (entry == m_globalConstantIndexByNameId.end())
         {

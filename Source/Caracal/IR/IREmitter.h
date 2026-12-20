@@ -40,6 +40,13 @@ namespace Caracal
 {
     class CARACAL_API IREmitter
     {
+    public:
+        struct EmissionPosition
+        {
+            FunctionBuilder* builder = nullptr;
+            u32 blockIndex = 0;
+        };
+
     private:
         struct IncomingLocals
         {
@@ -66,12 +73,6 @@ namespace Caracal
         };
 
     public:
-        struct EmissionPosition
-        {
-            FunctionBuilder* builder = nullptr;
-            u32 blockIndex = 0;
-        };
-
         struct EnumFieldConstant
         {
             ConstantValue constant;

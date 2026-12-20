@@ -7,6 +7,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace Caracal
 {
@@ -129,6 +130,39 @@ namespace Caracal
         if (m_scopeFrames.size() == 0)
         {
             TODO("Popped too many scopes");
+        }
+    }
+
+    std::vector<TypeChecker::ScopeFrame> TypeChecker::takeLocalScopes()
+    {
+        auto frames = std::vector<ScopeFrame>{};
+        if (m_scopeFrames.size() == 1)
+        {
+            return frames;
+        }
+
+        if (m_boundNames.size() > m_scopeFrames[1].boundNamesStart)
+        {
+            TODO("only local scopes without bindings are taken out");
+        }
+
+        frames.assign(m_scopeFrames.begin() + 1, m_scopeFrames.end());
+        m_scopeFrames.resize(1);
+        return frames;
+    }
+
+    void TypeChecker::restoreLocalScopes(const std::vector<ScopeFrame>& frames)
+    {
+        if (frames.empty())
+        {
+            return;
+        }
+
+        const auto shift = static_cast<u32>(m_boundNames.size()) - frames.front().boundNamesStart;
+        for (auto frame : frames)
+        {
+            frame.boundNamesStart += shift;
+            m_scopeFrames.push_back(frame);
         }
     }
 

@@ -2,6 +2,7 @@
 
 #include <Caracal/Diagnostics/DiagnosticFormatting.h>
 #include <Caracal/Profiling.h>
+#include <Caracal/ScopedValue.h>
 #include <Caracal/Semantic/NumberLiteralParsing.h>
 #include <Caracal/Semantic/SliceParameterPromotion.h>
 #include <Caracal/Semantic/TypeCheckerInternal.h>
@@ -331,7 +332,11 @@ namespace Caracal
         const auto parameterLayout = NodeLayout::parameter(unit.nodeBuffer, parameterIndex);
         auto defaultContext = ExpressionContext{};
         defaultContext.contextualNumberType = parameterType;
-        const auto checkedDefault = typeCheckExpression(unit, parameterLayout.defaultValue, defaultContext);
+        auto checkedDefault = CheckedValue{ Type::Undefined() };
+        {
+            const ScopedValue<DeclarationContext> declarationContextScope{ m_declarationContext, DeclarationContext::DefaultValue };
+            checkedDefault = typeCheckExpression(unit, parameterLayout.defaultValue, defaultContext);
+        }
         const auto defaultType = checkedDefault.type;
         if (checkedDefault.folded.has_value())
         {

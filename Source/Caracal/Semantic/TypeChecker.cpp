@@ -874,7 +874,7 @@ namespace Caracal
         // one lookup covers the type, the kind and marking it read
         const auto nameId = nameIdOf(unit, index);
         auto* binding = tryGetBindingMutable(nameId);
-        if (binding == nullptr && m_declarationContext == DeclarationContext::GlobalConstant)
+        if (binding == nullptr && m_declarationContext != DeclarationContext::None)
         {
             if (!requireGlobalConstantForName(unit, index))
             {
