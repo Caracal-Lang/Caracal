@@ -1577,26 +1577,39 @@ namespace Caracal
             static_cast<void>(m_globalInit.builder.addBlock(m_globalInit.nextBlockId++, BlockLabel::Entry));
         }
 
+        m_globalInit.positionsBeforeResume.push_back(EmissionPosition{ m_currentBuilder, m_currentBlockIndex });
+        if (m_globalInit.positionsBeforeResume.size() == 1)
+        {
+            m_nextTemporaryId = m_globalInit.nextTemporaryId;
+            m_nextLocalSlotId = m_globalInit.nextLocalSlotId;
+            m_nextBlockId = m_globalInit.nextBlockId;
+        }
+
+        if (m_currentBuilder != &m_globalInit.builder)
+        {
+            m_currentBlockIndex = m_globalInit.builder.blockIndex(0);
+        }
         m_currentBuilder = &m_globalInit.builder;
-        m_currentBlockIndex = m_currentBuilder->blockIndex(0);
         m_currentReturnType = Type::Void();
-        m_nextTemporaryId = m_globalInit.nextTemporaryId;
-        m_nextLocalSlotId = m_globalInit.nextLocalSlotId;
-        m_nextBlockId = m_globalInit.nextBlockId;
     }
 
     void IREmitter::suspendGlobalInit()
     {
-        if (m_currentBuilder == nullptr || !m_globalInit.function.has_value())
+        if (m_globalInit.positionsBeforeResume.empty())
         {
             return;
         }
 
-        m_globalInit.nextTemporaryId = m_nextTemporaryId;
-        m_globalInit.nextLocalSlotId = m_nextLocalSlotId;
-        m_globalInit.nextBlockId = m_nextBlockId;
-        m_currentBuilder = nullptr;
-        m_currentBlockIndex = NoBlockIndex;
+        const auto position = m_globalInit.positionsBeforeResume.back();
+        m_globalInit.positionsBeforeResume.pop_back();
+        if (m_globalInit.positionsBeforeResume.empty() && m_currentBuilder != nullptr)
+        {
+            m_globalInit.nextTemporaryId = m_nextTemporaryId;
+            m_globalInit.nextLocalSlotId = m_nextLocalSlotId;
+            m_globalInit.nextBlockId = m_nextBlockId;
+        }
+        m_currentBuilder = position.builder;
+        m_currentBlockIndex = position.blockIndex;
     }
 
     IREmitter::EmissionPosition IREmitter::suspendEmission() noexcept

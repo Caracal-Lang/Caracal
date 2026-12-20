@@ -12,6 +12,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace Caracal
@@ -254,6 +255,10 @@ namespace Caracal
         --m_typeChecker.m_suspendedEmissionDepth;
         m_typeChecker.m_emitter.resumeEmission(m_emissionPosition);
         m_typeChecker.m_diagnostics.removeDiagnosticsAfter(m_diagnosticCount);
+        if (m_typeChecker.m_suspendedEmissionDepth == 0 && !m_typeChecker.m_demandedDiagnostics.empty())
+        {
+            m_typeChecker.m_diagnostics.addDiagnostics(std::exchange(m_typeChecker.m_demandedDiagnostics, {}));
+        }
         m_typeChecker.m_sawUnfoldedBitwiseCall = m_sawUnfoldedBitwiseCall;
         m_typeChecker.m_leadingDotRootPending = m_leadingDotRootPending;
     }

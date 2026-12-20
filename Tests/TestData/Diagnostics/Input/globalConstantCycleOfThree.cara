@@ -1,0 +1,8 @@
+a :: b %+ 1;
+b :: c;
+c :: a;
+
+def main() i32
+{
+    return 0;
+}

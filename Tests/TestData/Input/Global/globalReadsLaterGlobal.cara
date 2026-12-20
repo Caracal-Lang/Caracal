@@ -1,0 +1,24 @@
+a :: b %+ 1;
+pair :: Pair.new(later, 1);
+copied :: later;
+one :: two;
+two :: three;
+three :: 5;
+b :: 2;
+later :: Point.new(4);
+
+type Point(x: i32)
+{
+    x := x
+}
+
+type Pair(first: Point, second: i32)
+{
+    first := first
+    second := second
+}
+
+def main() i32
+{
+    return a %+ copied.x %+ pair.first.x %+ pair.second %+ one;
+}

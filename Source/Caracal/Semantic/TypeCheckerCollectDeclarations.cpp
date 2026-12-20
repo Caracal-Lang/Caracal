@@ -128,7 +128,17 @@ namespace Caracal
                 case NodeKind::ConstantDeclaration:
                 case NodeKind::InitConstantDeclaration:
                 {
+                    if (kind == NodeKind::ConstantDeclaration)
+                    {
+                        const auto left = NodeLayout::declaration(unit.nodeBuffer, index).left;
+                        if (unit.nodeBuffer.kind(left) == NodeKind::NameExpression)
+                        {
+                            // a duplicate keeps the index of the first declaration
+                            m_globalConstantIndexByNameId.try_emplace(nameIdOf(unit, left), static_cast<u32>(m_globalConstantDeclarations.size()));
+                        }
+                    }
                     m_globalConstantDeclarations.push_back(NodeIndex{ unit.fileId, index });
+                    m_globalConstantStates.push_back(TypeCheckState::NotChecked);
                     break;
                 }
                 case NodeKind::VariableDeclaration:

@@ -2,14 +2,18 @@
 
 #include <Caracal/Diagnostics/DiagnosticFormatting.h>
 #include <Caracal/Profiling.h>
+#include <Caracal/ScopedValue.h>
 #include <Caracal/Semantic/TypeCheckerInternal.h>
 #include <Caracal/Syntax/BinaryOperatorKind.h>
 #include <Caracal/Syntax/NodeLayout.h>
 #include <Caracal/Syntax/NodeSpans.h>
 #include <Caracal/Syntax/TokenBuffer.h>
 
+#include <algorithm>
+#include <iterator>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -174,6 +178,14 @@ namespace Caracal
             }
             case NodeKind::NameExpression:
             {
+                if (m_declarationContext == DeclarationContext::GlobalConstant && currentScopeIsGlobal())
+                {
+                    if (const auto entry = m_globalConstantIndexByNameId.find(nameIdOf(unit, stripped)); entry != m_globalConstantIndexByNameId.end())
+                    {
+                        requireGlobalConstant(entry->second);
+                    }
+                }
+
                 // limit :: 5 has a constant value
                 // origin :: Point.new(5) has no constant value
                 const auto* binding = tryGetBinding(nameIdOf(unit, stripped));
@@ -460,11 +472,101 @@ namespace Caracal
         return aggregateType;
     }
 
+    void TypeChecker::requireGlobalConstant(u32 index)
+    {
+        if (m_globalConstantStates[index] != TypeCheckState::NotChecked)
+        {
+            return;
+        }
+
+        const auto declaration = m_globalConstantDeclarations[index];
+        const auto& unit = unitFor(declaration);
+        const auto isDemandInSuspendedEmission = m_suspendedEmissionDepth > 0;
+        const auto diagnosticStart = m_diagnostics.diagnostics().size();
+        auto parkedDiagnostics = std::exchange(m_demandedDiagnostics, {});
+        m_globalConstantStates[index] = TypeCheckState::InProgress;
+        m_demandChain.push_back(index);
+        {
+            // an overload check of the reader does not stop the check and the emission of the declaration
+            const ScopedValue<u32> suspendedEmissionScope{ m_suspendedEmissionDepth, 0 };
+            const ScopedValue<bool> bitwiseCallScope{ m_sawUnfoldedBitwiseCall, false };
+            const ScopedValue<bool> leadingDotScope{ m_leadingDotRootPending, false };
+            const auto failedBeforeGlobal = m_emitter.emissionFailed();
+            if (unit.nodeBuffer.kind(declaration.index) == NodeKind::InitConstantDeclaration)
+            {
+                typeCheckInitConstantDeclaration(unit, declaration.index);
+            }
+            else
+            {
+                typeCheckConstantDeclaration(unit, declaration.index);
+            }
+            recordLoweringFailure(unit, declaration.index, failedBeforeGlobal);
+        }
+        m_demandChain.pop_back();
+        m_globalConstantStates[index] = TypeCheckState::Checked;
+
+        m_demandedDiagnostics = std::move(parkedDiagnostics);
+        if (isDemandInSuspendedEmission)
+        {
+            auto diagnostics = m_diagnostics.takeDiagnosticsAfter(diagnosticStart);
+            m_demandedDiagnostics.insert(m_demandedDiagnostics.end(), std::make_move_iterator(diagnostics.begin()), std::make_move_iterator(diagnostics.end()));
+        }
+    }
+
+    bool TypeChecker::requireGlobalConstantForName(const CompilationUnit& unit, u32 nameNode)
+    {
+        if (!currentScopeIsGlobal())
+        {
+            return true;
+        }
+
+        const auto entry = m_globalConstantIndexByNameId.find(nameIdOf(unit, nameNode));
+        if (entry == m_globalConstantIndexByNameId.end())
+        {
+            return true;
+        }
+
+        if (m_globalConstantStates[entry->second] == TypeCheckState::InProgress)
+        {
+            reportGlobalConstantCycle(unit, nameNode, entry->second);
+            return false;
+        }
+
+        requireGlobalConstant(entry->second);
+        return true;
+    }
+
+    void TypeChecker::reportGlobalConstantCycle(const CompilationUnit& unit, u32 nameNode, u32 index)
+    {
+        const auto location = nameLocation(unit, nameNode);
+        if (m_diagnostics.hasDiagnosticAt(DiagnosticKind::T0133_ConstantDependsOnItself, unit.source, location))
+        {
+            return;
+        }
+
+        auto cycleNames = std::vector<std::string>{};
+        for (auto entry = std::ranges::find(m_demandChain, index); entry != m_demandChain.end(); ++entry)
+        {
+            const auto declaration = m_globalConstantDeclarations[*entry];
+            const auto& declarationUnit = unitFor(declaration);
+            const auto left = NodeLayout::declaration(declarationUnit.nodeBuffer, declaration.index).left;
+            cycleNames.push_back(std::string(nameOf(declarationUnit, left)));
+        }
+
+        m_diagnostics.addConstantDependsOnItselfError(unit.source, location, cycleNames);
+    }
+
     void TypeChecker::typeCheckConstantDeclaration(const CompilationUnit& unit, u32 index)
     {
         CARACAL_ZONE_NAMED("check.constantDeclaration");
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         const auto isGlobalConstant = currentScopeIsGlobal();
+        auto declarationContext = DeclarationContext::None;
+        if (isGlobalConstant)
+        {
+            declarationContext = DeclarationContext::GlobalConstant;
+        }
+        const ScopedValue<DeclarationContext> declarationContextScope{ m_declarationContext, declarationContext };
 
         if (isGlobalConstant)
         {

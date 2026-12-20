@@ -55,6 +55,16 @@ namespace Caracal
             std::vector<IncomingLocals> continuationInputs;
         };
 
+        struct GlobalInitState
+        {
+            std::optional<Function> function{};
+            FunctionBuilder builder;
+            i32 nextTemporaryId = 0;
+            i32 nextLocalSlotId = 0;
+            i32 nextBlockId = 0;
+            std::vector<EmissionPosition> positionsBeforeResume;
+        };
+
     public:
         struct EmissionPosition
         {
@@ -229,15 +239,6 @@ namespace Caracal
         std::unordered_set<i32> m_currentCalledPreludeFunctionIds;
         std::unordered_map<u64, FoldValue> m_parameterDefaultFolds;
         std::vector<TemporaryId> m_operandBuffer;
-
-        struct GlobalInitState
-        {
-            std::optional<Function> function{};
-            FunctionBuilder builder;
-            i32 nextTemporaryId = 0;
-            i32 nextLocalSlotId = 0;
-            i32 nextBlockId = 0;
-        };
         GlobalInitState m_globalInit;
         TemporaryId m_nextTemporaryId = 0;
         LocalSlotId m_nextLocalSlotId = 0;

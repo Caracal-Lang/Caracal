@@ -1,0 +1,12 @@
+ Error T0133 A constant cannot depend on itself
+    ,-[Diagnostics/Input/globalConstantCycleOfThree.cara:3:6]
+  1 | a :: b %+ 1;
+  2 | b :: c;
+  3 | c :: a;
+    .      -
+    .      `-- 'a' depends on 'b', 'b' depends on 'c', and 'c' depends on 'a'
+  4 | 
+  5 | def main() i32
+  6 | {
+    `----
+  Fix: Give one constant of the cycle a value that does not depend on the others.

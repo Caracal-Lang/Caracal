@@ -14,6 +14,7 @@
 #include <Caracal/Semantic/SemanticContext.h>
 #include <Caracal/Semantic/StaticIfBranches.h>
 #include <Caracal/Semantic/TokenNameIds.h>
+#include <Caracal/Semantic/TypeCheckState.h>
 #include <Caracal/Semantic/TypeCheckerOptions.h>
 #include <Caracal/Syntax/NodeBuffer.h>
 #include <Caracal/Syntax/NodeIndex.h>
@@ -213,6 +214,12 @@ namespace Caracal
             bool loadResult = false;
         };
 
+        enum class DeclarationContext : u8
+        {
+            None,
+            GlobalConstant
+        };
+
         class SuspendedEmissionScope
         {
         public:
@@ -360,6 +367,9 @@ namespace Caracal
         }
 
         void typeCheckGlobalConstants();
+        void requireGlobalConstant(u32 index);
+        [[nodiscard]] bool requireGlobalConstantForName(const CompilationUnit& unit, u32 nameNode);
+        void reportGlobalConstantCycle(const CompilationUnit& unit, u32 nameNode, u32 index);
         void typeCheckTypeFieldDefinitions();
         void typeCheckGenericTypeSignature(NodeIndex declaration);
         void typeCheckGenericTypeMembers();
@@ -519,6 +529,11 @@ namespace Caracal
 
         std::vector<CompilationUnit*> m_units;
         std::vector<NodeIndex> m_globalConstantDeclarations;
+        std::unordered_map<u32, u32> m_globalConstantIndexByNameId;
+        std::vector<TypeCheckState> m_globalConstantStates;
+        std::vector<u32> m_demandChain;
+        std::vector<Diagnostic> m_demandedDiagnostics;
+        DeclarationContext m_declarationContext = DeclarationContext::None;
         std::vector<NodeIndex> m_functionDeclarations;
         std::vector<NodeIndex> m_genericFunctionDeclarations;
         std::vector<NodeIndex> m_testDeclarations;

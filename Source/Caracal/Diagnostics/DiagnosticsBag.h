@@ -177,7 +177,7 @@ namespace Caracal
         void addGlobalConstantDynamicArrayError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
         void addTypeContainsItselfError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& fieldName, const std::string& typeName, const std::string& fieldTypeName);
         void addGlobalConstantNotComputableError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name);
-        void addConstantUsesItselfError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::vector<std::string>& cycleNames);
+        void addConstantDependsOnItselfError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::vector<std::string>& cycleNames);
 
         // Duplicate declaration diagnostics
         void addDuplicateDeclarationError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& name, const SourceTextSharedPtr& otherSource = nullptr, std::optional<SourceLocation> otherLocation = std::nullopt);
@@ -244,6 +244,7 @@ namespace Caracal
         void addSpecializationCallLabels(size_t count, const SourceTextSharedPtr& callSource, const SourceLocation& callLocation, const std::string& specializationName);
         [[nodiscard]] std::vector<Diagnostic> takeDiagnosticsAfter(size_t count);
         void addDiagnostics(std::vector<Diagnostic> diagnostics);
+        [[nodiscard]] bool hasDiagnosticAt(DiagnosticKind kind, const SourceTextSharedPtr& source, const SourceLocation& location) const noexcept;
         [[nodiscard]] bool hasErrors() const noexcept;
         [[nodiscard]] bool hasWarnings() const noexcept;
         [[nodiscard]] int errorCount() const noexcept;

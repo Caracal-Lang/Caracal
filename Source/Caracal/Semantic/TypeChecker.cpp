@@ -337,19 +337,9 @@ namespace Caracal
     void TypeChecker::typeCheckGlobalConstants()
     {
         CARACAL_ZONE_NAMED("check.globalConstants");
-        for (const auto declaration : m_globalConstantDeclarations)
+        for (u32 index = 0; index < m_globalConstantDeclarations.size(); ++index)
         {
-            const auto& unit = unitFor(declaration);
-            const auto failedBeforeGlobal = m_emitter.emissionFailed();
-            if (unit.nodeBuffer.kind(declaration.index) == NodeKind::InitConstantDeclaration)
-            {
-                typeCheckInitConstantDeclaration(unit, declaration.index);
-            }
-            else
-            {
-                typeCheckConstantDeclaration(unit, declaration.index);
-            }
-            recordLoweringFailure(unit, declaration.index, failedBeforeGlobal);
+            requireGlobalConstant(index);
         }
     }
 
@@ -883,7 +873,16 @@ namespace Caracal
         CARACAL_ZONE_DETAIL("expr.name");
         // one lookup covers the type, the kind and marking it read
         const auto nameId = nameIdOf(unit, index);
-        if (auto* binding = tryGetBindingMutable(nameId); binding != nullptr)
+        auto* binding = tryGetBindingMutable(nameId);
+        if (binding == nullptr && m_declarationContext == DeclarationContext::GlobalConstant)
+        {
+            if (!requireGlobalConstantForName(unit, index))
+            {
+                return Type::Undefined();
+            }
+            binding = tryGetBindingMutable(nameId);
+        }
+        if (binding != nullptr)
         {
             const auto isLeadingDotRoot = m_leadingDotRootPending;
             m_leadingDotRootPending = false;

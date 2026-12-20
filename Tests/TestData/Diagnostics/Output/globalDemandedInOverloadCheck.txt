@@ -1,0 +1,31 @@
+ Error T0007 Unknown name
+    ,-[Diagnostics/Input/globalDemandedInOverloadCheck.cara:2:8]
+  1 | a :: add(bad, 1);
+  2 | bad :: missing %+ 1;
+    .        -------
+    .           `-- Unknown name 'missing'
+  3 | 
+  4 | def add(x: i32, y: i32) i32
+  5 | {
+    `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.
+ Error T0111 No overload matches this call
+    ,-[Diagnostics/Input/globalDemandedInOverloadCheck.cara:1:6]
+  1 | a :: add(bad, 1);
+    .      -----------
+    .           `-- No overload of 'add' accepts these arguments
+  2 | bad :: missing %+ 1;
+  3 | 
+  4 | def add(x: i32, y: i32) i32
+    `----
+  Fix: Change the arguments to match one overload.
+ Error T0082 Global constant initializers cannot call functions
+    ,-[Diagnostics/Input/globalDemandedInOverloadCheck.cara:1:6]
+  1 | a :: add(bad, 1);
+    .      -----------
+    .           `-- A global constant can only contain constants and constructor calls.
+  2 | bad :: missing %+ 1;
+  3 | 
+  4 | def add(x: i32, y: i32) i32
+    `----
+  Fix: Use ':: init' for 'a'. Assign the value in 'main'.

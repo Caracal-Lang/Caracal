@@ -994,7 +994,7 @@ namespace Caracal
             }
         }
 
-        m_diagnostics.addConstantUsesItselfError(unit.source, locationOf(unit, nameNode), cycleNames);
+        m_diagnostics.addConstantDependsOnItselfError(unit.source, locationOf(unit, nameNode), cycleNames);
     }
 
     void CompileTimeEvaluator::reportNotAnEnum(const CompilationUnit& unit, u32 memberAccessNode, u32 nameNode, u32 nameId)
