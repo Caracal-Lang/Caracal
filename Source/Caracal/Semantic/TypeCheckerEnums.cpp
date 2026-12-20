@@ -96,7 +96,7 @@ namespace Caracal
         m_demandChain.push_back(declaration);
         {
             const TopLevelCheckScope topLevelCheckScope{ *this };
-            const ScopedValue<DeclarationContext> declarationContextScope{ m_declarationContext, DeclarationContext::EnumValue };
+            const ScopedValue<DeclarationContext> declarationContextScope{ m_bodyContext.declarationContext, DeclarationContext::EnumValue };
             const auto emissionPosition = m_emitter.suspendEmission();
             typeCheckEnumFieldValues(unitFor(declaration), declaration.index, m_enumNumberings[index]);
             m_emitter.resumeEmission(emissionPosition);

@@ -178,7 +178,7 @@ namespace Caracal
             }
             case NodeKind::NameExpression:
             {
-                if (m_declarationContext == DeclarationContext::GlobalConstant && currentScopeIsGlobal())
+                if (m_bodyContext.declarationContext == DeclarationContext::GlobalConstant && currentScopeIsGlobal())
                 {
                     if (const auto entry = m_globalConstantIndexByNameId.find(nameIdOf(unit, stripped)); entry != m_globalConstantIndexByNameId.end())
                     {
@@ -474,32 +474,20 @@ namespace Caracal
 
     TypeChecker::TopLevelCheckScope::TopLevelCheckScope(TypeChecker& typeChecker)
         : m_typeChecker{ typeChecker }
-        , m_localScopes{ typeChecker.takeLocalScopes() }
-        , m_typeArguments{ std::exchange(typeChecker.m_typeArguments, {}) }
+        , m_savedBodyContext{ std::exchange(typeChecker.m_bodyContext, BodyCheckContext{}) }
         , m_parkedDiagnostics{ std::exchange(typeChecker.m_demandedDiagnostics, {}) }
         , m_diagnosticCount{ typeChecker.m_diagnostics.diagnostics().size() }
-        , m_currentType{ std::exchange(typeChecker.m_currentType, Type::Undefined()) }
-        , m_suspendedEmissionDepth{ std::exchange(typeChecker.m_suspendedEmissionDepth, 0u) }
-        , m_isDeclarationCheck{ std::exchange(typeChecker.m_isDeclarationCheck, false) }
-        , m_sawUnfoldedBitwiseCall{ std::exchange(typeChecker.m_sawUnfoldedBitwiseCall, false) }
-        , m_leadingDotRootPending{ std::exchange(typeChecker.m_leadingDotRootPending, false) }
     {
+        typeChecker.m_bodyContext.firstScopeIndex = static_cast<u32>(typeChecker.m_scopeFrames.size());
     }
 
     TypeChecker::TopLevelCheckScope::~TopLevelCheckScope() noexcept
     {
-        m_typeChecker.m_leadingDotRootPending = m_leadingDotRootPending;
-        m_typeChecker.m_sawUnfoldedBitwiseCall = m_sawUnfoldedBitwiseCall;
-        m_typeChecker.m_isDeclarationCheck = m_isDeclarationCheck;
-        m_typeChecker.m_suspendedEmissionDepth = m_suspendedEmissionDepth;
-        m_typeChecker.m_currentType = m_currentType;
-        m_typeChecker.m_typeArguments = std::move(m_typeArguments);
-        m_typeChecker.restoreLocalScopes(m_localScopes);
-
+        m_typeChecker.m_bodyContext = std::move(m_savedBodyContext);
         m_typeChecker.m_demandedDiagnostics = std::move(m_parkedDiagnostics);
-        if (m_suspendedEmissionDepth > 0)
+        if (m_typeChecker.m_bodyContext.suspendedEmissionDepth > 0)
         {
-            // the SuspendedEmissionScope of the reader removes these diagnostics
+            // the open SuspendedEmissionScope removes these diagnostics
             // the outermost SuspendedEmissionScope adds them again
             auto diagnostics = m_typeChecker.m_diagnostics.takeDiagnosticsAfter(m_diagnosticCount);
             m_typeChecker.m_demandedDiagnostics.insert(m_typeChecker.m_demandedDiagnostics.end(), std::make_move_iterator(diagnostics.begin()), std::make_move_iterator(diagnostics.end()));
@@ -587,7 +575,7 @@ namespace Caracal
         {
             declarationContext = DeclarationContext::GlobalConstant;
         }
-        const ScopedValue<DeclarationContext> declarationContextScope{ m_declarationContext, declarationContext };
+        const ScopedValue<DeclarationContext> declarationContextScope{ m_bodyContext.declarationContext, declarationContext };
 
         if (isGlobalConstant)
         {
@@ -673,7 +661,7 @@ namespace Caracal
             }
         }
 
-        m_sawUnfoldedBitwiseCall = false;
+        m_bodyContext.sawUnfoldedBitwiseCall = false;
         auto checkedRight = CheckedValue{ Type::Undefined() };
         {
             auto context = ExpressionContext{};
@@ -735,7 +723,7 @@ namespace Caracal
                     std::string(name));
             }
 
-            if (isGlobalConstant && m_sawUnfoldedBitwiseCall)
+            if (isGlobalConstant && m_bodyContext.sawUnfoldedBitwiseCall)
             {
                 m_diagnostics.addGlobalConstantNotComputableError(
                     unit.source,

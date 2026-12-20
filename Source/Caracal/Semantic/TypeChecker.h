@@ -7,6 +7,7 @@
 #include <Caracal/Defines.h>
 #include <Caracal/Diagnostics/DiagnosticsBag.h>
 #include <Caracal/IR/ValueRef.h>
+#include <Caracal/Semantic/BodyCheckContext.h>
 #include <Caracal/Semantic/BuiltinTypeDescription.h>
 #include <Caracal/Semantic/CompileTimeEvaluator.h>
 #include <Caracal/Semantic/Parameter.h>
@@ -98,13 +99,6 @@ namespace Caracal
         {
             std::optional<Type> contextualNumberType;
             bool wantsAddress = false;
-        };
-
-        struct SpecializationNodeTypes
-        {
-            u16 fileId{ 0 };
-            u32 firstIndex{ 0 };
-            std::vector<Type> types;
         };
 
         struct InferenceCallee
@@ -215,14 +209,6 @@ namespace Caracal
             bool loadResult = false;
         };
 
-        enum class DeclarationContext : u8
-        {
-            None,
-            GlobalConstant,
-            DefaultValue,
-            EnumValue
-        };
-
         struct EnumNumbering
         {
             bool isFlag = false;
@@ -239,15 +225,9 @@ namespace Caracal
 
         private:
             TypeChecker& m_typeChecker;
-            std::vector<ScopeFrame> m_localScopes;
-            std::vector<std::pair<std::string_view, Type>> m_typeArguments;
+            BodyCheckContext m_savedBodyContext;
             std::vector<Diagnostic> m_parkedDiagnostics;
             size_t m_diagnosticCount = 0;
-            Type m_currentType = Type::Undefined();
-            u32 m_suspendedEmissionDepth = 0;
-            bool m_isDeclarationCheck = false;
-            bool m_sawUnfoldedBitwiseCall = false;
-            bool m_leadingDotRootPending = false;
         };
 
         class SuspendedEmissionScope
@@ -361,8 +341,6 @@ namespace Caracal
         [[nodiscard]] i32 convertToI32(const CompilationUnit& unit, u32 numberLiteralIndex);
         void pushScope(ScopeKind kind);
         void popScope(bool emitUnusedWarnings = false);
-        [[nodiscard]] std::vector<ScopeFrame> takeLocalScopes();
-        void restoreLocalScopes(const std::vector<ScopeFrame>& frames);
         [[nodiscard]] ScopeKind currentScopeKind() const noexcept;
         [[nodiscard]] bool currentScopeIsGlobal() const noexcept;
         void emitUnusedVariableWarnings(const ScopeFrame& frame);
@@ -378,7 +356,7 @@ namespace Caracal
 
         [[nodiscard]] const LexicalBinding* tryGetBinding(u32 nameId) const noexcept
         {
-            if (nameId < m_bindingsByName.size() && !m_bindingsByName[nameId].empty() && m_bindingsByName[nameId].back().scopeIndex < m_scopeFrames.size())
+            if (nameId < m_bindingsByName.size() && !m_bindingsByName[nameId].empty() && m_bindingsByName[nameId].back().scopeIndex >= m_bodyContext.firstScopeIndex)
             {
                 return &m_bindingsByName[nameId].back();
             }
@@ -396,7 +374,7 @@ namespace Caracal
 
         [[nodiscard]] LexicalBinding* tryGetBindingMutable(u32 nameId) noexcept
         {
-            if (nameId < m_bindingsByName.size() && !m_bindingsByName[nameId].empty() && m_bindingsByName[nameId].back().scopeIndex < m_scopeFrames.size())
+            if (nameId < m_bindingsByName.size() && !m_bindingsByName[nameId].empty() && m_bindingsByName[nameId].back().scopeIndex >= m_bodyContext.firstScopeIndex)
             {
                 return &m_bindingsByName[nameId].back();
             }
@@ -535,10 +513,10 @@ namespace Caracal
 
         Type recordType(const CompilationUnit& unit, u32 index, Type type) noexcept
         {
-            const auto offset = index - m_specializationNodeTypes.firstIndex;
-            if (unit.fileId == m_specializationNodeTypes.fileId && offset < m_specializationNodeTypes.types.size())
+            const auto offset = index - m_bodyContext.specializationNodeTypes.firstIndex;
+            if (unit.fileId == m_bodyContext.specializationNodeTypes.fileId && offset < m_bodyContext.specializationNodeTypes.types.size())
             {
-                m_specializationNodeTypes.types[offset] = type;
+                m_bodyContext.specializationNodeTypes.types[offset] = type;
                 return type;
             }
 
@@ -548,10 +526,10 @@ namespace Caracal
 
         [[nodiscard]] Type typeOfNode(NodeIndex node) const noexcept
         {
-            const auto offset = node.index - m_specializationNodeTypes.firstIndex;
-            if (node.fileId == m_specializationNodeTypes.fileId && offset < m_specializationNodeTypes.types.size())
+            const auto offset = node.index - m_bodyContext.specializationNodeTypes.firstIndex;
+            if (node.fileId == m_bodyContext.specializationNodeTypes.fileId && offset < m_bodyContext.specializationNodeTypes.types.size())
             {
-                return m_specializationNodeTypes.types[offset];
+                return m_bodyContext.specializationNodeTypes.types[offset];
             }
 
             return m_module.typeOfNode(node);
@@ -577,7 +555,6 @@ namespace Caracal
         std::vector<TypeCheckState> m_globalConstantStates;
         std::vector<NodeIndex> m_demandChain;
         std::vector<Diagnostic> m_demandedDiagnostics;
-        DeclarationContext m_declarationContext = DeclarationContext::None;
         std::vector<NodeIndex> m_functionDeclarations;
         std::vector<NodeIndex> m_genericFunctionDeclarations;
         std::vector<NodeIndex> m_testDeclarations;
@@ -591,7 +568,6 @@ namespace Caracal
         std::vector<EnumNumbering> m_enumNumberings;
         std::vector<DefaultValueOwner> m_defaultValueOwners;
         std::vector<SignatureDeclaration> m_signatureDeclarations;
-        std::vector<std::pair<std::string_view, Type>> m_typeArguments;
         std::vector<PendingSpecialization> m_pendingSpecializations;
         std::unordered_set<i32> m_pendingSpecializationIds;
         std::unordered_set<size_t> m_tooDeepChainStarts;
@@ -605,27 +581,18 @@ namespace Caracal
         std::vector<u32> m_annotationScratch;
         std::vector<u32> m_callArgumentStack;
         std::vector<u32> m_orderedSlotStack;
-        std::vector<NodeIndex> m_unresolvedOverloadCalls;
-        SpecializationNodeTypes m_specializationNodeTypes;
-        bool m_isDeclarationCheck{ false };
         std::unordered_set<i32> m_genericFunctionsWithDeclarationErrors;
         std::unordered_set<i32> m_genericTypesWithFieldDeclarationErrors;
-        u32 m_suspendedEmissionDepth = 0;
         std::vector<ValueRef> m_callArgumentValues;
         std::vector<u32> m_addressTakenScratch;
 
         Type m_defaultIntegerType = Type::Undefined();
         Type m_defaultFloatingType = Type::Undefined();
         Type m_defaultEnumBaseType = Type::Undefined();
-        Type m_currentReturnType = Type::Void();
-        Type m_currentType = Type::Undefined();
-        bool m_leadingDotRootPending = false;
-        std::string m_currentFunctionName;
 
         static constexpr u32 InvalidNameId = 0xFFFFFFFF;
         static constexpr u32 NoGlobalBinding = 0xFFFFFFFF;
         u32 m_thisNameId = 0;
-        bool m_sawUnfoldedBitwiseCall = false;
 
         std::unordered_map<std::string_view, u32, TransparentStringHash, std::equal_to<>> m_nameIds;
         std::vector<std::string_view> m_nameLexemes;
@@ -637,6 +604,7 @@ namespace Caracal
         std::unordered_map<u64, std::vector<CapturedArrayElement>> m_arrayLiteralElements;
         std::vector<u32> m_boundNames;
         std::vector<ScopeFrame> m_scopeFrames;
+        BodyCheckContext m_bodyContext;
         std::unordered_map<std::string, InitConstantRecord> m_initConstants;
         std::unordered_map<std::string, SourceLocation> m_initConstantAssignments;
     };

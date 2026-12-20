@@ -85,7 +85,7 @@ namespace Caracal
             const auto typeArgument = typeCheckTypeNameNode(unit, typeArgumentNode);
             if (typeArgument == Type::Undefined())
             {
-                if (m_isDeclarationCheck)
+                if (m_bodyContext.isDeclarationCheck)
                 {
                     checkArgumentsOfUnresolvedCall(unit, index);
                 }
@@ -336,7 +336,7 @@ namespace Caracal
             m_diagnostics.addDiagnostics(std::move(argumentErrors));
             return false;
         }
-        if (m_isDeclarationCheck && std::ranges::find(argumentTypes, Type::Undefined()) != argumentTypes.end())
+        if (m_bodyContext.isDeclarationCheck && std::ranges::find(argumentTypes, Type::Undefined()) != argumentTypes.end())
         {
             checkArgumentsOfUnresolvedCall(unit, callIndex);
             return false;
@@ -561,19 +561,19 @@ namespace Caracal
         const auto declarationSignature = specializationOf(templateType, undefinedTypeArguments);
 
         resetSpecializationNodeTypes(unit, functionLayout.body);
-        m_unresolvedOverloadCalls.clear();
+        m_bodyContext.unresolvedOverloadCalls.clear();
 
         const auto diagnosticCount = m_diagnostics.diagnostics().size();
-        m_isDeclarationCheck = true;
+        m_bodyContext.isDeclarationCheck = true;
         typeCheckFunctionBody(unit, declaration.index, declarationSignature);
-        m_isDeclarationCheck = false;
+        m_bodyContext.isDeclarationCheck = false;
         if (hasErrorSince(diagnosticCount))
         {
             m_genericFunctionsWithDeclarationErrors.insert(templateType.id());
         }
 
-        m_typeArguments.clear();
-        m_specializationNodeTypes.types.clear();
+        m_bodyContext.typeArguments.clear();
+        m_bodyContext.specializationNodeTypes.types.clear();
     }
 
     bool TypeChecker::hasErrorSince(size_t diagnosticCount) const
@@ -709,9 +709,9 @@ namespace Caracal
 
     void TypeChecker::typeCheckMethodDeclaration(Type templateMethod, Type method)
     {
-        m_unresolvedOverloadCalls.clear();
+        m_bodyContext.unresolvedOverloadCalls.clear();
         const auto diagnosticCount = m_diagnostics.diagnostics().size();
-        m_isDeclarationCheck = true;
+        m_bodyContext.isDeclarationCheck = true;
         if (IsSpecializedOnlyByItsType(m_module, m_module.getFunctionDefinition(method)))
         {
             typeCheckTypeSpecializationMethod(method);
@@ -720,13 +720,13 @@ namespace Caracal
         {
             typeCheckFunctionSpecialization(method);
         }
-        m_isDeclarationCheck = false;
+        m_bodyContext.isDeclarationCheck = false;
         if (hasErrorSince(diagnosticCount))
         {
             m_genericFunctionsWithDeclarationErrors.insert(templateMethod.id());
         }
-        m_typeArguments.clear();
-        m_specializationNodeTypes.types.clear();
+        m_bodyContext.typeArguments.clear();
+        m_bodyContext.specializationNodeTypes.types.clear();
     }
 
     void TypeChecker::typeCheckFieldInitializerDeclarations(Type templateType, Type checkOnlySpecialization)
@@ -737,17 +737,17 @@ namespace Caracal
             return;
         }
 
-        m_unresolvedOverloadCalls.clear();
+        m_bodyContext.unresolvedOverloadCalls.clear();
         const auto diagnosticCount = m_diagnostics.diagnostics().size();
-        m_isDeclarationCheck = true;
+        m_bodyContext.isDeclarationCheck = true;
         typeCheckTypeSpecializationConstructor(constructors->firstOverload());
-        m_isDeclarationCheck = false;
+        m_bodyContext.isDeclarationCheck = false;
         if (hasErrorSince(diagnosticCount))
         {
             m_genericTypesWithFieldDeclarationErrors.insert(templateType.id());
         }
-        m_typeArguments.clear();
-        m_specializationNodeTypes.types.clear();
+        m_bodyContext.typeArguments.clear();
+        m_bodyContext.specializationNodeTypes.types.clear();
     }
 
     void TypeChecker::checkArgumentsOfUnresolvedCall(const CompilationUnit& unit, u32 callIndex)
@@ -762,7 +762,7 @@ namespace Caracal
 
     void TypeChecker::addPendingSpecialization(Type specialization, NodeIndex diagnosticLocationNode)
     {
-        if (m_isDeclarationCheck || m_pendingSpecializationIds.contains(specialization.id()))
+        if (m_bodyContext.isDeclarationCheck || m_pendingSpecializationIds.contains(specialization.id()))
         {
             return;
         }
@@ -862,7 +862,7 @@ namespace Caracal
                 continue;
             }
 
-            m_unresolvedOverloadCalls.clear();
+            m_bodyContext.unresolvedOverloadCalls.clear();
             const auto diagnosticCount = m_diagnostics.diagnostics().size();
             m_checkedPendingIndex = pendingIndex;
             if (!isSpecializedOnlyByItsType)
@@ -879,17 +879,17 @@ namespace Caracal
             }
             m_checkedPendingIndex.reset();
             addSpecializationCallLabels(diagnosticCount, pendingIndex);
-            m_typeArguments.clear();
+            m_bodyContext.typeArguments.clear();
 
             if (isSpecializedOnlyByItsType)
             {
-                m_module.setBodyNodeTypes(m_module.getTypeDefinition(parentType), std::move(m_specializationNodeTypes.types));
+                m_module.setBodyNodeTypes(m_module.getTypeDefinition(parentType), std::move(m_bodyContext.specializationNodeTypes.types));
             }
             else
             {
-                m_module.setBodyNodeTypes(m_module.getFunctionDefinition(specialization), std::move(m_specializationNodeTypes.types));
+                m_module.setBodyNodeTypes(m_module.getFunctionDefinition(specialization), std::move(m_bodyContext.specializationNodeTypes.types));
             }
-            m_specializationNodeTypes.types.clear();
+            m_bodyContext.specializationNodeTypes.types.clear();
         }
 
         m_pendingSpecializations.clear();
@@ -917,7 +917,7 @@ namespace Caracal
                 bindTypeParameters(unit, methodLayout.typeParameters, m_module.genericFunctionData(definition).typeArguments);
             }
             resetSpecializationNodeTypes(unit, methodLayout.body);
-            const ScopedValue<Type> currentTypeScope{ m_currentType, parentType };
+            const ScopedValue<Type> currentTypeScope{ m_bodyContext.currentType, parentType };
             pushScope(ScopeKind::Type);
             bindFieldsOf(unit, parentType);
             typeCheckMethodBody(unit, templateNode.index, specialization);
@@ -934,8 +934,8 @@ namespace Caracal
     void TypeChecker::resetSpecializationNodeTypes(const CompilationUnit& unit, u32 body)
     {
         const auto bodyBegin = NodeLayout::subtreeBegin(unit.nodeBuffer, body);
-        m_specializationNodeTypes.fileId = unit.fileId;
-        m_specializationNodeTypes.firstIndex = bodyBegin;
-        m_specializationNodeTypes.types.assign(body - bodyBegin + 1, Type::Undefined());
+        m_bodyContext.specializationNodeTypes.fileId = unit.fileId;
+        m_bodyContext.specializationNodeTypes.firstIndex = bodyBegin;
+        m_bodyContext.specializationNodeTypes.types.assign(body - bodyBegin + 1, Type::Undefined());
     }
 }

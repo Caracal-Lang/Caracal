@@ -285,7 +285,7 @@ namespace Caracal
         auto parameters = typeCheckParametersNode(unit, methodLayout.parameters, false);
         auto returns = typeCheckReturnTypesNode(unit, methodLayout.returnTypes);
         popScope(false);
-        m_typeArguments.clear();
+        m_bodyContext.typeArguments.clear();
 
         auto& methodDefinition = m_module.getFunctionDefinition(methodType);
 
@@ -899,7 +899,7 @@ namespace Caracal
                 continue;
             }
 
-            const ScopedValue<Type> currentTypeScope{ m_currentType, typeType };
+            const ScopedValue<Type> currentTypeScope{ m_bodyContext.currentType, typeType };
             pushScope(ScopeKind::Type);
 
             auto& typeDefinition = m_module.getTypeDefinition(typeType);
@@ -1095,8 +1095,8 @@ namespace Caracal
 
     bool TypeChecker::keepErrorsThatDoNotDependOnTypeParameters(const CompilationUnit& unit, u32 expression, size_t diagnosticCount)
     {
-        const auto typeArguments = m_typeArguments;
-        for (auto& typeArgument : m_typeArguments)
+        const auto typeArguments = m_bodyContext.typeArguments;
+        for (auto& typeArgument : m_bodyContext.typeArguments)
         {
             typeArgument.second = Type::Undefined();
         }
@@ -1119,12 +1119,12 @@ namespace Caracal
         }
         resetSpecializationNodeTypes(unit, expression);
         {
-            const ScopedValue<bool> declarationCheckScope{ m_isDeclarationCheck, true };
+            const ScopedValue<bool> declarationCheckScope{ m_bodyContext.isDeclarationCheck, true };
             static_cast<void>(typeCheckExpression(unit, expression, ExpressionContext{}));
         }
-        m_specializationNodeTypes.types.clear();
+        m_bodyContext.specializationNodeTypes.types.clear();
         popScope(false);
-        m_typeArguments = typeArguments;
+        m_bodyContext.typeArguments = typeArguments;
 
         if (!hasErrorSince(checkCount))
         {
@@ -1144,10 +1144,10 @@ namespace Caracal
         const auto diagnosticCount = m_diagnostics.diagnostics().size();
         resetSpecializationNodeTypes(unit, expression);
         {
-            const ScopedValue<bool> declarationCheckScope{ m_isDeclarationCheck, true };
+            const ScopedValue<bool> declarationCheckScope{ m_bodyContext.isDeclarationCheck, true };
             static_cast<void>(typeCheckExpression(unit, expression, ExpressionContext{}));
         }
-        m_specializationNodeTypes.types.clear();
+        m_bodyContext.specializationNodeTypes.types.clear();
         m_diagnostics.removeDiagnosticsAfter(diagnosticCount);
     }
 
@@ -1198,7 +1198,7 @@ namespace Caracal
 
         recordType(unit, declarationLayout.left, fieldType);
         recordType(unit, index, fieldType);
-        if (!m_isDeclarationCheck)
+        if (!m_bodyContext.isDeclarationCheck)
         {
             emitTypeFieldInitializer(unit, index, specialization, fieldIndex, fieldType, checkedFieldRight);
         }
@@ -1267,7 +1267,7 @@ namespace Caracal
         // generic type method has the type parameters of its type, T in def get() T of Box'T
         // a method template also has its own, T and U in def map'U() of Box'T
         auto typeParameters = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters;
-        const auto typeBindingCount = m_typeArguments.size();
+        const auto typeBindingCount = m_bodyContext.typeArguments.size();
         if (methodLayout.hasTypeParameters)
         {
             reportInvalidTypeParameters(unit, methodLayout.typeParameters);
@@ -1289,7 +1289,7 @@ namespace Caracal
         auto parameters = typeCheckParametersNode(unit, methodLayout.parameters, false);
         auto returnTypes = typeCheckReturnTypesNode(unit, methodLayout.returnTypes);
         popScope(false);
-        m_typeArguments.erase(m_typeArguments.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), m_typeArguments.end());
+        m_bodyContext.typeArguments.erase(m_bodyContext.typeArguments.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), m_bodyContext.typeArguments.end());
         if (methodLayout.hasTypeParameters)
         {
             auto parameterNodes = std::vector<u32>{};
@@ -1335,7 +1335,7 @@ namespace Caracal
         const auto methodNode = methodDefinition.definitionNode();
         const auto& unit = unitFor(beginTypeSpecializationCheck(specialization));
 
-        const ScopedValue<Type> currentTypeScope{ m_currentType, specialization };
+        const ScopedValue<Type> currentTypeScope{ m_bodyContext.currentType, specialization };
         pushScope(ScopeKind::Type);
         bindFieldsOf(unit, specialization);
 
@@ -1386,7 +1386,7 @@ namespace Caracal
     {
         CARACAL_ZONE_NAMED("check.methodBody");
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
-        const ScopedValue<Type> returnTypeScope{ m_currentReturnType, Type::Void() };
+        const ScopedValue<Type> returnTypeScope{ m_bodyContext.currentReturnType, Type::Void() };
         const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, index);
 
         const auto isStatic = unit.nodeBuffer.methodHasTypeName(tokens, methodLayout.methodName);
@@ -1401,7 +1401,7 @@ namespace Caracal
 
         auto& methodDefinition = m_module.getFunctionDefinition(methodType);
 
-        collectMethodAnnotationsBefore(unit, index, m_module.getTypeDefinition(m_currentType), m_annotationScratch);
+        collectMethodAnnotationsBefore(unit, index, m_module.getTypeDefinition(m_bodyContext.currentType), m_annotationScratch);
         auto isExternMethod = false;
         for (const auto annotation : m_annotationScratch)
         {
@@ -1412,7 +1412,7 @@ namespace Caracal
             }
         }
 
-        const auto emitBody = !isExternMethod && !m_isDeclarationCheck;
+        const auto emitBody = !isExternMethod && !m_bodyContext.isDeclarationCheck;
         if (emitBody)
         {
             m_emitter.setAddressTakenLocals(collectAddressTakenNameIds(unit, methodLayout.body));
@@ -1439,16 +1439,16 @@ namespace Caracal
         const auto& returnTypes = methodDefinition.returnTypes();
         if (returnTypes.size() == 1)
         {
-            m_currentReturnType = returnTypes[0];
+            m_bodyContext.currentReturnType = returnTypes[0];
         }
         else if (returnTypes.size() > 1)
         {
             TODO("Handle multiple return types in function definition");
         }
 
-        m_currentFunctionName = methodDefinition.fullName();
+        m_bodyContext.currentFunctionName = methodDefinition.fullName();
         typeCheckBlockNode(unit, methodLayout.body);
-        m_currentFunctionName.clear();
+        m_bodyContext.currentFunctionName.clear();
         if (emitBody)
         {
             m_emitter.endFunction(closingBraceLine(unit, methodLayout.body));
@@ -1456,8 +1456,8 @@ namespace Caracal
 
         const auto isExtern = isExternMethod;
         if (!isExtern
-            && m_currentReturnType != Type::Void()
-            && m_currentReturnType != Type::Undefined()
+            && m_bodyContext.currentReturnType != Type::Void()
+            && m_bodyContext.currentReturnType != Type::Undefined()
             && !StatementGuaranteesReturn(unit.nodeBuffer, tokens, methodLayout.body))
         {
             m_diagnostics.addMissingReturnError(
@@ -1465,7 +1465,7 @@ namespace Caracal
                 nameLocation(unit, methodLayout.methodName),
                 // the body walk can move the definition store, resolve again
                 m_module.getFunctionDefinition(methodType).name(),
-                formatTypeName(m_module, m_currentReturnType));
+                formatTypeName(m_module, m_bodyContext.currentReturnType));
         }
 
         popScope(!isExtern);

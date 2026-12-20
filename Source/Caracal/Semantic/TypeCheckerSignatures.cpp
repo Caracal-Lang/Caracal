@@ -117,7 +117,7 @@ namespace Caracal
         auto parameters = typeCheckParametersNode(unit, functionLayout.parameters, false);
         auto returns = typeCheckReturnTypesNode(unit, functionLayout.returnTypes);
         popScope(false);
-        m_typeArguments.clear();
+        m_bodyContext.typeArguments.clear();
 
         const auto functionName = nameOf(unit, index);
 
@@ -160,7 +160,7 @@ namespace Caracal
 
     void TypeChecker::bindTypeParameters(const CompilationUnit& unit, u32 typeParametersNode, const std::vector<Type>& types)
     {
-        m_typeArguments.clear();
+        m_bodyContext.typeArguments.clear();
         addTypeParameterBindings(unit, typeParametersNode, types);
     }
 
@@ -169,7 +169,7 @@ namespace Caracal
         NodeLayout::collectChildren(unit.nodeBuffer, typeParametersNode, m_childrenScratch);
         for (size_t position = 0; position < m_childrenScratch.size(); ++position)
         {
-            m_typeArguments.emplace_back(nameOf(unit, m_childrenScratch[position]), types[position]);
+            m_bodyContext.typeArguments.emplace_back(nameOf(unit, m_childrenScratch[position]), types[position]);
         }
     }
 
@@ -183,7 +183,7 @@ namespace Caracal
         const auto name = nameOf(unit, index);
         auto type = Type::Undefined();
         auto isTypeParameter = false;
-        for (const auto& [typeParameterName, typeArgument] : m_typeArguments)
+        for (const auto& [typeParameterName, typeArgument] : m_bodyContext.typeArguments)
         {
             if (typeParameterName == name)
             {
@@ -334,7 +334,7 @@ namespace Caracal
         defaultContext.contextualNumberType = parameterType;
         auto checkedDefault = CheckedValue{ Type::Undefined() };
         {
-            const ScopedValue<DeclarationContext> declarationContextScope{ m_declarationContext, DeclarationContext::DefaultValue };
+            const ScopedValue<DeclarationContext> declarationContextScope{ m_bodyContext.declarationContext, DeclarationContext::DefaultValue };
             checkedDefault = typeCheckExpression(unit, parameterLayout.defaultValue, defaultContext);
         }
         const auto defaultType = checkedDefault.type;
@@ -406,7 +406,7 @@ namespace Caracal
 
         const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, methodIndex);
         const auto& methodDefinition = m_module.getFunctionDefinition(methodType);
-        const auto typeBindingCount = m_typeArguments.size();
+        const auto typeBindingCount = m_bodyContext.typeArguments.size();
         if (methodLayout.hasTypeParameters)
         {
             const auto& typeParameters = m_module.genericFunctionData(methodDefinition).typeParameters;
@@ -425,7 +425,7 @@ namespace Caracal
         pushScope(ScopeKind::Method);
         typeCheckDefaultValues(unit, parameterNodes, parameters);
         popScope(false);
-        m_typeArguments.erase(m_typeArguments.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), m_typeArguments.end());
+        m_bodyContext.typeArguments.erase(m_bodyContext.typeArguments.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), m_bodyContext.typeArguments.end());
     }
 
     std::vector<Parameter> TypeChecker::typeCheckParametersNode(const CompilationUnit& unit, u32 index, bool checksDefaultValues)

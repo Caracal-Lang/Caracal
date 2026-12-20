@@ -7,7 +7,6 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include <vector>
 
 namespace Caracal
 {
@@ -148,32 +147,19 @@ namespace Caracal
         }
     }
 
-    std::vector<TypeChecker::ScopeFrame> TypeChecker::takeLocalScopes()
-    {
-        auto frames = std::vector<ScopeFrame>{};
-        if (m_scopeFrames.size() == 1)
-        {
-            return frames;
-        }
-
-        frames.assign(m_scopeFrames.begin() + 1, m_scopeFrames.end());
-        m_scopeFrames.resize(1);
-        return frames;
-    }
-
-    void TypeChecker::restoreLocalScopes(const std::vector<ScopeFrame>& frames)
-    {
-        m_scopeFrames.insert(m_scopeFrames.end(), frames.begin(), frames.end());
-    }
-
     ScopeKind TypeChecker::currentScopeKind() const noexcept
     {
+        if (currentScopeIsGlobal())
+        {
+            return ScopeKind::Global;
+        }
+
         return m_scopeFrames.back().kind;
     }
 
     bool TypeChecker::currentScopeIsGlobal() const noexcept
     {
-        return m_scopeFrames.size() == 1;
+        return m_scopeFrames.size() == m_bodyContext.firstScopeIndex;
     }
 
     size_t TypeChecker::SourcePositionHash::operator()(const SourcePosition& position) const noexcept

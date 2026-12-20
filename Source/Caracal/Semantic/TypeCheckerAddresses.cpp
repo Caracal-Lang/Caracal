@@ -283,19 +283,19 @@ namespace Caracal
             case NodeKind::MemberAccessExpression:
             {
                 const auto inner = NodeLayout::memberExpression(stripped);
-                if (m_currentType == Type::Undefined() || unit.nodeBuffer.kind(inner) != NodeKind::NameExpression)
+                if (m_bodyContext.currentType == Type::Undefined() || unit.nodeBuffer.kind(inner) != NodeKind::NameExpression)
                 {
                     return ValueRef{};
                 }
 
-                const auto& fieldDefinition = m_module.getTypeDefinition(m_currentType).tryGetFieldByName(nameOf(unit, inner));
+                const auto& fieldDefinition = m_module.getTypeDefinition(m_bodyContext.currentType).tryGetFieldByName(nameOf(unit, inner));
                 if (fieldDefinition.type() == Type::Undefined())
                 {
                     return ValueRef{};
                 }
 
                 const auto thisAddress = m_emitter.addressOfLocal(m_thisNameId);
-                return m_emitter.emitFieldAddress(thisAddress, m_currentType, fieldDefinition.index(), fieldDefinition.type());
+                return m_emitter.emitFieldAddress(thisAddress, m_bodyContext.currentType, fieldDefinition.index(), fieldDefinition.type());
             }
             case NodeKind::BinaryExpression:
             {

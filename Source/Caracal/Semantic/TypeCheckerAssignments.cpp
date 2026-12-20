@@ -135,7 +135,7 @@ namespace Caracal
             if (targetIsInitConstant)
             {
                 const auto location = nameLocation(unit, assignmentLayout.target);
-                if (!IsInitConstantAssignmentSite(m_currentFunctionName))
+                if (!IsInitConstantAssignmentSite(m_bodyContext.currentFunctionName))
                 {
                     m_diagnostics.addAssignmentToInitConstantError(unit.source, location, targetName);
                 }

@@ -257,7 +257,7 @@ namespace Caracal
                     checkedLeft = typeCheckExpression(unit, binaryLayout.left, receiverContext);
                 }
                 auto leftType = checkedLeft.type;
-                if (m_isDeclarationCheck && leftType == Type::Undefined())
+                if (m_bodyContext.isDeclarationCheck && leftType == Type::Undefined())
                 {
                     if (buffer.kind(binaryLayout.right) == NodeKind::FunctionCallExpression)
                     {
@@ -368,7 +368,7 @@ namespace Caracal
                                 }
                             }
 
-                            if (methodDefinition.functionType() == FunctionType::PrivateMethod && m_currentType != leftType)
+                            if (methodDefinition.functionType() == FunctionType::PrivateMethod && m_bodyContext.currentType != leftType)
                             {
                                 m_diagnostics.addPrivateMethodCallOutsideTypeError(
                                     unit.source,
@@ -471,7 +471,7 @@ namespace Caracal
                         }
 
                         // trying to access private fields isnt allowed
-                        if (!fieldName.empty() && fieldName.front() == '_' && m_currentType != leftType)
+                        if (!fieldName.empty() && fieldName.front() == '_' && m_bodyContext.currentType != leftType)
                         {
                             m_diagnostics.addPrivateFieldAccessOutsideTypeError(
                                 unit.source,
@@ -698,7 +698,7 @@ namespace Caracal
                     return recordType(unit, index, Type::Undefined());
                 }
 
-                if (m_isDeclarationCheck && leftType == Type::Undefined())
+                if (m_bodyContext.isDeclarationCheck && leftType == Type::Undefined())
                 {
                     return recordType(unit, index, Type::Undefined());
                 }
@@ -808,7 +808,7 @@ namespace Caracal
                 }
 
                 const auto operation = binaryOperator;
-                if (m_isDeclarationCheck && leftType == Type::Undefined())
+                if (m_bodyContext.isDeclarationCheck && leftType == Type::Undefined())
                 {
                     return recordType(unit, index, Type::Undefined());
                 }

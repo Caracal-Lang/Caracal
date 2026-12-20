@@ -47,7 +47,7 @@ namespace Caracal
         }
 
         popScope(false);
-        m_typeArguments.clear();
+        m_bodyContext.typeArguments.clear();
         m_module.setTemplateSignatures(m_module.getTypeDefinition(templateType), std::move(constructorParameters));
     }
 
@@ -95,7 +95,7 @@ namespace Caracal
             }
 
             popScope(true);
-            m_typeArguments.clear();
+            m_bodyContext.typeArguments.clear();
             checkedTemplates.insert(templateType.id());
             reportTemplateFieldsThatContainTheirType(templateType, constructorParameters, checkedTemplates);
             reportTemplateFieldsThatNest(templateType, checkedTemplates);
@@ -276,7 +276,7 @@ namespace Caracal
             NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.constructorParameters, parameterNodes);
         }
 
-        const auto emitsBody = !m_isDeclarationCheck;
+        const auto emitsBody = !m_bodyContext.isDeclarationCheck;
         pushScope(ScopeKind::Type);
         if (emitsBody)
         {
@@ -309,7 +309,7 @@ namespace Caracal
             }
 
             // typeCheckTemplateFieldDeclaration checks a field without an explicit type
-            if (m_isDeclarationCheck && !NodeLayout::declaration(unit.nodeBuffer, bodyStatement).hasExplicitType)
+            if (m_bodyContext.isDeclarationCheck && !NodeLayout::declaration(unit.nodeBuffer, bodyStatement).hasExplicitType)
             {
                 ++fieldIndex;
                 continue;
@@ -372,7 +372,7 @@ namespace Caracal
     }
 
     // binds the type parameters of the template to the type arguments of the specialization
-    // copies bodyNodeTypes of the specialization into m_specializationNodeTypes
+    // copies bodyNodeTypes of the specialization into m_bodyContext.specializationNodeTypes
     // returns the definition node of the template
     NodeIndex TypeChecker::beginTypeSpecializationCheck(Type specialization)
     {
@@ -385,9 +385,9 @@ namespace Caracal
 
         resetSpecializationNodeTypes(unit, typeLayout.body);
         const auto& bodyNodeTypes = m_module.genericTypeData(m_module.getTypeDefinition(specialization)).bodyNodeTypes;
-        if (bodyNodeTypes.size() == m_specializationNodeTypes.types.size())
+        if (bodyNodeTypes.size() == m_bodyContext.specializationNodeTypes.types.size())
         {
-            m_specializationNodeTypes.types = bodyNodeTypes;
+            m_bodyContext.specializationNodeTypes.types = bodyNodeTypes;
         }
 
         return templateNode;

@@ -127,15 +127,15 @@ namespace Caracal
         const auto* overloadSet = m_module.tryGetOverloadSet(name);
         if (overloadSet == nullptr)
         {
-            if (m_currentType != Type::Undefined())
+            if (m_bodyContext.currentType != Type::Undefined())
             {
-                if (m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(m_currentType), name) != nullptr)
+                if (m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(m_bodyContext.currentType), name) != nullptr)
                 {
                     m_diagnostics.addMethodCallMissingDotError(
                         unit.source,
                         ExpressionSourceLocation(m_compilationContext, unit, index),
                         std::string(name),
-                        m_module.getTypeDefinition(m_currentType).name());
+                        m_module.getTypeDefinition(m_bodyContext.currentType).name());
                     return Type::Undefined();
                 }
             }
@@ -550,7 +550,7 @@ namespace Caracal
             }
             else
             {
-                m_sawUnfoldedBitwiseCall = true;
+                m_bodyContext.sawUnfoldedBitwiseCall = true;
             }
         }
 

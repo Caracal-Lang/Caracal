@@ -244,23 +244,23 @@ namespace Caracal
         : m_typeChecker{ typeChecker }
         , m_emissionPosition{ typeChecker.m_emitter.suspendEmission() }
         , m_diagnosticCount{ typeChecker.m_diagnostics.diagnostics().size() }
-        , m_sawUnfoldedBitwiseCall{ typeChecker.m_sawUnfoldedBitwiseCall }
-        , m_leadingDotRootPending{ typeChecker.m_leadingDotRootPending }
+        , m_sawUnfoldedBitwiseCall{ typeChecker.m_bodyContext.sawUnfoldedBitwiseCall }
+        , m_leadingDotRootPending{ typeChecker.m_bodyContext.leadingDotRootPending }
     {
-        ++m_typeChecker.m_suspendedEmissionDepth;
+        ++m_typeChecker.m_bodyContext.suspendedEmissionDepth;
     }
 
     TypeChecker::SuspendedEmissionScope::~SuspendedEmissionScope() noexcept
     {
-        --m_typeChecker.m_suspendedEmissionDepth;
+        --m_typeChecker.m_bodyContext.suspendedEmissionDepth;
         m_typeChecker.m_emitter.resumeEmission(m_emissionPosition);
         m_typeChecker.m_diagnostics.removeDiagnosticsAfter(m_diagnosticCount);
-        if (m_typeChecker.m_suspendedEmissionDepth == 0 && !m_typeChecker.m_demandedDiagnostics.empty())
+        if (m_typeChecker.m_bodyContext.suspendedEmissionDepth == 0 && !m_typeChecker.m_demandedDiagnostics.empty())
         {
             m_typeChecker.m_diagnostics.addDiagnostics(std::exchange(m_typeChecker.m_demandedDiagnostics, {}));
         }
-        m_typeChecker.m_sawUnfoldedBitwiseCall = m_sawUnfoldedBitwiseCall;
-        m_typeChecker.m_leadingDotRootPending = m_leadingDotRootPending;
+        m_typeChecker.m_bodyContext.sawUnfoldedBitwiseCall = m_sawUnfoldedBitwiseCall;
+        m_typeChecker.m_bodyContext.leadingDotRootPending = m_leadingDotRootPending;
     }
 
     bool TypeChecker::SuspendedEmissionScope::addedError() const noexcept
@@ -310,7 +310,7 @@ namespace Caracal
 
     bool TypeChecker::isUnresolvedOverloadCall(NodeIndex call) const noexcept
     {
-        return std::ranges::find(m_unresolvedOverloadCalls, call) != m_unresolvedOverloadCalls.end();
+        return std::ranges::find(m_bodyContext.unresolvedOverloadCalls, call) != m_bodyContext.unresolvedOverloadCalls.end();
     }
 
     Type TypeChecker::resolveCallee(const CompilationUnit& unit, u32 callIndex, u32 nameExpressionIndex, const OverloadSet& overloadSet)
@@ -351,9 +351,9 @@ namespace Caracal
     {
         CARACAL_ZONE_NAMED("check.resolveOverload");
         const auto callee = selectOverload(unit, callIndex, nameExpressionIndex, overloadSet);
-        if (m_suspendedEmissionDepth == 0)
+        if (m_bodyContext.suspendedEmissionDepth == 0)
         {
-            m_unresolvedOverloadCalls.clear();
+            m_bodyContext.unresolvedOverloadCalls.clear();
         }
 
         return callee;
@@ -368,7 +368,7 @@ namespace Caracal
         }
 
         const auto call = NodeIndex{ unit.fileId, callIndex };
-        if (m_suspendedEmissionDepth > 0 && isUnresolvedOverloadCall(call))
+        if (m_bodyContext.suspendedEmissionDepth > 0 && isUnresolvedOverloadCall(call))
         {
             return Type::Undefined();
         }
@@ -403,13 +403,13 @@ namespace Caracal
         const auto location = NodeSpans::expressionSourceLocation(buffer, m_compilationContext.tokenBuffer(unit.fileId), callIndex);
         if (viableCandidates.empty())
         {
-            m_unresolvedOverloadCalls.push_back(call);
+            m_bodyContext.unresolvedOverloadCalls.push_back(call);
             if (!argumentErrors.empty())
             {
                 m_diagnostics.addDiagnostics(std::move(argumentErrors));
                 return Type::Undefined();
             }
-            if (m_isDeclarationCheck && std::ranges::find(typesWithoutContext, Type::Undefined()) != typesWithoutContext.end())
+            if (m_bodyContext.isDeclarationCheck && std::ranges::find(typesWithoutContext, Type::Undefined()) != typesWithoutContext.end())
             {
                 checkArgumentsOfUnresolvedCall(unit, callIndex);
                 return Type::Undefined();
@@ -443,7 +443,7 @@ namespace Caracal
             }
         }
 
-        m_unresolvedOverloadCalls.push_back(call);
+        m_bodyContext.unresolvedOverloadCalls.push_back(call);
         m_diagnostics.addCallMatchesMoreThanOneOverloadError(
             unit.source,
             location,
