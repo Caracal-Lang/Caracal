@@ -401,7 +401,7 @@ namespace Caracal
         void typeCheckGlobalConstants();
         void requireGlobalConstant(u32 index);
         [[nodiscard]] bool requireGlobalConstantForName(const CompilationUnit& unit, u32 nameNode);
-        void reportGlobalConstantCycle(const CompilationUnit& unit, u32 nameNode, u32 index);
+        void reportDependencyCycle(const CompilationUnit& unit, const SourceLocation& location, NodeIndex declaration);
         void typeCheckTypeFieldDefinitions();
         void typeCheckGenericTypeSignature(NodeIndex declaration);
         void typeCheckGenericTypeMembers();
@@ -435,7 +435,7 @@ namespace Caracal
         void emitTestsStubBody();
         void typeCheckEnumSignature(const CompilationUnit& unit, u32 index);
         void requireEnumValues(u32 index);
-        [[nodiscard]] bool requireEnumValuesOfType(Type enumType);
+        [[nodiscard]] bool requireEnumValuesForAccess(const CompilationUnit& unit, u32 memberAccess, Type enumType);
         void typeCheckEnumFieldValues(const CompilationUnit& unit, u32 index, EnumNumbering numbering);
         void typeCheckTypeFieldDeclaration(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex);
         void emitTypeFieldInitializer(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex, Type fieldType, const CheckedValue& checkedFieldRight);
@@ -566,7 +566,7 @@ namespace Caracal
         std::vector<NodeIndex> m_globalConstantDeclarations;
         std::unordered_map<u32, u32> m_globalConstantIndexByNameId;
         std::vector<TypeCheckState> m_globalConstantStates;
-        std::vector<u32> m_demandChain;
+        std::vector<NodeIndex> m_demandChain;
         std::vector<Diagnostic> m_demandedDiagnostics;
         DeclarationContext m_declarationContext = DeclarationContext::None;
         std::vector<NodeIndex> m_functionDeclarations;

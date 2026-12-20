@@ -516,7 +516,7 @@ namespace Caracal
         const auto declaration = m_globalConstantDeclarations[index];
         const auto& unit = unitFor(declaration);
         m_globalConstantStates[index] = TypeCheckState::InProgress;
-        m_demandChain.push_back(index);
+        m_demandChain.push_back(declaration);
         {
             const TopLevelCheckScope topLevelCheckScope{ *this };
             const auto failedBeforeGlobal = m_emitter.emissionFailed();
@@ -544,7 +544,7 @@ namespace Caracal
 
         if (m_globalConstantStates[entry->second] == TypeCheckState::InProgress)
         {
-            reportGlobalConstantCycle(unit, nameNode, entry->second);
+            reportDependencyCycle(unit, nameLocation(unit, nameNode), m_globalConstantDeclarations[entry->second]);
             return false;
         }
 
@@ -552,21 +552,26 @@ namespace Caracal
         return true;
     }
 
-    void TypeChecker::reportGlobalConstantCycle(const CompilationUnit& unit, u32 nameNode, u32 index)
+    void TypeChecker::reportDependencyCycle(const CompilationUnit& unit, const SourceLocation& location, NodeIndex declaration)
     {
-        const auto location = nameLocation(unit, nameNode);
         if (m_diagnostics.hasDiagnosticAt(DiagnosticKind::T0133_ConstantDependsOnItself, unit.source, location))
         {
             return;
         }
 
         auto cycleNames = std::vector<std::string>{};
-        for (auto entry = std::ranges::find(m_demandChain, index); entry != m_demandChain.end(); ++entry)
+        for (auto entry = std::ranges::find(m_demandChain, declaration); entry != m_demandChain.end(); ++entry)
         {
-            const auto declaration = m_globalConstantDeclarations[*entry];
-            const auto& declarationUnit = unitFor(declaration);
-            const auto left = NodeLayout::declaration(declarationUnit.nodeBuffer, declaration.index).left;
-            cycleNames.push_back(std::string(nameOf(declarationUnit, left)));
+            const auto& declarationUnit = unitFor(*entry);
+            if (declarationUnit.nodeBuffer.kind(entry->index) == NodeKind::EnumDefinitionStatement)
+            {
+                cycleNames.push_back(std::string(nameOf(declarationUnit, entry->index)));
+            }
+            else
+            {
+                const auto left = NodeLayout::declaration(declarationUnit.nodeBuffer, entry->index).left;
+                cycleNames.push_back(std::string(nameOf(declarationUnit, left)));
+            }
         }
 
         m_diagnostics.addConstantDependsOnItselfError(unit.source, location, cycleNames);

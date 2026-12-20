@@ -93,6 +93,7 @@ namespace Caracal
 
         const auto declaration = m_enumDeclarations[index];
         m_enumValueStates[index] = TypeCheckState::InProgress;
+        m_demandChain.push_back(declaration);
         {
             const TopLevelCheckScope topLevelCheckScope{ *this };
             const ScopedValue<DeclarationContext> declarationContextScope{ m_declarationContext, DeclarationContext::EnumValue };
@@ -100,14 +101,22 @@ namespace Caracal
             typeCheckEnumFieldValues(unitFor(declaration), declaration.index, m_enumNumberings[index]);
             m_emitter.resumeEmission(emissionPosition);
         }
+        m_demandChain.pop_back();
         m_enumValueStates[index] = TypeCheckState::Checked;
     }
 
-    bool TypeChecker::requireEnumValuesOfType(Type enumType)
+    bool TypeChecker::requireEnumValuesForAccess(const CompilationUnit& unit, u32 memberAccess, Type enumType)
     {
         const auto entry = m_enumIndexByTypeId.find(enumType.toBaseType().id());
-        if (entry == m_enumIndexByTypeId.end() || m_enumValueStates[entry->second] != TypeCheckState::NotChecked)
+        if (entry == m_enumIndexByTypeId.end())
         {
+            return true;
+        }
+
+        const auto declaration = m_enumDeclarations[entry->second];
+        if (m_enumValueStates[entry->second] == TypeCheckState::InProgress && m_demandChain.back() != declaration)
+        {
+            reportDependencyCycle(unit, ExpressionSourceLocation(m_compilationContext, unit, memberAccess), declaration);
             return false;
         }
 

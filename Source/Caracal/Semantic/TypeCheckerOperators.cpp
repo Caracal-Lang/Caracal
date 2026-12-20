@@ -272,8 +272,12 @@ namespace Caracal
                     {
                         const auto fieldName = nameOf(unit, binaryLayout.right);
                         const auto* field = enumDefinition.tryGetFieldByName(fieldName);
-                        if (field == nullptr && requireEnumValuesOfType(leftType))
+                        if (field == nullptr)
                         {
+                            if (!requireEnumValuesForAccess(unit, index, leftType))
+                            {
+                                return Type::Undefined();
+                            }
                             field = enumDefinition.tryGetFieldByName(fieldName);
                         }
                         if (field == nullptr)
