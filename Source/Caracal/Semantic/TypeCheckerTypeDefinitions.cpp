@@ -804,8 +804,7 @@ namespace Caracal
             if (emitConstructor)
             {
                 auto& constructorDefinition = m_module.getFunctionDefinition(constructorType);
-                m_emitter.setAddressTakenLocals({});
-                m_emitter.beginFunction(constructorDefinition, nameLine(unit, index));
+                m_emitter.beginFunction(constructorDefinition, nameLine(unit, index), {});
                 const auto& constructorParameters = constructorDefinition.parameters();
                 for (size_t i = 0; i < constructorParameters.size(); ++i)
                 {
@@ -1415,8 +1414,7 @@ namespace Caracal
         const auto emitBody = !isExternMethod && !m_bodyContext.isDeclarationCheck;
         if (emitBody)
         {
-            m_emitter.setAddressTakenLocals(collectAddressTakenNameIds(unit, methodLayout.body));
-            m_emitter.beginFunction(methodDefinition, nameLine(unit, index));
+            m_emitter.beginFunction(methodDefinition, nameLine(unit, index), collectAddressTakenNameIds(unit, methodLayout.body));
         }
 
         const auto& parameters = methodDefinition.parameters();

@@ -280,8 +280,7 @@ namespace Caracal
         pushScope(ScopeKind::Type);
         if (emitsBody)
         {
-            m_emitter.setAddressTakenLocals({});
-            m_emitter.beginFunction(m_module.getFunctionDefinition(constructorType), nameLine(unit, templateNode.index));
+            m_emitter.beginFunction(m_module.getFunctionDefinition(constructorType), nameLine(unit, templateNode.index), {});
         }
         const auto parameters = m_module.getFunctionDefinition(constructorType).parameters();
         for (size_t position = 0; position < parameters.size(); ++position)

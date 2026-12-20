@@ -399,8 +399,7 @@ namespace Caracal
         const ScopedValue<Type> returnTypeScope{ m_bodyContext.currentReturnType, Type::Void() };
         pushScope(ScopeKind::Function);
 
-        m_emitter.setAddressTakenLocals(collectAddressTakenNameIds(unit, functionLayout.body));
-        m_emitter.beginFunction(functionDefinition, nameLine(unit, index));
+        m_emitter.beginFunction(functionDefinition, nameLine(unit, index), collectAddressTakenNameIds(unit, functionLayout.body));
         bindParameters(unit, functionLayout.parameters, functionDefinition, true);
         if (m_options.emitsTests)
         {
@@ -576,8 +575,7 @@ namespace Caracal
         }
         if (emitBody)
         {
-            m_emitter.setAddressTakenLocals(collectAddressTakenNameIds(unit, functionLayout.body));
-            m_emitter.beginFunction(functionDefinition, nameLine(unit, index));
+            m_emitter.beginFunction(functionDefinition, nameLine(unit, index), collectAddressTakenNameIds(unit, functionLayout.body));
         }
 
         bindParameters(unit, functionLayout.parameters, functionDefinition, emitBody);
@@ -730,8 +728,7 @@ namespace Caracal
 
         if (emitsTest)
         {
-            m_emitter.setAddressTakenLocals(collectAddressTakenNameIds(unit, testLayout.body));
-            m_emitter.beginFunction(functionDefinition, nameLine(unit, index));
+            m_emitter.beginFunction(functionDefinition, nameLine(unit, index), collectAddressTakenNameIds(unit, testLayout.body));
         }
         // the parameters come from the stub and have no source location, so no unused warning
         bindParameters(unit, InvalidNodeIndex, functionDefinition, emitsTest);
