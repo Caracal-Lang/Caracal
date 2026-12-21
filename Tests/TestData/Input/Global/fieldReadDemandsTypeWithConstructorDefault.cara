@@ -1,0 +1,17 @@
+first :: origin.point.x;
+origin :: Box.new();
+
+type Point(x: i32)
+{
+    x := x
+}
+
+type Box(point: Point = Point.new(5))
+{
+    point := point
+}
+
+def main() i32
+{
+    return first;
+}

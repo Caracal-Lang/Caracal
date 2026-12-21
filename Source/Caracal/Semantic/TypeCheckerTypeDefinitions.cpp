@@ -792,16 +792,17 @@ namespace Caracal
         m_demandChain.push_back(declaration);
         {
             const TopLevelCheckScope topLevelCheckScope{ *this };
+            // constructor default values are checked before beginFunction and emit nothing into .global_init
+            const auto emissionPosition = m_emitter.suspendEmission();
             if (isTemplate)
             {
-                const auto emissionPosition = m_emitter.suspendEmission();
                 typeCheckTemplateFields(declaration, type);
-                m_emitter.resumeEmission(emissionPosition);
             }
             else
             {
                 typeCheckFieldsOfType(unitFor(declaration), declaration.index, type);
             }
+            m_emitter.resumeEmission(emissionPosition);
         }
         m_demandChain.pop_back();
         m_module.getTypeDefinition(type).setFieldCheckState(TypeCheckState::Checked);
