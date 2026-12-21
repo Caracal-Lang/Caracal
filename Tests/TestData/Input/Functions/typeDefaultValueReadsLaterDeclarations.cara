@@ -1,0 +1,33 @@
+type Holder(fromGlobal: i32 = origin.x, color: Color = Color.Green, fromConstructor: i32 = Point.new(2).x, fromMethod: i32 = Point.new(1).plus(1))
+{
+    total := fromGlobal %+ fromConstructor %+ fromMethod
+    color := color
+}
+
+origin :: Point.new(4);
+
+type Point(start: i32)
+{
+    x := start
+
+    def plus(amount: i32) i32
+    {
+        return .x %+ amount;
+    }
+}
+
+enum Color
+{
+    Red
+    Green
+}
+
+def main() i32
+{
+    holder := Holder.new();
+    if holder.color == Color.Green
+    {
+        return holder.total;
+    }
+    return 0;
+}

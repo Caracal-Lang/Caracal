@@ -1,0 +1,78 @@
+enum Color : u8
+    Red = 0
+    Green = 1
+
+type Holder
+    start: i32
+
+type Point
+    x: i32
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define main() i32
+block entry(0):
+    %slot0 = allocate_local : Holder "holder"
+    %slot1 = allocate_local : Point "constructed"
+    %slot2 = allocate_local : Point "temp"
+    %0 = address_of %slot0 : ref Holder
+    %1 = const 0 : i32
+    call Holder.new$ref.Holder,i32(%0, %1)
+    %2 = const Color.Green (= 1) : Color
+    %3 = call Holder.readColor$ref.Holder,Color(%0, %2) : i32
+    %4 = address_of %slot1 : ref Point
+    %5 = const 2 : i32
+    call Point.new$ref.Point,i32(%4, %5)
+    %6 = load_value %4 : Point
+    %7 = address_of %slot2 : ref Point
+    store_value %6, %7 : Point
+    %8 = address_of_field %7.0 : ref i32 "x"
+    %9 = load_value %8 : i32
+    %10 = call Holder.readField$ref.Holder,i32(%0, %9) : i32
+    %11 = add %3, %10 : i32
+    return %11
+
+define Holder.readColor$ref.Holder,Color(%0: ref Holder ".this", %1: Color "color") i32
+block entry(0):
+    %0 = parameter 0 : ref Holder ".this"
+    %1 = parameter 1 : Color "color"
+    %2 = const Color.Green (= 1) : Color
+    %3 = equal %1, %2 : bool
+    branch if %3, if.true(1), if.continuation(2)
+block if.true(1):
+    %4 = const 5 : i32
+    return %4
+block if.continuation(2):
+    %5 = const 0 : i32
+    return %5
+
+define Holder.readField$ref.Holder,i32(%0: ref Holder ".this", %1: i32 "amount") i32
+block entry(0):
+    %0 = parameter 0 : ref Holder ".this"
+    %1 = parameter 1 : i32 "amount"
+    %2 = address_of_field %0.0 : ref i32 "start"
+    %3 = load_value %2 : i32
+    %4 = add %3, %1 : i32
+    return %4
+
+define Holder.new$ref.Holder,i32(%0: ref Holder ".this", %1: i32 "start") void
+block entry(0):
+    %0 = parameter 0 : ref Holder ".this"
+    %1 = parameter 1 : i32 "start"
+    %2 = address_of_field %0.0 : ref i32 "start"
+    store_value %1, %2 : i32
+    return
+
+define Point.new$ref.Point,i32(%0: ref Point ".this", %1: i32 "start") void
+block entry(0):
+    %0 = parameter 0 : ref Point ".this"
+    %1 = parameter 1 : i32 "start"
+    %2 = address_of_field %0.0 : ref i32 "x"
+    store_value %1, %2 : i32
+    return

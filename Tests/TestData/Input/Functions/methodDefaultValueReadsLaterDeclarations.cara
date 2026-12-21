@@ -1,0 +1,35 @@
+type Holder(start: i32)
+{
+    start := start
+
+    def readColor(color: Color = Color.Green) i32
+    {
+        if color == Color.Green
+        {
+            return 5;
+        }
+        return 0;
+    }
+
+    def readField(amount: i32 = Point.new(2).x) i32
+    {
+        return .start %+ amount;
+    }
+}
+
+type Point(start: i32)
+{
+    x := start
+}
+
+enum Color
+{
+    Red
+    Green
+}
+
+def main() i32
+{
+    holder := Holder.new(0);
+    return holder.readColor() %+ holder.readField();
+}
