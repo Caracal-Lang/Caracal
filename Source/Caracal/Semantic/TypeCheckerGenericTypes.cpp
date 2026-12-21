@@ -279,7 +279,8 @@ namespace Caracal
 
     void TypeChecker::typeCheckTypeSpecializationConstructor(Type constructorType)
     {
-        const auto specialization = m_module.getFunctionDefinition(constructorType).parentType();
+        const auto& constructorDefinition = m_module.getFunctionDefinition(constructorType);
+        const auto specialization = constructorDefinition.parentType();
         const auto templateNode = beginTypeSpecializationCheck(specialization);
         const auto& unit = unitFor(templateNode);
         const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, templateNode.index);
@@ -294,9 +295,9 @@ namespace Caracal
         pushScope(ScopeKind::Type);
         if (emitsBody)
         {
-            m_emitter.beginFunction(m_module.getFunctionDefinition(constructorType), nameLine(unit, templateNode.index), {});
+            m_emitter.beginFunction(constructorDefinition, nameLine(unit, templateNode.index), {});
         }
-        const auto parameters = m_module.getFunctionDefinition(constructorType).parameters();
+        const auto parameters = constructorDefinition.parameters();
         for (size_t position = 0; position < parameters.size(); ++position)
         {
             const auto nameId = internName(parameters[position].name());
@@ -354,12 +355,17 @@ namespace Caracal
     const OperatorSignature* TypeChecker::tryRegisterSpecializationOperatorMethod(Type type, BinaryOperatorKind operation)
     {
         const auto methodName = methodNameOfOperator(operation);
-        if (methodName.empty() || !type.isBaseType() || type.kind() != TypeKind::Type || !m_module.getTypeDefinition(type).isSpecialization())
+        if (methodName.empty() || !type.isBaseType() || type.kind() != TypeKind::Type)
+        {
+            return nullptr;
+        }
+        auto& typeDefinition = m_module.getTypeDefinition(type);
+        if (!typeDefinition.isSpecialization())
         {
             return nullptr;
         }
 
-        const auto* overloadSet = m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(type), methodName);
+        const auto* overloadSet = m_module.tryGetMethodOverloadSet(typeDefinition, methodName);
         if (overloadSet == nullptr)
         {
             return nullptr;
@@ -374,7 +380,6 @@ namespace Caracal
                 continue;
             }
 
-            auto& typeDefinition = m_module.getTypeDefinition(type);
             if (tryAddOperatorMethod(typeDefinition, type, method, operation, m_module))
             {
                 return typeDefinition.tryGetOperatorSignature(operation);
@@ -397,7 +402,7 @@ namespace Caracal
         bindTypeParameters(unit, typeLayout.typeParameters, typeArguments);
 
         resetSpecializationNodeTypes(unit, typeLayout.body);
-        const auto& bodyNodeTypes = m_module.genericTypeData(m_module.getTypeDefinition(specialization)).bodyNodeTypes;
+        const auto& bodyNodeTypes = m_module.genericTypeData(specializationDefinition).bodyNodeTypes;
         if (bodyNodeTypes.size() == m_bodyContext.specializationNodeTypes.types.size())
         {
             m_bodyContext.specializationNodeTypes.types = bodyNodeTypes;

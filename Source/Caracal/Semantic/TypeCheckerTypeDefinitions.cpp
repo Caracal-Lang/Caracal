@@ -234,19 +234,20 @@ namespace Caracal
             }
 
             typeCheckMethodSignature(unit, bodyStatement, typeType);
-            if (!isBuiltin && rejectInvalidMethodOverload(unit, bodyStatement, m_module.getTypeDefinition(typeType)))
+            auto& typeDefinition = m_module.getTypeDefinition(typeType);
+            if (!isBuiltin && rejectInvalidMethodOverload(unit, bodyStatement, typeDefinition))
             {
                 continue;
             }
 
             if (isBuiltin)
             {
-                validateBuiltinMethod(m_compilationContext, unit, bodyStatement, m_module.getTypeDefinition(typeType), typeType, m_module, m_diagnostics);
+                validateBuiltinMethod(m_compilationContext, unit, bodyStatement, typeDefinition, typeType, m_module, m_diagnostics);
             }
             else
             {
-                validateStaticMethodTypeName(unit, bodyStatement, m_module.getTypeDefinition(typeType));
-                registerOperatorMethod(m_compilationContext, unit, bodyStatement, m_module.getTypeDefinition(typeType), typeType, m_module);
+                validateStaticMethodTypeName(unit, bodyStatement, typeDefinition);
+                registerOperatorMethod(m_compilationContext, unit, bodyStatement, typeDefinition, typeType, m_module);
             }
         }
     }
@@ -462,7 +463,7 @@ namespace Caracal
             }
         }
 
-        m_module.setSelfContainingMembers(m_module.getTypeDefinition(templateType), std::move(selfContainingFields), std::move(selfContainingConstructorParameters));
+        m_module.setSelfContainingMembers(templateDefinition, std::move(selfContainingFields), std::move(selfContainingConstructorParameters));
     }
 
     bool TypeChecker::templateFieldsReach(Type fromTemplate, Type targetTemplate, const std::unordered_set<i32>& checkedTemplates, std::unordered_set<i32>& visitedTemplates)
@@ -496,13 +497,18 @@ namespace Caracal
             CollectTypeSpecializations(context, context.getArrayElementType(baseType), specializations);
             return;
         }
-        if (baseType.kind() != TypeKind::Type || !context.getTypeDefinition(baseType).isSpecialization())
+        if (baseType.kind() != TypeKind::Type)
+        {
+            return;
+        }
+        const auto& definition = context.getTypeDefinition(baseType);
+        if (!definition.isSpecialization())
         {
             return;
         }
 
         specializations.push_back(baseType);
-        for (const auto typeArgument : context.genericTypeData(context.getTypeDefinition(baseType)).typeArguments)
+        for (const auto typeArgument : context.genericTypeData(definition).typeArguments)
         {
             CollectTypeSpecializations(context, typeArgument, specializations);
         }
@@ -558,10 +564,11 @@ namespace Caracal
     // if First'T is checked before Second'T, a cycle of the 2 produces an error at the field of Second'T
     void TypeChecker::reportTemplateFieldsThatNest(Type templateType, const std::unordered_set<i32>& checkedTemplates)
     {
-        const auto& templateData = m_module.genericTypeData(m_module.getTypeDefinition(templateType));
+        const auto& templateDefinition = m_module.getTypeDefinition(templateType);
+        const auto& templateData = m_module.genericTypeData(templateDefinition);
         const auto parameterCount = templateData.typeParameters.size();
         const auto selfContainingFields = templateData.selfContainingFields;
-        const auto fieldCount = m_module.getTypeDefinition(templateType).fields().size();
+        const auto fieldCount = templateDefinition.fields().size();
         auto nestingFields = std::vector<size_t>{};
         for (size_t position = 0; position < fieldCount; ++position)
         {
@@ -594,7 +601,7 @@ namespace Caracal
 
         if (!nestingFields.empty())
         {
-            m_module.setNestingFields(m_module.getTypeDefinition(templateType), std::move(nestingFields));
+            m_module.setNestingFields(templateDefinition, std::move(nestingFields));
         }
     }
 
@@ -761,14 +768,15 @@ namespace Caracal
 
     void TypeChecker::requireFields(Type type)
     {
-        if (m_module.getTypeDefinition(type).fieldCheckState() != TypeCheckState::NotChecked)
+        auto& typeDefinition = m_module.getTypeDefinition(type);
+        if (typeDefinition.fieldCheckState() != TypeCheckState::NotChecked)
         {
             return;
         }
 
-        if (m_module.getTypeDefinition(type).isSpecialization())
+        if (typeDefinition.isSpecialization())
         {
-            const auto templateType = m_module.genericTypeData(m_module.getTypeDefinition(type)).templateType;
+            const auto templateType = m_module.genericTypeData(typeDefinition).templateType;
             requireFields(templateType);
             if (m_module.getTypeDefinition(templateType).fieldCheckState() == TypeCheckState::Checked)
             {
@@ -778,12 +786,13 @@ namespace Caracal
             return;
         }
 
-        const auto declaration = m_module.getTypeDefinition(type).definitionNode();
-        m_module.getTypeDefinition(type).setFieldCheckState(TypeCheckState::InProgress);
+        const auto declaration = typeDefinition.definitionNode();
+        const auto isTemplate = typeDefinition.isTemplate();
+        typeDefinition.setFieldCheckState(TypeCheckState::InProgress);
         m_demandChain.push_back(declaration);
         {
             const TopLevelCheckScope topLevelCheckScope{ *this };
-            if (m_module.getTypeDefinition(type).isTemplate())
+            if (isTemplate)
             {
                 const auto emissionPosition = m_emitter.suspendEmission();
                 typeCheckTemplateFields(declaration, type);
@@ -801,14 +810,15 @@ namespace Caracal
     bool TypeChecker::requireFieldsForAccess(const CompilationUnit& unit, u32 memberAccess, Type type)
     {
         auto fieldOwner = type;
-        if (m_module.getTypeDefinition(type).isSpecialization())
+        const auto& typeDefinition = m_module.getTypeDefinition(type);
+        if (typeDefinition.isSpecialization())
         {
-            fieldOwner = m_module.genericTypeData(m_module.getTypeDefinition(type)).templateType;
+            fieldOwner = m_module.genericTypeData(typeDefinition).templateType;
         }
 
-        const auto& typeDefinition = m_module.getTypeDefinition(fieldOwner);
-        const auto declaration = typeDefinition.definitionNode();
-        if (typeDefinition.fieldCheckState() == TypeCheckState::InProgress && m_demandChain.back() != declaration)
+        const auto& fieldOwnerDefinition = m_module.getTypeDefinition(fieldOwner);
+        const auto declaration = fieldOwnerDefinition.definitionNode();
+        if (fieldOwnerDefinition.fieldCheckState() == TypeCheckState::InProgress && m_demandChain.back() != declaration)
         {
             for (auto entry = std::ranges::find(m_demandChain, declaration); entry != m_demandChain.end(); ++entry)
             {
@@ -1016,14 +1026,15 @@ namespace Caracal
         const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
 
         const auto fieldName = nameOf(unit, declarationLayout.left);
-        const auto& existingField = m_module.getTypeDefinition(typeType).tryGetFieldByName(fieldName);
+        const auto& typeDefinition = m_module.getTypeDefinition(typeType);
+        const auto& existingField = typeDefinition.tryGetFieldByName(fieldName);
         if (existingField.type() != Type::Undefined())
         {
             m_diagnostics.addDuplicateTypeFieldDeclarationError(
                 unit.source,
                 nameLocation(unit, declarationLayout.left),
                 std::string(fieldName),
-                TypeFieldLocation(m_compilationContext, m_staticIfBranches, m_module.getTypeDefinition(typeType), existingField));
+                TypeFieldLocation(m_compilationContext, m_staticIfBranches, typeDefinition, existingField));
             return;
         }
 
@@ -1084,14 +1095,15 @@ namespace Caracal
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
         const auto fieldName = nameOf(unit, declarationLayout.left);
-        const auto& existingField = m_module.getTypeDefinition(templateType).tryGetFieldByName(fieldName);
+        const auto& templateDefinition = m_module.getTypeDefinition(templateType);
+        const auto& existingField = templateDefinition.tryGetFieldByName(fieldName);
         if (existingField.type() != Type::Undefined())
         {
             m_diagnostics.addDuplicateTypeFieldDeclarationError(
                 unit.source,
                 nameLocation(unit, declarationLayout.left),
                 std::string(fieldName),
-                TypeFieldLocation(m_compilationContext, m_staticIfBranches, m_module.getTypeDefinition(templateType), existingField));
+                TypeFieldLocation(m_compilationContext, m_staticIfBranches, templateDefinition, existingField));
             return;
         }
 
@@ -1379,30 +1391,30 @@ namespace Caracal
         }
 
         const auto methodNode = NodeIndex{ unit.fileId, methodIndex };
-        auto& methodDefinition = m_module.createMethod(m_module.getTypeDefinition(templateType), modifier, methodName, std::move(parameters), std::move(returnTypes));
+        auto& templateDefinition = m_module.getTypeDefinition(templateType);
+        auto& methodDefinition = m_module.createMethod(templateDefinition, modifier, methodName, std::move(parameters), std::move(returnTypes));
         methodDefinition.setDefinitionNode(methodNode);
         const auto methodType = methodDefinition.type();
         m_module.setNodeType(methodNode, methodType);
         m_module.setTypeParameters(m_module.getFunctionDefinition(methodType), std::move(typeParameters));
-        if (rejectInvalidMethodOverload(unit, methodIndex, m_module.getTypeDefinition(templateType)))
+        if (rejectInvalidMethodOverload(unit, methodIndex, templateDefinition))
         {
             return;
         }
 
-        validateStaticMethodTypeName(unit, methodIndex, m_module.getTypeDefinition(templateType));
+        validateStaticMethodTypeName(unit, methodIndex, templateDefinition);
 
         auto annotations = std::vector<u32>{};
-        collectMethodAnnotationsBefore(unit, methodIndex, m_module.getTypeDefinition(templateType), annotations);
+        collectMethodAnnotationsBefore(unit, methodIndex, templateDefinition, annotations);
         auto symbolName = std::optional<std::string>{};
         auto isRequiredExtern = false;
         if (validateCallableAnnotations(unit, annotations, symbolName, isRequiredExtern))
         {
-            const auto& templateDefinition = m_module.getTypeDefinition(templateType);
             const auto typeName = m_module.specializationName(templateDefinition.name(), m_module.genericTypeData(templateDefinition).typeParameters);
             m_diagnostics.addExternGenericFunctionError(unit.source, nameLocation(unit, methodLayout.methodName), typeName + "." + methodName);
         }
 
-        m_module.addTemplateMethod(m_module.getTypeDefinition(templateType), methodType);
+        m_module.addTemplateMethod(templateDefinition, methodType);
     }
 
     void TypeChecker::typeCheckTypeSpecializationMethod(Type methodType)
@@ -1437,12 +1449,13 @@ namespace Caracal
 
     void TypeChecker::bindFieldsOf(const CompilationUnit& unit, Type type)
     {
-        for (const auto& fieldDefinition : m_module.getTypeDefinition(type).fields())
+        const auto& typeDefinition = m_module.getTypeDefinition(type);
+        for (const auto& fieldDefinition : typeDefinition.fields())
         {
             addVariableBinding(
                 internName(fieldDefinition.name()),
                 fieldDefinition.type(),
-                TypeFieldLocation(m_compilationContext, m_staticIfBranches, m_module.getTypeDefinition(type), fieldDefinition),
+                TypeFieldLocation(m_compilationContext, m_staticIfBranches, typeDefinition, fieldDefinition),
                 unit.source,
                 VariableBindingKind::Field);
         }

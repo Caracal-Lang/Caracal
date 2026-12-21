@@ -654,7 +654,9 @@ namespace Caracal
                 continue;
             }
 
-            const auto templateMethods = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).methods;
+            const auto& templateData = m_module.genericTypeData(m_module.getTypeDefinition(templateType));
+            const auto templateMethods = templateData.methods;
+            const auto typeParameterCount = templateData.typeParameters.size();
             const auto hasFieldWithExplicitType = HasFieldWithExplicitType(m_staticIfBranches, unitFor(declaration), declaration.index);
             if (templateMethods.empty() && !hasFieldWithExplicitType)
             {
@@ -666,7 +668,6 @@ namespace Caracal
             {
                 typeCheckFieldInitializerDeclarations(templateType, checkOnlySpecialization);
             }
-            const auto typeParameterCount = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters.size();
             for (const auto templateMethod : templateMethods)
             {
                 const auto methodTypeParameterCount = m_module.genericFunctionData(m_module.getFunctionDefinition(templateMethod)).typeParameters.size() - typeParameterCount;
@@ -696,12 +697,17 @@ namespace Caracal
                 }
 
                 const auto methodTemplate = typeOfNode(NodeIndex{ unit.fileId, bodyStatement });
-                if (methodTemplate == Type::Undefined() || !m_module.getFunctionDefinition(methodTemplate).isTemplate())
+                if (methodTemplate == Type::Undefined())
+                {
+                    continue;
+                }
+                const auto& methodTemplateDefinition = m_module.getFunctionDefinition(methodTemplate);
+                if (!methodTemplateDefinition.isTemplate())
                 {
                     continue;
                 }
 
-                const auto typeParameterCount = m_module.genericFunctionData(m_module.getFunctionDefinition(methodTemplate)).typeParameters.size();
+                const auto typeParameterCount = m_module.genericFunctionData(methodTemplateDefinition).typeParameters.size();
                 typeCheckMethodDeclaration(methodTemplate, specializationOf(methodTemplate, std::vector<Type>(typeParameterCount, Type::Undefined())));
             }
         }
@@ -768,7 +774,8 @@ namespace Caracal
         }
 
         const auto& specializationDefinition = m_module.getFunctionDefinition(specialization);
-        if (m_module.containsAnyTypeParameter(m_module.genericFunctionData(specializationDefinition).typeArguments)
+        const auto& specializationData = m_module.genericFunctionData(specializationDefinition);
+        if (m_module.containsAnyTypeParameter(specializationData.typeArguments)
             || m_module.containsAnyTypeParameter(specializationDefinition.parentType()))
         {
             return;
@@ -801,7 +808,7 @@ namespace Caracal
             }
             else
             {
-                calleeName = m_module.getFunctionDefinition(m_module.genericFunctionData(specializationDefinition).templateType).name();
+                calleeName = m_module.getFunctionDefinition(specializationData.templateType).name();
             }
 
             const auto& unit = unitFor(diagnosticLocationNode);

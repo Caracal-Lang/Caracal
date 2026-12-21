@@ -677,14 +677,16 @@ namespace Caracal
         if (!stubParameters.empty() && stubParameters.front().type().toBaseType().kind() == TypeKind::Type)
         {
             const auto receiverType = stubParameters.front().type().toBaseType();
-            beginTestType = tryGetOverload(m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(receiverType), TestBeginMethodName));
-            endTestType = tryGetOverload(m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(receiverType), TestEndMethodName));
+            const auto& receiverDefinition = m_module.getTypeDefinition(receiverType);
+            beginTestType = tryGetOverload(m_module.tryGetMethodOverloadSet(receiverDefinition, TestBeginMethodName));
+            endTestType = tryGetOverload(m_module.tryGetMethodOverloadSet(receiverDefinition, TestEndMethodName));
             receiver = m_emitter.addressOfLocal(internName(stubParameters.front().name()));
         }
 
         for (const auto declaration : m_testDeclarations)
         {
-            if (!emitsTestsOf(unitFor(declaration)))
+            const auto& declarationUnit = unitFor(declaration);
+            if (!emitsTestsOf(declarationUnit))
             {
                 continue;
             }
@@ -694,7 +696,7 @@ namespace Caracal
                 // Test.beginTest("name") before test
                 m_module.markPreludeTypeRequired(stringType);
                 const auto temp = m_emitter.allocateTempAggregateSlot("temp", stringType);
-                m_emitter.emitStringLiteralIntoAddress(temp, escapedStringContent(unitFor(declaration), declaration.index));
+                m_emitter.emitStringLiteralIntoAddress(temp, escapedStringContent(declarationUnit, declaration.index));
                 const ValueRef beginTestArguments[] = { receiver, m_emitter.emitLoad(temp, stringType) };
                 static_cast<void>(m_emitter.emitCall(beginTestType.id(), beginTestArguments, Type::Void()));
             }
@@ -936,16 +938,18 @@ namespace Caracal
 
         const auto name = nameOf(unit, index);
         auto type = m_module.tryGetTypeByName(name);
-        if (!m_genericTypeDeclarations.empty()
-            && type.kind() == TypeKind::Type
-            && m_module.getTypeDefinition(type).isTemplate())
+        if (!m_genericTypeDeclarations.empty() && type.kind() == TypeKind::Type)
         {
-            m_diagnostics.addTypeArgumentsMissingError(
-                unit.source,
-                nameLocation(unit, index),
-                std::string(name),
-                m_module.genericTypeData(m_module.getTypeDefinition(type)).typeParameters.size());
-            return Type::Undefined();
+            const auto& typeDefinition = m_module.getTypeDefinition(type);
+            if (typeDefinition.isTemplate())
+            {
+                m_diagnostics.addTypeArgumentsMissingError(
+                    unit.source,
+                    nameLocation(unit, index),
+                    std::string(name),
+                    m_module.genericTypeData(typeDefinition).typeParameters.size());
+                return Type::Undefined();
+            }
         }
         if (type != Type::Undefined())
         {
@@ -991,7 +995,7 @@ namespace Caracal
                 m_diagnostics.addUnknownMethodError(
                     unit.source,
                     ExpressionSourceLocation(m_compilationContext, unit, inner),
-                    m_module.getTypeDefinition(m_bodyContext.currentType).name(),
+                    typeDefinition.name(),
                     std::string(methodName));
 
                 return recordType(unit, index, Type::Undefined());

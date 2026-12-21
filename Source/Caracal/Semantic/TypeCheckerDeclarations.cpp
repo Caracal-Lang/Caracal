@@ -603,6 +603,7 @@ namespace Caracal
         }
 
         const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
+        const auto strippedRight = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
         auto declaredType = Type::Undefined();
         if (declarationLayout.hasExplicitType)
         {
@@ -614,9 +615,8 @@ namespace Caracal
         auto constantInitializerWantsAddress = false;
         if (!currentScopeIsGlobal() && unit.nodeBuffer.kind(declarationLayout.left) == NodeKind::NameExpression)
         {
-            const auto strippedInitializer = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
-            const auto constructedType = tryResolveConstructedType(unit, strippedInitializer);
-            const auto aggregateType = resolveAggregateInitializerType(unit, declaredType, strippedInitializer, constructedType, constantInitializerWantsAddress);
+            const auto constructedType = tryResolveConstructedType(unit, strippedRight);
+            const auto aggregateType = resolveAggregateInitializerType(unit, declaredType, strippedRight, constructedType, constantInitializerWantsAddress);
             if (aggregateType != Type::Undefined())
             {
                 constantAggregateDestination = m_emitter.allocateAggregateSlot(
@@ -625,7 +625,7 @@ namespace Caracal
                     aggregateType);
                 if (constructedType != Type::Undefined() && constantAggregateDestination.id() >= 0)
                 {
-                    pushConstructorDestination(unit, strippedInitializer, constantAggregateDestination, false);
+                    pushConstructorDestination(unit, strippedRight, constantAggregateDestination, false);
                     pushedConstantConstruction = true;
                 }
             }
@@ -649,7 +649,7 @@ namespace Caracal
             }
             else if (unit.nodeBuffer.kind(declarationLayout.left) == NodeKind::NameExpression)
             {
-                const auto constructedType = tryResolveConstructedType(unit, NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right));
+                const auto constructedType = tryResolveConstructedType(unit, strippedRight);
                 if (constructedType != Type::Undefined())
                 {
                     resumedGlobalInit = true;
@@ -660,23 +660,21 @@ namespace Caracal
                         pushedGlobalConstruction = true;
                     }
                 }
-                else if (isGenericTypeConstructorCall(unit, NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right)))
+                else if (isGenericTypeConstructorCall(unit, strippedRight))
                 {
                     m_emitter.resumeGlobalInitEffects();
                     resumedGlobalInit = true;
                 }
-                else if (const auto stripped = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
-                    (unit.nodeBuffer.kind(stripped) == NodeKind::ArrayLiteral || unit.nodeBuffer.kind(stripped) == NodeKind::NameExpression)
-                    && initializerNeedsGlobalInit(unit, stripped))
+                else if ((unit.nodeBuffer.kind(strippedRight) == NodeKind::ArrayLiteral || unit.nodeBuffer.kind(strippedRight) == NodeKind::NameExpression)
+                    && initializerNeedsGlobalInit(unit, strippedRight))
                 {
                     m_emitter.resumeGlobalInitEffects();
                     resumedGlobalInit = true;
                 }
-                else if (const auto stripped = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
-                    unit.nodeBuffer.kind(stripped) == NodeKind::BinaryExpression
-                    && unit.nodeBuffer.isMemberAccessBinary(tokens, stripped)
-                    && unit.nodeBuffer.kind(NodeLayout::binary(unit.nodeBuffer, stripped).right) == NodeKind::NameExpression
-                    && initializerNeedsGlobalInit(unit, NodeLayout::binary(unit.nodeBuffer, stripped).left))
+                else if (unit.nodeBuffer.kind(strippedRight) == NodeKind::BinaryExpression
+                    && unit.nodeBuffer.isMemberAccessBinary(tokens, strippedRight)
+                    && unit.nodeBuffer.kind(NodeLayout::binary(unit.nodeBuffer, strippedRight).right) == NodeKind::NameExpression
+                    && initializerNeedsGlobalInit(unit, NodeLayout::binary(unit.nodeBuffer, strippedRight).left))
                 {
                     m_emitter.resumeGlobalInitEffects();
                     resumedGlobalInit = true;
@@ -692,10 +690,9 @@ namespace Caracal
             // number literals get their type from the declared type
             context.contextualNumberType = contextualTypeForExpectedType(declaredType);
             // a ref initializer binds to the address, not to the value
-            const auto addressRight = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
             context.wantsAddress = constantInitializerWantsAddress
-                || (unit.nodeBuffer.kind(addressRight) == NodeKind::UnaryExpression
-                    && TokenKindAt(tokens, unit.nodeBuffer.mainToken(addressRight)) == TokenKind::RefKeyword);
+                || (unit.nodeBuffer.kind(strippedRight) == NodeKind::UnaryExpression
+                    && TokenKindAt(tokens, unit.nodeBuffer.mainToken(strippedRight)) == TokenKind::RefKeyword);
             checkedRight = typeCheckExpression(unit, declarationLayout.right, context);
         }
         if (pushedConstantConstruction)
@@ -784,7 +781,6 @@ namespace Caracal
                         }
                         else
                         {
-                            const auto strippedRight = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
                             const auto strippedKind = unit.nodeBuffer.kind(strippedRight);
                             if (strippedKind == NodeKind::UnaryExpression
                                 && TokenKindAt(tokens, unit.nodeBuffer.mainToken(strippedRight)) == TokenKind::RefKeyword)
@@ -856,7 +852,7 @@ namespace Caracal
                 else
                 {
                     emitLocalBinding(unit, nameId, name, bindingType, rightType,
-                        NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right),
+                        strippedRight,
                         checkedRight, false, constantAggregateDestination, pushedConstantConstruction);
                 }
             }
@@ -955,6 +951,7 @@ namespace Caracal
         CARACAL_ZONE_NAMED("check.variableDeclaration");
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
+        const auto strippedRight = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
 
         auto declaredType = Type::Undefined();
         if (declarationLayout.hasExplicitType)
@@ -968,9 +965,8 @@ namespace Caracal
         if (unit.nodeBuffer.kind(declarationLayout.left) == NodeKind::NameExpression && !currentScopeIsGlobal())
         {
             CARACAL_ZONE_DETAIL("decl.preallocateSlot");
-            const auto strippedInitializer = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
-            const auto constructedType = tryResolveConstructedType(unit, strippedInitializer);
-            const auto aggregateType = resolveAggregateInitializerType(unit, declaredType, strippedInitializer, constructedType, initializerWantsAddress);
+            const auto constructedType = tryResolveConstructedType(unit, strippedRight);
+            const auto aggregateType = resolveAggregateInitializerType(unit, declaredType, strippedRight, constructedType, initializerWantsAddress);
 
             if (aggregateType != Type::Undefined())
             {
@@ -980,7 +976,7 @@ namespace Caracal
                     aggregateType);
                 if (constructedType != Type::Undefined() && aggregateDestination.id() >= 0)
                 {
-                    pushConstructorDestination(unit, strippedInitializer, aggregateDestination, false);
+                    pushConstructorDestination(unit, strippedRight, aggregateDestination, false);
                     pushedConstructorDestination = true;
                 }
             }
@@ -993,10 +989,9 @@ namespace Caracal
             // number literals get their type from the declared type
             context.contextualNumberType = contextualTypeForExpectedType(declaredType);
             // a ref initializer binds to the address, not to the value
-            const auto addressRight = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
             context.wantsAddress = initializerWantsAddress
-                || (unit.nodeBuffer.kind(addressRight) == NodeKind::UnaryExpression
-                    && TokenKindAt(tokens, unit.nodeBuffer.mainToken(addressRight)) == TokenKind::RefKeyword);
+                || (unit.nodeBuffer.kind(strippedRight) == NodeKind::UnaryExpression
+                    && TokenKindAt(tokens, unit.nodeBuffer.mainToken(strippedRight)) == TokenKind::RefKeyword);
             checkedRight = typeCheckExpression(unit, declarationLayout.right, context);
         }
         if (pushedConstructorDestination)
@@ -1013,7 +1008,6 @@ namespace Caracal
         }
 
         auto referencesConstant = false;
-        const auto strippedRight = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
         const auto strippedRightKind = unit.nodeBuffer.kind(strippedRight);
         {
             CARACAL_ZONE_DETAIL("decl.constness");
