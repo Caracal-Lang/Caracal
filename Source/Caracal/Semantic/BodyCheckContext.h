@@ -16,7 +16,8 @@ namespace Caracal
         None,
         GlobalConstant,
         DefaultValue,
-        EnumValue
+        EnumValue,
+        FieldInitializer
     };
 
     struct SpecializationNodeTypes

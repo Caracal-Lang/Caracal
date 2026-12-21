@@ -863,6 +863,7 @@ namespace Caracal
         auto fieldIndex = 0;
         std::vector<u32> bodyStatements;
         m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
+        const ScopedValue<DeclarationContext> declarationContextScope{ m_bodyContext.declarationContext, DeclarationContext::FieldInitializer };
         for (const auto bodyStatement : bodyStatements)
         {
             if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::TypeFieldDeclaration)

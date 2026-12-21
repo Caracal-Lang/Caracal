@@ -1,0 +1,13 @@
+a :: Holder.new(1).c;
+
+type Holder(x: i32)
+{
+    c := x %+ b
+}
+
+b :: 2;
+
+def globalReadsFieldThatReadsLaterGlobal() i32
+{
+    return a;
+}
