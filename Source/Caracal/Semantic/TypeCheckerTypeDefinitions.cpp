@@ -762,11 +762,11 @@ namespace Caracal
                 TODO("This shouldn't happen");
             }
 
-            requireFields(typeType);
+            requireFields(typeType, false);
         }
     }
 
-    void TypeChecker::requireFields(Type type)
+    void TypeChecker::requireFields(Type type, bool runsBeforeMain)
     {
         auto& typeDefinition = m_module.getTypeDefinition(type);
         if (typeDefinition.fieldCheckState() != TypeCheckState::NotChecked)
@@ -777,7 +777,7 @@ namespace Caracal
         if (typeDefinition.isSpecialization())
         {
             const auto templateType = m_module.genericTypeData(typeDefinition).templateType;
-            requireFields(templateType);
+            requireFields(templateType, runsBeforeMain);
             if (m_module.getTypeDefinition(templateType).fieldCheckState() == TypeCheckState::Checked)
             {
                 m_module.createTypeSpecializationFields(type);
@@ -792,6 +792,7 @@ namespace Caracal
         m_demandChain.push_back(declaration);
         {
             const TopLevelCheckScope topLevelCheckScope{ *this };
+            m_bodyContext.runsBeforeMain = runsBeforeMain;
             // constructor default values are checked before beginFunction and emit nothing into .global_init
             const auto emissionPosition = m_emitter.suspendEmission();
             if (isTemplate)
@@ -832,8 +833,39 @@ namespace Caracal
             return false;
         }
 
-        requireFields(type);
+        // default values can check fields of types in globals
+        const auto inDefaultValue = m_bodyContext.declarationContext == DeclarationContext::DefaultValue;
+        requireFields(type, m_bodyContext.runsBeforeMain || inDefaultValue);
         return true;
+    }
+
+    void TypeChecker::requireCalleeBeforeMain(Type functionType)
+    {
+        const auto inDefaultValue = m_bodyContext.declarationContext == DeclarationContext::DefaultValue;
+        if (!m_bodyContext.runsBeforeMain && !inDefaultValue)
+        {
+            return;
+        }
+
+        const auto& definition = m_module.getFunctionDefinition(functionType);
+        if (definition.functionType() == FunctionType::SynthesizedConstructor)
+        {
+            const auto constructedType = definition.parentType();
+            requireFields(constructedType, true);
+            return;
+        }
+
+        if (!m_bodyContext.runsBeforeMain
+            || definition.functionType() != FunctionType::FreeFunction
+            || m_bodyContext.declarationContext == DeclarationContext::GlobalConstant)
+        {
+            return;
+        }
+
+        if (const auto entry = m_functionDeclarationIndexById.find(functionType.id()); entry != m_functionDeclarationIndexById.end())
+        {
+            requireFunctionBody(entry->second, true);
+        }
     }
 
     void TypeChecker::typeCheckFieldsOfType(const CompilationUnit& unit, u32 index, Type typeType)

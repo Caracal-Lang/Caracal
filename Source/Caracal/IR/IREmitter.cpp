@@ -261,8 +261,13 @@ namespace Caracal
         CARACAL_ZONE_NAMED("emit.beginFunction");
         computeEntryPointFlags();
 
-        if (m_functionState.pendingFunction.has_value() || !m_globalInit.positionsBeforeResume.empty())
+        if (m_functionState.pendingFunction.has_value() || !m_globalInit.resumePoints.empty())
         {
+            if (m_functionState.holdsGlobalInitCounters)
+            {
+                saveGlobalInitCounters();
+            }
+
             // endFunction restores the state of the open function or of .global_init
             m_outerFunctionStates.push_back(std::exchange(m_functionState, FunctionEmissionState{}));
         }
@@ -359,6 +364,10 @@ namespace Caracal
         {
             m_functionState = std::move(m_outerFunctionStates.back());
             m_outerFunctionStates.pop_back();
+            if (m_functionState.holdsGlobalInitCounters)
+            {
+                loadGlobalInitCounters();
+            }
         }
     }
 
@@ -1588,13 +1597,13 @@ namespace Caracal
             static_cast<void>(m_globalInit.builder.addBlock(m_globalInit.nextBlockId++, BlockLabel::Entry));
         }
 
-        m_globalInit.positionsBeforeResume.push_back(EmissionPosition{ m_functionState.currentBuilder, m_functionState.currentBlockIndex });
-        if (m_globalInit.positionsBeforeResume.size() == 1)
+        auto resumePoint = ResumePoint{ EmissionPosition{ m_functionState.currentBuilder, m_functionState.currentBlockIndex }, std::nullopt };
+        if (!m_functionState.holdsGlobalInitCounters)
         {
-            m_functionState.nextTemporaryId = m_globalInit.nextTemporaryId;
-            m_functionState.nextLocalSlotId = m_globalInit.nextLocalSlotId;
-            m_functionState.nextBlockId = m_globalInit.nextBlockId;
+            resumePoint.functionCounters = EmissionCounters{ m_functionState.nextTemporaryId, m_functionState.nextLocalSlotId, m_functionState.nextBlockId };
+            loadGlobalInitCounters();
         }
+        m_globalInit.resumePoints.push_back(resumePoint);
 
         if (m_functionState.currentBuilder != &m_globalInit.builder)
         {
@@ -1606,21 +1615,42 @@ namespace Caracal
 
     void IREmitter::suspendGlobalInit()
     {
-        if (m_globalInit.positionsBeforeResume.empty())
+        if (m_globalInit.resumePoints.empty())
         {
             return;
         }
 
-        const auto position = m_globalInit.positionsBeforeResume.back();
-        m_globalInit.positionsBeforeResume.pop_back();
-        if (m_globalInit.positionsBeforeResume.empty() && m_functionState.currentBuilder != nullptr)
+        const auto resumePoint = m_globalInit.resumePoints.back();
+        m_globalInit.resumePoints.pop_back();
+        if (resumePoint.functionCounters.has_value())
         {
-            m_globalInit.nextTemporaryId = m_functionState.nextTemporaryId;
-            m_globalInit.nextLocalSlotId = m_functionState.nextLocalSlotId;
-            m_globalInit.nextBlockId = m_functionState.nextBlockId;
+            if (m_functionState.currentBuilder != nullptr)
+            {
+                saveGlobalInitCounters();
+            }
+
+            m_functionState.nextTemporaryId = resumePoint.functionCounters->nextTemporaryId;
+            m_functionState.nextLocalSlotId = resumePoint.functionCounters->nextLocalSlotId;
+            m_functionState.nextBlockId = resumePoint.functionCounters->nextBlockId;
+            m_functionState.holdsGlobalInitCounters = false;
         }
-        m_functionState.currentBuilder = position.builder;
-        m_functionState.currentBlockIndex = position.blockIndex;
+        m_functionState.currentBuilder = resumePoint.position.builder;
+        m_functionState.currentBlockIndex = resumePoint.position.blockIndex;
+    }
+
+    void IREmitter::saveGlobalInitCounters() noexcept
+    {
+        m_globalInit.nextTemporaryId = m_functionState.nextTemporaryId;
+        m_globalInit.nextLocalSlotId = m_functionState.nextLocalSlotId;
+        m_globalInit.nextBlockId = m_functionState.nextBlockId;
+    }
+
+    void IREmitter::loadGlobalInitCounters() noexcept
+    {
+        m_functionState.nextTemporaryId = m_globalInit.nextTemporaryId;
+        m_functionState.nextLocalSlotId = m_globalInit.nextLocalSlotId;
+        m_functionState.nextBlockId = m_globalInit.nextBlockId;
+        m_functionState.holdsGlobalInitCounters = true;
     }
 
     IREmitter::EmissionPosition IREmitter::suspendEmission() noexcept

@@ -1,0 +1,28 @@
+a :: Outer.new(1);
+
+type Outer(x: i32)
+{
+    inner := Inner.new(x)
+}
+
+type Inner(start: i32)
+{
+    c := readB() %+ start
+}
+
+def readB() i32
+{
+    return b.value;
+}
+
+b :: Point.new(5);
+
+type Point(y: i32)
+{
+    value := y
+}
+
+def main() i32
+{
+    return a.inner.c;
+}

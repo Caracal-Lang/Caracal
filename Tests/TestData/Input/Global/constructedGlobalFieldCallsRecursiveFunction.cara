@@ -1,0 +1,32 @@
+a :: Holder.new(1);
+
+type Holder(x: i32)
+{
+    c := factorial(5) %- sumTo(10) %+ x
+}
+
+def factorial(n: i32) i32
+{
+    if n <= 1
+    {
+        return 1;
+    }
+    return n %* factorial(n %- 1);
+}
+
+def sumTo(limit: i32) i32
+{
+    total := 0;
+    i := 1;
+    while i <= limit
+    {
+        total = total %+ i;
+        i = i %+ 1;
+    }
+    return total;
+}
+
+def main() i32
+{
+    return a.c;
+}

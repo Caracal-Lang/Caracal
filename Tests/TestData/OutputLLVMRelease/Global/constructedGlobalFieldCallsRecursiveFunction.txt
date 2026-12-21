@@ -1,0 +1,162 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%Holder = type { i32 }
+
+@a = local_unnamed_addr global %Holder { i32 66 }
+@llvm.global_ctors = appending global [0 x { i32, ptr, ptr }] zeroinitializer
+
+; Function Attrs: nofree norecurse nosync nounwind memory(none)
+define i32 @"factorial$i32"(i32 %0) local_unnamed_addr #0 {
+entry:
+  %less_or_equal1 = icmp slt i32 %0, 2
+  br i1 %less_or_equal1, label %common.ret, label %if.continuation.preheader
+
+if.continuation.preheader:                        ; preds = %entry
+  %1 = add nsw i32 %0, -1
+  %min.iters.check = icmp ult i32 %0, 9
+  br i1 %min.iters.check, label %if.continuation.preheader5, label %vector.ph
+
+vector.ph:                                        ; preds = %if.continuation.preheader
+  %n.vec = and i32 %1, -8
+  %2 = sub i32 %0, %n.vec
+  %broadcast.splatinsert = insertelement <4 x i32> poison, i32 %0, i64 0
+  %broadcast.splat = shufflevector <4 x i32> %broadcast.splatinsert, <4 x i32> poison, <4 x i32> zeroinitializer
+  %induction = add nsw <4 x i32> %broadcast.splat, <i32 0, i32 -1, i32 -2, i32 -3>
+  br label %vector.body
+
+vector.body:                                      ; preds = %vector.body, %vector.ph
+  %index = phi i32 [ 0, %vector.ph ], [ %index.next, %vector.body ]
+  %vec.ind = phi <4 x i32> [ %induction, %vector.ph ], [ %vec.ind.next, %vector.body ]
+  %vec.phi = phi <4 x i32> [ splat (i32 1), %vector.ph ], [ %3, %vector.body ]
+  %vec.phi4 = phi <4 x i32> [ splat (i32 1), %vector.ph ], [ %4, %vector.body ]
+  %step.add = add <4 x i32> %vec.ind, splat (i32 -4)
+  %3 = mul <4 x i32> %vec.ind, %vec.phi
+  %4 = mul <4 x i32> %step.add, %vec.phi4
+  %index.next = add nuw i32 %index, 8
+  %vec.ind.next = add <4 x i32> %vec.ind, splat (i32 -8)
+  %5 = icmp eq i32 %index.next, %n.vec
+  br i1 %5, label %middle.block, label %vector.body, !llvm.loop !0
+
+middle.block:                                     ; preds = %vector.body
+  %bin.rdx = mul <4 x i32> %4, %3
+  %6 = tail call i32 @llvm.vector.reduce.mul.v4i32(<4 x i32> %bin.rdx)
+  %cmp.n = icmp eq i32 %1, %n.vec
+  br i1 %cmp.n, label %common.ret, label %if.continuation.preheader5
+
+if.continuation.preheader5:                       ; preds = %if.continuation.preheader, %middle.block
+  %.tr3.ph = phi i32 [ %0, %if.continuation.preheader ], [ %2, %middle.block ]
+  %accumulator.tr2.ph = phi i32 [ 1, %if.continuation.preheader ], [ %6, %middle.block ]
+  br label %if.continuation
+
+common.ret:                                       ; preds = %if.continuation, %middle.block, %entry
+  %accumulator.tr.lcssa = phi i32 [ 1, %entry ], [ %6, %middle.block ], [ %multiply, %if.continuation ]
+  ret i32 %accumulator.tr.lcssa
+
+if.continuation:                                  ; preds = %if.continuation.preheader5, %if.continuation
+  %.tr3 = phi i32 [ %subtract, %if.continuation ], [ %.tr3.ph, %if.continuation.preheader5 ]
+  %accumulator.tr2 = phi i32 [ %multiply, %if.continuation ], [ %accumulator.tr2.ph, %if.continuation.preheader5 ]
+  %subtract = add nsw i32 %.tr3, -1
+  %multiply = mul i32 %.tr3, %accumulator.tr2
+  %less_or_equal = icmp samesign ult i32 %.tr3, 3
+  br i1 %less_or_equal, label %common.ret, label %if.continuation, !llvm.loop !3
+}
+
+; Function Attrs: nofree norecurse nosync nounwind memory(none)
+define i32 @"sumTo$i32"(i32 %0) local_unnamed_addr #0 {
+entry:
+  %less_or_equal.not4 = icmp slt i32 %0, 1
+  br i1 %less_or_equal.not4, label %while.continuation, label %while.body.preheader
+
+while.body.preheader:                             ; preds = %entry
+  %min.iters.check = icmp ult i32 %0, 20
+  %1 = zext nneg i32 %0 to i64
+  %2 = add nsw i64 %1, -2147483647
+  %3 = icmp ult i64 %2, -2147483646
+  %or.cond = select i1 %min.iters.check, i1 true, i1 %3
+  br i1 %or.cond, label %while.body.preheader10, label %vector.ph
+
+vector.ph:                                        ; preds = %while.body.preheader
+  %n.vec = and i32 %0, 2147483640
+  %4 = or disjoint i32 %n.vec, 1
+  br label %vector.body
+
+vector.body:                                      ; preds = %vector.body, %vector.ph
+  %index = phi i32 [ 0, %vector.ph ], [ %index.next, %vector.body ]
+  %vec.phi = phi <4 x i32> [ zeroinitializer, %vector.ph ], [ %5, %vector.body ]
+  %vec.phi7 = phi <4 x i32> [ zeroinitializer, %vector.ph ], [ %6, %vector.body ]
+  %vec.ind = phi <4 x i32> [ <i32 1, i32 2, i32 3, i32 4>, %vector.ph ], [ %vec.ind.next, %vector.body ]
+  %step.add = add <4 x i32> %vec.ind, splat (i32 4)
+  %5 = add <4 x i32> %vec.phi, %vec.ind
+  %6 = add <4 x i32> %vec.phi7, %step.add
+  %index.next = add nuw i32 %index, 8
+  %vec.ind.next = add <4 x i32> %vec.ind, splat (i32 8)
+  %7 = icmp eq i32 %index.next, %n.vec
+  br i1 %7, label %middle.block, label %vector.body, !llvm.loop !4
+
+middle.block:                                     ; preds = %vector.body
+  %bin.rdx = add <4 x i32> %6, %5
+  %8 = tail call i32 @llvm.vector.reduce.add.v4i32(<4 x i32> %bin.rdx)
+  %cmp.n = icmp eq i32 %0, %n.vec
+  br i1 %cmp.n, label %while.continuation, label %while.body.preheader10
+
+while.body.preheader10:                           ; preds = %while.body.preheader, %middle.block
+  %phi26.ph = phi i32 [ 0, %while.body.preheader ], [ %8, %middle.block ]
+  %phi5.ph = phi i32 [ 1, %while.body.preheader ], [ %4, %middle.block ]
+  br label %while.body
+
+while.body:                                       ; preds = %while.body.preheader10, %while.body
+  %phi26 = phi i32 [ %add, %while.body ], [ %phi26.ph, %while.body.preheader10 ]
+  %phi5 = phi i32 [ %add3, %while.body ], [ %phi5.ph, %while.body.preheader10 ]
+  %add = add i32 %phi26, %phi5
+  %add3 = add i32 %phi5, 1
+  %less_or_equal.not = icmp sgt i32 %add3, %0
+  br i1 %less_or_equal.not, label %while.continuation, label %while.body, !llvm.loop !5
+
+while.continuation:                               ; preds = %while.body, %middle.block, %entry
+  %phi2.lcssa = phi i32 [ 0, %entry ], [ %8, %middle.block ], [ %add, %while.body ]
+  ret i32 %phi2.lcssa
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(read, argmem: none, inaccessiblemem: none)
+define i32 @main() local_unnamed_addr #1 {
+entry:
+  %load = load i32, ptr @a, align 8
+  ret i32 %load
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write)
+define void @"Holder.new$ref.Holder,i32"(ptr nonnull writeonly captures(none) initializes((0, 4)) %0, i32 %1) local_unnamed_addr #2 {
+entry:
+  %add = add i32 %1, 65
+  store i32 %add, ptr %0, align 4
+  ret void
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(write, argmem: none, inaccessiblemem: none)
+define void @.global_init() local_unnamed_addr #3 {
+entry:
+  store i32 66, ptr @a, align 8
+  ret void
+}
+
+; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare i32 @llvm.vector.reduce.mul.v4i32(<4 x i32> %0) #4
+
+; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare i32 @llvm.vector.reduce.add.v4i32(<4 x i32> %0) #4
+
+attributes #0 = { nofree norecurse nosync nounwind memory(none) }
+attributes #1 = { mustprogress nofree norecurse nosync nounwind willreturn memory(read, argmem: none, inaccessiblemem: none) }
+attributes #2 = { mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: write) }
+attributes #3 = { mustprogress nofree norecurse nosync nounwind willreturn memory(write, argmem: none, inaccessiblemem: none) }
+attributes #4 = { nocallback nofree nosync nounwind speculatable willreturn memory(none) }
+
+!0 = distinct !{!0, !1, !2}
+!1 = !{!"llvm.loop.isvectorized", i32 1}
+!2 = !{!"llvm.loop.unroll.runtime.disable"}
+!3 = distinct !{!3, !2, !1}
+!4 = distinct !{!4, !1, !2}
+!5 = distinct !{!5, !1}

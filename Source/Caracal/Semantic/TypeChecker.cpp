@@ -354,7 +354,7 @@ namespace Caracal
                 continue;
             }
 
-            requireFunctionBody(index);
+            requireFunctionBody(index, false);
         }
 
         for (const auto declaration : m_genericFunctionDeclarations)
@@ -363,7 +363,7 @@ namespace Caracal
         }
     }
 
-    void TypeChecker::requireFunctionBody(u32 index)
+    void TypeChecker::requireFunctionBody(u32 index, bool runsBeforeMain)
     {
         if (m_functionBodyStates[index] != TypeCheckState::NotChecked)
         {
@@ -374,6 +374,7 @@ namespace Caracal
         m_functionBodyStates[index] = TypeCheckState::InProgress;
         {
             const TopLevelCheckScope topLevelCheckScope{ *this };
+            m_bodyContext.runsBeforeMain = runsBeforeMain;
             typeCheckFunctionDefinitionStatement(unitFor(declaration), declaration.index);
         }
         m_functionBodyStates[index] = TypeCheckState::Checked;
@@ -884,7 +885,7 @@ namespace Caracal
         // one lookup covers the type, the kind and marking it read
         const auto nameId = nameIdOf(unit, index);
         auto* binding = tryGetBindingMutable(nameId);
-        if (binding == nullptr && m_bodyContext.declarationContext != DeclarationContext::None)
+        if (binding == nullptr && (m_bodyContext.declarationContext != DeclarationContext::None || m_bodyContext.runsBeforeMain))
         {
             if (!requireGlobalConstantForName(unit, index))
             {

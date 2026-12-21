@@ -589,6 +589,7 @@ namespace Caracal
             declarationContext = DeclarationContext::GlobalConstant;
         }
         const ScopedValue<DeclarationContext> declarationContextScope{ m_bodyContext.declarationContext, declarationContext };
+        const ScopedValue<bool> runsBeforeMainScope{ m_bodyContext.runsBeforeMain, m_bodyContext.runsBeforeMain || isGlobalConstant };
 
         if (isGlobalConstant)
         {

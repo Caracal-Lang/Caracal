@@ -62,6 +62,19 @@ namespace Caracal
             std::vector<IncomingLocals> continuationInputs;
         };
 
+        struct EmissionCounters
+        {
+            TemporaryId nextTemporaryId = 0;
+            LocalSlotId nextLocalSlotId = 0;
+            BlockId nextBlockId = 0;
+        };
+
+        struct ResumePoint
+        {
+            EmissionPosition position;
+            std::optional<EmissionCounters> functionCounters;
+        };
+
         struct GlobalInitState
         {
             std::optional<Function> function{};
@@ -69,7 +82,7 @@ namespace Caracal
             i32 nextTemporaryId = 0;
             i32 nextLocalSlotId = 0;
             i32 nextBlockId = 0;
-            std::vector<EmissionPosition> positionsBeforeResume;
+            std::vector<ResumePoint> resumePoints;
         };
 
     public:
@@ -198,6 +211,7 @@ namespace Caracal
             FunctionBuilder* currentBuilder = nullptr;
             u32 currentBlockIndex = NoBlockIndex;
             Type currentReturnType = Type::Void();
+            bool holdsGlobalInitCounters = false;
         };
 
         [[nodiscard]] bool canEmit() const noexcept;
@@ -224,6 +238,8 @@ namespace Caracal
         [[nodiscard]] ValueRef emitGlobalStorageAddress(std::string_view name, Type type);
 
         [[nodiscard]] TemporaryId nextTemporaryId() noexcept;
+        void saveGlobalInitCounters() noexcept;
+        void loadGlobalInitCounters() noexcept;
         ValueRef appendValueInstruction(const Instruction& instruction);
         void appendInstruction(const Instruction& instruction);
         [[nodiscard]] ValueRef appendBinaryInstruction(InstructionKind kind, ValueRef left, ValueRef right, Type type);

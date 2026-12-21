@@ -259,6 +259,7 @@ namespace Caracal
     bool TypeChecker::typeCheckCallArguments(const CompilationUnit& unit, u32 callIndex, Type functionType, const ExpressionContext& context, ValueRef& emittedCallValue, std::optional<FoldValue>& emittedCallFold, std::optional<ValueRef> implicitArgument)
     {
         CARACAL_ZONE_NAMED("check.callArguments");
+        requireCalleeBeforeMain(functionType);
         const auto& buffer = unit.nodeBuffer;
 
         // the argument walk below can grow the definition store, resolve again

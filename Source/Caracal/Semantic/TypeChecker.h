@@ -390,8 +390,9 @@ namespace Caracal
         [[nodiscard]] bool requireGlobalConstantForName(const CompilationUnit& unit, u32 nameNode);
         void reportDependencyCycle(const CompilationUnit& unit, const SourceLocation& location, NodeIndex declaration);
         void typeCheckTypeFieldDefinitions();
-        void requireFields(Type type);
+        void requireFields(Type type, bool runsBeforeMain);
         [[nodiscard]] bool requireFieldsForAccess(const CompilationUnit& unit, u32 memberAccess, Type type);
+        void requireCalleeBeforeMain(Type functionType);
         void typeCheckFieldsOfType(const CompilationUnit& unit, u32 index, Type typeType);
         void typeCheckGenericTypeSignature(NodeIndex declaration);
         void typeCheckGenericTypeMembers();
@@ -400,7 +401,7 @@ namespace Caracal
         void reportTypesThatContainThemselves();
         void reportFieldsThatContainTheirType(const TypeDefinition& definition, const TypeVisit* parent, std::unordered_set<i32>& finishedTypes);
         void typeCheckFunctionDefinitions();
-        void requireFunctionBody(u32 index);
+        void requireFunctionBody(u32 index, bool runsBeforeMain);
         void typeCheckGenericFunctionDeclaration(NodeIndex declaration);
         void typeCheckMethodTemplateDeclarations();
         void typeCheckMethodDeclaration(Type templateMethod, Type method);

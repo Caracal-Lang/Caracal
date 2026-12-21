@@ -1,0 +1,13 @@
+ Error T0133 A constant cannot depend on itself
+     ,-[Diagnostics/Input/constructedGlobalFieldCallReadsItself.cara:10:12]
+   7 | 
+   8 | def readA() i32
+   9 | {
+  10 |     return a.c;
+     .            -
+     .            `-- 'a' depends on 'Holder', and 'Holder' depends on 'a'
+  11 | }
+  12 | 
+  13 | def main() i32
+     `----
+  Fix: Give one constant of the cycle a value that does not depend on the others.

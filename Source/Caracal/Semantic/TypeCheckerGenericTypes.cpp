@@ -57,7 +57,7 @@ namespace Caracal
         for (const auto declaration : m_genericTypeDeclarations)
         {
             const auto templateType = typeOfNode(declaration);
-            requireFields(templateType);
+            requireFields(templateType, false);
 
             const auto& unit = unitFor(declaration);
             const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, declaration.index);

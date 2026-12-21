@@ -42,5 +42,6 @@ namespace Caracal
         bool isDeclarationCheck = false;
         bool leadingDotRootPending = false;
         bool sawUnfoldedBitwiseCall = false;
+        bool runsBeforeMain = false;
     };
 }
