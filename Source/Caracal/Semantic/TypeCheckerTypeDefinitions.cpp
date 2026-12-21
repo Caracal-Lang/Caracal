@@ -137,6 +137,11 @@ namespace Caracal
 
                 auto& methodDefinition = m_module.createMethod(typeDefinition, modifier, std::string(methodName), std::move(declarationParameters), std::vector<Type>());
                 methodDefinition.setDefinitionNode(NodeIndex{ unit.fileId, bodyStatement });
+                if (!isBuiltin && !methodLayout.hasTypeParameters)
+                {
+                    methodDefinition.setBodyCheckState(TypeCheckState::NotChecked);
+                }
+
                 m_module.setNodeType(NodeIndex{ unit.fileId, bodyStatement }, methodDefinition.type());
                 if (methodLayout.hasTypeParameters)
                 {
@@ -855,17 +860,21 @@ namespace Caracal
             return;
         }
 
-        if (!m_bodyContext.runsBeforeMain
-            || definition.functionType() != FunctionType::FreeFunction
-            || m_bodyContext.declarationContext == DeclarationContext::GlobalConstant)
+        if (!m_bodyContext.runsBeforeMain || m_bodyContext.declarationContext == DeclarationContext::GlobalConstant)
         {
             return;
         }
 
-        if (const auto entry = m_functionDeclarationIndexById.find(functionType.id()); entry != m_functionDeclarationIndexById.end())
+        if (definition.functionType() == FunctionType::FreeFunction)
         {
-            requireFunctionBody(entry->second, true);
+            if (const auto entry = m_functionDeclarationIndexById.find(functionType.id()); entry != m_functionDeclarationIndexById.end())
+            {
+                requireFunctionBody(entry->second, true);
+            }
+            return;
         }
+
+        requireMethodBody(functionType, true);
     }
 
     void TypeChecker::typeCheckFieldsOfType(const CompilationUnit& unit, u32 index, Type typeType)
@@ -1013,17 +1022,7 @@ namespace Caracal
 
             const ScopedValue<Type> currentTypeScope{ m_bodyContext.currentType, typeType };
             pushScope(ScopeKind::Type);
-
-            auto& typeDefinition = m_module.getTypeDefinition(typeType);
-            for (const auto& fieldDefinition : typeDefinition.fields())
-            {
-                addVariableBinding(
-                    internName(fieldDefinition.name()),
-                    fieldDefinition.type(),
-                    TypeFieldLocation(m_compilationContext, m_staticIfBranches, typeDefinition, fieldDefinition),
-                    unit.source,
-                    VariableBindingKind::Field);
-            }
+            bindFieldsOf(unit, typeType);
 
             const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
             std::vector<u32> bodyStatements;
@@ -1041,16 +1040,49 @@ namespace Caracal
                     continue;
                 }
 
-                if (typeOfNode(NodeIndex{ unit.fileId, bodyStatement }) == Type::Undefined() || methodLayout.hasTypeParameters)
+                const auto methodType = typeOfNode(NodeIndex{ unit.fileId, bodyStatement });
+                if (methodType == Type::Undefined() || methodLayout.hasTypeParameters)
                 {
                     continue;
                 }
 
-                typeCheckMethodDefinitionStatement(unit, bodyStatement);
+                auto& methodDefinition = m_module.getFunctionDefinition(methodType);
+                if (methodDefinition.bodyCheckState() != TypeCheckState::NotChecked)
+                {
+                    continue;
+                }
+
+                methodDefinition.setBodyCheckState(TypeCheckState::Checked);
+                typeCheckMethodBody(unit, bodyStatement, methodDefinition);
             }
 
             popScope(false);
         }
+    }
+
+    void TypeChecker::requireMethodBody(Type methodType, bool runsBeforeMain)
+    {
+        auto& methodDefinition = m_module.getFunctionDefinition(methodType);
+        if (methodDefinition.bodyCheckState() != TypeCheckState::NotChecked)
+        {
+            return;
+        }
+
+        const auto declaration = methodDefinition.definitionNode();
+        const auto parentType = methodDefinition.parentType();
+        methodDefinition.setBodyCheckState(TypeCheckState::InProgress);
+        const auto& unit = unitFor(declaration);
+        {
+            const TopLevelCheckScope topLevelCheckScope{ *this };
+            m_bodyContext.runsBeforeMain = runsBeforeMain;
+            m_bodyContext.currentType = parentType;
+            requireFields(parentType, runsBeforeMain);
+            pushScope(ScopeKind::Type);
+            bindFieldsOf(unit, parentType);
+            typeCheckMethodBody(unit, declaration.index, m_module.getFunctionDefinition(methodType));
+            popScope(false);
+        }
+        m_module.getFunctionDefinition(methodType).setBodyCheckState(TypeCheckState::Checked);
     }
 
     void TypeChecker::typeCheckTypeFieldDeclaration(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex)
@@ -1476,7 +1508,7 @@ namespace Caracal
             static_cast<void>(typeCheckTypeNameNode(unit, returnTypeNode));
         }
 
-        typeCheckMethodBody(unit, methodNode.index, methodType);
+        typeCheckMethodBody(unit, methodNode.index, m_module.getFunctionDefinition(methodType));
         popScope(false);
     }
 
@@ -1494,20 +1526,10 @@ namespace Caracal
         }
     }
 
-    void TypeChecker::typeCheckMethodDefinitionStatement(const CompilationUnit& unit, u32 index)
-    {
-        const auto methodType = typeOfNode(NodeIndex{ unit.fileId, index });
-        if (methodType == Type::Undefined())
-        {
-            TODO("This shouldn't happen");
-        }
-
-        typeCheckMethodBody(unit, index, methodType);
-    }
-
-    void TypeChecker::typeCheckMethodBody(const CompilationUnit& unit, u32 index, Type methodType)
+    void TypeChecker::typeCheckMethodBody(const CompilationUnit& unit, u32 index, FunctionDefinition& methodDefinition)
     {
         CARACAL_ZONE_NAMED("check.methodBody");
+        const auto methodType = methodDefinition.type();
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         const ScopedValue<Type> returnTypeScope{ m_bodyContext.currentReturnType, Type::Void() };
         const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, index);
@@ -1521,8 +1543,6 @@ namespace Caracal
         {
             pushScope(ScopeKind::Method);
         }
-
-        auto& methodDefinition = m_module.getFunctionDefinition(methodType);
 
         collectMethodAnnotationsBefore(unit, index, m_module.getTypeDefinition(m_bodyContext.currentType), m_annotationScratch);
         auto isExternMethod = false;

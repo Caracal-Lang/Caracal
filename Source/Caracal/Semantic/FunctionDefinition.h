@@ -4,6 +4,7 @@
 #include <Caracal/Semantic/GenericKind.h>
 #include <Caracal/Semantic/Type.h>
 #include <Caracal/Semantic/Parameter.h>
+#include <Caracal/Semantic/TypeCheckState.h>
 #include <optional>
 #include <vector>
 #include <string>
@@ -82,6 +83,8 @@ namespace Caracal
         [[nodiscard]] bool isTemplate() const noexcept { return m_genericKind == GenericKind::Template; }
         [[nodiscard]] bool isSpecialization() const noexcept { return m_genericKind == GenericKind::Specialization; }
         [[nodiscard]] i32 genericDataIndex() const noexcept { return m_genericDataIndex; }
+        [[nodiscard]] TypeCheckState bodyCheckState() const noexcept { return m_bodyCheckState; }
+        void setBodyCheckState(TypeCheckState bodyCheckState) noexcept { m_bodyCheckState = bodyCheckState; }
 
         void setParameters(std::vector<Parameter> parameters) noexcept;
         void setReturnTypes(std::vector<Type> returnTypes) noexcept;
@@ -105,6 +108,7 @@ namespace Caracal
         bool m_isVariadic;
         bool m_isExtern{ false };
         GenericKind m_genericKind{ GenericKind::None };
+        TypeCheckState m_bodyCheckState{ TypeCheckState::Checked };
         i32 m_genericDataIndex{ -1 };
         std::vector<Parameter> m_parameters;
         std::vector<Type> m_returnTypes;

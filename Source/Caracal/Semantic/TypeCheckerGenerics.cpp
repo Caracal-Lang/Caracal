@@ -927,7 +927,7 @@ namespace Caracal
             const ScopedValue<Type> currentTypeScope{ m_bodyContext.currentType, parentType };
             pushScope(ScopeKind::Type);
             bindFieldsOf(unit, parentType);
-            typeCheckMethodBody(unit, templateNode.index, specialization);
+            typeCheckMethodBody(unit, templateNode.index, m_module.getFunctionDefinition(specialization));
             popScope(false);
             return;
         }

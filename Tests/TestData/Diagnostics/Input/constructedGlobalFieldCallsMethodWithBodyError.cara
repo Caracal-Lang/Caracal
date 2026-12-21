@@ -1,0 +1,21 @@
+a :: Holder.new(1);
+
+type Holder(x: i32)
+{
+    c := Reader.new(0).f(x)
+}
+
+type Reader(unused: i32)
+{
+    unused := unused
+
+    def f(value: i32) i32
+    {
+        return true;
+    }
+}
+
+def main() i32
+{
+    return a.c;
+}

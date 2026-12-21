@@ -412,6 +412,7 @@ namespace Caracal
         void typeCheckTestsStub();
         void copyTestsStubParameters();
         void typeCheckTypeMethodDefinitions();
+        void requireMethodBody(Type methodType, bool runsBeforeMain);
         void typeCheckStatement(const CompilationUnit& unit, u32 index);
         void typeCheckStatementNode(const CompilationUnit& unit, u32 index);
         void recordLoweringFailure(const CompilationUnit& unit, u32 index, bool failedBefore);
@@ -437,8 +438,7 @@ namespace Caracal
         void markVariableBindingsReadBy(const CompilationUnit& unit, u32 expression);
         void reportFieldTypeDependsOnTypeParameter(const CompilationUnit& unit, u32 index, size_t diagnosticCount);
         void typeCheckSpecializationFieldDeclaration(const CompilationUnit& unit, u32 index, Type specialization, i32 fieldIndex);
-        void typeCheckMethodDefinitionStatement(const CompilationUnit& unit, u32 index);
-        void typeCheckMethodBody(const CompilationUnit& unit, u32 index, Type methodType);
+        void typeCheckMethodBody(const CompilationUnit& unit, u32 index, FunctionDefinition& methodDefinition);
         void typeCheckTemplateMethodSignature(const CompilationUnit& unit, u32 methodIndex, Type templateType);
         void typeCheckIfStatement(const CompilationUnit& unit, u32 index);
         void typeCheckTrailingIfStatement(const CompilationUnit& unit, u32 index);
