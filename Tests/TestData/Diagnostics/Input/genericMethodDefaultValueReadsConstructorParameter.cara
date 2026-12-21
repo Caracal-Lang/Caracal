@@ -1,0 +1,14 @@
+type Box'T(start: T)
+{
+    value := start
+
+    def get(amount: T = start) T
+    {
+        return amount;
+    }
+}
+
+def main() i32
+{
+    return Box'i32.new(7).get();
+}

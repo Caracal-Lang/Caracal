@@ -1,0 +1,11 @@
+a :: Box'i32.new(7).value;
+
+type Box'T(start: T)
+{
+    value := start
+}
+
+def globalReadsFieldOfSpecialization() i32
+{
+    return a;
+}

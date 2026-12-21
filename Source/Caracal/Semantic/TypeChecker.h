@@ -395,6 +395,7 @@ namespace Caracal
         void typeCheckFieldsOfType(const CompilationUnit& unit, u32 index, Type typeType);
         void typeCheckGenericTypeSignature(NodeIndex declaration);
         void typeCheckGenericTypeMembers();
+        void typeCheckTemplateFields(NodeIndex declaration, Type templateType);
         void typeCheckTemplateConstructorParameters(const CompilationUnit& unit, u32 parametersNode, const std::vector<Parameter>& parameters);
         void reportTypesThatContainThemselves();
         void reportFieldsThatContainTheirType(const TypeDefinition& definition, const TypeVisit* parent, std::unordered_set<i32>& finishedTypes);
@@ -587,6 +588,7 @@ namespace Caracal
         std::unordered_set<i32> m_genericFunctionsWithDeclarationErrors;
         std::unordered_set<i32> m_genericTypesWithFieldDeclarationErrors;
         std::unordered_set<i32> m_typesInFieldCycle;
+        std::unordered_set<i32> m_checkedTemplates;
         std::vector<ValueRef> m_callArgumentValues;
         std::vector<u32> m_addressTakenScratch;
 

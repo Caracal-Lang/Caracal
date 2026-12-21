@@ -1,0 +1,13 @@
+ Error T0007 Unknown name
+    ,-[Diagnostics/Input/genericMethodDefaultValueReadsConstructorParameter.cara:5:25]
+  2 | {
+  3 |     value := start
+  4 | 
+  5 |     def get(amount: T = start) T
+    .                         -----
+    .                           `-- Unknown name 'start'
+  6 |     {
+  7 |         return amount;
+  8 |     }
+    `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.

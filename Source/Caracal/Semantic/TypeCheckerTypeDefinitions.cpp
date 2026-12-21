@@ -766,12 +766,33 @@ namespace Caracal
             return;
         }
 
+        if (m_module.getTypeDefinition(type).isSpecialization())
+        {
+            const auto templateType = m_module.genericTypeData(m_module.getTypeDefinition(type)).templateType;
+            requireFields(templateType);
+            if (m_module.getTypeDefinition(templateType).fieldCheckState() == TypeCheckState::Checked)
+            {
+                m_module.createTypeSpecializationFields(type);
+                m_module.getTypeDefinition(type).setFieldCheckState(TypeCheckState::Checked);
+            }
+            return;
+        }
+
         const auto declaration = m_module.getTypeDefinition(type).definitionNode();
         m_module.getTypeDefinition(type).setFieldCheckState(TypeCheckState::InProgress);
         m_demandChain.push_back(declaration);
         {
             const TopLevelCheckScope topLevelCheckScope{ *this };
-            typeCheckFieldsOfType(unitFor(declaration), declaration.index, type);
+            if (m_module.getTypeDefinition(type).isTemplate())
+            {
+                const auto emissionPosition = m_emitter.suspendEmission();
+                typeCheckTemplateFields(declaration, type);
+                m_emitter.resumeEmission(emissionPosition);
+            }
+            else
+            {
+                typeCheckFieldsOfType(unitFor(declaration), declaration.index, type);
+            }
         }
         m_demandChain.pop_back();
         m_module.getTypeDefinition(type).setFieldCheckState(TypeCheckState::Checked);
@@ -779,12 +800,13 @@ namespace Caracal
 
     bool TypeChecker::requireFieldsForAccess(const CompilationUnit& unit, u32 memberAccess, Type type)
     {
-        const auto& typeDefinition = m_module.getTypeDefinition(type);
-        if (typeDefinition.isTemplate() || typeDefinition.isSpecialization())
+        auto fieldOwner = type;
+        if (m_module.getTypeDefinition(type).isSpecialization())
         {
-            return true;
+            fieldOwner = m_module.genericTypeData(m_module.getTypeDefinition(type)).templateType;
         }
 
+        const auto& typeDefinition = m_module.getTypeDefinition(fieldOwner);
         const auto declaration = typeDefinition.definitionNode();
         if (typeDefinition.fieldCheckState() == TypeCheckState::InProgress && m_demandChain.back() != declaration)
         {
