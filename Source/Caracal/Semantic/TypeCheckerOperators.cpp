@@ -476,7 +476,12 @@ namespace Caracal
                         if (fieldDefinition->type() == Type::Undefined())
                         {
                             // the cycle error is reported for this type
-                            if (m_typesInFieldCycle.contains(leftType.id()))
+                            auto cycleType = leftType;
+                            if (fieldOwner->isSpecialization())
+                            {
+                                cycleType = m_module.genericTypeData(*fieldOwner).templateType;
+                            }
+                            if (m_typesInFieldCycle.contains(cycleType.id()))
                             {
                                 return Type::Undefined();
                             }

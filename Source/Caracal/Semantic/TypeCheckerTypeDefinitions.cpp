@@ -1107,7 +1107,15 @@ namespace Caracal
             fieldType = typeCheckExpression(unit, declarationLayout.right, ExpressionContext{}).type;
             if (fieldType == Type::Undefined() && m_diagnostics.diagnostics().size() > diagnosticCount)
             {
-                reportFieldTypeDependsOnTypeParameter(unit, index, diagnosticCount);
+                const auto& diagnostics = m_diagnostics.diagnostics();
+                const auto reportedCycle = std::any_of(
+                    diagnostics.begin() + static_cast<std::ptrdiff_t>(diagnosticCount),
+                    diagnostics.end(),
+                    [](const Diagnostic& diagnostic) { return diagnostic.kind() == DiagnosticKind::T0133_ConstantDependsOnItself; });
+                if (!reportedCycle)
+                {
+                    reportFieldTypeDependsOnTypeParameter(unit, index, diagnosticCount);
+                }
                 return;
             }
         }
