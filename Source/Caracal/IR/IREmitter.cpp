@@ -261,9 +261,9 @@ namespace Caracal
         CARACAL_ZONE_NAMED("emit.beginFunction");
         computeEntryPointFlags();
 
-        if (m_functionState.pendingFunction.has_value())
+        if (m_functionState.pendingFunction.has_value() || !m_globalInit.positionsBeforeResume.empty())
         {
-            // endFunction restores the state of the open function
+            // endFunction restores the state of the open function or of .global_init
             m_outerFunctionStates.push_back(std::exchange(m_functionState, FunctionEmissionState{}));
         }
         if (m_recordsSourceLines)

@@ -112,6 +112,17 @@ namespace Caracal
             return false;
         }
 
+        if (unit.nodeBuffer.kind(stripped) == NodeKind::BinaryExpression
+            && unit.nodeBuffer.isMemberAccessBinary(tokens, stripped))
+        {
+            const auto memberLayout = NodeLayout::binary(unit.nodeBuffer, stripped);
+            if (unit.nodeBuffer.kind(memberLayout.right) == NodeKind::NameExpression
+                && IsConstructorCallExpression(module, unit, tokens, memberLayout.left))
+            {
+                return InitializerCallsFunction(module, unit, tokens, memberLayout.left);
+            }
+        }
+
         if (!IsConstructorCallExpression(module, unit, tokens, stripped))
         {
             return ContainsRuntimeCall(module, unit, tokens, stripped);
@@ -624,6 +635,7 @@ namespace Caracal
         // a discarded global with a runtime call is emitted into .global_init for its side effects
         auto pushedGlobalConstruction = false;
         auto resumedGlobalInit = false;
+        auto readsFieldOfGlobalObject = false;
         if (currentScopeIsGlobal() && !m_isPreludePass)
         {
             if (unit.nodeBuffer.kind(declarationLayout.left) == NodeKind::DiscardLiteral)
@@ -658,6 +670,16 @@ namespace Caracal
                 {
                     m_emitter.resumeGlobalInitEffects();
                     resumedGlobalInit = true;
+                }
+                else if (const auto stripped = NodeLayout::stripGroupings(unit.nodeBuffer, declarationLayout.right);
+                    unit.nodeBuffer.kind(stripped) == NodeKind::BinaryExpression
+                    && unit.nodeBuffer.isMemberAccessBinary(tokens, stripped)
+                    && unit.nodeBuffer.kind(NodeLayout::binary(unit.nodeBuffer, stripped).right) == NodeKind::NameExpression
+                    && initializerNeedsGlobalInit(unit, NodeLayout::binary(unit.nodeBuffer, stripped).left))
+                {
+                    m_emitter.resumeGlobalInitEffects();
+                    resumedGlobalInit = true;
+                    readsFieldOfGlobalObject = true;
                 }
             }
         }
@@ -798,6 +820,12 @@ namespace Caracal
                                 m_emitter.suspendGlobalInit();
                             }
                             else if (rightType != Type::Undefined() && isGenericTypeConstructorCall(unit, strippedRight))
+                            {
+                                const auto destination = m_emitter.beginGlobalInitConstruction(name, rightType);
+                                m_emitter.emitStoreValue(checkedRight.value, destination, rightType);
+                                m_emitter.suspendGlobalInit();
+                            }
+                            else if (readsFieldOfGlobalObject && rightType != Type::Undefined())
                             {
                                 const auto destination = m_emitter.beginGlobalInitConstruction(name, rightType);
                                 m_emitter.emitStoreValue(checkedRight.value, destination, rightType);
