@@ -347,21 +347,36 @@ namespace Caracal
     void TypeChecker::typeCheckFunctionDefinitions()
     {
         CARACAL_ZONE_NAMED("check.functionDefinitions");
-        for (const auto declaration : m_functionDeclarations)
+        for (u32 index = 0; index < m_functionDeclarations.size(); ++index)
         {
-            if (declaration == m_testsStubDeclaration)
+            if (m_functionDeclarations[index] == m_testsStubDeclaration)
             {
                 continue;
             }
 
-            const auto& unit = unitFor(declaration);
-            typeCheckFunctionDefinitionStatement(unit, declaration.index);
+            requireFunctionBody(index);
         }
 
         for (const auto declaration : m_genericFunctionDeclarations)
         {
             typeCheckGenericFunctionDeclaration(declaration);
         }
+    }
+
+    void TypeChecker::requireFunctionBody(u32 index)
+    {
+        if (m_functionBodyStates[index] != TypeCheckState::NotChecked)
+        {
+            return;
+        }
+
+        const auto declaration = m_functionDeclarations[index];
+        m_functionBodyStates[index] = TypeCheckState::InProgress;
+        {
+            const TopLevelCheckScope topLevelCheckScope{ *this };
+            typeCheckFunctionDefinitionStatement(unitFor(declaration), declaration.index);
+        }
+        m_functionBodyStates[index] = TypeCheckState::Checked;
     }
 
     void TypeChecker::copyTestsStubParameters()

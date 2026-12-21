@@ -400,6 +400,7 @@ namespace Caracal
         void reportTypesThatContainThemselves();
         void reportFieldsThatContainTheirType(const TypeDefinition& definition, const TypeVisit* parent, std::unordered_set<i32>& finishedTypes);
         void typeCheckFunctionDefinitions();
+        void requireFunctionBody(u32 index);
         void typeCheckGenericFunctionDeclaration(NodeIndex declaration);
         void typeCheckMethodTemplateDeclarations();
         void typeCheckMethodDeclaration(Type templateMethod, Type method);
@@ -560,6 +561,8 @@ namespace Caracal
         std::vector<NodeIndex> m_demandChain;
         std::vector<Diagnostic> m_demandedDiagnostics;
         std::vector<NodeIndex> m_functionDeclarations;
+        std::vector<TypeCheckState> m_functionBodyStates;
+        std::unordered_map<i32, u32> m_functionDeclarationIndexById;
         std::vector<NodeIndex> m_genericFunctionDeclarations;
         std::vector<NodeIndex> m_testDeclarations;
         NodeIndex m_testsStubDeclaration{};

@@ -60,6 +60,12 @@ namespace Caracal
         reportInvalidOverloadSets();
         copyTestsStubParameters();
         promoteReadOnlySliceParameters(m_compilationContext, m_module, m_functionDeclarations, m_typeDeclarations, m_staticIfBranches);
+
+        m_functionBodyStates.assign(m_functionDeclarations.size(), TypeCheckState::NotChecked);
+        for (u32 index = 0; index < m_functionDeclarations.size(); ++index)
+        {
+            m_functionDeclarationIndexById.try_emplace(typeOfNode(m_functionDeclarations[index]).id(), index);
+        }
     }
 
     void TypeChecker::typeCheckSignatureDefaultValues()
