@@ -1,0 +1,16 @@
+a :: Outer.new(4).inner.doubled;
+
+type Outer(start: i32)
+{
+    inner := Inner.new(start)
+}
+
+type Inner(value: i32)
+{
+    doubled := value %+ value
+}
+
+def globalReadsNestedFieldOfConstructorCall() i32
+{
+    return a;
+}

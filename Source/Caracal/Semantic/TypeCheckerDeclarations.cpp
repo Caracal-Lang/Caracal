@@ -112,15 +112,16 @@ namespace Caracal
             return false;
         }
 
-        if (unit.nodeBuffer.kind(stripped) == NodeKind::BinaryExpression
-            && unit.nodeBuffer.isMemberAccessBinary(tokens, stripped))
+        auto fieldOwner = stripped;
+        while (unit.nodeBuffer.kind(fieldOwner) == NodeKind::BinaryExpression
+            && unit.nodeBuffer.isMemberAccessBinary(tokens, fieldOwner)
+            && unit.nodeBuffer.kind(NodeLayout::binary(unit.nodeBuffer, fieldOwner).right) == NodeKind::NameExpression)
         {
-            const auto memberLayout = NodeLayout::binary(unit.nodeBuffer, stripped);
-            if (unit.nodeBuffer.kind(memberLayout.right) == NodeKind::NameExpression
-                && IsConstructorCallExpression(module, unit, tokens, memberLayout.left))
-            {
-                return InitializerCallsFunction(module, unit, tokens, memberLayout.left);
-            }
+            fieldOwner = NodeLayout::stripGroupings(unit.nodeBuffer, NodeLayout::binary(unit.nodeBuffer, fieldOwner).left);
+        }
+        if (fieldOwner != stripped && IsConstructorCallExpression(module, unit, tokens, fieldOwner))
+        {
+            return InitializerCallsFunction(module, unit, tokens, fieldOwner);
         }
 
         if (!IsConstructorCallExpression(module, unit, tokens, stripped))

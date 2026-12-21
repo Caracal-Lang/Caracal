@@ -1,0 +1,173 @@
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: a
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: i32
+            Left: {
+                BinaryExpression: {
+                    Type: Inner
+                    Left: {
+                        BinaryExpression: {
+                            Type: Outer
+                            Left: {
+                                NameExpression: {
+                                    Type: Outer
+                                    Name: Outer
+                                }
+                            }
+                            Operation: ConstructorCall
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: Outer
+                                    Function type: (ref Outer, i32) -> void
+                                    NameExpression: {
+                                        Type: (ref Outer, i32) -> void
+                                        Name: new
+                                    }
+                                    ArgumentsNode(1): {
+                                        NumberLiteral: 4
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        NameExpression: {
+                            Type: Inner
+                            Name: inner
+                        }
+                    }
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                NameExpression: {
+                    Type: i32
+                    Name: doubled
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Outer
+    Name: Outer
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: start
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(1): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: Inner
+                    Name: inner
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Inner
+                    Left: {
+                        NameExpression: {
+                            Type: Inner
+                            Name: Inner
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Inner
+                            Function type: (ref Inner, i32) -> void
+                            NameExpression: {
+                                Type: (ref Inner, i32) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NameExpression: {
+                                    Type: i32
+                                    Name: start
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Inner
+    Name: Inner
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(1): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: doubled
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: i32
+                    Left: {
+                        NameExpression: {
+                            Type: i32
+                            Name: value
+                        }
+                    }
+                    Operation: AdditionWrapping
+                    Right: {
+                        NameExpression: {
+                            Type: i32
+                            Name: value
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: globalReadsNestedFieldOfConstructorCall
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            NameExpression: {
+                Type: i32
+                Name: a
+            }
+        }
+    }
+}
