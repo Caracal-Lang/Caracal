@@ -137,7 +137,7 @@ namespace Caracal
 
                 auto& methodDefinition = m_module.createMethod(typeDefinition, modifier, std::string(methodName), std::move(declarationParameters), std::vector<Type>());
                 methodDefinition.setDefinitionNode(NodeIndex{ unit.fileId, bodyStatement });
-                if (!isBuiltin && !methodLayout.hasTypeParameters)
+                if (!isBuiltin)
                 {
                     methodDefinition.setBodyCheckState(TypeCheckState::NotChecked);
                 }
@@ -857,6 +857,10 @@ namespace Caracal
         {
             const auto constructedType = definition.parentType();
             requireFields(constructedType, true);
+            if (m_bodyContext.runsBeforeMain)
+            {
+                requireSpecializationBody(functionType);
+            }
             return;
         }
 
@@ -880,6 +884,7 @@ namespace Caracal
 
         if (definition.isSpecialization())
         {
+            requireSpecializationBody(functionType);
             return;
         }
 
@@ -1489,6 +1494,7 @@ namespace Caracal
         }
 
         m_module.addTemplateMethod(templateDefinition, methodType);
+        m_module.getFunctionDefinition(methodType).setBodyCheckState(TypeCheckState::NotChecked);
     }
 
     void TypeChecker::typeCheckTypeSpecializationMethod(Type methodType)

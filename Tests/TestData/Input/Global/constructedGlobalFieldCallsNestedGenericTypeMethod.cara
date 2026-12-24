@@ -1,0 +1,33 @@
+a :: Holder.new(1);
+
+type Holder(x: i32)
+{
+    c := Wrapper'i32.new(0).outer() %+ x
+}
+
+type Wrapper'T(unused: T)
+{
+    unused := unused
+
+    def outer() i32
+    {
+        return .inner();
+    }
+
+    def inner() i32
+    {
+        return b.value;
+    }
+}
+
+b :: Point.new(5);
+
+type Point(y: i32)
+{
+    value := y
+}
+
+def main() i32
+{
+    return a.c;
+}

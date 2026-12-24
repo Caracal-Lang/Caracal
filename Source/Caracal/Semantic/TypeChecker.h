@@ -407,8 +407,10 @@ namespace Caracal
         void requireGenericFunctionDeclaration(Type templateType, bool runsBeforeMain);
         void typeCheckGenericFunctionDeclaration(NodeIndex declaration);
         void typeCheckMethodTemplateDeclarations();
+        void requireMethodTemplateDeclaration(Type templateMethod, bool runsBeforeMain);
+        [[nodiscard]] Type checkOnlySpecializationOf(Type templateType);
         void typeCheckMethodDeclaration(Type templateMethod, Type method);
-        void typeCheckFieldInitializerDeclarations(Type templateType, Type checkOnlySpecialization);
+        void requireFieldInitializerDeclarations(Type templateType, bool runsBeforeMain);
         [[nodiscard]] bool hasErrorSince(size_t diagnosticCount) const;
         void checkArgumentsOfUnresolvedCall(const CompilationUnit& unit, u32 callIndex);
         void typeCheckTestDefinitions();
@@ -581,6 +583,7 @@ namespace Caracal
         std::vector<SignatureDeclaration> m_signatureDeclarations;
         std::vector<PendingSpecialization> m_pendingSpecializations;
         std::unordered_map<i32, size_t> m_pendingSpecializationIndexById;
+        std::unordered_map<i32, Type> m_checkOnlySpecializationByTemplateId;
         std::unordered_set<size_t> m_tooDeepChainStarts;
         std::unordered_set<SourcePosition, SourcePositionHash> m_reportedUnusedVariables;
         StaticIfBranches m_staticIfBranches;

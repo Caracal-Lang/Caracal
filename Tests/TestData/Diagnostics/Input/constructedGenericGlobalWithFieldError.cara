@@ -1,0 +1,12 @@
+a :: Box'i32.new(1);
+
+type Box'T(x: T)
+{
+    c : i32 = true
+    value := x
+}
+
+def main() i32
+{
+    return a.c;
+}

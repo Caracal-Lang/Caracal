@@ -900,17 +900,20 @@ namespace Caracal
 
                 if (!isShortCircuitOperator && operatorSignature->callee != Type::Undefined())
                 {
-                    if (m_module.getFunctionDefinition(operatorSignature->callee).isSpecialization())
+                    const auto callee = operatorSignature->callee;
+                    const auto resultType = operatorSignature->resultType;
+                    if (m_module.getFunctionDefinition(callee).isSpecialization())
                     {
-                        addPendingSpecialization(operatorSignature->callee, NodeIndex{ unit.fileId, index });
+                        addPendingSpecialization(callee, NodeIndex{ unit.fileId, index });
                     }
+                    requireCalleeBeforeMain(callee);
 
                     // runtime operators call their backing function by value
-                    m_emitter.recordCalledPreludeFunction(operatorSignature->callee);
+                    m_emitter.recordCalledPreludeFunction(callee);
                     if (leftValue.id() >= 0 && rightValue.id() >= 0)
                     {
                         const ValueRef operands[] = { leftValue, rightValue };
-                        result.value = m_emitter.emitCall(operatorSignature->callee.id(), operands, operatorSignature->resultType);
+                        result.value = m_emitter.emitCall(callee.id(), operands, resultType);
                     }
                 }
                 else if (!isShortCircuitOperator && lookupType == m_module.wellKnown().cstring

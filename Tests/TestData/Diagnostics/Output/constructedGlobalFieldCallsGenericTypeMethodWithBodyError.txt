@@ -1,0 +1,22 @@
+ Error T0023 Explicit variable type mismatch
+     ,-[Diagnostics/Input/constructedGlobalFieldCallsGenericTypeMethodWithBodyError.cara:14:23]
+   2 | 
+   3 | type Holder(x: i32)
+   4 | {
+   5 |     c := Wrapper'i32.new(0).read()
+     .                             ------
+     .                                `-- Wrapper'i32.read is called here
+   6 | }
+   7 | 
+   8 | type Wrapper'T(unused: T)
+  11 | 
+  12 |     def read() i32
+  13 |     {
+  14 |         flag : bool = .unused;
+     .                       -------
+     .                          `-- Variable is declared as 'bool', but its initializer has type 'i32'
+  15 |         _ = flag;
+  16 |         return 0;
+  17 |     }
+     `----
+  Fix: Initialize this variable with a value of type 'bool' or change its explicit type.

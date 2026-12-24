@@ -1,0 +1,345 @@
+ConstantDeclaration: {
+    Type: Holder
+    Left: {
+        NameExpression: {
+            Type: Holder
+            Name: a
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: Holder
+            Left: {
+                NameExpression: {
+                    Type: Holder
+                    Name: Holder
+                }
+            }
+            Operation: ConstructorCall
+            Right: {
+                FunctionCallExpression: {
+                    Type: Holder
+                    Function type: (ref Holder, i32) -> void
+                    NameExpression: {
+                        Type: (ref Holder, i32) -> void
+                        Name: new
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 1
+                    }
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Holder
+    Name: Holder
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: x
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(1): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: c
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: i32
+                    Left: {
+                        BinaryExpression: {
+                            Type: i32
+                            Left: {
+                                BinaryExpression: {
+                                    Type: Wrapper'i32
+                                    Left: {
+                                        TypeNameNode: {
+                                            Type: Wrapper'i32
+                                            Lexeme: Wrapper
+                                            TypeArgumentsNode(1): {
+                                                TypeNameNode: {
+                                                    Type: i32
+                                                    Lexeme: i32
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Operation: ConstructorCall
+                                    Right: {
+                                        FunctionCallExpression: {
+                                            Type: Wrapper'i32
+                                            Function type: (ref Wrapper'i32, i32) -> void
+                                            NameExpression: {
+                                                Type: (ref Wrapper'i32, i32) -> void
+                                                Name: new
+                                            }
+                                            ArgumentsNode(1): {
+                                                NumberLiteral: 0
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: i32
+                                    Function type: (ref Wrapper'i32) -> i32
+                                    NameExpression: {
+                                        Type: (ref Wrapper'i32) -> i32
+                                        Name: read
+                                    }
+                                    ArgumentsNode(0): {
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: AdditionWrapping
+                    Right: {
+                        NameExpression: {
+                            Type: i32
+                            Name: x
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Wrapper
+    Name: Wrapper
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: unused
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+    }
+    BlockNode(2): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: T
+                    Name: unused
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: T
+                    Name: unused
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (ref Wrapper) -> i32
+            Modifier: Public
+            MethodNameNode: {
+                MethodName: read
+            }
+            ParametersNode(0): {
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: i32
+                    Lexeme: i32
+                }
+            }
+            BlockNode(1): {
+                ReturnStatement: {
+                    Type: undefined
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: b
+                            }
+                        }
+                        Operation: MemberAccess
+                        Right: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: Wrapper'i32
+        Name: Wrapper'i32
+        BlockNode(2): {
+            TypeFieldDeclaration: {
+                IsConstant: false
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: unused
+                    }
+                }
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: unused
+                    }
+                }
+            }
+            MethodDefinitionStatement: {
+                Type: (ref Wrapper'i32) -> i32
+                Modifier: Public
+                MethodNameNode: {
+                    MethodName: read
+                }
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: i32
+                        Lexeme: i32
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        BinaryExpression: {
+                            Type: i32
+                            Left: {
+                                NameExpression: {
+                                    Type: Point
+                                    Name: b
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                NameExpression: {
+                                    Type: i32
+                                    Name: value
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: Point
+    Left: {
+        NameExpression: {
+            Type: Point
+            Name: b
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: Point
+            Left: {
+                NameExpression: {
+                    Type: Point
+                    Name: Point
+                }
+            }
+            Operation: ConstructorCall
+            Right: {
+                FunctionCallExpression: {
+                    Type: Point
+                    Function type: (ref Point, i32) -> void
+                    NameExpression: {
+                        Type: (ref Point, i32) -> void
+                        Name: new
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 5
+                    }
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Point
+    Name: Point
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: y
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(1): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: value
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: i32
+                    Name: y
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: Holder
+                        Name: a
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: c
+                    }
+                }
+            }
+        }
+    }
+}

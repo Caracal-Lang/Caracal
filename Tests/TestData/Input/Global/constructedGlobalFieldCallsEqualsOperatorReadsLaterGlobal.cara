@@ -1,0 +1,37 @@
+a :: Holder.new(1);
+
+type Holder(x: i32)
+{
+    c := toNumber(Key.new(6) == Key.new(1)) %+ x
+}
+
+type Key(k: i32)
+{
+    k := k
+
+    def Key.equals(left: Key, right: Key) bool
+    {
+        return left.k == right.k %+ b.value;
+    }
+}
+
+def toNumber(value: bool) i32
+{
+    if value
+    {
+        return 5;
+    }
+    return 0;
+}
+
+b :: Point.new(5);
+
+type Point(y: i32)
+{
+    value := y
+}
+
+def main() i32
+{
+    return a.c;
+}
