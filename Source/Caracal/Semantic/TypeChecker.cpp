@@ -359,7 +359,11 @@ namespace Caracal
 
         for (const auto declaration : m_genericFunctionDeclarations)
         {
-            typeCheckGenericFunctionDeclaration(declaration);
+            const auto templateType = typeOfNode(declaration);
+            if (templateType != Type::Undefined())
+            {
+                requireGenericFunctionDeclaration(templateType, false);
+            }
         }
     }
 

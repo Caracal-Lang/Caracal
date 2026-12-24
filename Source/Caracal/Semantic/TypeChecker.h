@@ -295,6 +295,8 @@ namespace Caracal
         [[nodiscard]] Type specializationOf(Type templateType, const std::vector<Type>& typeArguments);
         void addPendingSpecialization(Type specialization, NodeIndex diagnosticLocationNode);
         void typeCheckPendingSpecializations();
+        void checkPendingSpecialization(size_t pendingIndex, bool runsBeforeMain);
+        void requireSpecializationBody(Type specialization);
         [[nodiscard]] Type typeCheckGenericTypeName(const CompilationUnit& unit, u32 index, Type templateType);
         void reportTemplateFieldsThatContainTheirType(Type templateType, const std::vector<Parameter>& constructorParameters, const std::unordered_set<i32>& checkedTemplates);
         [[nodiscard]] bool templateFieldsReach(Type fromTemplate, Type targetTemplate, const std::unordered_set<i32>& checkedTemplates, std::unordered_set<i32>& visitedTemplates);
@@ -402,6 +404,7 @@ namespace Caracal
         void reportFieldsThatContainTheirType(const TypeDefinition& definition, const TypeVisit* parent, std::unordered_set<i32>& finishedTypes);
         void typeCheckFunctionDefinitions();
         void requireFunctionBody(u32 index, bool runsBeforeMain);
+        void requireGenericFunctionDeclaration(Type templateType, bool runsBeforeMain);
         void typeCheckGenericFunctionDeclaration(NodeIndex declaration);
         void typeCheckMethodTemplateDeclarations();
         void typeCheckMethodDeclaration(Type templateMethod, Type method);
@@ -577,10 +580,9 @@ namespace Caracal
         std::vector<DefaultValueOwner> m_defaultValueOwners;
         std::vector<SignatureDeclaration> m_signatureDeclarations;
         std::vector<PendingSpecialization> m_pendingSpecializations;
-        std::unordered_set<i32> m_pendingSpecializationIds;
+        std::unordered_map<i32, size_t> m_pendingSpecializationIndexById;
         std::unordered_set<size_t> m_tooDeepChainStarts;
         std::unordered_set<SourcePosition, SourcePositionHash> m_reportedUnusedVariables;
-        std::optional<size_t> m_checkedPendingIndex;
         StaticIfBranches m_staticIfBranches;
 
         std::vector<u32> m_pendingAnnotations;

@@ -871,6 +871,15 @@ namespace Caracal
             {
                 requireFunctionBody(entry->second, true);
             }
+            else if (definition.isSpecialization())
+            {
+                requireSpecializationBody(functionType);
+            }
+            return;
+        }
+
+        if (definition.isSpecialization())
+        {
             return;
         }
 

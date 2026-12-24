@@ -543,14 +543,43 @@ namespace Caracal
         return specialization;
     }
 
-    void TypeChecker::typeCheckGenericFunctionDeclaration(NodeIndex declaration)
+    void TypeChecker::requireGenericFunctionDeclaration(Type templateType, bool runsBeforeMain)
     {
-        const auto templateType = typeOfNode(declaration);
-        if (templateType == Type::Undefined())
+        auto& definition = m_module.getFunctionDefinition(templateType);
+        if (definition.bodyCheckState() != TypeCheckState::NotChecked)
         {
             return;
         }
 
+        const auto declaration = definition.definitionNode();
+        definition.setBodyCheckState(TypeCheckState::InProgress);
+        {
+            const TopLevelCheckScope topLevelCheckScope{ *this };
+            m_bodyContext.runsBeforeMain = runsBeforeMain;
+            // the declaration check emits nothing into an open function or .global_init
+            const auto emissionPosition = m_emitter.suspendEmission();
+            typeCheckGenericFunctionDeclaration(declaration);
+            m_emitter.resumeEmission(emissionPosition);
+        }
+        m_module.getFunctionDefinition(templateType).setBodyCheckState(TypeCheckState::Checked);
+    }
+
+    void TypeChecker::requireSpecializationBody(Type specialization)
+    {
+        const auto entry = m_pendingSpecializationIndexById.find(specialization.id());
+        if (entry == m_pendingSpecializationIndexById.end())
+        {
+            return;
+        }
+
+        const auto pendingIndex = entry->second;
+        requireGenericFunctionDeclaration(m_module.genericFunctionData(m_module.getFunctionDefinition(specialization)).templateType, true);
+        checkPendingSpecialization(pendingIndex, true);
+    }
+
+    void TypeChecker::typeCheckGenericFunctionDeclaration(NodeIndex declaration)
+    {
+        const auto templateType = typeOfNode(declaration);
         const auto& unit = unitFor(declaration);
         const auto functionLayout = NodeLayout::functionDefinition(unit.nodeBuffer, declaration.index);
         const auto typeParameterCount = m_module.genericFunctionData(m_module.getFunctionDefinition(templateType)).typeParameters.size();
@@ -561,19 +590,14 @@ namespace Caracal
         const auto declarationSignature = specializationOf(templateType, undefinedTypeArguments);
 
         resetSpecializationNodeTypes(unit, functionLayout.body);
-        m_bodyContext.unresolvedOverloadCalls.clear();
 
         const auto diagnosticCount = m_diagnostics.diagnostics().size();
         m_bodyContext.isDeclarationCheck = true;
         typeCheckFunctionBody(unit, declaration.index, declarationSignature);
-        m_bodyContext.isDeclarationCheck = false;
         if (hasErrorSince(diagnosticCount))
         {
             m_genericFunctionsWithDeclarationErrors.insert(templateType.id());
         }
-
-        m_bodyContext.typeArguments.clear();
-        m_bodyContext.specializationNodeTypes.types.clear();
     }
 
     bool TypeChecker::hasErrorSince(size_t diagnosticCount) const
@@ -768,7 +792,7 @@ namespace Caracal
 
     void TypeChecker::addPendingSpecialization(Type specialization, NodeIndex diagnosticLocationNode)
     {
-        if (m_bodyContext.isDeclarationCheck || m_pendingSpecializationIds.contains(specialization.id()))
+        if (m_bodyContext.isDeclarationCheck || m_pendingSpecializationIndexById.contains(specialization.id()))
         {
             return;
         }
@@ -782,13 +806,13 @@ namespace Caracal
         }
 
         size_t depth = 1;
-        if (m_checkedPendingIndex.has_value())
+        if (m_bodyContext.checkedPendingIndex.has_value())
         {
-            depth = m_pendingSpecializations[m_checkedPendingIndex.value()].depth + 1;
+            depth = m_pendingSpecializations[m_bodyContext.checkedPendingIndex.value()].depth + 1;
         }
         if (depth > MaximumSpecializationDepth)
         {
-            auto firstIndex = m_checkedPendingIndex.value();
+            auto firstIndex = m_bodyContext.checkedPendingIndex.value();
             while (m_pendingSpecializations[firstIndex].callerIndex.has_value())
             {
                 firstIndex = m_pendingSpecializations[firstIndex].callerIndex.value();
@@ -824,8 +848,9 @@ namespace Caracal
             return;
         }
 
-        m_pendingSpecializationIds.insert(specialization.id());
-        m_pendingSpecializations.push_back(PendingSpecialization{ specialization, diagnosticLocationNode, m_checkedPendingIndex, depth });
+        m_module.getFunctionDefinition(specialization).setBodyCheckState(TypeCheckState::NotChecked);
+        m_pendingSpecializationIndexById.emplace(specialization.id(), m_pendingSpecializations.size());
+        m_pendingSpecializations.push_back(PendingSpecialization{ specialization, diagnosticLocationNode, m_bodyContext.checkedPendingIndex, depth });
     }
 
     void TypeChecker::addSpecializationCallLabels(size_t diagnosticCount, size_t pendingIndex)
@@ -855,52 +880,62 @@ namespace Caracal
         CARACAL_ZONE_NAMED("check.pendingSpecializations");
         for (size_t pendingIndex = 0; pendingIndex < m_pendingSpecializations.size(); ++pendingIndex)
         {
-            const auto specialization = m_pendingSpecializations[pendingIndex].specialization;
-            const auto& definition = m_module.getFunctionDefinition(specialization);
-            const auto parentType = definition.parentType();
-            const auto isSpecializedOnlyByItsType = IsSpecializedOnlyByItsType(m_module, definition);
-            const auto isConstructor = definition.functionType() == FunctionType::SynthesizedConstructor;
-            if (m_genericFunctionsWithDeclarationErrors.contains(CheckedTemplateOf(m_module, definition).id()))
-            {
-                continue;
-            }
-            if (isConstructor && m_genericTypesWithFieldDeclarationErrors.contains(m_module.templateOf(parentType).id()))
-            {
-                continue;
-            }
-
-            m_bodyContext.unresolvedOverloadCalls.clear();
-            const auto diagnosticCount = m_diagnostics.diagnostics().size();
-            m_checkedPendingIndex = pendingIndex;
-            if (!isSpecializedOnlyByItsType)
-            {
-                typeCheckFunctionSpecialization(specialization);
-            }
-            else if (isConstructor)
-            {
-                typeCheckTypeSpecializationConstructor(specialization);
-            }
-            else
-            {
-                typeCheckTypeSpecializationMethod(specialization);
-            }
-            m_checkedPendingIndex.reset();
-            addSpecializationCallLabels(diagnosticCount, pendingIndex);
-            m_bodyContext.typeArguments.clear();
-
-            if (isSpecializedOnlyByItsType)
-            {
-                m_module.setBodyNodeTypes(m_module.getTypeDefinition(parentType), std::move(m_bodyContext.specializationNodeTypes.types));
-            }
-            else
-            {
-                m_module.setBodyNodeTypes(m_module.getFunctionDefinition(specialization), std::move(m_bodyContext.specializationNodeTypes.types));
-            }
-            m_bodyContext.specializationNodeTypes.types.clear();
+            checkPendingSpecialization(pendingIndex, false);
         }
 
         m_pendingSpecializations.clear();
         m_tooDeepChainStarts.clear();
+    }
+
+    void TypeChecker::checkPendingSpecialization(size_t pendingIndex, bool runsBeforeMain)
+    {
+        const auto specialization = m_pendingSpecializations[pendingIndex].specialization;
+        auto& definition = m_module.getFunctionDefinition(specialization);
+        if (definition.bodyCheckState() != TypeCheckState::NotChecked)
+        {
+            return;
+        }
+
+        const auto parentType = definition.parentType();
+        const auto isSpecializedOnlyByItsType = IsSpecializedOnlyByItsType(m_module, definition);
+        const auto isConstructor = definition.functionType() == FunctionType::SynthesizedConstructor;
+        if (m_genericFunctionsWithDeclarationErrors.contains(CheckedTemplateOf(m_module, definition).id()))
+        {
+            return;
+        }
+        if (isConstructor && m_genericTypesWithFieldDeclarationErrors.contains(m_module.templateOf(parentType).id()))
+        {
+            return;
+        }
+
+        definition.setBodyCheckState(TypeCheckState::InProgress);
+        const TopLevelCheckScope topLevelCheckScope{ *this };
+        m_bodyContext.runsBeforeMain = runsBeforeMain;
+        const auto diagnosticCount = m_diagnostics.diagnostics().size();
+        m_bodyContext.checkedPendingIndex = pendingIndex;
+        if (!isSpecializedOnlyByItsType)
+        {
+            typeCheckFunctionSpecialization(specialization);
+        }
+        else if (isConstructor)
+        {
+            typeCheckTypeSpecializationConstructor(specialization);
+        }
+        else
+        {
+            typeCheckTypeSpecializationMethod(specialization);
+        }
+        addSpecializationCallLabels(diagnosticCount, pendingIndex);
+
+        if (isSpecializedOnlyByItsType)
+        {
+            m_module.setBodyNodeTypes(m_module.getTypeDefinition(parentType), std::move(m_bodyContext.specializationNodeTypes.types));
+        }
+        else
+        {
+            m_module.setBodyNodeTypes(m_module.getFunctionDefinition(specialization), std::move(m_bodyContext.specializationNodeTypes.types));
+        }
+        m_module.getFunctionDefinition(specialization).setBodyCheckState(TypeCheckState::Checked);
     }
 
     void TypeChecker::typeCheckFunctionSpecialization(Type specialization)

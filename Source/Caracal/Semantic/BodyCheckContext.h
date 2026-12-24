@@ -4,6 +4,7 @@
 #include <Caracal/Semantic/Type.h>
 #include <Caracal/Syntax/NodeIndex.h>
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -37,6 +38,7 @@ namespace Caracal
         std::vector<std::pair<std::string_view, Type>> typeArguments;
         SpecializationNodeTypes specializationNodeTypes;
         std::vector<NodeIndex> unresolvedOverloadCalls;
+        std::optional<size_t> checkedPendingIndex;
         u32 suspendedEmissionDepth = 0;
         DeclarationContext declarationContext = DeclarationContext::None;
         bool isDeclarationCheck = false;

@@ -1,0 +1,27 @@
+a :: Holder.new(1);
+
+type Holder(x: i32)
+{
+    c := readB'i32(0, 5) %+ x
+}
+
+def readB'T(value: T, count: i32) i32
+{
+    if count == 0
+    {
+        return b.value;
+    }
+    return readB'T(value, count %- 1);
+}
+
+b :: Point.new(5);
+
+type Point(y: i32)
+{
+    value := y
+}
+
+def main() i32
+{
+    return a.c;
+}

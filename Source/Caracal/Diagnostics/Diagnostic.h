@@ -52,10 +52,12 @@ namespace Caracal
         [[nodiscard]] const std::vector<Label>& labels() const noexcept { return m_labels; }
         [[nodiscard]] const std::vector<RelatedReport>& related() const noexcept { return m_related; }
         [[nodiscard]] const std::optional<std::string>& fix() const noexcept { return m_fix; }
+        [[nodiscard]] bool areCallLabelsFinal() const noexcept { return m_areCallLabelsFinal; }
 
         void addPrimaryLabel(const SourceLocation& location, std::string text);
         void addSecondaryLabel(const SourceLocation& location, std::string text);
         void addRelatedPrimaryLabel(const SourceTextSharedPtr& source, const SourceLocation& location, std::string message, std::string text);
+        void setCallLabelsFinal() noexcept { m_areCallLabelsFinal = true; }
 
     private:
         DiagnosticLevel m_level = DiagnosticLevel::Unknown;
@@ -66,5 +68,6 @@ namespace Caracal
         std::vector<Label> m_labels;
         std::vector<RelatedReport> m_related;
         std::optional<std::string> m_fix;
+        bool m_areCallLabelsFinal = false;
     };
 }

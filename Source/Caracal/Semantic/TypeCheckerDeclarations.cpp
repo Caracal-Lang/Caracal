@@ -495,6 +495,7 @@ namespace Caracal
 
     TypeChecker::TopLevelCheckScope::~TopLevelCheckScope() noexcept
     {
+        m_typeChecker.m_diagnostics.finalizeCallLabelsAfter(m_diagnosticCount);
         m_typeChecker.m_bodyContext = std::move(m_savedBodyContext);
         m_typeChecker.m_demandedDiagnostics = std::move(m_parkedDiagnostics);
         if (m_typeChecker.m_bodyContext.suspendedEmissionDepth > 0)

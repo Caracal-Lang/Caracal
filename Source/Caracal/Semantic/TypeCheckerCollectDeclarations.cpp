@@ -202,6 +202,7 @@ namespace Caracal
                 typeParameters.push_back(typeParameter);
             }
             m_module.setTypeParameters(functionDefinition, std::move(typeParameters));
+            functionDefinition.setBodyCheckState(TypeCheckState::NotChecked);
         }
         else
         {

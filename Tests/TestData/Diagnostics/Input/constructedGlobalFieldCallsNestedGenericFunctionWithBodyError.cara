@@ -1,0 +1,23 @@
+a :: Holder.new(1);
+
+type Holder(x: i32)
+{
+    c := outer'i32(x)
+}
+
+def outer'T(value: T) i32
+{
+    return inner'T(value);
+}
+
+def inner'T(value: T) i32
+{
+    flag : bool = value;
+    _ = flag;
+    return 0;
+}
+
+def main() i32
+{
+    return a.c;
+}

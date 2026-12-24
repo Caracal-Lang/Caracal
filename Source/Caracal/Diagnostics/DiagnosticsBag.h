@@ -242,6 +242,7 @@ namespace Caracal
         const std::vector<Diagnostic>& diagnostics() const;
         void removeDiagnosticsAfter(size_t count);
         void addSpecializationCallLabels(size_t count, const SourceTextSharedPtr& callSource, const SourceLocation& callLocation, const std::string& specializationName);
+        void finalizeCallLabelsAfter(size_t count) noexcept;
         [[nodiscard]] std::vector<Diagnostic> takeDiagnosticsAfter(size_t count);
         void addDiagnostics(std::vector<Diagnostic> diagnostics);
         [[nodiscard]] bool hasDiagnosticAt(DiagnosticKind kind, const SourceTextSharedPtr& source, const SourceLocation& location) const noexcept;

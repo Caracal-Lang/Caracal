@@ -3056,7 +3056,7 @@ namespace Caracal
         for (auto position = count; position < m_diagnostics.size(); ++position)
         {
             auto& diagnostic = m_diagnostics[position];
-            if (diagnostic.kind() == DiagnosticKind::T0125_GenericCallsNestedTooDeeply)
+            if (diagnostic.kind() == DiagnosticKind::T0125_GenericCallsNestedTooDeeply || diagnostic.areCallLabelsFinal())
             {
                 continue;
             }
@@ -3069,6 +3069,14 @@ namespace Caracal
                 "Call of " + specializationName,
                 specializationName + " is called here.",
                 specializationName + " is called here");
+        }
+    }
+
+    void DiagnosticsBag::finalizeCallLabelsAfter(size_t count) noexcept
+    {
+        for (auto position = count; position < m_diagnostics.size(); ++position)
+        {
+            m_diagnostics[position].setCallLabelsFinal();
         }
     }
 
