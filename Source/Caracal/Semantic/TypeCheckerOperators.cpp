@@ -257,7 +257,7 @@ namespace Caracal
                     checkedLeft = typeCheckExpression(unit, binaryLayout.left, receiverContext);
                 }
                 auto leftType = checkedLeft.type;
-                if (m_isDeclarationCheck && leftType == Type::Undefined())
+                if (m_bodyContext.isDeclarationCheck && leftType == Type::Undefined())
                 {
                     if (buffer.kind(binaryLayout.right) == NodeKind::FunctionCallExpression)
                     {
@@ -272,6 +272,14 @@ namespace Caracal
                     {
                         const auto fieldName = nameOf(unit, binaryLayout.right);
                         const auto* field = enumDefinition.tryGetFieldByName(fieldName);
+                        if (field == nullptr)
+                        {
+                            if (!requireEnumValuesForAccess(unit, index, leftType))
+                            {
+                                return Type::Undefined();
+                            }
+                            field = enumDefinition.tryGetFieldByName(fieldName);
+                        }
                         if (field == nullptr)
                         {
                             m_diagnostics.addUnknownEnumFieldError(
@@ -360,7 +368,7 @@ namespace Caracal
                                 }
                             }
 
-                            if (methodDefinition.functionType() == FunctionType::PrivateMethod && m_currentType != leftType)
+                            if (methodDefinition.functionType() == FunctionType::PrivateMethod && m_bodyContext.currentType != leftType)
                             {
                                 m_diagnostics.addPrivateMethodCallOutsideTypeError(
                                     unit.source,
@@ -451,29 +459,53 @@ namespace Caracal
                     else if (buffer.kind(binaryLayout.right) == NodeKind::NameExpression)
                     {
                         const auto fieldName = nameOf(unit, binaryLayout.right);
-                        const auto& fieldDefinition = typeDefinition.tryGetFieldByName(fieldName);
-                        if (fieldDefinition.type() == Type::Undefined())
+                        const auto* fieldOwner = &typeDefinition;
+                        const auto* fieldDefinition = &typeDefinition.tryGetFieldByName(fieldName);
+                        if (fieldDefinition->type() == Type::Undefined())
                         {
+                            if (!requireFieldsForAccess(unit, index, leftType))
+                            {
+                                return Type::Undefined();
+                            }
+
+                            // requireFields can add types and move the type definitions
+                            fieldOwner = &m_module.getTypeDefinition(leftType);
+                            fieldDefinition = &fieldOwner->tryGetFieldByName(fieldName);
+                        }
+
+                        if (fieldDefinition->type() == Type::Undefined())
+                        {
+                            // the cycle error is reported for this type
+                            auto cycleType = leftType;
+                            if (fieldOwner->isSpecialization())
+                            {
+                                cycleType = m_module.genericTypeData(*fieldOwner).templateType;
+                            }
+                            if (m_typesInFieldCycle.contains(cycleType.id()))
+                            {
+                                return Type::Undefined();
+                            }
+
                             m_diagnostics.addUnknownFieldError(
                                 unit.source,
                                 nameLocation(unit, binaryLayout.right),
-                                typeDefinition.name(),
+                                fieldOwner->name(),
                                 std::string(fieldName));
                             return Type::Undefined();
                         }
 
                         // trying to access private fields isnt allowed
-                        if (!fieldName.empty() && fieldName.front() == '_' && m_currentType != leftType)
+                        if (!fieldName.empty() && fieldName.front() == '_' && m_bodyContext.currentType != leftType)
                         {
                             m_diagnostics.addPrivateFieldAccessOutsideTypeError(
                                 unit.source,
                                 nameLocation(unit, binaryLayout.right),
                                 std::string(fieldName),
-                                typeDefinition.name());
+                                fieldOwner->name());
                             return Type::Undefined();
                         }
 
-                        auto fieldType = fieldDefinition.type();
+                        auto fieldType = fieldDefinition->type();
                         recordType(unit, binaryLayout.right, fieldType);
                         recordType(unit, index, fieldType);
                         auto result = CheckedValue{ fieldType };
@@ -491,7 +523,7 @@ namespace Caracal
                             }
                             if (receiverAddress.id() >= 0)
                             {
-                                const auto fieldAddress = m_emitter.emitFieldAddress(receiverAddress, leftType.toValue(), fieldDefinition.index(), fieldType);
+                                const auto fieldAddress = m_emitter.emitFieldAddress(receiverAddress, leftType.toValue(), fieldDefinition->index(), fieldType);
                                 if (context.receiverPosition)
                                 {
                                     // a field used as a receiver returns its address, not its value
@@ -690,7 +722,7 @@ namespace Caracal
                     return recordType(unit, index, Type::Undefined());
                 }
 
-                if (m_isDeclarationCheck && leftType == Type::Undefined())
+                if (m_bodyContext.isDeclarationCheck && leftType == Type::Undefined())
                 {
                     return recordType(unit, index, Type::Undefined());
                 }
@@ -800,7 +832,7 @@ namespace Caracal
                 }
 
                 const auto operation = binaryOperator;
-                if (m_isDeclarationCheck && leftType == Type::Undefined())
+                if (m_bodyContext.isDeclarationCheck && leftType == Type::Undefined())
                 {
                     return recordType(unit, index, Type::Undefined());
                 }
@@ -868,17 +900,20 @@ namespace Caracal
 
                 if (!isShortCircuitOperator && operatorSignature->callee != Type::Undefined())
                 {
-                    if (m_module.getFunctionDefinition(operatorSignature->callee).isSpecialization())
+                    const auto callee = operatorSignature->callee;
+                    const auto resultType = operatorSignature->resultType;
+                    if (m_module.getFunctionDefinition(callee).isSpecialization())
                     {
-                        addPendingSpecialization(operatorSignature->callee, NodeIndex{ unit.fileId, index });
+                        addPendingSpecialization(callee, NodeIndex{ unit.fileId, index });
                     }
+                    requireCalleeBeforeMain(callee);
 
                     // runtime operators call their backing function by value
-                    m_emitter.recordCalledPreludeFunction(operatorSignature->callee);
+                    m_emitter.recordCalledPreludeFunction(callee);
                     if (leftValue.id() >= 0 && rightValue.id() >= 0)
                     {
                         const ValueRef operands[] = { leftValue, rightValue };
-                        result.value = m_emitter.emitCall(operatorSignature->callee.id(), operands, operatorSignature->resultType);
+                        result.value = m_emitter.emitCall(callee.id(), operands, resultType);
                     }
                 }
                 else if (!isShortCircuitOperator && lookupType == m_module.wellKnown().cstring

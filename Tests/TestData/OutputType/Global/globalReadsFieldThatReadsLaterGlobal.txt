@@ -1,0 +1,121 @@
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: a
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: i32
+            Left: {
+                BinaryExpression: {
+                    Type: Holder
+                    Left: {
+                        NameExpression: {
+                            Type: Holder
+                            Name: Holder
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Holder
+                            Function type: (ref Holder, i32) -> void
+                            NameExpression: {
+                                Type: (ref Holder, i32) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NumberLiteral: 1
+                            }
+                        }
+                    }
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                NameExpression: {
+                    Type: i32
+                    Name: c
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Holder
+    Name: Holder
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: x
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(1): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: c
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: i32
+                    Left: {
+                        NameExpression: {
+                            Type: i32
+                            Name: x
+                        }
+                    }
+                    Operation: AdditionWrapping
+                    Right: {
+                        NameExpression: {
+                            Type: i32
+                            Name: b
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: b
+        }
+    }
+    Right: {
+        NumberLiteral: 2
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: globalReadsFieldThatReadsLaterGlobal
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            NameExpression: {
+                Type: i32
+                Name: a
+            }
+        }
+    }
+}

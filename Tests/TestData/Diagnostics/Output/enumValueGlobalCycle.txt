@@ -1,0 +1,13 @@
+ Error T0133 A constant cannot depend on itself
+    ,-[Diagnostics/Input/enumValueGlobalCycle.cara:6:9]
+  3 |     A :: flag
+  4 | }
+  5 | 
+  6 | flag :: Cycle.A == true;
+    .         -------
+    .            `-- 'Cycle' depends on 'flag', and 'flag' depends on 'Cycle'
+  7 | 
+  8 | def main() i32
+  9 | {
+    `----
+  Fix: Give one constant of the cycle a value that does not depend on the others.

@@ -1,0 +1,28 @@
+type Box(h: Holder = Holder.new(1))
+{
+    v := h.c
+}
+
+a :: Holder.new(1);
+
+type Holder(x: i32)
+{
+    c := readB() %+ x
+}
+
+def readB() i32
+{
+    return b.value;
+}
+
+b :: Point.new(5);
+
+type Point(y: i32)
+{
+    value := y
+}
+
+def main() i32
+{
+    return a.c;
+}

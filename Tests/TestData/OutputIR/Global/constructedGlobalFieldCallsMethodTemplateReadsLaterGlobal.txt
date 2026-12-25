@@ -1,0 +1,80 @@
+type Holder
+    c: i32
+
+type Reader
+    unused: i32
+
+type Point
+    value: i32
+
+global a : Holder
+global b : Point
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define main() i32
+block entry(0):
+    %0 = address_of_global @a : ref Holder
+    %1 = address_of_field %0.0 : ref i32 "c"
+    %2 = load_value %1 : i32
+    return %2
+
+define Holder.new$ref.Holder,i32(%0: ref Holder ".this", %1: i32 "x") void
+block entry(0):
+    %0 = parameter 0 : ref Holder ".this"
+    %1 = parameter 1 : i32 "x"
+    %slot0 = allocate_local : Reader "constructed"
+    %slot1 = allocate_local : Reader "temp"
+    %2 = address_of %slot0 : ref Reader
+    %3 = const 0 : i32
+    call Reader.new$ref.Reader,i32(%2, %3)
+    %4 = load_value %2 : Reader
+    %5 = address_of %slot1 : ref Reader
+    store_value %4, %5 : Reader
+    %6 = const 0 : i32
+    %7 = call Reader.readAny'i32$ref.Reader,i32(%5, %6) : i32
+    %8 = add %7, %1 : i32
+    %9 = address_of_field %0.0 : ref i32 "c"
+    store_value %8, %9 : i32
+    return
+
+define Reader.new$ref.Reader,i32(%0: ref Reader ".this", %1: i32 "unused") void
+block entry(0):
+    %0 = parameter 0 : ref Reader ".this"
+    %1 = parameter 1 : i32 "unused"
+    %2 = address_of_field %0.0 : ref i32 "unused"
+    store_value %1, %2 : i32
+    return
+
+define Point.new$ref.Point,i32(%0: ref Point ".this", %1: i32 "y") void
+block entry(0):
+    %0 = parameter 0 : ref Point ".this"
+    %1 = parameter 1 : i32 "y"
+    %2 = address_of_field %0.0 : ref i32 "value"
+    store_value %1, %2 : i32
+    return
+
+define Reader.readAny'i32$ref.Reader,i32(%0: ref Reader ".this", %1: i32 "value") i32
+block entry(0):
+    %0 = parameter 0 : ref Reader ".this"
+    %1 = parameter 1 : i32 "value"
+    %2 = address_of_global @b : ref Point
+    %3 = address_of_field %2.0 : ref i32 "value"
+    %4 = load_value %3 : i32
+    return %4
+
+define .global_init() void
+block entry(0):
+    %0 = address_of_global @a : ref Holder
+    %1 = address_of_global @b : ref Point
+    %2 = const 5 : i32
+    call Point.new$ref.Point,i32(%1, %2)
+    %3 = const 1 : i32
+    call Holder.new$ref.Holder,i32(%0, %3)
+    return

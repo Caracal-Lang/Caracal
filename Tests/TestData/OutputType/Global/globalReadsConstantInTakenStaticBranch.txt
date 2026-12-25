@@ -1,0 +1,66 @@
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: a
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: limit
+                }
+            }
+            Operation: AdditionWrapping
+            Right: {
+                NumberLiteral: 1
+            }
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BoolLiteral: true
+    }
+    Then: {
+        BlockNode(1): {
+            ConstantDeclaration: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: limit
+                    }
+                }
+                Right: {
+                    NumberLiteral: 3
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            NameExpression: {
+                Type: i32
+                Name: a
+            }
+        }
+    }
+}

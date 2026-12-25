@@ -43,6 +43,21 @@ namespace Caracal
 
     void TypeChecker::addVariableBinding(u32 nameId, Type type, std::optional<SourceLocation> location, const SourceTextSharedPtr& source, VariableBindingKind kind, bool referencesConstant)
     {
+        if (currentScopeIsGlobal())
+        {
+            if (m_globalBindingIndexByNameId.size() <= nameId)
+            {
+                m_globalBindingIndexByNameId.resize(static_cast<size_t>(nameId) + 1, NoGlobalBinding);
+            }
+
+            if (m_globalBindingIndexByNameId[nameId] == NoGlobalBinding)
+            {
+                m_globalBindingIndexByNameId[nameId] = static_cast<u32>(m_globalBindings.size());
+                m_globalBindings.push_back(LexicalBinding{ type, source, location, kind, false, referencesConstant, 0 });
+            }
+            return;
+        }
+
         if (m_bindingsByName.size() <= nameId)
         {
             m_bindingsByName.resize(static_cast<size_t>(nameId) + 1);
@@ -134,12 +149,17 @@ namespace Caracal
 
     ScopeKind TypeChecker::currentScopeKind() const noexcept
     {
+        if (currentScopeIsGlobal())
+        {
+            return ScopeKind::Global;
+        }
+
         return m_scopeFrames.back().kind;
     }
 
     bool TypeChecker::currentScopeIsGlobal() const noexcept
     {
-        return m_scopeFrames.size() == 1;
+        return m_scopeFrames.size() == m_bodyContext.firstScopeIndex;
     }
 
     size_t TypeChecker::SourcePositionHash::operator()(const SourcePosition& position) const noexcept

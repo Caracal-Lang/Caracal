@@ -1,0 +1,90 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%Holder = type { i32 }
+%Point = type { i32 }
+%Key = type { i32 }
+
+@a = global %Holder zeroinitializer
+@b = global %Point zeroinitializer
+@llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @.global_init, ptr null }]
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @"toNumber$bool"(i1 %0) {
+entry:
+  br i1 %0, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %entry
+  ret i32 5
+
+if.continuation:                                  ; preds = %entry
+  ret i32 0
+}
+
+define i32 @main() {
+entry:
+  %load = load i32, ptr @a, align 4
+  ret i32 %load
+}
+
+define void @"Holder.new$ref.Holder,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %constructed = alloca %Key, align 8
+  %constructed1 = alloca %Key, align 8
+  call void @"Key.new$ref.Key,i32"(ptr %constructed, i32 6)
+  %load = load %Key, ptr %constructed, align 4
+  call void @"Key.new$ref.Key,i32"(ptr %constructed1, i32 1)
+  %load2 = load %Key, ptr %constructed1, align 4
+  %call = call i1 @"Key.equals$Key,Key"(%Key %load, %Key %load2)
+  %call3 = call i32 @"toNumber$bool"(i1 %call)
+  %add = add i32 %call3, %1
+  %c = getelementptr inbounds nuw %Holder, ptr %0, i32 0, i32 0
+  store i32 %add, ptr %c, align 4
+  ret void
+}
+
+define i1 @"Key.equals$Key,Key"(%Key %0, %Key %1) {
+entry:
+  %left = alloca %Key, align 8
+  %right = alloca %Key, align 8
+  store %Key %0, ptr %left, align 4
+  store %Key %1, ptr %right, align 4
+  %k = getelementptr inbounds nuw %Key, ptr %left, i32 0, i32 0
+  %load = load i32, ptr %k, align 4
+  %k1 = getelementptr inbounds nuw %Key, ptr %right, i32 0, i32 0
+  %load2 = load i32, ptr %k1, align 4
+  %load3 = load i32, ptr @b, align 4
+  %add = add i32 %load2, %load3
+  %equal = icmp eq i32 %load, %add
+  ret i1 %equal
+}
+
+define void @"Key.new$ref.Key,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %k = getelementptr inbounds nuw %Key, ptr %0, i32 0, i32 0
+  store i32 %1, ptr %k, align 4
+  ret void
+}
+
+define void @"Point.new$ref.Point,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %value = getelementptr inbounds nuw %Point, ptr %0, i32 0, i32 0
+  store i32 %1, ptr %value, align 4
+  ret void
+}
+
+define void @.global_init() {
+entry:
+  call void @"Point.new$ref.Point,i32"(ptr @b, i32 5)
+  call void @"Holder.new$ref.Holder,i32"(ptr @a, i32 1)
+  ret void
+}

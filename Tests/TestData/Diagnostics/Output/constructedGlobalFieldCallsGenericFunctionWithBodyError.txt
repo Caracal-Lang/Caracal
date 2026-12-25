@@ -1,0 +1,20 @@
+ Error T0023 Explicit variable type mismatch
+     ,-[Diagnostics/Input/constructedGlobalFieldCallsGenericFunctionWithBodyError.cara:10:19]
+   2 | 
+   3 | type Holder(x: i32)
+   4 | {
+   5 |     c := f'i32(x)
+     .          --------
+     .              `-- f'i32 is called here
+   6 | }
+   7 | 
+   8 | def f'T(value: T) i32
+   9 | {
+  10 |     flag : bool = value;
+     .                   -----
+     .                     `-- Variable is declared as 'bool', but its initializer has type 'i32'
+  11 |     _ = flag;
+  12 |     return 0;
+  13 | }
+     `----
+  Fix: Initialize this variable with a value of type 'bool' or change its explicit type.

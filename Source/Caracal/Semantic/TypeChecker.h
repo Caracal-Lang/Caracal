@@ -7,6 +7,7 @@
 #include <Caracal/Defines.h>
 #include <Caracal/Diagnostics/DiagnosticsBag.h>
 #include <Caracal/IR/ValueRef.h>
+#include <Caracal/Semantic/BodyCheckContext.h>
 #include <Caracal/Semantic/BuiltinTypeDescription.h>
 #include <Caracal/Semantic/CompileTimeEvaluator.h>
 #include <Caracal/Semantic/Parameter.h>
@@ -14,10 +15,12 @@
 #include <Caracal/Semantic/SemanticContext.h>
 #include <Caracal/Semantic/StaticIfBranches.h>
 #include <Caracal/Semantic/TokenNameIds.h>
+#include <Caracal/Semantic/TypeCheckState.h>
 #include <Caracal/Semantic/TypeCheckerOptions.h>
 #include <Caracal/Syntax/NodeBuffer.h>
 #include <Caracal/Syntax/NodeIndex.h>
 
+#include <deque>
 #include <memory>
 #include <optional>
 #include <set>
@@ -96,13 +99,6 @@ namespace Caracal
         {
             std::optional<Type> contextualNumberType;
             bool wantsAddress = false;
-        };
-
-        struct SpecializationNodeTypes
-        {
-            u16 fileId{ 0 };
-            u32 firstIndex{ 0 };
-            std::vector<Type> types;
         };
 
         struct InferenceCallee
@@ -198,7 +194,7 @@ namespace Caracal
             u32 boundNamesStart = 0;
             ScopeKind kind = ScopeKind::Invalid;
         };
-        
+
         struct CapturedArrayElement
         {
             u32 node;
@@ -211,6 +207,27 @@ namespace Caracal
             NodeIndex call;
             ValueRef address;
             bool loadResult = false;
+        };
+
+        struct EnumNumbering
+        {
+            bool isFlag = false;
+            i32 step = 1;
+        };
+
+        class TopLevelCheckScope
+        {
+        public:
+            explicit TopLevelCheckScope(TypeChecker& typeChecker);
+            ~TopLevelCheckScope() noexcept;
+            TopLevelCheckScope(const TopLevelCheckScope&) = delete;
+            TopLevelCheckScope& operator=(const TopLevelCheckScope&) = delete;
+
+        private:
+            TypeChecker& m_typeChecker;
+            BodyCheckContext m_savedBodyContext;
+            std::vector<Diagnostic> m_parkedDiagnostics;
+            size_t m_diagnosticCount = 0;
         };
 
         class SuspendedEmissionScope
@@ -253,6 +270,7 @@ namespace Caracal
         void resolveWellKnownTypes();
         void checkUninitializedInitConstants();
         void typeCheckSignatures();
+        void typeCheckEnumValues();
         void typeCheckSignatureDefaultValues();
         void reportInvalidOverloadSets();
         void removeInvalidOverloads(std::vector<NodeIndex>& declarations);
@@ -277,6 +295,8 @@ namespace Caracal
         [[nodiscard]] Type specializationOf(Type templateType, const std::vector<Type>& typeArguments);
         void addPendingSpecialization(Type specialization, NodeIndex diagnosticLocationNode);
         void typeCheckPendingSpecializations();
+        void checkPendingSpecialization(size_t pendingIndex, bool runsBeforeMain);
+        void requireSpecializationBody(Type specialization);
         [[nodiscard]] Type typeCheckGenericTypeName(const CompilationUnit& unit, u32 index, Type templateType);
         void reportTemplateFieldsThatContainTheirType(Type templateType, const std::vector<Parameter>& constructorParameters, const std::unordered_set<i32>& checkedTemplates);
         [[nodiscard]] bool templateFieldsReach(Type fromTemplate, Type targetTemplate, const std::unordered_set<i32>& checkedTemplates, std::unordered_set<i32>& visitedTemplates);
@@ -338,11 +358,15 @@ namespace Caracal
 
         [[nodiscard]] const LexicalBinding* tryGetBinding(u32 nameId) const noexcept
         {
-            if (nameId >= m_bindingsByName.size() || m_bindingsByName[nameId].empty())
+            if (nameId < m_bindingsByName.size() && !m_bindingsByName[nameId].empty() && m_bindingsByName[nameId].back().scopeIndex >= m_bodyContext.firstScopeIndex)
             {
-                return nullptr;
+                return &m_bindingsByName[nameId].back();
             }
-            return &m_bindingsByName[nameId].back();
+            if (nameId < m_globalBindingIndexByNameId.size() && m_globalBindingIndexByNameId[nameId] != NoGlobalBinding)
+            {
+                return &m_globalBindings[m_globalBindingIndexByNameId[nameId]];
+            }
+            return nullptr;
         }
 
         [[nodiscard]] bool isTypeNameExpression(const CompilationUnit& unit, u32 expression) const noexcept;
@@ -352,31 +376,48 @@ namespace Caracal
 
         [[nodiscard]] LexicalBinding* tryGetBindingMutable(u32 nameId) noexcept
         {
-            if (nameId >= m_bindingsByName.size() || m_bindingsByName[nameId].empty())
+            if (nameId < m_bindingsByName.size() && !m_bindingsByName[nameId].empty() && m_bindingsByName[nameId].back().scopeIndex >= m_bodyContext.firstScopeIndex)
             {
-                return nullptr;
+                return &m_bindingsByName[nameId].back();
             }
-            return &m_bindingsByName[nameId].back();
+            if (nameId < m_globalBindingIndexByNameId.size() && m_globalBindingIndexByNameId[nameId] != NoGlobalBinding)
+            {
+                return &m_globalBindings[m_globalBindingIndexByNameId[nameId]];
+            }
+            return nullptr;
         }
 
         void typeCheckGlobalConstants();
+        void requireGlobalConstant(u32 index);
+        [[nodiscard]] bool requireGlobalConstantForName(const CompilationUnit& unit, u32 nameNode);
+        void reportDependencyCycle(const CompilationUnit& unit, const SourceLocation& location, NodeIndex declaration);
         void typeCheckTypeFieldDefinitions();
+        void requireFields(Type type, bool runsBeforeMain);
+        [[nodiscard]] bool requireFieldsForAccess(const CompilationUnit& unit, u32 memberAccess, Type type);
+        void requireCalleeBeforeMain(Type functionType);
+        void typeCheckFieldsOfType(const CompilationUnit& unit, u32 index, Type typeType);
         void typeCheckGenericTypeSignature(NodeIndex declaration);
         void typeCheckGenericTypeMembers();
+        void typeCheckTemplateFields(NodeIndex declaration, Type templateType);
         void typeCheckTemplateConstructorParameters(const CompilationUnit& unit, u32 parametersNode, const std::vector<Parameter>& parameters);
         void reportTypesThatContainThemselves();
         void reportFieldsThatContainTheirType(const TypeDefinition& definition, const TypeVisit* parent, std::unordered_set<i32>& finishedTypes);
         void typeCheckFunctionDefinitions();
+        void requireFunctionBody(u32 index, bool runsBeforeMain);
+        void requireGenericFunctionDeclaration(Type templateType, bool runsBeforeMain);
         void typeCheckGenericFunctionDeclaration(NodeIndex declaration);
         void typeCheckMethodTemplateDeclarations();
+        void requireMethodTemplateDeclaration(Type templateMethod, bool runsBeforeMain);
+        [[nodiscard]] Type checkOnlySpecializationOf(Type templateType);
         void typeCheckMethodDeclaration(Type templateMethod, Type method);
-        void typeCheckFieldInitializerDeclarations(Type templateType, Type checkOnlySpecialization);
+        void requireFieldInitializerDeclarations(Type templateType, bool runsBeforeMain);
         [[nodiscard]] bool hasErrorSince(size_t diagnosticCount) const;
         void checkArgumentsOfUnresolvedCall(const CompilationUnit& unit, u32 callIndex);
         void typeCheckTestDefinitions();
         void typeCheckTestsStub();
         void copyTestsStubParameters();
         void typeCheckTypeMethodDefinitions();
+        void requireMethodBody(Type methodType, bool runsBeforeMain);
         void typeCheckStatement(const CompilationUnit& unit, u32 index);
         void typeCheckStatementNode(const CompilationUnit& unit, u32 index);
         void recordLoweringFailure(const CompilationUnit& unit, u32 index, bool failedBefore);
@@ -391,7 +432,10 @@ namespace Caracal
         void bindParameters(const CompilationUnit& unit, u32 parametersNode, const FunctionDefinition& functionDefinition, bool emitBody);
         void typeCheckTestDefinitionStatement(const CompilationUnit& unit, u32 index);
         void emitTestsStubBody();
-        void typeCheckEnumDefinitionStatement(const CompilationUnit& unit, u32 index);
+        void typeCheckEnumSignature(const CompilationUnit& unit, u32 index);
+        void requireEnumValues(u32 index);
+        [[nodiscard]] bool requireEnumValuesForAccess(const CompilationUnit& unit, u32 memberAccess, Type enumType);
+        void typeCheckEnumFieldValues(const CompilationUnit& unit, u32 index, EnumNumbering numbering);
         void typeCheckTypeFieldDeclaration(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex);
         void emitTypeFieldInitializer(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex, Type fieldType, const CheckedValue& checkedFieldRight);
         void typeCheckTemplateFieldDeclaration(const CompilationUnit& unit, u32 index, Type templateType, i32 fieldIndex);
@@ -399,8 +443,7 @@ namespace Caracal
         void markVariableBindingsReadBy(const CompilationUnit& unit, u32 expression);
         void reportFieldTypeDependsOnTypeParameter(const CompilationUnit& unit, u32 index, size_t diagnosticCount);
         void typeCheckSpecializationFieldDeclaration(const CompilationUnit& unit, u32 index, Type specialization, i32 fieldIndex);
-        void typeCheckMethodDefinitionStatement(const CompilationUnit& unit, u32 index);
-        void typeCheckMethodBody(const CompilationUnit& unit, u32 index, Type methodType);
+        void typeCheckMethodBody(const CompilationUnit& unit, u32 index, FunctionDefinition& methodDefinition);
         void typeCheckTemplateMethodSignature(const CompilationUnit& unit, u32 methodIndex, Type templateType);
         void typeCheckIfStatement(const CompilationUnit& unit, u32 index);
         void typeCheckTrailingIfStatement(const CompilationUnit& unit, u32 index);
@@ -481,10 +524,10 @@ namespace Caracal
 
         Type recordType(const CompilationUnit& unit, u32 index, Type type) noexcept
         {
-            const auto offset = index - m_specializationNodeTypes.firstIndex;
-            if (unit.fileId == m_specializationNodeTypes.fileId && offset < m_specializationNodeTypes.types.size())
+            const auto offset = index - m_bodyContext.specializationNodeTypes.firstIndex;
+            if (unit.fileId == m_bodyContext.specializationNodeTypes.fileId && offset < m_bodyContext.specializationNodeTypes.types.size())
             {
-                m_specializationNodeTypes.types[offset] = type;
+                m_bodyContext.specializationNodeTypes.types[offset] = type;
                 return type;
             }
 
@@ -494,10 +537,10 @@ namespace Caracal
 
         [[nodiscard]] Type typeOfNode(NodeIndex node) const noexcept
         {
-            const auto offset = node.index - m_specializationNodeTypes.firstIndex;
-            if (node.fileId == m_specializationNodeTypes.fileId && offset < m_specializationNodeTypes.types.size())
+            const auto offset = node.index - m_bodyContext.specializationNodeTypes.firstIndex;
+            if (node.fileId == m_bodyContext.specializationNodeTypes.fileId && offset < m_bodyContext.specializationNodeTypes.types.size())
             {
-                return m_specializationNodeTypes.types[offset];
+                return m_bodyContext.specializationNodeTypes.types[offset];
             }
 
             return m_module.typeOfNode(node);
@@ -519,7 +562,13 @@ namespace Caracal
 
         std::vector<CompilationUnit*> m_units;
         std::vector<NodeIndex> m_globalConstantDeclarations;
+        std::unordered_map<u32, u32> m_globalConstantIndexByNameId;
+        std::vector<TypeCheckState> m_globalConstantStates;
+        std::vector<NodeIndex> m_demandChain;
+        std::vector<Diagnostic> m_demandedDiagnostics;
         std::vector<NodeIndex> m_functionDeclarations;
+        std::vector<TypeCheckState> m_functionBodyStates;
+        std::unordered_map<i32, u32> m_functionDeclarationIndexById;
         std::vector<NodeIndex> m_genericFunctionDeclarations;
         std::vector<NodeIndex> m_testDeclarations;
         NodeIndex m_testsStubDeclaration{};
@@ -527,14 +576,16 @@ namespace Caracal
         std::vector<NodeIndex> m_typeDeclarations;
         std::vector<NodeIndex> m_genericTypeDeclarations;
         std::vector<NodeIndex> m_enumDeclarations;
+        std::unordered_map<u32, u32> m_enumIndexByTypeId;
+        std::vector<TypeCheckState> m_enumValueStates;
+        std::vector<EnumNumbering> m_enumNumberings;
         std::vector<DefaultValueOwner> m_defaultValueOwners;
         std::vector<SignatureDeclaration> m_signatureDeclarations;
-        std::vector<std::pair<std::string_view, Type>> m_typeArguments;
         std::vector<PendingSpecialization> m_pendingSpecializations;
-        std::unordered_set<i32> m_pendingSpecializationIds;
+        std::unordered_map<i32, size_t> m_pendingSpecializationIndexById;
+        std::unordered_map<i32, Type> m_checkOnlySpecializationByTemplateId;
         std::unordered_set<size_t> m_tooDeepChainStarts;
         std::unordered_set<SourcePosition, SourcePositionHash> m_reportedUnusedVariables;
-        std::optional<size_t> m_checkedPendingIndex;
         StaticIfBranches m_staticIfBranches;
 
         std::vector<u32> m_pendingAnnotations;
@@ -543,35 +594,32 @@ namespace Caracal
         std::vector<u32> m_annotationScratch;
         std::vector<u32> m_callArgumentStack;
         std::vector<u32> m_orderedSlotStack;
-        std::vector<NodeIndex> m_unresolvedOverloadCalls;
-        SpecializationNodeTypes m_specializationNodeTypes;
-        bool m_isDeclarationCheck{ false };
         std::unordered_set<i32> m_genericFunctionsWithDeclarationErrors;
         std::unordered_set<i32> m_genericTypesWithFieldDeclarationErrors;
-        u32 m_suspendedEmissionDepth = 0;
+        std::unordered_set<i32> m_typesInFieldCycle;
+        std::unordered_set<i32> m_checkedTemplates;
         std::vector<ValueRef> m_callArgumentValues;
         std::vector<u32> m_addressTakenScratch;
 
         Type m_defaultIntegerType = Type::Undefined();
         Type m_defaultFloatingType = Type::Undefined();
         Type m_defaultEnumBaseType = Type::Undefined();
-        Type m_currentReturnType = Type::Void();
-        Type m_currentType = Type::Undefined();
-        bool m_leadingDotRootPending = false;
-        std::string m_currentFunctionName;
 
         static constexpr u32 InvalidNameId = 0xFFFFFFFF;
+        static constexpr u32 NoGlobalBinding = 0xFFFFFFFF;
         u32 m_thisNameId = 0;
-        bool m_sawUnfoldedBitwiseCall = false;
 
         std::unordered_map<std::string_view, u32, TransparentStringHash, std::equal_to<>> m_nameIds;
         std::vector<std::string_view> m_nameLexemes;
         TokenNameIds m_tokenNameIds;
         std::vector<std::vector<LexicalBinding>> m_bindingsByName;
+        std::vector<u32> m_globalBindingIndexByNameId;
+        std::deque<LexicalBinding> m_globalBindings;
         std::vector<ConstructorDestination> m_constructorDestinations;
         std::unordered_map<u64, std::vector<CapturedArrayElement>> m_arrayLiteralElements;
         std::vector<u32> m_boundNames;
         std::vector<ScopeFrame> m_scopeFrames;
+        BodyCheckContext m_bodyContext;
         std::unordered_map<std::string, InitConstantRecord> m_initConstants;
         std::unordered_map<std::string, SourceLocation> m_initConstantAssignments;
     };

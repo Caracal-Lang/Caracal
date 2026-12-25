@@ -700,7 +700,7 @@ namespace Caracal
         return CompileTimeValue{ CompileTimeEnumValue{ enumName, enumDeclaration.baseTypeName, *field->value } };
     }
 
-    // temporary copy of TypeChecker::typeCheckEnumDefinitionStatement that reports no errors
+    // temporary copy of TypeChecker::typeCheckEnumSignature and TypeChecker::typeCheckEnumFieldValues that reports no errors
     void CompileTimeEvaluator::evaluateEnum(EnumDeclaration& enumDeclaration)
     {
         const auto& unit = *enumDeclaration.unit;
@@ -994,7 +994,7 @@ namespace Caracal
             }
         }
 
-        m_diagnostics.addConstantUsesItselfError(unit.source, locationOf(unit, nameNode), cycleNames);
+        m_diagnostics.addConstantDependsOnItselfError(unit.source, locationOf(unit, nameNode), cycleNames);
     }
 
     void CompileTimeEvaluator::reportNotAnEnum(const CompilationUnit& unit, u32 memberAccessNode, u32 nameNode, u32 nameId)

@@ -84,12 +84,13 @@ namespace Caracal
         const auto locationType = m_module.wellKnown().sourceLocation;
         const auto temp = m_emitter.allocateTempAggregateSlot("temp", locationType);
 
-        const auto filePathField = m_module.getTypeDefinition(locationType).tryGetFieldByName("filePath");
+        const auto& locationDefinition = m_module.getTypeDefinition(locationType);
+        const auto filePathField = locationDefinition.tryGetFieldByName("filePath");
+        const auto lineField = locationDefinition.tryGetFieldByName("line");
         const auto filePathAddress = m_emitter.emitFieldAddress(temp, locationType, filePathField.index(), filePathField.type());
         const auto path = unit.source->filePath.generic_u8string();
         m_emitter.emitStringLiteralIntoAddress(filePathAddress, std::string_view(reinterpret_cast<const char*>(path.data()), path.size()));
 
-        const auto lineField = m_module.getTypeDefinition(locationType).tryGetFieldByName("line");
         const auto lineAddress = m_emitter.emitFieldAddress(temp, locationType, lineField.index(), lineField.type());
         const auto callStart = ExpressionSourceLocation(m_compilationContext, unit, callIndex).startIndex;
         const auto line = unit.source->lineColumnAt(callStart).line;
@@ -127,15 +128,16 @@ namespace Caracal
         const auto* overloadSet = m_module.tryGetOverloadSet(name);
         if (overloadSet == nullptr)
         {
-            if (m_currentType != Type::Undefined())
+            if (m_bodyContext.currentType != Type::Undefined())
             {
-                if (m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(m_currentType), name) != nullptr)
+                const auto& currentTypeDefinition = m_module.getTypeDefinition(m_bodyContext.currentType);
+                if (m_module.tryGetMethodOverloadSet(currentTypeDefinition, name) != nullptr)
                 {
                     m_diagnostics.addMethodCallMissingDotError(
                         unit.source,
                         ExpressionSourceLocation(m_compilationContext, unit, index),
                         std::string(name),
-                        m_module.getTypeDefinition(m_currentType).name());
+                        currentTypeDefinition.name());
                     return Type::Undefined();
                 }
             }
@@ -257,6 +259,7 @@ namespace Caracal
     bool TypeChecker::typeCheckCallArguments(const CompilationUnit& unit, u32 callIndex, Type functionType, const ExpressionContext& context, ValueRef& emittedCallValue, std::optional<FoldValue>& emittedCallFold, std::optional<ValueRef> implicitArgument)
     {
         CARACAL_ZONE_NAMED("check.callArguments");
+        requireCalleeBeforeMain(functionType);
         const auto& buffer = unit.nodeBuffer;
 
         // the argument walk below can grow the definition store, resolve again
@@ -550,7 +553,7 @@ namespace Caracal
             }
             else
             {
-                m_sawUnfoldedBitwiseCall = true;
+                m_bodyContext.sawUnfoldedBitwiseCall = true;
             }
         }
 

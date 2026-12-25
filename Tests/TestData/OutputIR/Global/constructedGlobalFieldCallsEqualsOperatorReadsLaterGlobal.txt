@@ -1,0 +1,105 @@
+type Holder
+    c: i32
+
+type Key
+    k: i32
+
+type Point
+    value: i32
+
+global a : Holder
+global b : Point
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define toNumber$bool(%0: bool "value") i32
+block entry(0):
+    %0 = parameter 0 : bool "value"
+    branch if %0, if.true(1), if.continuation(2)
+block if.true(1):
+    %1 = const 5 : i32
+    return %1
+block if.continuation(2):
+    %2 = const 0 : i32
+    return %2
+
+define main() i32
+block entry(0):
+    %0 = address_of_global @a : ref Holder
+    %1 = address_of_field %0.0 : ref i32 "c"
+    %2 = load_value %1 : i32
+    return %2
+
+define Holder.new$ref.Holder,i32(%0: ref Holder ".this", %1: i32 "x") void
+block entry(0):
+    %0 = parameter 0 : ref Holder ".this"
+    %1 = parameter 1 : i32 "x"
+    %slot0 = allocate_local : Key "constructed"
+    %slot1 = allocate_local : Key "constructed"
+    %2 = address_of %slot0 : ref Key
+    %3 = const 6 : i32
+    call Key.new$ref.Key,i32(%2, %3)
+    %4 = load_value %2 : Key
+    %5 = address_of %slot1 : ref Key
+    %6 = const 1 : i32
+    call Key.new$ref.Key,i32(%5, %6)
+    %7 = load_value %5 : Key
+    %8 = call Key.equals$Key,Key(%4, %7) : bool
+    %9 = call toNumber$bool(%8) : i32
+    %10 = add %9, %1 : i32
+    %11 = address_of_field %0.0 : ref i32 "c"
+    store_value %10, %11 : i32
+    return
+
+define Key.equals$Key,Key(%0: Key "left", %1: Key "right") bool
+block entry(0):
+    %0 = parameter 0 : Key "left"
+    %slot0 = allocate_local : Key "left"
+    %slot1 = allocate_local : Key "right"
+    %1 = address_of %slot0 : ref Key
+    store_value %0, %1 : Key
+    %2 = parameter 1 : Key "right"
+    %3 = address_of %slot1 : ref Key
+    store_value %2, %3 : Key
+    %4 = address_of_field %1.0 : ref i32 "k"
+    %5 = load_value %4 : i32
+    %6 = address_of_field %3.0 : ref i32 "k"
+    %7 = load_value %6 : i32
+    %8 = address_of_global @b : ref Point
+    %9 = address_of_field %8.0 : ref i32 "value"
+    %10 = load_value %9 : i32
+    %11 = add %7, %10 : i32
+    %12 = equal %5, %11 : bool
+    return %12
+
+define Key.new$ref.Key,i32(%0: ref Key ".this", %1: i32 "k") void
+block entry(0):
+    %0 = parameter 0 : ref Key ".this"
+    %1 = parameter 1 : i32 "k"
+    %2 = address_of_field %0.0 : ref i32 "k"
+    store_value %1, %2 : i32
+    return
+
+define Point.new$ref.Point,i32(%0: ref Point ".this", %1: i32 "y") void
+block entry(0):
+    %0 = parameter 0 : ref Point ".this"
+    %1 = parameter 1 : i32 "y"
+    %2 = address_of_field %0.0 : ref i32 "value"
+    store_value %1, %2 : i32
+    return
+
+define .global_init() void
+block entry(0):
+    %0 = address_of_global @a : ref Holder
+    %1 = address_of_global @b : ref Point
+    %2 = const 5 : i32
+    call Point.new$ref.Point,i32(%1, %2)
+    %3 = const 1 : i32
+    call Holder.new$ref.Holder,i32(%0, %3)
+    return

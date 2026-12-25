@@ -1,0 +1,182 @@
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: first
+        }
+    }
+    Right: {
+        NumberLiteral: 3
+    }
+}
+EnumDefinitionStatement: {
+    Type: Level(i32)
+    Name: Level
+    TypeNameNode: {
+        Type: i32
+        Lexeme: i32
+    }
+    FieldNodes(3): {
+        EnumFieldDeclaration: {
+            Name: Low
+            NameExpression: {
+                Type: i32
+                Name: first
+            }
+        }
+        EnumFieldDeclaration: {
+            Name: Middle
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: later
+                    }
+                }
+                Operation: AdditionWrapping
+                Right: {
+                    NumberLiteral: 1
+                }
+            }
+        }
+        EnumFieldDeclaration: {
+            Name: High
+            Value: 12
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: later
+        }
+    }
+    Right: {
+        NumberLiteral: 10
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        BinaryExpression: {
+                                            Type: Level(i32)
+                                            Left: {
+                                                NameExpression: {
+                                                    Type: Level(i32)
+                                                    Name: Level
+                                                }
+                                            }
+                                            Operation: MemberAccess
+                                            Right: {
+                                                NameExpression: {
+                                                    Type: Level(i32)
+                                                    Name: Low
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        NumberLiteral: 3
+                                    }
+                                }
+                            }
+                            Operation: LogicalAnd
+                            Right: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        BinaryExpression: {
+                                            Type: Level(i32)
+                                            Left: {
+                                                NameExpression: {
+                                                    Type: Level(i32)
+                                                    Name: Level
+                                                }
+                                            }
+                                            Operation: MemberAccess
+                                            Right: {
+                                                NameExpression: {
+                                                    Type: Level(i32)
+                                                    Name: Middle
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        NumberLiteral: 11
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: Level(i32)
+                                    Left: {
+                                        NameExpression: {
+                                            Type: Level(i32)
+                                            Name: Level
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        NameExpression: {
+                                            Type: Level(i32)
+                                            Name: High
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                NumberLiteral: 12
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 12
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 1
+        }
+    }
+}

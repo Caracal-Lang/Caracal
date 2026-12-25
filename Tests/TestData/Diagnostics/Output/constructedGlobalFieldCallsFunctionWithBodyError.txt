@@ -1,0 +1,13 @@
+ Error T0020 Return type mismatch
+     ,-[Diagnostics/Input/constructedGlobalFieldCallsFunctionWithBodyError.cara:10:12]
+   7 | 
+   8 | def f(value: i32) i32
+   9 | {
+  10 |     return true;
+     .            ----
+     .              `-- Cannot return 'bool' from a function with return type 'i32'
+  11 | }
+  12 | 
+  13 | def main() i32
+     `----
+  Fix: Return a value of type 'i32' or change the function's return type.

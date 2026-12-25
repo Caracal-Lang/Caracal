@@ -1,0 +1,73 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+%Counter = type { i32 }
+%"Box'i32" = type { i32 }
+
+@limit = constant i32 3
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @"read$i32"(i32 %0) {
+entry:
+  ret i32 %0
+}
+
+define i32 @main() {
+entry:
+  %counter = alloca %Counter, align 8
+  %constructed = alloca %"Box'i32", align 8
+  %box = alloca %"Box'i32", align 8
+  call void @"Counter.new$ref.Counter,i32"(ptr %counter, i32 3)
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed, i32 1)
+  %load = load %"Box'i32", ptr %constructed, align 4
+  store %"Box'i32" %load, ptr %box, align 4
+  %call = call i32 @"read$i32"(i32 3)
+  %call1 = call i32 @"readAny'bool$bool,i32"(i1 true, i32 3)
+  %add = add i32 %call, %call1
+  %call2 = call i32 @"Counter.add$ref.Counter,i32"(ptr %counter, i32 3)
+  %add3 = add i32 %add, %call2
+  %call4 = call i32 @"Box'i32.offset$ref.Box'i32,i32"(ptr %box, i32 3)
+  %add5 = add i32 %add3, %call4
+  ret i32 %add5
+}
+
+define i32 @"Counter.add$ref.Counter,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %start = getelementptr inbounds nuw %Counter, ptr %0, i32 0, i32 0
+  %load = load i32, ptr %start, align 4
+  %add = add i32 %load, %1
+  ret i32 %add
+}
+
+define void @"Counter.new$ref.Counter,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %start = getelementptr inbounds nuw %Counter, ptr %0, i32 0, i32 0
+  store i32 %1, ptr %start, align 4
+  ret void
+}
+
+define void @"Box'i32.new$ref.Box'i32,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  %value = getelementptr inbounds nuw %"Box'i32", ptr %0, i32 0, i32 0
+  store i32 %1, ptr %value, align 4
+  ret void
+}
+
+define i32 @"Box'i32.offset$ref.Box'i32,i32"(ptr nonnull %0, i32 %1) {
+entry:
+  ret i32 %1
+}
+
+define i32 @"readAny'bool$bool,i32"(i1 %0, i32 %1) {
+entry:
+  ret i32 %1
+}

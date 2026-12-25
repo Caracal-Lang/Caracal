@@ -1,0 +1,27 @@
+ Error T0023 Explicit variable type mismatch
+     ,-[Diagnostics/Input/constructedGlobalFieldCallsNestedGenericFunctionWithBodyError.cara:15:19]
+   2 | 
+   3 | type Holder(x: i32)
+   4 | {
+   5 |     c := outer'i32(x)
+     .          ------------
+     .                `-- outer'i32 is called here
+   6 | }
+   7 | 
+   8 | def outer'T(value: T) i32
+   9 | {
+  10 |     return inner'T(value);
+     .            --------------
+     .                   `-- inner'i32 is called here
+  11 | }
+  12 | 
+  13 | def inner'T(value: T) i32
+  14 | {
+  15 |     flag : bool = value;
+     .                   -----
+     .                     `-- Variable is declared as 'bool', but its initializer has type 'i32'
+  16 |     _ = flag;
+  17 |     return 0;
+  18 | }
+     `----
+  Fix: Initialize this variable with a value of type 'bool' or change its explicit type.

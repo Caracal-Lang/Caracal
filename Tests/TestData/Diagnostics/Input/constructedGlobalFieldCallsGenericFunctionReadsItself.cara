@@ -1,0 +1,17 @@
+a :: Holder.new(1);
+
+type Holder(x: i32)
+{
+    c := readA'i32(x)
+}
+
+def readA'T(value: T) i32
+{
+    _ = value;
+    return a.c;
+}
+
+def main() i32
+{
+    return a.c;
+}

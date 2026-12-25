@@ -1,0 +1,122 @@
+FunctionDefinitionStatement: {
+    Type: (i32) -> i32
+    Name: read
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: amount
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+            DefaultValue: {
+                BinaryExpression: {
+                    Type: i32
+                    Left: {
+                        BinaryExpression: {
+                            Type: Point
+                            Left: {
+                                NameExpression: {
+                                    Type: Point
+                                    Name: Point
+                                }
+                            }
+                            Operation: ConstructorCall
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: Point
+                                    Function type: (ref Point, i32) -> void
+                                    NameExpression: {
+                                        Type: (ref Point, i32) -> void
+                                        Name: new
+                                    }
+                                    ArgumentsNode(1): {
+                                        NumberLiteral: 7
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        NameExpression: {
+                            Type: i32
+                            Name: x
+                        }
+                    }
+                }
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            NameExpression: {
+                Type: i32
+                Name: amount
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Point
+    Name: Point
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: start
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(1): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: x
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: i32
+                    Name: start
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: defaultValueReadsField
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            FunctionCallExpression: {
+                Type: i32
+                Function type: (i32) -> i32
+                NameExpression: {
+                    Type: (i32) -> i32
+                    Name: read
+                }
+                ArgumentsNode(0): {
+                }
+            }
+        }
+    }
+}

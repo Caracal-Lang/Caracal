@@ -1,0 +1,23 @@
+ Error T0007 Unknown name
+     ,-[Diagnostics/Input/globalCannotReadConstructorParameter.cara:8:6]
+   5 |     c := x %+ b
+   6 | }
+   7 | 
+   8 | b :: x %+ 1;
+     .      -
+     .      `-- Unknown name 'x'
+   9 | 
+  10 | def main() i32
+  11 | {
+     `----
+  Fix: Declare this name before using it, or rename it to an existing symbol.
+ Error T0011 Unknown field
+    ,-[Diagnostics/Input/globalCannotReadConstructorParameter.cara:1:20]
+  1 | a :: Holder.new(1).c;
+    .                    -
+    .                    `-- Type 'Holder' has no field 'c'
+  2 | 
+  3 | type Holder(x: i32)
+  4 | {
+    `----
+  Fix: Add this field to the type, or rename the access to an existing field.

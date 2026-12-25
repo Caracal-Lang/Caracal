@@ -1,0 +1,15 @@
+type Holder(start: i32)
+{
+    total := Later.new(start).doubled
+}
+
+type Later(value: i32)
+{
+    doubled := value %+ value
+}
+
+def fieldInitializerReadsFieldOfLaterType() i32
+{
+    holder := Holder.new(4);
+    return holder.total;
+}

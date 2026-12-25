@@ -1,0 +1,13 @@
+ Error T0024 Type field initializer mismatch
+    ,-[Diagnostics/Input/constructedGenericGlobalWithFieldError.cara:5:15]
+  2 | 
+  3 | type Box'T(x: T)
+  4 | {
+  5 |     c : i32 = true
+    .               ----
+    .                 `-- Field is declared as 'i32', but its initializer has type 'bool'
+  6 |     value := x
+  7 | }
+  8 | 
+    `----
+  Fix: Initialize this field with a value of type 'i32' or change the field type.

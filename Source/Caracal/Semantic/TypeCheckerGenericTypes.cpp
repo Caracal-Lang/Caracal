@@ -47,45 +47,25 @@ namespace Caracal
         }
 
         popScope(false);
-        m_typeArguments.clear();
+        m_bodyContext.typeArguments.clear();
         m_module.setTemplateSignatures(m_module.getTypeDefinition(templateType), std::move(constructorParameters));
     }
 
     void TypeChecker::typeCheckGenericTypeMembers()
     {
         CARACAL_ZONE_NAMED("check.genericTypeMembers");
-        auto checkedTemplates = std::unordered_set<i32>{};
         for (const auto declaration : m_genericTypeDeclarations)
         {
-            const auto& unit = unitFor(declaration);
             const auto templateType = typeOfNode(declaration);
-            const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, declaration.index);
-            const auto& templateData = m_module.genericTypeData(m_module.getTypeDefinition(templateType));
-            const auto typeParameters = templateData.typeParameters;
-            const auto constructorParameters = templateData.constructorParameters;
+            requireFields(templateType, false);
 
-            bindTypeParameters(unit, typeLayout.typeParameters, typeParameters);
+            const auto& unit = unitFor(declaration);
+            const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, declaration.index);
+            bindTypeParameters(unit, typeLayout.typeParameters, m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters);
 
             pushScope(ScopeKind::Type);
-            if (typeLayout.hasConstructorParameters)
-            {
-                typeCheckTemplateConstructorParameters(unit, typeLayout.constructorParameters, constructorParameters);
-            }
-
-            auto fieldIndex = 0;
             auto bodyStatements = std::vector<u32>{};
             m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
-            for (const auto bodyStatement : bodyStatements)
-            {
-                if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::TypeFieldDeclaration)
-                {
-                    continue;
-                }
-
-                typeCheckTemplateFieldDeclaration(unit, bodyStatement, templateType, fieldIndex);
-                ++fieldIndex;
-            }
-
             for (const auto bodyStatement : bodyStatements)
             {
                 if (unit.nodeBuffer.kind(bodyStatement) == NodeKind::MethodDefinitionStatement)
@@ -95,12 +75,46 @@ namespace Caracal
             }
 
             popScope(true);
-            m_typeArguments.clear();
-            checkedTemplates.insert(templateType.id());
-            reportTemplateFieldsThatContainTheirType(templateType, constructorParameters, checkedTemplates);
-            reportTemplateFieldsThatNest(templateType, checkedTemplates);
-            m_module.setTemplateFields(m_module.getTypeDefinition(templateType));
+            m_bodyContext.typeArguments.clear();
         }
+    }
+
+    void TypeChecker::typeCheckTemplateFields(NodeIndex declaration, Type templateType)
+    {
+        const auto& unit = unitFor(declaration);
+        const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, declaration.index);
+        const auto& templateData = m_module.genericTypeData(m_module.getTypeDefinition(templateType));
+        const auto typeParameters = templateData.typeParameters;
+        const auto constructorParameters = templateData.constructorParameters;
+
+        bindTypeParameters(unit, typeLayout.typeParameters, typeParameters);
+
+        pushScope(ScopeKind::Type);
+        if (typeLayout.hasConstructorParameters)
+        {
+            typeCheckTemplateConstructorParameters(unit, typeLayout.constructorParameters, constructorParameters);
+        }
+
+        auto fieldIndex = 0;
+        auto bodyStatements = std::vector<u32>{};
+        m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
+        for (const auto bodyStatement : bodyStatements)
+        {
+            if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::TypeFieldDeclaration)
+            {
+                continue;
+            }
+
+            typeCheckTemplateFieldDeclaration(unit, bodyStatement, templateType, fieldIndex);
+            ++fieldIndex;
+        }
+
+        popScope(true);
+        m_bodyContext.typeArguments.clear();
+        m_checkedTemplates.insert(templateType.id());
+        reportTemplateFieldsThatContainTheirType(templateType, constructorParameters, m_checkedTemplates);
+        reportTemplateFieldsThatNest(templateType, m_checkedTemplates);
+        m_module.setTemplateFields(m_module.getTypeDefinition(templateType));
     }
 
     void TypeChecker::typeCheckTemplateConstructorParameters(const CompilationUnit& unit, u32 parametersNode, const std::vector<Parameter>& parameters)
@@ -265,7 +279,8 @@ namespace Caracal
 
     void TypeChecker::typeCheckTypeSpecializationConstructor(Type constructorType)
     {
-        const auto specialization = m_module.getFunctionDefinition(constructorType).parentType();
+        const auto& constructorDefinition = m_module.getFunctionDefinition(constructorType);
+        const auto specialization = constructorDefinition.parentType();
         const auto templateNode = beginTypeSpecializationCheck(specialization);
         const auto& unit = unitFor(templateNode);
         const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, templateNode.index);
@@ -276,14 +291,13 @@ namespace Caracal
             NodeLayout::collectChildren(unit.nodeBuffer, typeLayout.constructorParameters, parameterNodes);
         }
 
-        const auto emitsBody = !m_isDeclarationCheck;
+        const auto emitsBody = !m_bodyContext.isDeclarationCheck;
         pushScope(ScopeKind::Type);
         if (emitsBody)
         {
-            m_emitter.setAddressTakenLocals({});
-            m_emitter.beginFunction(m_module.getFunctionDefinition(constructorType), nameLine(unit, templateNode.index));
+            m_emitter.beginFunction(constructorDefinition, nameLine(unit, templateNode.index), {});
         }
-        const auto parameters = m_module.getFunctionDefinition(constructorType).parameters();
+        const auto parameters = constructorDefinition.parameters();
         for (size_t position = 0; position < parameters.size(); ++position)
         {
             const auto nameId = internName(parameters[position].name());
@@ -309,7 +323,7 @@ namespace Caracal
             }
 
             // typeCheckTemplateFieldDeclaration checks a field without an explicit type
-            if (m_isDeclarationCheck && !NodeLayout::declaration(unit.nodeBuffer, bodyStatement).hasExplicitType)
+            if (m_bodyContext.isDeclarationCheck && !NodeLayout::declaration(unit.nodeBuffer, bodyStatement).hasExplicitType)
             {
                 ++fieldIndex;
                 continue;
@@ -341,12 +355,17 @@ namespace Caracal
     const OperatorSignature* TypeChecker::tryRegisterSpecializationOperatorMethod(Type type, BinaryOperatorKind operation)
     {
         const auto methodName = methodNameOfOperator(operation);
-        if (methodName.empty() || !type.isBaseType() || type.kind() != TypeKind::Type || !m_module.getTypeDefinition(type).isSpecialization())
+        if (methodName.empty() || !type.isBaseType() || type.kind() != TypeKind::Type)
+        {
+            return nullptr;
+        }
+        auto& typeDefinition = m_module.getTypeDefinition(type);
+        if (!typeDefinition.isSpecialization())
         {
             return nullptr;
         }
 
-        const auto* overloadSet = m_module.tryGetMethodOverloadSet(m_module.getTypeDefinition(type), methodName);
+        const auto* overloadSet = m_module.tryGetMethodOverloadSet(typeDefinition, methodName);
         if (overloadSet == nullptr)
         {
             return nullptr;
@@ -361,7 +380,6 @@ namespace Caracal
                 continue;
             }
 
-            auto& typeDefinition = m_module.getTypeDefinition(type);
             if (tryAddOperatorMethod(typeDefinition, type, method, operation, m_module))
             {
                 return typeDefinition.tryGetOperatorSignature(operation);
@@ -372,7 +390,7 @@ namespace Caracal
     }
 
     // binds the type parameters of the template to the type arguments of the specialization
-    // copies bodyNodeTypes of the specialization into m_specializationNodeTypes
+    // copies bodyNodeTypes of the specialization into m_bodyContext.specializationNodeTypes
     // returns the definition node of the template
     NodeIndex TypeChecker::beginTypeSpecializationCheck(Type specialization)
     {
@@ -384,10 +402,10 @@ namespace Caracal
         bindTypeParameters(unit, typeLayout.typeParameters, typeArguments);
 
         resetSpecializationNodeTypes(unit, typeLayout.body);
-        const auto& bodyNodeTypes = m_module.genericTypeData(m_module.getTypeDefinition(specialization)).bodyNodeTypes;
-        if (bodyNodeTypes.size() == m_specializationNodeTypes.types.size())
+        const auto& bodyNodeTypes = m_module.genericTypeData(specializationDefinition).bodyNodeTypes;
+        if (bodyNodeTypes.size() == m_bodyContext.specializationNodeTypes.types.size())
         {
-            m_specializationNodeTypes.types = bodyNodeTypes;
+            m_bodyContext.specializationNodeTypes.types = bodyNodeTypes;
         }
 
         return templateNode;

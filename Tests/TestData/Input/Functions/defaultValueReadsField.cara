@@ -1,0 +1,14 @@
+def read(amount: i32 = Point.new(7).x) i32
+{
+    return amount;
+}
+
+type Point(start: i32)
+{
+    x := start
+}
+
+def defaultValueReadsField() i32
+{
+    return read();
+}

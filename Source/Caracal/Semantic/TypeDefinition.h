@@ -9,6 +9,7 @@
 #include <Caracal/Semantic/GenericKind.h>
 #include <Caracal/Semantic/OverloadSet.h>
 #include <Caracal/Semantic/Parameter.h>
+#include <Caracal/Semantic/TypeCheckState.h>
 #include <Caracal/Text/TransparentStringHash.h>
 #include <optional>
 #include <string>
@@ -79,6 +80,8 @@ namespace Caracal
         void setContainsAnyTypeParameter() noexcept { m_containsAnyTypeParameter = true; }
         [[nodiscard]] bool isCheckOnly() const noexcept { return m_isCheckOnly; }
         void setCheckOnly() noexcept { m_isCheckOnly = true; }
+        [[nodiscard]] TypeCheckState fieldCheckState() const noexcept { return m_fieldCheckState; }
+        void setFieldCheckState(TypeCheckState fieldCheckState) noexcept { m_fieldCheckState = fieldCheckState; }
         [[nodiscard]] i32 genericDataIndex() const noexcept { return m_genericDataIndex; }
         void setGenericData(GenericKind genericKind, i32 genericDataIndex) noexcept
         {
@@ -98,6 +101,7 @@ namespace Caracal
         i32 m_genericDataIndex{ -1 };
         bool m_containsAnyTypeParameter{ false };
         bool m_isCheckOnly{ false };
+        TypeCheckState m_fieldCheckState{ TypeCheckState::NotChecked };
     };
 
     static_assert(std::is_nothrow_move_constructible_v<TypeDefinition>, "a growing std::vector would copy every TypeDefinition");

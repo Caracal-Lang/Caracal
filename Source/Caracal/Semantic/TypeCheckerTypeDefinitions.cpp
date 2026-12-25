@@ -9,6 +9,7 @@
 #include <Caracal/Syntax/NodeLayout.h>
 #include <Caracal/Syntax/NodeSpans.h>
 
+#include <algorithm>
 #include <optional>
 #include <set>
 #include <string>
@@ -136,6 +137,11 @@ namespace Caracal
 
                 auto& methodDefinition = m_module.createMethod(typeDefinition, modifier, std::string(methodName), std::move(declarationParameters), std::vector<Type>());
                 methodDefinition.setDefinitionNode(NodeIndex{ unit.fileId, bodyStatement });
+                if (!isBuiltin)
+                {
+                    methodDefinition.setBodyCheckState(TypeCheckState::NotChecked);
+                }
+
                 m_module.setNodeType(NodeIndex{ unit.fileId, bodyStatement }, methodDefinition.type());
                 if (methodLayout.hasTypeParameters)
                 {
@@ -233,19 +239,20 @@ namespace Caracal
             }
 
             typeCheckMethodSignature(unit, bodyStatement, typeType);
-            if (!isBuiltin && rejectInvalidMethodOverload(unit, bodyStatement, m_module.getTypeDefinition(typeType)))
+            auto& typeDefinition = m_module.getTypeDefinition(typeType);
+            if (!isBuiltin && rejectInvalidMethodOverload(unit, bodyStatement, typeDefinition))
             {
                 continue;
             }
 
             if (isBuiltin)
             {
-                validateBuiltinMethod(m_compilationContext, unit, bodyStatement, m_module.getTypeDefinition(typeType), typeType, m_module, m_diagnostics);
+                validateBuiltinMethod(m_compilationContext, unit, bodyStatement, typeDefinition, typeType, m_module, m_diagnostics);
             }
             else
             {
-                validateStaticMethodTypeName(unit, bodyStatement, m_module.getTypeDefinition(typeType));
-                registerOperatorMethod(m_compilationContext, unit, bodyStatement, m_module.getTypeDefinition(typeType), typeType, m_module);
+                validateStaticMethodTypeName(unit, bodyStatement, typeDefinition);
+                registerOperatorMethod(m_compilationContext, unit, bodyStatement, typeDefinition, typeType, m_module);
             }
         }
     }
@@ -285,7 +292,7 @@ namespace Caracal
         auto parameters = typeCheckParametersNode(unit, methodLayout.parameters, false);
         auto returns = typeCheckReturnTypesNode(unit, methodLayout.returnTypes);
         popScope(false);
-        m_typeArguments.clear();
+        m_bodyContext.typeArguments.clear();
 
         auto& methodDefinition = m_module.getFunctionDefinition(methodType);
 
@@ -461,7 +468,7 @@ namespace Caracal
             }
         }
 
-        m_module.setSelfContainingMembers(m_module.getTypeDefinition(templateType), std::move(selfContainingFields), std::move(selfContainingConstructorParameters));
+        m_module.setSelfContainingMembers(templateDefinition, std::move(selfContainingFields), std::move(selfContainingConstructorParameters));
     }
 
     bool TypeChecker::templateFieldsReach(Type fromTemplate, Type targetTemplate, const std::unordered_set<i32>& checkedTemplates, std::unordered_set<i32>& visitedTemplates)
@@ -495,13 +502,18 @@ namespace Caracal
             CollectTypeSpecializations(context, context.getArrayElementType(baseType), specializations);
             return;
         }
-        if (baseType.kind() != TypeKind::Type || !context.getTypeDefinition(baseType).isSpecialization())
+        if (baseType.kind() != TypeKind::Type)
+        {
+            return;
+        }
+        const auto& definition = context.getTypeDefinition(baseType);
+        if (!definition.isSpecialization())
         {
             return;
         }
 
         specializations.push_back(baseType);
-        for (const auto typeArgument : context.genericTypeData(context.getTypeDefinition(baseType)).typeArguments)
+        for (const auto typeArgument : context.genericTypeData(definition).typeArguments)
         {
             CollectTypeSpecializations(context, typeArgument, specializations);
         }
@@ -557,10 +569,11 @@ namespace Caracal
     // if First'T is checked before Second'T, a cycle of the 2 produces an error at the field of Second'T
     void TypeChecker::reportTemplateFieldsThatNest(Type templateType, const std::unordered_set<i32>& checkedTemplates)
     {
-        const auto& templateData = m_module.genericTypeData(m_module.getTypeDefinition(templateType));
+        const auto& templateDefinition = m_module.getTypeDefinition(templateType);
+        const auto& templateData = m_module.genericTypeData(templateDefinition);
         const auto parameterCount = templateData.typeParameters.size();
         const auto selfContainingFields = templateData.selfContainingFields;
-        const auto fieldCount = m_module.getTypeDefinition(templateType).fields().size();
+        const auto fieldCount = templateDefinition.fields().size();
         auto nestingFields = std::vector<size_t>{};
         for (size_t position = 0; position < fieldCount; ++position)
         {
@@ -593,7 +606,7 @@ namespace Caracal
 
         if (!nestingFields.empty())
         {
-            m_module.setNestingFields(m_module.getTypeDefinition(templateType), std::move(nestingFields));
+            m_module.setNestingFields(templateDefinition, std::move(nestingFields));
         }
     }
 
@@ -748,72 +761,153 @@ namespace Caracal
         CARACAL_ZONE_NAMED("check.typeFieldDefinitions");
         for (const auto declaration : m_typeDeclarations)
         {
-            const auto& unit = unitFor(declaration);
-            const auto index = declaration.index;
-
-            const auto typeType = m_module.tryGetTypeByName(nameOf(unit, index));
+            const auto typeType = m_module.tryGetTypeByName(nameOf(unitFor(declaration), declaration.index));
             if (typeType == Type::Undefined())
             {
                 TODO("This shouldn't happen");
             }
 
-            std::vector<u32> annotations;
-            NodeLayout::collectAnnotationsBefore(unit.nodeBuffer, index, annotations);
-            auto isBuiltin = false;
-            for (const auto annotation : annotations)
+            requireFields(typeType, false);
+        }
+    }
+
+    void TypeChecker::requireFields(Type type, bool runsBeforeMain)
+    {
+        auto& typeDefinition = m_module.getTypeDefinition(type);
+        if (typeDefinition.fieldCheckState() != TypeCheckState::NotChecked)
+        {
+            return;
+        }
+
+        if (typeDefinition.isSpecialization())
+        {
+            const auto templateType = m_module.genericTypeData(typeDefinition).templateType;
+            requireFields(templateType, runsBeforeMain);
+            if (m_module.getTypeDefinition(templateType).fieldCheckState() == TypeCheckState::Checked)
             {
-                if (nameOf(unit, annotation) == BuiltinAnnotationName)
+                m_module.createTypeSpecializationFields(type);
+                m_module.getTypeDefinition(type).setFieldCheckState(TypeCheckState::Checked);
+            }
+            return;
+        }
+
+        const auto declaration = typeDefinition.definitionNode();
+        const auto isTemplate = typeDefinition.isTemplate();
+        typeDefinition.setFieldCheckState(TypeCheckState::InProgress);
+        m_demandChain.push_back(declaration);
+        {
+            const TopLevelCheckScope topLevelCheckScope{ *this };
+            m_bodyContext.runsBeforeMain = runsBeforeMain;
+            // constructor default values are checked before beginFunction and emit nothing into .global_init
+            const auto emissionPosition = m_emitter.suspendEmission();
+            if (isTemplate)
+            {
+                typeCheckTemplateFields(declaration, type);
+            }
+            else
+            {
+                typeCheckFieldsOfType(unitFor(declaration), declaration.index, type);
+            }
+            m_emitter.resumeEmission(emissionPosition);
+        }
+        m_demandChain.pop_back();
+        m_module.getTypeDefinition(type).setFieldCheckState(TypeCheckState::Checked);
+    }
+
+    bool TypeChecker::requireFieldsForAccess(const CompilationUnit& unit, u32 memberAccess, Type type)
+    {
+        auto fieldOwner = type;
+        const auto& typeDefinition = m_module.getTypeDefinition(type);
+        if (typeDefinition.isSpecialization())
+        {
+            fieldOwner = m_module.genericTypeData(typeDefinition).templateType;
+        }
+
+        const auto& fieldOwnerDefinition = m_module.getTypeDefinition(fieldOwner);
+        const auto declaration = fieldOwnerDefinition.definitionNode();
+        if (fieldOwnerDefinition.fieldCheckState() == TypeCheckState::InProgress && m_demandChain.back() != declaration)
+        {
+            for (auto entry = std::ranges::find(m_demandChain, declaration); entry != m_demandChain.end(); ++entry)
+            {
+                if (unitFor(*entry).nodeBuffer.kind(entry->index) == NodeKind::TypeDefinitionStatement)
                 {
-                    isBuiltin = true;
-                    break;
+                    m_typesInFieldCycle.insert(m_module.typeOfNode(*entry).id());
                 }
             }
+            reportDependencyCycle(unit, ExpressionSourceLocation(m_compilationContext, unit, memberAccess), declaration);
+            return false;
+        }
 
-            if (isBuiltin)
+        // default values can check fields of types in globals
+        const auto inDefaultValue = m_bodyContext.declarationContext == DeclarationContext::DefaultValue;
+        requireFields(type, m_bodyContext.runsBeforeMain || inDefaultValue);
+        return true;
+    }
+
+    void TypeChecker::requireCalleeBeforeMain(Type functionType)
+    {
+        const auto inDefaultValue = m_bodyContext.declarationContext == DeclarationContext::DefaultValue;
+        if (!m_bodyContext.runsBeforeMain && !inDefaultValue)
+        {
+            return;
+        }
+
+        const auto& definition = m_module.getFunctionDefinition(functionType);
+        if (definition.functionType() == FunctionType::SynthesizedConstructor)
+        {
+            const auto constructedType = definition.parentType();
+            requireFields(constructedType, true);
+            if (m_bodyContext.runsBeforeMain)
             {
-                const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
-                std::vector<u32> bodyStatements;
-                m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
-                for (const auto bodyStatement : bodyStatements)
-                {
-                    if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::TypeFieldDeclaration)
-                    {
-                        continue;
-                    }
-
-                    const auto fieldLayout = NodeLayout::declaration(unit.nodeBuffer, bodyStatement);
-                    m_diagnostics.addBuiltinTypeFieldIgnoredWarning(
-                        unit.source,
-                        ExpressionSourceLocation(m_compilationContext, unit, fieldLayout.left),
-                        std::string(nameOf(unit, fieldLayout.left)));
-                }
-
-                continue;
+                requireSpecializationBody(functionType);
             }
+            return;
+        }
 
-            pushScope(ScopeKind::Type);
+        if (!m_bodyContext.runsBeforeMain || m_bodyContext.declarationContext == DeclarationContext::GlobalConstant)
+        {
+            return;
+        }
 
+        if (definition.functionType() == FunctionType::FreeFunction)
+        {
+            if (const auto entry = m_functionDeclarationIndexById.find(functionType.id()); entry != m_functionDeclarationIndexById.end())
+            {
+                requireFunctionBody(entry->second, true);
+            }
+            else if (definition.isSpecialization())
+            {
+                requireSpecializationBody(functionType);
+            }
+            return;
+        }
+
+        if (definition.isSpecialization())
+        {
+            requireSpecializationBody(functionType);
+            return;
+        }
+
+        requireMethodBody(functionType, true);
+    }
+
+    void TypeChecker::typeCheckFieldsOfType(const CompilationUnit& unit, u32 index, Type typeType)
+    {
+        std::vector<u32> annotations;
+        NodeLayout::collectAnnotationsBefore(unit.nodeBuffer, index, annotations);
+        auto isBuiltin = false;
+        for (const auto annotation : annotations)
+        {
+            if (nameOf(unit, annotation) == BuiltinAnnotationName)
+            {
+                isBuiltin = true;
+                break;
+            }
+        }
+
+        if (isBuiltin)
+        {
             const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
-            const auto constructorType = tryGetOverload(m_module.getTypeDefinition(typeType).tryGetMethodOverloadSet("new"));
-            const auto emitConstructor = constructorType != Type::Undefined();
-            if (typeLayout.hasConstructorParameters)
-            {
-                static_cast<void>(typeCheckParametersNode(unit, typeLayout.constructorParameters));
-            }
-
-            if (emitConstructor)
-            {
-                auto& constructorDefinition = m_module.getFunctionDefinition(constructorType);
-                m_emitter.setAddressTakenLocals({});
-                m_emitter.beginFunction(constructorDefinition, nameLine(unit, index));
-                const auto& constructorParameters = constructorDefinition.parameters();
-                for (size_t i = 0; i < constructorParameters.size(); ++i)
-                {
-                    m_emitter.emitParameter(internName(constructorParameters[i].name()), static_cast<i32>(i), constructorParameters[i]);
-                }
-            }
-
-            auto fieldIndex = 0;
             std::vector<u32> bodyStatements;
             m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
             for (const auto bodyStatement : bodyStatements)
@@ -823,29 +917,70 @@ namespace Caracal
                     continue;
                 }
 
-                const bool failedBeforeField = m_emitter.emissionFailed();
-
-                if (m_options.recordsSourceLocations)
-                {
-                    const ScopedValue<SourceLine> sourceLineScope{ m_emitter.currentSourceLine(), statementLine(unit, bodyStatement) };
-                    typeCheckTypeFieldDeclaration(unit, bodyStatement, typeType, fieldIndex);
-                }
-                else
-                {
-                    typeCheckTypeFieldDeclaration(unit, bodyStatement, typeType, fieldIndex);
-                }
-
-                recordLoweringFailure(unit, bodyStatement, failedBeforeField);
-                ++fieldIndex;
+                const auto fieldLayout = NodeLayout::declaration(unit.nodeBuffer, bodyStatement);
+                m_diagnostics.addBuiltinTypeFieldIgnoredWarning(
+                    unit.source,
+                    ExpressionSourceLocation(m_compilationContext, unit, fieldLayout.left),
+                    std::string(nameOf(unit, fieldLayout.left)));
             }
 
-            if (emitConstructor)
-            {
-                m_emitter.endFunction(closingBraceLine(unit, typeLayout.body));
-            }
-
-            popScope(true);
+            return;
         }
+
+        pushScope(ScopeKind::Type);
+
+        const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
+        const auto constructorType = tryGetOverload(m_module.getTypeDefinition(typeType).tryGetMethodOverloadSet("new"));
+        const auto emitConstructor = constructorType != Type::Undefined();
+        if (typeLayout.hasConstructorParameters)
+        {
+            static_cast<void>(typeCheckParametersNode(unit, typeLayout.constructorParameters));
+        }
+
+        if (emitConstructor)
+        {
+            auto& constructorDefinition = m_module.getFunctionDefinition(constructorType);
+            m_emitter.beginFunction(constructorDefinition, nameLine(unit, index), {});
+            const auto& constructorParameters = constructorDefinition.parameters();
+            for (size_t i = 0; i < constructorParameters.size(); ++i)
+            {
+                m_emitter.emitParameter(internName(constructorParameters[i].name()), static_cast<i32>(i), constructorParameters[i]);
+            }
+        }
+
+        auto fieldIndex = 0;
+        std::vector<u32> bodyStatements;
+        m_staticIfBranches.collectActiveChildren(unit, typeLayout.body, bodyStatements);
+        const ScopedValue<DeclarationContext> declarationContextScope{ m_bodyContext.declarationContext, DeclarationContext::FieldInitializer };
+        for (const auto bodyStatement : bodyStatements)
+        {
+            if (unit.nodeBuffer.kind(bodyStatement) != NodeKind::TypeFieldDeclaration)
+            {
+                continue;
+            }
+
+            const bool failedBeforeField = m_emitter.emissionFailed();
+
+            if (m_options.recordsSourceLocations)
+            {
+                const ScopedValue<SourceLine> sourceLineScope{ m_emitter.currentSourceLine(), statementLine(unit, bodyStatement) };
+                typeCheckTypeFieldDeclaration(unit, bodyStatement, typeType, fieldIndex);
+            }
+            else
+            {
+                typeCheckTypeFieldDeclaration(unit, bodyStatement, typeType, fieldIndex);
+            }
+
+            recordLoweringFailure(unit, bodyStatement, failedBeforeField);
+            ++fieldIndex;
+        }
+
+        if (emitConstructor)
+        {
+            m_emitter.endFunction(closingBraceLine(unit, typeLayout.body));
+        }
+
+        popScope(true);
     }
 
     void TypeChecker::typeCheckTypeMethodDefinitions()
@@ -899,19 +1034,9 @@ namespace Caracal
                 continue;
             }
 
-            const ScopedValue<Type> currentTypeScope{ m_currentType, typeType };
+            const ScopedValue<Type> currentTypeScope{ m_bodyContext.currentType, typeType };
             pushScope(ScopeKind::Type);
-
-            auto& typeDefinition = m_module.getTypeDefinition(typeType);
-            for (const auto& fieldDefinition : typeDefinition.fields())
-            {
-                addVariableBinding(
-                    internName(fieldDefinition.name()),
-                    fieldDefinition.type(),
-                    TypeFieldLocation(m_compilationContext, m_staticIfBranches, typeDefinition, fieldDefinition),
-                    unit.source,
-                    VariableBindingKind::Field);
-            }
+            bindFieldsOf(unit, typeType);
 
             const auto typeLayout = NodeLayout::typeDefinition(unit.nodeBuffer, index);
             std::vector<u32> bodyStatements;
@@ -929,16 +1054,49 @@ namespace Caracal
                     continue;
                 }
 
-                if (typeOfNode(NodeIndex{ unit.fileId, bodyStatement }) == Type::Undefined() || methodLayout.hasTypeParameters)
+                const auto methodType = typeOfNode(NodeIndex{ unit.fileId, bodyStatement });
+                if (methodType == Type::Undefined() || methodLayout.hasTypeParameters)
                 {
                     continue;
                 }
 
-                typeCheckMethodDefinitionStatement(unit, bodyStatement);
+                auto& methodDefinition = m_module.getFunctionDefinition(methodType);
+                if (methodDefinition.bodyCheckState() != TypeCheckState::NotChecked)
+                {
+                    continue;
+                }
+
+                methodDefinition.setBodyCheckState(TypeCheckState::Checked);
+                typeCheckMethodBody(unit, bodyStatement, methodDefinition);
             }
 
             popScope(false);
         }
+    }
+
+    void TypeChecker::requireMethodBody(Type methodType, bool runsBeforeMain)
+    {
+        auto& methodDefinition = m_module.getFunctionDefinition(methodType);
+        if (methodDefinition.bodyCheckState() != TypeCheckState::NotChecked)
+        {
+            return;
+        }
+
+        const auto declaration = methodDefinition.definitionNode();
+        const auto parentType = methodDefinition.parentType();
+        methodDefinition.setBodyCheckState(TypeCheckState::InProgress);
+        const auto& unit = unitFor(declaration);
+        {
+            const TopLevelCheckScope topLevelCheckScope{ *this };
+            m_bodyContext.runsBeforeMain = runsBeforeMain;
+            m_bodyContext.currentType = parentType;
+            requireFields(parentType, runsBeforeMain);
+            pushScope(ScopeKind::Type);
+            bindFieldsOf(unit, parentType);
+            typeCheckMethodBody(unit, declaration.index, m_module.getFunctionDefinition(methodType));
+            popScope(false);
+        }
+        m_module.getFunctionDefinition(methodType).setBodyCheckState(TypeCheckState::Checked);
     }
 
     void TypeChecker::typeCheckTypeFieldDeclaration(const CompilationUnit& unit, u32 index, Type typeType, i32 fieldIndex)
@@ -947,14 +1105,15 @@ namespace Caracal
         const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
 
         const auto fieldName = nameOf(unit, declarationLayout.left);
-        const auto& existingField = m_module.getTypeDefinition(typeType).tryGetFieldByName(fieldName);
+        const auto& typeDefinition = m_module.getTypeDefinition(typeType);
+        const auto& existingField = typeDefinition.tryGetFieldByName(fieldName);
         if (existingField.type() != Type::Undefined())
         {
             m_diagnostics.addDuplicateTypeFieldDeclarationError(
                 unit.source,
                 nameLocation(unit, declarationLayout.left),
                 std::string(fieldName),
-                TypeFieldLocation(m_compilationContext, m_staticIfBranches, m_module.getTypeDefinition(typeType), existingField));
+                TypeFieldLocation(m_compilationContext, m_staticIfBranches, typeDefinition, existingField));
             return;
         }
 
@@ -1015,14 +1174,15 @@ namespace Caracal
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         const auto declarationLayout = NodeLayout::declaration(unit.nodeBuffer, index);
         const auto fieldName = nameOf(unit, declarationLayout.left);
-        const auto& existingField = m_module.getTypeDefinition(templateType).tryGetFieldByName(fieldName);
+        const auto& templateDefinition = m_module.getTypeDefinition(templateType);
+        const auto& existingField = templateDefinition.tryGetFieldByName(fieldName);
         if (existingField.type() != Type::Undefined())
         {
             m_diagnostics.addDuplicateTypeFieldDeclarationError(
                 unit.source,
                 nameLocation(unit, declarationLayout.left),
                 std::string(fieldName),
-                TypeFieldLocation(m_compilationContext, m_staticIfBranches, m_module.getTypeDefinition(templateType), existingField));
+                TypeFieldLocation(m_compilationContext, m_staticIfBranches, templateDefinition, existingField));
             return;
         }
 
@@ -1038,7 +1198,15 @@ namespace Caracal
             fieldType = typeCheckExpression(unit, declarationLayout.right, ExpressionContext{}).type;
             if (fieldType == Type::Undefined() && m_diagnostics.diagnostics().size() > diagnosticCount)
             {
-                reportFieldTypeDependsOnTypeParameter(unit, index, diagnosticCount);
+                const auto& diagnostics = m_diagnostics.diagnostics();
+                const auto reportedCycle = std::any_of(
+                    diagnostics.begin() + static_cast<std::ptrdiff_t>(diagnosticCount),
+                    diagnostics.end(),
+                    [](const Diagnostic& diagnostic) { return diagnostic.kind() == DiagnosticKind::T0133_ConstantDependsOnItself; });
+                if (!reportedCycle)
+                {
+                    reportFieldTypeDependsOnTypeParameter(unit, index, diagnosticCount);
+                }
                 return;
             }
         }
@@ -1095,8 +1263,8 @@ namespace Caracal
 
     bool TypeChecker::keepErrorsThatDoNotDependOnTypeParameters(const CompilationUnit& unit, u32 expression, size_t diagnosticCount)
     {
-        const auto typeArguments = m_typeArguments;
-        for (auto& typeArgument : m_typeArguments)
+        const auto typeArguments = m_bodyContext.typeArguments;
+        for (auto& typeArgument : m_bodyContext.typeArguments)
         {
             typeArgument.second = Type::Undefined();
         }
@@ -1119,12 +1287,12 @@ namespace Caracal
         }
         resetSpecializationNodeTypes(unit, expression);
         {
-            const ScopedValue<bool> declarationCheckScope{ m_isDeclarationCheck, true };
+            const ScopedValue<bool> declarationCheckScope{ m_bodyContext.isDeclarationCheck, true };
             static_cast<void>(typeCheckExpression(unit, expression, ExpressionContext{}));
         }
-        m_specializationNodeTypes.types.clear();
+        m_bodyContext.specializationNodeTypes.types.clear();
         popScope(false);
-        m_typeArguments = typeArguments;
+        m_bodyContext.typeArguments = typeArguments;
 
         if (!hasErrorSince(checkCount))
         {
@@ -1144,10 +1312,10 @@ namespace Caracal
         const auto diagnosticCount = m_diagnostics.diagnostics().size();
         resetSpecializationNodeTypes(unit, expression);
         {
-            const ScopedValue<bool> declarationCheckScope{ m_isDeclarationCheck, true };
+            const ScopedValue<bool> declarationCheckScope{ m_bodyContext.isDeclarationCheck, true };
             static_cast<void>(typeCheckExpression(unit, expression, ExpressionContext{}));
         }
-        m_specializationNodeTypes.types.clear();
+        m_bodyContext.specializationNodeTypes.types.clear();
         m_diagnostics.removeDiagnosticsAfter(diagnosticCount);
     }
 
@@ -1198,7 +1366,7 @@ namespace Caracal
 
         recordType(unit, declarationLayout.left, fieldType);
         recordType(unit, index, fieldType);
-        if (!m_isDeclarationCheck)
+        if (!m_bodyContext.isDeclarationCheck)
         {
             emitTypeFieldInitializer(unit, index, specialization, fieldIndex, fieldType, checkedFieldRight);
         }
@@ -1267,7 +1435,7 @@ namespace Caracal
         // generic type method has the type parameters of its type, T in def get() T of Box'T
         // a method template also has its own, T and U in def map'U() of Box'T
         auto typeParameters = m_module.genericTypeData(m_module.getTypeDefinition(templateType)).typeParameters;
-        const auto typeBindingCount = m_typeArguments.size();
+        const auto typeBindingCount = m_bodyContext.typeArguments.size();
         if (methodLayout.hasTypeParameters)
         {
             reportInvalidTypeParameters(unit, methodLayout.typeParameters);
@@ -1289,7 +1457,7 @@ namespace Caracal
         auto parameters = typeCheckParametersNode(unit, methodLayout.parameters, false);
         auto returnTypes = typeCheckReturnTypesNode(unit, methodLayout.returnTypes);
         popScope(false);
-        m_typeArguments.erase(m_typeArguments.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), m_typeArguments.end());
+        m_bodyContext.typeArguments.erase(m_bodyContext.typeArguments.begin() + static_cast<std::ptrdiff_t>(typeBindingCount), m_bodyContext.typeArguments.end());
         if (methodLayout.hasTypeParameters)
         {
             auto parameterNodes = std::vector<u32>{};
@@ -1302,30 +1470,31 @@ namespace Caracal
         }
 
         const auto methodNode = NodeIndex{ unit.fileId, methodIndex };
-        auto& methodDefinition = m_module.createMethod(m_module.getTypeDefinition(templateType), modifier, methodName, std::move(parameters), std::move(returnTypes));
+        auto& templateDefinition = m_module.getTypeDefinition(templateType);
+        auto& methodDefinition = m_module.createMethod(templateDefinition, modifier, methodName, std::move(parameters), std::move(returnTypes));
         methodDefinition.setDefinitionNode(methodNode);
         const auto methodType = methodDefinition.type();
         m_module.setNodeType(methodNode, methodType);
         m_module.setTypeParameters(m_module.getFunctionDefinition(methodType), std::move(typeParameters));
-        if (rejectInvalidMethodOverload(unit, methodIndex, m_module.getTypeDefinition(templateType)))
+        if (rejectInvalidMethodOverload(unit, methodIndex, templateDefinition))
         {
             return;
         }
 
-        validateStaticMethodTypeName(unit, methodIndex, m_module.getTypeDefinition(templateType));
+        validateStaticMethodTypeName(unit, methodIndex, templateDefinition);
 
         auto annotations = std::vector<u32>{};
-        collectMethodAnnotationsBefore(unit, methodIndex, m_module.getTypeDefinition(templateType), annotations);
+        collectMethodAnnotationsBefore(unit, methodIndex, templateDefinition, annotations);
         auto symbolName = std::optional<std::string>{};
         auto isRequiredExtern = false;
         if (validateCallableAnnotations(unit, annotations, symbolName, isRequiredExtern))
         {
-            const auto& templateDefinition = m_module.getTypeDefinition(templateType);
             const auto typeName = m_module.specializationName(templateDefinition.name(), m_module.genericTypeData(templateDefinition).typeParameters);
             m_diagnostics.addExternGenericFunctionError(unit.source, nameLocation(unit, methodLayout.methodName), typeName + "." + methodName);
         }
 
-        m_module.addTemplateMethod(m_module.getTypeDefinition(templateType), methodType);
+        m_module.addTemplateMethod(templateDefinition, methodType);
+        m_module.getFunctionDefinition(methodType).setBodyCheckState(TypeCheckState::NotChecked);
     }
 
     void TypeChecker::typeCheckTypeSpecializationMethod(Type methodType)
@@ -1335,7 +1504,7 @@ namespace Caracal
         const auto methodNode = methodDefinition.definitionNode();
         const auto& unit = unitFor(beginTypeSpecializationCheck(specialization));
 
-        const ScopedValue<Type> currentTypeScope{ m_currentType, specialization };
+        const ScopedValue<Type> currentTypeScope{ m_bodyContext.currentType, specialization };
         pushScope(ScopeKind::Type);
         bindFieldsOf(unit, specialization);
 
@@ -1354,39 +1523,30 @@ namespace Caracal
             static_cast<void>(typeCheckTypeNameNode(unit, returnTypeNode));
         }
 
-        typeCheckMethodBody(unit, methodNode.index, methodType);
+        typeCheckMethodBody(unit, methodNode.index, m_module.getFunctionDefinition(methodType));
         popScope(false);
     }
 
     void TypeChecker::bindFieldsOf(const CompilationUnit& unit, Type type)
     {
-        for (const auto& fieldDefinition : m_module.getTypeDefinition(type).fields())
+        const auto& typeDefinition = m_module.getTypeDefinition(type);
+        for (const auto& fieldDefinition : typeDefinition.fields())
         {
             addVariableBinding(
                 internName(fieldDefinition.name()),
                 fieldDefinition.type(),
-                TypeFieldLocation(m_compilationContext, m_staticIfBranches, m_module.getTypeDefinition(type), fieldDefinition),
+                TypeFieldLocation(m_compilationContext, m_staticIfBranches, typeDefinition, fieldDefinition),
                 unit.source,
                 VariableBindingKind::Field);
         }
     }
 
-    void TypeChecker::typeCheckMethodDefinitionStatement(const CompilationUnit& unit, u32 index)
-    {
-        const auto methodType = typeOfNode(NodeIndex{ unit.fileId, index });
-        if (methodType == Type::Undefined())
-        {
-            TODO("This shouldn't happen");
-        }
-
-        typeCheckMethodBody(unit, index, methodType);
-    }
-
-    void TypeChecker::typeCheckMethodBody(const CompilationUnit& unit, u32 index, Type methodType)
+    void TypeChecker::typeCheckMethodBody(const CompilationUnit& unit, u32 index, FunctionDefinition& methodDefinition)
     {
         CARACAL_ZONE_NAMED("check.methodBody");
+        const auto methodType = methodDefinition.type();
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
-        const ScopedValue<Type> returnTypeScope{ m_currentReturnType, Type::Void() };
+        const ScopedValue<Type> returnTypeScope{ m_bodyContext.currentReturnType, Type::Void() };
         const auto methodLayout = NodeLayout::methodDefinition(unit.nodeBuffer, index);
 
         const auto isStatic = unit.nodeBuffer.methodHasTypeName(tokens, methodLayout.methodName);
@@ -1399,9 +1559,7 @@ namespace Caracal
             pushScope(ScopeKind::Method);
         }
 
-        auto& methodDefinition = m_module.getFunctionDefinition(methodType);
-
-        collectMethodAnnotationsBefore(unit, index, m_module.getTypeDefinition(m_currentType), m_annotationScratch);
+        collectMethodAnnotationsBefore(unit, index, m_module.getTypeDefinition(m_bodyContext.currentType), m_annotationScratch);
         auto isExternMethod = false;
         for (const auto annotation : m_annotationScratch)
         {
@@ -1412,11 +1570,10 @@ namespace Caracal
             }
         }
 
-        const auto emitBody = !isExternMethod && !m_isDeclarationCheck;
+        const auto emitBody = !isExternMethod && !m_bodyContext.isDeclarationCheck;
         if (emitBody)
         {
-            m_emitter.setAddressTakenLocals(collectAddressTakenNameIds(unit, methodLayout.body));
-            m_emitter.beginFunction(methodDefinition, nameLine(unit, index));
+            m_emitter.beginFunction(methodDefinition, nameLine(unit, index), collectAddressTakenNameIds(unit, methodLayout.body));
         }
 
         const auto& parameters = methodDefinition.parameters();
@@ -1439,16 +1596,16 @@ namespace Caracal
         const auto& returnTypes = methodDefinition.returnTypes();
         if (returnTypes.size() == 1)
         {
-            m_currentReturnType = returnTypes[0];
+            m_bodyContext.currentReturnType = returnTypes[0];
         }
         else if (returnTypes.size() > 1)
         {
             TODO("Handle multiple return types in function definition");
         }
 
-        m_currentFunctionName = methodDefinition.fullName();
+        m_bodyContext.currentFunctionName = methodDefinition.fullName();
         typeCheckBlockNode(unit, methodLayout.body);
-        m_currentFunctionName.clear();
+        m_bodyContext.currentFunctionName.clear();
         if (emitBody)
         {
             m_emitter.endFunction(closingBraceLine(unit, methodLayout.body));
@@ -1456,8 +1613,8 @@ namespace Caracal
 
         const auto isExtern = isExternMethod;
         if (!isExtern
-            && m_currentReturnType != Type::Void()
-            && m_currentReturnType != Type::Undefined()
+            && m_bodyContext.currentReturnType != Type::Void()
+            && m_bodyContext.currentReturnType != Type::Undefined()
             && !StatementGuaranteesReturn(unit.nodeBuffer, tokens, methodLayout.body))
         {
             m_diagnostics.addMissingReturnError(
@@ -1465,7 +1622,7 @@ namespace Caracal
                 nameLocation(unit, methodLayout.methodName),
                 // the body walk can move the definition store, resolve again
                 m_module.getFunctionDefinition(methodType).name(),
-                formatTypeName(m_module, m_currentReturnType));
+                formatTypeName(m_module, m_bodyContext.currentReturnType));
         }
 
         popScope(!isExtern);

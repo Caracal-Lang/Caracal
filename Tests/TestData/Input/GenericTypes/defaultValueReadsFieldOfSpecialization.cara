@@ -1,0 +1,14 @@
+def read(amount: i32 = Box'i32.new(7).value) i32
+{
+    return amount;
+}
+
+type Box'T(start: T)
+{
+    value := start
+}
+
+def defaultValueReadsFieldOfSpecialization() i32
+{
+    return read();
+}

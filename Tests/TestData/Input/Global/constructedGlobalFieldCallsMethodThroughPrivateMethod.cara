@@ -1,0 +1,33 @@
+a :: Holder.new(1);
+
+type Holder(x: i32)
+{
+    c := Reader.new(0).readB() %+ x
+}
+
+type Reader(unused: i32)
+{
+    unused := unused
+
+    def readB() i32
+    {
+        return ._readValue();
+    }
+
+    def _readValue() i32
+    {
+        return b.value;
+    }
+}
+
+b :: Point.new(5);
+
+type Point(y: i32)
+{
+    value := y
+}
+
+def main() i32
+{
+    return a.c;
+}

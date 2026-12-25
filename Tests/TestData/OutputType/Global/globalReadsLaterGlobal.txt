@@ -1,0 +1,364 @@
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: a
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: b
+                }
+            }
+            Operation: AdditionWrapping
+            Right: {
+                NumberLiteral: 1
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: Pair
+    Left: {
+        NameExpression: {
+            Type: Pair
+            Name: pair
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: Pair
+            Left: {
+                NameExpression: {
+                    Type: Pair
+                    Name: Pair
+                }
+            }
+            Operation: ConstructorCall
+            Right: {
+                FunctionCallExpression: {
+                    Type: Pair
+                    Function type: (ref Pair, Point, i32) -> void
+                    NameExpression: {
+                        Type: (ref Pair, Point, i32) -> void
+                        Name: new
+                    }
+                    ArgumentsNode(2): {
+                        NameExpression: {
+                            Type: Point
+                            Name: later
+                        }
+                        NumberLiteral: 1
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: Point
+    Left: {
+        NameExpression: {
+            Type: Point
+            Name: copied
+        }
+    }
+    Right: {
+        NameExpression: {
+            Type: Point
+            Name: later
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: one
+        }
+    }
+    Right: {
+        NameExpression: {
+            Type: i32
+            Name: two
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: two
+        }
+    }
+    Right: {
+        NameExpression: {
+            Type: i32
+            Name: three
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: three
+        }
+    }
+    Right: {
+        NumberLiteral: 5
+    }
+}
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: b
+        }
+    }
+    Right: {
+        NumberLiteral: 2
+    }
+}
+ConstantDeclaration: {
+    Type: Point
+    Left: {
+        NameExpression: {
+            Type: Point
+            Name: later
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: Point
+            Left: {
+                NameExpression: {
+                    Type: Point
+                    Name: Point
+                }
+            }
+            Operation: ConstructorCall
+            Right: {
+                FunctionCallExpression: {
+                    Type: Point
+                    Function type: (ref Point, i32) -> void
+                    NameExpression: {
+                        Type: (ref Point, i32) -> void
+                        Name: new
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 4
+                    }
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Point
+    Name: Point
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: x
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(1): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: x
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: i32
+                    Name: x
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Pair
+    Name: Pair
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: first
+            TypeNameNode: {
+                Type: Point
+                Lexeme: Point
+            }
+        }
+        ParameterNode: {
+            Name: second
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(2): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: Point
+                    Name: first
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: Point
+                    Name: first
+                }
+            }
+        }
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: second
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: i32
+                    Name: second
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    BinaryExpression: {
+                        Type: i32
+                        Left: {
+                            BinaryExpression: {
+                                Type: i32
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: i32
+                                        Left: {
+                                            NameExpression: {
+                                                Type: i32
+                                                Name: a
+                                            }
+                                        }
+                                        Operation: AdditionWrapping
+                                        Right: {
+                                            BinaryExpression: {
+                                                Type: i32
+                                                Left: {
+                                                    NameExpression: {
+                                                        Type: Point
+                                                        Name: copied
+                                                    }
+                                                }
+                                                Operation: MemberAccess
+                                                Right: {
+                                                    NameExpression: {
+                                                        Type: i32
+                                                        Name: x
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Operation: AdditionWrapping
+                                Right: {
+                                    BinaryExpression: {
+                                        Type: i32
+                                        Left: {
+                                            BinaryExpression: {
+                                                Type: Point
+                                                Left: {
+                                                    NameExpression: {
+                                                        Type: Pair
+                                                        Name: pair
+                                                    }
+                                                }
+                                                Operation: MemberAccess
+                                                Right: {
+                                                    NameExpression: {
+                                                        Type: Point
+                                                        Name: first
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Operation: MemberAccess
+                                        Right: {
+                                            NameExpression: {
+                                                Type: i32
+                                                Name: x
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Operation: AdditionWrapping
+                        Right: {
+                            BinaryExpression: {
+                                Type: i32
+                                Left: {
+                                    NameExpression: {
+                                        Type: Pair
+                                        Name: pair
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    NameExpression: {
+                                        Type: i32
+                                        Name: second
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Operation: AdditionWrapping
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: one
+                    }
+                }
+            }
+        }
+    }
+}

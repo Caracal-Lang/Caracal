@@ -1,0 +1,23 @@
+a :: Holder.new(1);
+
+type Holder(x: i32)
+{
+    c := Wrapper'i32.new(0).read()
+}
+
+type Wrapper'T(unused: T)
+{
+    unused := unused
+
+    def read() i32
+    {
+        flag : bool = .unused;
+        _ = flag;
+        return 0;
+    }
+}
+
+def main() i32
+{
+    return a.c;
+}

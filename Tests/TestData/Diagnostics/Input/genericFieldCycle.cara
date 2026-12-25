@@ -1,0 +1,14 @@
+type First'T(start: T)
+{
+    a := Second'T.new(start).b
+}
+
+type Second'T(start: T)
+{
+    b := First'T.new(start).a
+}
+
+def main() i32
+{
+    return First'i32.new(1).a;
+}

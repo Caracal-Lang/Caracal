@@ -1,0 +1,11 @@
+b :: Point.new(4).x;
+
+type Point(start: i32)
+{
+    x := start
+}
+
+def globalReadsFieldOfConstructorCall() i32
+{
+    return b;
+}

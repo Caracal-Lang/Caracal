@@ -1,0 +1,12 @@
+b :: origin.x;
+origin :: Point.new(4);
+
+type Point(start: i32)
+{
+    x := start
+}
+
+def globalReadsFieldOfLaterType() i32
+{
+    return b;
+}

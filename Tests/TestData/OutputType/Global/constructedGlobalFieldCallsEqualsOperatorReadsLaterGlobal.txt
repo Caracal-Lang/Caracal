@@ -1,0 +1,402 @@
+ConstantDeclaration: {
+    Type: Holder
+    Left: {
+        NameExpression: {
+            Type: Holder
+            Name: a
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: Holder
+            Left: {
+                NameExpression: {
+                    Type: Holder
+                    Name: Holder
+                }
+            }
+            Operation: ConstructorCall
+            Right: {
+                FunctionCallExpression: {
+                    Type: Holder
+                    Function type: (ref Holder, i32) -> void
+                    NameExpression: {
+                        Type: (ref Holder, i32) -> void
+                        Name: new
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 1
+                    }
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Holder
+    Name: Holder
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: x
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(1): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: c
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: i32
+                    Left: {
+                        FunctionCallExpression: {
+                            Type: i32
+                            Function type: (bool) -> i32
+                            NameExpression: {
+                                Type: (bool) -> i32
+                                Name: toNumber
+                            }
+                            ArgumentsNode(1): {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        BinaryExpression: {
+                                            Type: Key
+                                            Left: {
+                                                NameExpression: {
+                                                    Type: Key
+                                                    Name: Key
+                                                }
+                                            }
+                                            Operation: ConstructorCall
+                                            Right: {
+                                                FunctionCallExpression: {
+                                                    Type: Key
+                                                    Function type: (ref Key, i32) -> void
+                                                    NameExpression: {
+                                                        Type: (ref Key, i32) -> void
+                                                        Name: new
+                                                    }
+                                                    ArgumentsNode(1): {
+                                                        NumberLiteral: 6
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        BinaryExpression: {
+                                            Type: Key
+                                            Left: {
+                                                NameExpression: {
+                                                    Type: Key
+                                                    Name: Key
+                                                }
+                                            }
+                                            Operation: ConstructorCall
+                                            Right: {
+                                                FunctionCallExpression: {
+                                                    Type: Key
+                                                    Function type: (ref Key, i32) -> void
+                                                    NameExpression: {
+                                                        Type: (ref Key, i32) -> void
+                                                        Name: new
+                                                    }
+                                                    ArgumentsNode(1): {
+                                                        NumberLiteral: 1
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: AdditionWrapping
+                    Right: {
+                        NameExpression: {
+                            Type: i32
+                            Name: x
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Key
+    Name: Key
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: k
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(2): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: k
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: i32
+                    Name: k
+                }
+            }
+        }
+        MethodDefinitionStatement: {
+            Type: (Key, Key) -> bool
+            Modifier: Static
+            MethodNameNode: {
+                MethodName: Key.equals
+            }
+            ParametersNode(2): {
+                ParameterNode: {
+                    Name: left
+                    TypeNameNode: {
+                        Type: Key
+                        Lexeme: Key
+                    }
+                }
+                ParameterNode: {
+                    Name: right
+                    TypeNameNode: {
+                        Type: Key
+                        Lexeme: Key
+                    }
+                }
+            }
+            ReturnTypesNode(1): {
+                TypeNameNode: {
+                    Type: bool
+                    Lexeme: bool
+                }
+            }
+            BlockNode(1): {
+                ReturnStatement: {
+                    Type: bool
+                    BinaryExpression: {
+                        Type: bool
+                        Left: {
+                            BinaryExpression: {
+                                Type: i32
+                                Left: {
+                                    NameExpression: {
+                                        Type: Key
+                                        Name: left
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    NameExpression: {
+                                        Type: i32
+                                        Name: k
+                                    }
+                                }
+                            }
+                        }
+                        Operation: Equal
+                        Right: {
+                            BinaryExpression: {
+                                Type: i32
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: i32
+                                        Left: {
+                                            NameExpression: {
+                                                Type: Key
+                                                Name: right
+                                            }
+                                        }
+                                        Operation: MemberAccess
+                                        Right: {
+                                            NameExpression: {
+                                                Type: i32
+                                                Name: k
+                                            }
+                                        }
+                                    }
+                                }
+                                Operation: AdditionWrapping
+                                Right: {
+                                    BinaryExpression: {
+                                        Type: i32
+                                        Left: {
+                                            NameExpression: {
+                                                Type: Point
+                                                Name: b
+                                            }
+                                        }
+                                        Operation: MemberAccess
+                                        Right: {
+                                            NameExpression: {
+                                                Type: i32
+                                                Name: value
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (bool) -> i32
+    Name: toNumber
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: bool
+                Lexeme: bool
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                NameExpression: {
+                    Type: bool
+                    Name: value
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 5
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: Point
+    Left: {
+        NameExpression: {
+            Type: Point
+            Name: b
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: Point
+            Left: {
+                NameExpression: {
+                    Type: Point
+                    Name: Point
+                }
+            }
+            Operation: ConstructorCall
+            Right: {
+                FunctionCallExpression: {
+                    Type: Point
+                    Function type: (ref Point, i32) -> void
+                    NameExpression: {
+                        Type: (ref Point, i32) -> void
+                        Name: new
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 5
+                    }
+                }
+            }
+        }
+    }
+}
+TypeDefinitionStatement: {
+    Type: Point
+    Name: Point
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: y
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    BlockNode(1): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: value
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: i32
+                    Name: y
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: Holder
+                        Name: a
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: c
+                    }
+                }
+            }
+        }
+    }
+}

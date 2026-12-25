@@ -100,7 +100,7 @@ namespace Caracal
     void TypeChecker::typeCheckReturnStatement(const CompilationUnit& unit, u32 index)
     {
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
-        const auto declaredReturnType = m_currentReturnType;
+        const auto declaredReturnType = m_bodyContext.currentReturnType;
 
         const auto value = NodeLayout::optionalChild(unit.nodeBuffer, index);
         if (value.hasChild)

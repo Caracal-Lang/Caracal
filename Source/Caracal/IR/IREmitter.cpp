@@ -106,9 +106,9 @@ namespace Caracal
 
     bool IREmitter::canEmit() const noexcept
     {
-        return m_currentBuilder != nullptr
-            && m_currentBlockIndex != NoBlockIndex
-            && !m_currentBuilder->hasTerminator(m_currentBlockIndex);
+        return m_functionState.currentBuilder != nullptr
+            && m_functionState.currentBlockIndex != NoBlockIndex
+            && !m_functionState.currentBuilder->hasTerminator(m_functionState.currentBlockIndex);
     }
 
     void IREmitter::recordEmissionFailure() noexcept
@@ -140,18 +140,18 @@ namespace Caracal
 
     TemporaryId IREmitter::nextTemporaryId() noexcept
     {
-        return m_nextTemporaryId++;
+        return m_functionState.nextTemporaryId++;
     }
 
     ValueRef IREmitter::appendValueInstruction(const Instruction& instruction)
     {
-        m_currentBuilder->appendInstruction(m_currentBlockIndex, instruction);
+        m_functionState.currentBuilder->appendInstruction(m_functionState.currentBlockIndex, instruction);
         return ValueRef{ instruction.resultId };
     }
 
     void IREmitter::appendInstruction(const Instruction& instruction)
     {
-        m_currentBuilder->appendInstruction(m_currentBlockIndex, instruction);
+        m_functionState.currentBuilder->appendInstruction(m_functionState.currentBlockIndex, instruction);
     }
 
     ValueRef IREmitter::appendBinaryInstruction(InstructionKind kind, ValueRef left, ValueRef right, Type type)
@@ -181,7 +181,7 @@ namespace Caracal
         {
             m_operandBuffer.push_back(argument.id());
         }
-        const auto operandStart = m_currentBuilder->appendOperands(m_operandBuffer);
+        const auto operandStart = m_functionState.currentBuilder->appendOperands(m_operandBuffer);
 
         const auto operandCount = static_cast<u32>(arguments.size());
         if (resultType == Type::Void())
@@ -194,34 +194,34 @@ namespace Caracal
 
     u32 IREmitter::appendPhiInstruction(u32 blockIndex, TemporaryId resultId, Type type, std::span<const PhiInput> inputs)
     {
-        const auto instructionIndex = m_currentBuilder->appendInstruction(blockIndex, Instruction::CreatePhi(resultId, type));
-        m_currentBuilder->setPhiInputs(instructionIndex, inputs);
+        const auto instructionIndex = m_functionState.currentBuilder->appendInstruction(blockIndex, Instruction::CreatePhi(resultId, type));
+        m_functionState.currentBuilder->setPhiInputs(instructionIndex, inputs);
         return instructionIndex;
     }
 
     u32 IREmitter::addBlock(BlockId id, BlockLabel label)
     {
-        return m_currentBuilder->addBlock(id, label);
+        return m_functionState.currentBuilder->addBlock(id, label);
     }
 
     BlockId IREmitter::currentBlockId() const noexcept
     {
-        return m_currentBuilder->blockId(m_currentBlockIndex);
+        return m_functionState.currentBuilder->blockId(m_functionState.currentBlockIndex);
     }
 
     bool IREmitter::currentBlockFallsThrough() const noexcept
     {
-        return m_currentBlockIndex != NoBlockIndex && !m_currentBuilder->hasTerminator(m_currentBlockIndex);
+        return m_functionState.currentBlockIndex != NoBlockIndex && !m_functionState.currentBuilder->hasTerminator(m_functionState.currentBlockIndex);
     }
 
     void IREmitter::setJump(u32 blockIndex, BlockId targetBlockId)
     {
-        m_currentBuilder->setTerminator(blockIndex, Instruction::CreateJump(targetBlockId));
+        m_functionState.currentBuilder->setTerminator(blockIndex, Instruction::CreateJump(targetBlockId));
     }
 
     void IREmitter::setBranch(u32 blockIndex, ValueRef condition, BlockId trueBlockId, BlockId falseBlockId)
     {
-        m_currentBuilder->setTerminator(blockIndex, Instruction::CreateBranch(condition.id(), trueBlockId, falseBlockId));
+        m_functionState.currentBuilder->setTerminator(blockIndex, Instruction::CreateBranch(condition.id(), trueBlockId, falseBlockId));
     }
 
     // if both main and caracalMain exist, caracalMain becomes the C entry point and main is renamed
@@ -256,17 +256,33 @@ namespace Caracal
         m_emitEntryPoint = hasUserMain && hasEntryPoint;
     }
 
-    void IREmitter::beginFunction(const FunctionDefinition& definition, SourceLine sourceLine)
+    void IREmitter::beginFunction(const FunctionDefinition& definition, SourceLine sourceLine, const std::vector<u32>& addressTakenLocals)
     {
         CARACAL_ZONE_NAMED("emit.beginFunction");
         computeEntryPointFlags();
 
-        m_locals.clear();
-        m_nextTemporaryId = 0;
-        m_nextLocalSlotId = 0;
-        m_nextBlockId = 0;
-        m_currentCalledPreludeFunctions.clear();
-        m_currentCalledPreludeFunctionIds.clear();
+        if (m_functionState.pendingFunction.has_value() || !m_globalInit.resumePoints.empty())
+        {
+            if (m_functionState.holdsGlobalInitCounters)
+            {
+                saveGlobalInitCounters();
+            }
+
+            // endFunction restores the state of the open function or of .global_init
+            m_outerFunctionStates.push_back(std::exchange(m_functionState, FunctionEmissionState{}));
+        }
+        if (m_recordsSourceLines)
+        {
+            m_functionState.functionBuilder.recordSourceLinesFrom(&m_functionState.currentSourceLine);
+        }
+
+        m_functionState.addressTakenLocals.assign(addressTakenLocals.begin(), addressTakenLocals.end());
+        m_functionState.locals.clear();
+        m_functionState.nextTemporaryId = 0;
+        m_functionState.nextLocalSlotId = 0;
+        m_functionState.nextBlockId = 0;
+        m_functionState.currentCalledPreludeFunctions.clear();
+        m_functionState.currentCalledPreludeFunctionIds.clear();
 
         auto returnType = Type::Void();
         if (!definition.returnTypes().empty())
@@ -280,10 +296,10 @@ namespace Caracal
             parameters.emplace_back(parameter.name(), parameter.type());
         }
 
-        m_pendingFunction.emplace(Function{ definition.type().id(), definition.fullName(), std::move(parameters), returnType });
-        auto* function = &m_pendingFunction.value();
+        m_functionState.pendingFunction.emplace(Function{ definition.type().id(), definition.fullName(), std::move(parameters), returnType });
+        auto* function = &m_functionState.pendingFunction.value();
         function->setSourceLine(sourceLine);
-        m_currentSourceLine = sourceLine;
+        m_functionState.currentSourceLine = sourceLine;
         if (!definition.isExtern())
         {
             function->setSymbolName(SignatureName(m_semanticContext, definition));
@@ -300,50 +316,59 @@ namespace Caracal
             function->setSymbolName(CRuntimeEntrySymbolName);
         }
 
-        const auto blockId = m_nextBlockId++;
-        m_currentBuilder = &m_functionBuilder;
-        m_currentBlockIndex = addBlock(blockId, BlockLabel::Entry);
-        m_currentReturnType = returnType;
+        const auto blockId = m_functionState.nextBlockId++;
+        m_functionState.currentBuilder = &m_functionState.functionBuilder;
+        m_functionState.currentBlockIndex = addBlock(blockId, BlockLabel::Entry);
+        m_functionState.currentReturnType = returnType;
     }
 
     void IREmitter::endFunction(SourceLine closingBraceLine)
     {
         CARACAL_ZONE_NAMED("emit.endFunction");
         // breakpoints in void functions can stop at closing braces
-        m_currentSourceLine = closingBraceLine;
+        m_functionState.currentSourceLine = closingBraceLine;
         if (canEmit())
         {
-            if (m_currentReturnType == Type::Void())
+            if (m_functionState.currentReturnType == Type::Void())
             {
-                m_currentBuilder->setTerminator(m_currentBlockIndex, Instruction::CreateReturn());
+                m_functionState.currentBuilder->setTerminator(m_functionState.currentBlockIndex, Instruction::CreateReturn());
             }
             else
             {
-                m_currentBuilder->setTerminator(m_currentBlockIndex, Instruction::CreateUnreachable());
+                m_functionState.currentBuilder->setTerminator(m_functionState.currentBlockIndex, Instruction::CreateUnreachable());
             }
         }
 
-        if (m_pendingFunction.has_value())
+        if (m_functionState.pendingFunction.has_value())
         {
-            m_pendingFunction->setTemporaryCount(m_nextTemporaryId);
-            m_functionBuilder.finish(m_pendingFunction.value());
+            m_functionState.pendingFunction->setTemporaryCount(m_functionState.nextTemporaryId);
+            m_functionState.functionBuilder.finish(m_functionState.pendingFunction.value());
             if (m_isPreludePass)
             {
-                m_semanticContext.preludeFunctionPool().add(PreludeFunctionBody{ std::move(m_pendingFunction.value()), std::move(m_currentCalledPreludeFunctions) });
-                m_currentCalledPreludeFunctions.clear();
-                m_currentCalledPreludeFunctionIds.clear();
+                m_semanticContext.preludeFunctionPool().add(PreludeFunctionBody{ std::move(m_functionState.pendingFunction.value()), std::move(m_functionState.currentCalledPreludeFunctions) });
+                m_functionState.currentCalledPreludeFunctions.clear();
+                m_functionState.currentCalledPreludeFunctionIds.clear();
             }
             else
             {
-                m_completedFunctions.push_back(std::move(m_pendingFunction.value()));
+                m_completedFunctions.push_back(std::move(m_functionState.pendingFunction.value()));
             }
-            m_pendingFunction.reset();
+            m_functionState.pendingFunction.reset();
         }
-        m_currentBuilder = nullptr;
-        m_currentBlockIndex = NoBlockIndex;
-        m_locals.clear();
-        m_loopContexts.clear();
-        m_addressTakenLocals.clear();
+        m_functionState.currentBuilder = nullptr;
+        m_functionState.currentBlockIndex = NoBlockIndex;
+        m_functionState.locals.clear();
+        m_functionState.loopContexts.clear();
+        m_functionState.addressTakenLocals.clear();
+        if (!m_outerFunctionStates.empty())
+        {
+            m_functionState = std::move(m_outerFunctionStates.back());
+            m_outerFunctionStates.pop_back();
+            if (m_functionState.holdsGlobalInitCounters)
+            {
+                loadGlobalInitCounters();
+            }
+        }
     }
 
     ValueRef IREmitter::emitConstant(ConstantValue value, Type type)
@@ -388,7 +413,7 @@ namespace Caracal
             return;
         }
 
-        m_currentBuilder->setTerminator(m_currentBlockIndex, Instruction::CreateReturn());
+        m_functionState.currentBuilder->setTerminator(m_functionState.currentBlockIndex, Instruction::CreateReturn());
     }
 
     void IREmitter::emitReturnValue(ValueRef value)
@@ -398,7 +423,7 @@ namespace Caracal
             return;
         }
 
-        m_currentBuilder->setTerminator(m_currentBlockIndex, Instruction::CreateReturnValue(value.id()));
+        m_functionState.currentBuilder->setTerminator(m_functionState.currentBlockIndex, Instruction::CreateReturnValue(value.id()));
     }
 
     ValueRef IREmitter::emitLoad(ValueRef address, Type valueType)
@@ -429,8 +454,8 @@ namespace Caracal
     ValueRef IREmitter::allocateLocalSlot(u32 moduleNameId, Type valueType, ValueRef initialValue, i32 variable)
     {
         CARACAL_ZONE_NAMED("emit.allocateLocalSlot");
-        const auto localId = m_nextLocalSlotId++;
-        m_currentBuilder->appendPrologueInstruction(m_currentBlockIndex, Instruction::CreateAllocateLocal(valueType, localId, moduleNameId, variable));
+        const auto localId = m_functionState.nextLocalSlotId++;
+        m_functionState.currentBuilder->appendPrologueInstruction(m_functionState.currentBlockIndex, Instruction::CreateAllocateLocal(valueType, localId, moduleNameId, variable));
         const auto address = appendValueInstruction(Instruction::CreateAddressOf(nextTemporaryId(), valueType.toReference(), localId));
 
         if (initialValue.id() >= 0)
@@ -449,7 +474,7 @@ namespace Caracal
             return;
         }
 
-        const ScopedValue<SourceLine> sourceLineScope{ m_currentSourceLine, SourceLine{ m_currentSourceLine.fileId, SourceLine::NoDebugLocation } };
+        const ScopedValue<SourceLine> sourceLineScope{ m_functionState.currentSourceLine, SourceLine{ m_functionState.currentSourceLine.fileId, SourceLine::NoDebugLocation } };
         const auto parameterType = parameter.type();
         const auto parameterId = appendValueInstruction(Instruction::CreateParameter(nextTemporaryId(), parameterType, position));
 
@@ -457,10 +482,10 @@ namespace Caracal
             || parameterType.kind() == TypeKind::Type
             || parameterType.kind() == TypeKind::FixedArray
             || m_storesLocalsInSlots
-            || std::binary_search(m_addressTakenLocals.begin(), m_addressTakenLocals.end(), nameId);
+            || std::binary_search(m_functionState.addressTakenLocals.begin(), m_functionState.addressTakenLocals.end(), nameId);
         if (!needsAddressStorage)
         {
-            m_locals.set(nameId, LocalState{ parameterId, parameterType, LocalStorageKind::Value });
+            m_functionState.locals.set(nameId, LocalState{ parameterId, parameterType, LocalStorageKind::Value });
             return;
         }
 
@@ -472,12 +497,12 @@ namespace Caracal
                 static_cast<void>(allocateLocalSlot(moduleNameIdOf(nameId, parameter.name()), parameterType, parameterId, position + 1));
             }
 
-            m_locals.set(nameId, LocalState{ parameterId, parameterType, LocalStorageKind::Address });
+            m_functionState.locals.set(nameId, LocalState{ parameterId, parameterType, LocalStorageKind::Address });
             return;
         }
 
         const auto address = allocateLocalSlot(moduleNameIdOf(nameId, parameter.name()), parameterType, parameterId, position + 1);
-        m_locals.set(nameId, LocalState{ address, parameterType, LocalStorageKind::Address });
+        m_functionState.locals.set(nameId, LocalState{ address, parameterType, LocalStorageKind::Address });
     }
 
     void IREmitter::emitLocalDeclaration(u32 nameId, std::string_view name, Type localType, ValueRef value)
@@ -498,23 +523,18 @@ namespace Caracal
         if (localType.kind() == TypeKind::Type)
         {
             const auto address = allocateLocalSlot(moduleNameIdOf(nameId, name), localType, value, LocalVariableSlot);
-            m_locals.set(nameId, LocalState{ address, localType, LocalStorageKind::Address });
+            m_functionState.locals.set(nameId, LocalState{ address, localType, LocalStorageKind::Address });
             return;
         }
 
-        if (m_storesLocalsInSlots || std::binary_search(m_addressTakenLocals.begin(), m_addressTakenLocals.end(), nameId))
+        if (m_storesLocalsInSlots || std::binary_search(m_functionState.addressTakenLocals.begin(), m_functionState.addressTakenLocals.end(), nameId))
         {
             const auto address = allocateLocalSlot(moduleNameIdOf(nameId, name), localType, value, LocalVariableSlot);
-            m_locals.set(nameId, LocalState{ address, localType, LocalStorageKind::Address });
+            m_functionState.locals.set(nameId, LocalState{ address, localType, LocalStorageKind::Address });
             return;
         }
 
-        m_locals.set(nameId, LocalState{ value, localType, LocalStorageKind::Value });
-    }
-
-    void IREmitter::setAddressTakenLocals(const std::vector<u32>& sortedNameIds)
-    {
-        m_addressTakenLocals.assign(sortedNameIds.begin(), sortedNameIds.end());
+        m_functionState.locals.set(nameId, LocalState{ value, localType, LocalStorageKind::Value });
     }
 
     void IREmitter::setPreludeMode(bool isPreludePass) noexcept
@@ -550,12 +570,12 @@ namespace Caracal
             static_cast<void>(allocateLocalSlot(moduleNameIdOf(nameId, name), refType, address, LocalVariableSlot));
         }
 
-        m_locals.set(nameId, LocalState{ address, refType, LocalStorageKind::Address });
+        m_functionState.locals.set(nameId, LocalState{ address, refType, LocalStorageKind::Address });
     }
 
     void IREmitter::removeLocal(u32 nameId)
     {
-        m_locals.remove(nameId);
+        m_functionState.locals.remove(nameId);
     }
 
     ValueRef IREmitter::addressOfLocal(u32 nameId)
@@ -565,7 +585,7 @@ namespace Caracal
             return ValueRef{};
         }
 
-        const auto* local = m_locals.tryGet(nameId);
+        const auto* local = m_functionState.locals.tryGet(nameId);
         if (local == nullptr || local->storageKind != LocalStorageKind::Address)
         {
             return ValueRef{};
@@ -582,7 +602,7 @@ namespace Caracal
         }
 
         const auto address = allocateLocalSlot(moduleNameIdOf(nameId, name), type, ValueRef{}, LocalVariableSlot);
-        m_locals.set(nameId, LocalState{ address, type, LocalStorageKind::Address });
+        m_functionState.locals.set(nameId, LocalState{ address, type, LocalStorageKind::Address });
         return address;
     }
 
@@ -879,7 +899,7 @@ namespace Caracal
             return ValueRef{};
         }
 
-        const auto* local = m_locals.tryGet(nameId);
+        const auto* local = m_functionState.locals.tryGet(nameId);
         if (local == nullptr || local->storageKind != LocalStorageKind::Value)
         {
             return ValueRef{};
@@ -895,7 +915,7 @@ namespace Caracal
             return;
         }
 
-        auto* local = m_locals.tryGetMutable(nameId);
+        auto* local = m_functionState.locals.tryGetMutable(nameId);
         if (local == nullptr)
         {
             recordEmissionFailure();
@@ -918,7 +938,7 @@ namespace Caracal
             return ValueRef{};
         }
 
-        const auto* local = m_locals.tryGet(nameId);
+        const auto* local = m_functionState.locals.tryGet(nameId);
         if (local == nullptr)
         {
             recordEmissionFailure();
@@ -1025,7 +1045,7 @@ namespace Caracal
             default:
             {
                 // the result id is used up even though no instruction is written
-                m_nextTemporaryId++;
+                m_functionState.nextTemporaryId++;
                 return ValueRef{};
             }
         }
@@ -1051,7 +1071,7 @@ namespace Caracal
             default:
             {
                 // the result id is used up even though no instruction is written
-                m_nextTemporaryId++;
+                m_functionState.nextTemporaryId++;
                 return ValueRef{};
             }
         }
@@ -1132,36 +1152,36 @@ namespace Caracal
 
         ShortCircuitFrame frame;
         frame.conditionBlockId = currentBlockId();
-        frame.rightBlockId = m_nextBlockId++;
+        frame.rightBlockId = m_functionState.nextBlockId++;
         frame.leftValue = leftValue;
         frame.isLogicalAnd = isLogicalAnd;
         frame.active = true;
         if (isLogicalAnd)
         {
-            m_currentBlockIndex = addBlock(frame.rightBlockId, BlockLabel::AndRhs);
+            m_functionState.currentBlockIndex = addBlock(frame.rightBlockId, BlockLabel::AndRhs);
         }
         else
         {
-            m_currentBlockIndex = addBlock(frame.rightBlockId, BlockLabel::OrRhs);
+            m_functionState.currentBlockIndex = addBlock(frame.rightBlockId, BlockLabel::OrRhs);
         }
         return frame;
     }
 
     void IREmitter::discardShortCircuit(const ShortCircuitFrame& frame)
     {
-        if (!frame.active || m_currentBuilder == nullptr)
+        if (!frame.active || m_functionState.currentBuilder == nullptr)
         {
             return;
         }
 
         // if the right side folded, no blocks were added and the rhs block is still the last one
         // only reuse the block id if the block was really removed, otherwise two blocks share the id
-        if (m_currentBuilder->popLastBlock(frame.rightBlockId))
+        if (m_functionState.currentBuilder->popLastBlock(frame.rightBlockId))
         {
-            m_nextBlockId--;
+            m_functionState.nextBlockId--;
         }
 
-        m_currentBlockIndex = m_currentBuilder->blockIndex(frame.conditionBlockId);
+        m_functionState.currentBlockIndex = m_functionState.currentBuilder->blockIndex(frame.conditionBlockId);
     }
 
     ValueRef IREmitter::endShortCircuit(const ShortCircuitFrame& frame, ValueRef rightValue)
@@ -1177,8 +1197,8 @@ namespace Caracal
             return ValueRef{};
         }
 
-        const auto mergeId = m_nextBlockId++;
-        const auto conditionBlockIndex = m_currentBuilder->blockIndex(frame.conditionBlockId);
+        const auto mergeId = m_functionState.nextBlockId++;
+        const auto conditionBlockIndex = m_functionState.currentBuilder->blockIndex(frame.conditionBlockId);
         auto mergeBlockIndex = NoBlockIndex;
         if (frame.isLogicalAnd)
         {
@@ -1194,8 +1214,8 @@ namespace Caracal
         }
 
         const auto rightExitBlockId = currentBlockId();
-        setJump(m_currentBlockIndex, mergeId);
-        m_currentBlockIndex = mergeBlockIndex;
+        setJump(m_functionState.currentBlockIndex, mergeId);
+        m_functionState.currentBlockIndex = mergeBlockIndex;
 
         const PhiInput phiInputs[] =
         {
@@ -1203,8 +1223,8 @@ namespace Caracal
             PhiInput{ rightExitBlockId, rightValue.id() },
         };
 
-        const auto result = m_nextTemporaryId++;
-        appendPhiInstruction(m_currentBlockIndex, result, m_semanticContext.wellKnown().boolean, phiInputs);
+        const auto result = m_functionState.nextTemporaryId++;
+        appendPhiInstruction(m_functionState.currentBlockIndex, result, m_semanticContext.wellKnown().boolean, phiInputs);
         return ValueRef{ result };
     }
 
@@ -1237,7 +1257,7 @@ namespace Caracal
         if (incomingValues.empty())
         {
             mergedLocals.finishBuild();
-            m_locals = std::move(mergedLocals);
+            m_functionState.locals = std::move(mergedLocals);
             return;
         }
 
@@ -1279,7 +1299,7 @@ namespace Caracal
                 phiInputs.push_back(PhiInput{ incoming.predecessorBlockId, incoming.values.get(nameId).value.id() });
             }
 
-            const auto phiId = m_nextTemporaryId++;
+            const auto phiId = m_functionState.nextTemporaryId++;
             auto phiType = firstState.type;
             if (firstState.storageKind == LocalStorageKind::Address)
             {
@@ -1291,7 +1311,7 @@ namespace Caracal
         }
 
         mergedLocals.finishBuild();
-        m_locals = std::move(mergedLocals);
+        m_functionState.locals = std::move(mergedLocals);
     }
 
     IfFrame IREmitter::beginIf(ValueRef condition, bool hasElse)
@@ -1306,22 +1326,22 @@ namespace Caracal
         frame.active = true;
         frame.hasElse = hasElse;
         frame.conditionExitBlockId = currentBlockId();
-        frame.preBranchValues = m_locals;
-        frame.trueBlockId = m_nextBlockId++;
+        frame.preBranchValues = m_functionState.locals;
+        frame.trueBlockId = m_functionState.nextBlockId++;
         const auto trueBlockIndex = addBlock(frame.trueBlockId, BlockLabel::IfTrue);
 
         if (hasElse)
         {
-            frame.falseBlockId = m_nextBlockId++;
-            setBranch(m_currentBlockIndex, condition, frame.trueBlockId, frame.falseBlockId);
+            frame.falseBlockId = m_functionState.nextBlockId++;
+            setBranch(m_functionState.currentBlockIndex, condition, frame.trueBlockId, frame.falseBlockId);
         }
         else
         {
-            frame.continuationBlockId = m_nextBlockId++;
-            setBranch(m_currentBlockIndex, condition, frame.trueBlockId, frame.continuationBlockId);
+            frame.continuationBlockId = m_functionState.nextBlockId++;
+            setBranch(m_functionState.currentBlockIndex, condition, frame.trueBlockId, frame.continuationBlockId);
         }
 
-        m_currentBlockIndex = trueBlockIndex;
+        m_functionState.currentBlockIndex = trueBlockIndex;
         return frame;
     }
 
@@ -1334,16 +1354,16 @@ namespace Caracal
         }
 
         frame.trueFallsThrough = currentBlockFallsThrough();
-        if (m_currentBlockIndex != NoBlockIndex)
+        if (m_functionState.currentBlockIndex != NoBlockIndex)
         {
             frame.trueExitBlockId = currentBlockId();
         }
-        frame.trueExitValues = std::move(m_locals);
+        frame.trueExitValues = std::move(m_functionState.locals);
 
         if (frame.hasElse)
         {
-            m_currentBlockIndex = addBlock(frame.falseBlockId, BlockLabel::IfFalse);
-            m_locals = std::move(frame.preBranchValues);
+            m_functionState.currentBlockIndex = addBlock(frame.falseBlockId, BlockLabel::IfFalse);
+            m_functionState.locals = std::move(frame.preBranchValues);
         }
     }
 
@@ -1363,46 +1383,46 @@ namespace Caracal
             continuationInputs.push_back(IncomingLocals{ frame.conditionExitBlockId, std::move(frame.preBranchValues) });
             if (frame.trueFallsThrough)
             {
-                setJump(m_currentBuilder->blockIndex(frame.trueExitBlockId), frame.continuationBlockId);
+                setJump(m_functionState.currentBuilder->blockIndex(frame.trueExitBlockId), frame.continuationBlockId);
                 continuationInputs.push_back(IncomingLocals{ frame.trueExitBlockId, std::move(frame.trueExitValues) });
             }
 
             mergeLocals(continuationBlockIndex, continuationInputs);
-            m_currentBlockIndex = continuationBlockIndex;
+            m_functionState.currentBlockIndex = continuationBlockIndex;
             return;
         }
 
         const auto falseFallsThrough = currentBlockFallsThrough();
         auto falseExitBlockId = BlockId{ -1 };
-        if (m_currentBlockIndex != NoBlockIndex)
+        if (m_functionState.currentBlockIndex != NoBlockIndex)
         {
             falseExitBlockId = currentBlockId();
         }
-        auto falseExitValues = std::move(m_locals);
+        auto falseExitValues = std::move(m_functionState.locals);
 
         if (!frame.trueFallsThrough && !falseFallsThrough)
         {
-            m_currentBlockIndex = NoBlockIndex;
+            m_functionState.currentBlockIndex = NoBlockIndex;
             return;
         }
 
-        frame.continuationBlockId = m_nextBlockId++;
+        frame.continuationBlockId = m_functionState.nextBlockId++;
         const auto continuationBlockIndex = addBlock(frame.continuationBlockId, BlockLabel::IfContinuation);
 
         std::vector<IncomingLocals> continuationInputs;
         if (frame.trueFallsThrough)
         {
-            setJump(m_currentBuilder->blockIndex(frame.trueExitBlockId), frame.continuationBlockId);
+            setJump(m_functionState.currentBuilder->blockIndex(frame.trueExitBlockId), frame.continuationBlockId);
             continuationInputs.push_back(IncomingLocals{ frame.trueExitBlockId, std::move(frame.trueExitValues) });
         }
         if (falseFallsThrough)
         {
-            setJump(m_currentBlockIndex, frame.continuationBlockId);
+            setJump(m_functionState.currentBlockIndex, frame.continuationBlockId);
             continuationInputs.push_back(IncomingLocals{ falseExitBlockId, std::move(falseExitValues) });
         }
 
         mergeLocals(continuationBlockIndex, continuationInputs);
-        m_currentBlockIndex = continuationBlockIndex;
+        m_functionState.currentBlockIndex = continuationBlockIndex;
     }
 
     WhileFrame IREmitter::beginWhile()
@@ -1416,12 +1436,12 @@ namespace Caracal
         WhileFrame frame;
         frame.active = true;
         frame.entryBlockId = currentBlockId();
-        frame.preLoopValues = m_locals;
-        frame.conditionBlockId = m_nextBlockId++;
-        frame.loopBlockId = m_nextBlockId++;
-        frame.continuationBlockId = m_nextBlockId++;
+        frame.preLoopValues = m_functionState.locals;
+        frame.conditionBlockId = m_functionState.nextBlockId++;
+        frame.loopBlockId = m_functionState.nextBlockId++;
+        frame.continuationBlockId = m_functionState.nextBlockId++;
 
-        setJump(m_currentBlockIndex, frame.conditionBlockId);
+        setJump(m_functionState.currentBlockIndex, frame.conditionBlockId);
         const auto conditionBlockIndex = addBlock(frame.conditionBlockId, BlockLabel::WhileCondition);
 
         // every value local gets a loop header phi, its inputs patch at endWhile
@@ -1436,7 +1456,7 @@ namespace Caracal
             }
 
             const PhiInput phiInputs[] = { PhiInput{ frame.entryBlockId, localState.value.id() } };
-            const auto phiId = m_nextTemporaryId++;
+            const auto phiId = m_functionState.nextTemporaryId++;
             const auto phiInstructionIndex = appendPhiInstruction(conditionBlockIndex, phiId, localState.type, phiInputs);
 
             frame.loopHeaderValues.append(nameId, LocalState{ ValueRef{ phiId }, localState.type, LocalStorageKind::Value });
@@ -1444,8 +1464,8 @@ namespace Caracal
         }
 
         frame.loopHeaderValues.finishBuild();
-        m_locals = frame.loopHeaderValues;
-        m_currentBlockIndex = conditionBlockIndex;
+        m_functionState.locals = frame.loopHeaderValues;
+        m_functionState.currentBlockIndex = conditionBlockIndex;
         return frame;
     }
 
@@ -1465,12 +1485,12 @@ namespace Caracal
         }
 
         frame.conditionExitBlockId = currentBlockId();
-        setBranch(m_currentBlockIndex, condition, frame.loopBlockId, frame.continuationBlockId);
+        setBranch(m_functionState.currentBlockIndex, condition, frame.loopBlockId, frame.continuationBlockId);
 
         const auto loopBlockIndex = addBlock(frame.loopBlockId, BlockLabel::WhileBody);
-        m_loopContexts.push_back(LoopContext{ frame.conditionBlockId, frame.continuationBlockId, {}, {} });
-        m_locals = frame.loopHeaderValues;
-        m_currentBlockIndex = loopBlockIndex;
+        m_functionState.loopContexts.push_back(LoopContext{ frame.conditionBlockId, frame.continuationBlockId, {}, {} });
+        m_functionState.locals = frame.loopHeaderValues;
+        m_functionState.currentBlockIndex = loopBlockIndex;
     }
 
     void IREmitter::endWhile(WhileFrame& frame)
@@ -1481,14 +1501,14 @@ namespace Caracal
             return;
         }
 
-        auto conditionInputs = std::move(m_loopContexts.back().conditionInputs);
-        auto continuationInputs = std::move(m_loopContexts.back().continuationInputs);
-        m_loopContexts.pop_back();
+        auto conditionInputs = std::move(m_functionState.loopContexts.back().conditionInputs);
+        auto continuationInputs = std::move(m_functionState.loopContexts.back().continuationInputs);
+        m_functionState.loopContexts.pop_back();
 
         if (currentBlockFallsThrough())
         {
-            conditionInputs.push_back(IncomingLocals{ currentBlockId(), std::move(m_locals) });
-            setJump(m_currentBlockIndex, frame.conditionBlockId);
+            conditionInputs.push_back(IncomingLocals{ currentBlockId(), std::move(m_functionState.locals) });
+            setJump(m_functionState.currentBlockIndex, frame.conditionBlockId);
         }
 
         std::vector<PhiInput> phiInputs;
@@ -1501,7 +1521,7 @@ namespace Caracal
                 phiInputs.push_back(PhiInput{ conditionInput.predecessorBlockId, conditionInput.values.get(loopHeaderPhi.nameId).value.id() });
             }
 
-            m_currentBuilder->setPhiInputs(loopHeaderPhi.instructionIndex, phiInputs);
+            m_functionState.currentBuilder->setPhiInputs(loopHeaderPhi.instructionIndex, phiInputs);
         }
 
         const auto continuationBlockIndex = addBlock(frame.continuationBlockId, BlockLabel::WhileContinuation);
@@ -1509,33 +1529,33 @@ namespace Caracal
         // a false condition leaves the loop with the locals as they were at the loop header
         continuationInputs.insert(continuationInputs.begin(), IncomingLocals{ frame.conditionExitBlockId, std::move(frame.loopHeaderValues) });
         mergeLocals(continuationBlockIndex, continuationInputs);
-        m_currentBlockIndex = continuationBlockIndex;
+        m_functionState.currentBlockIndex = continuationBlockIndex;
     }
 
     void IREmitter::emitBreak()
     {
-        if (!canEmit() || m_loopContexts.empty())
+        if (!canEmit() || m_functionState.loopContexts.empty())
         {
             return;
         }
 
-        auto& loopContext = m_loopContexts.back();
-        loopContext.continuationInputs.push_back(IncomingLocals{ currentBlockId(), m_locals });
-        setJump(m_currentBlockIndex, loopContext.continuationBlockId);
-        m_currentBlockIndex = NoBlockIndex;
+        auto& loopContext = m_functionState.loopContexts.back();
+        loopContext.continuationInputs.push_back(IncomingLocals{ currentBlockId(), m_functionState.locals });
+        setJump(m_functionState.currentBlockIndex, loopContext.continuationBlockId);
+        m_functionState.currentBlockIndex = NoBlockIndex;
     }
 
     void IREmitter::emitSkip()
     {
-        if (!canEmit() || m_loopContexts.empty())
+        if (!canEmit() || m_functionState.loopContexts.empty())
         {
             return;
         }
 
-        auto& loopContext = m_loopContexts.back();
-        loopContext.conditionInputs.push_back(IncomingLocals{ currentBlockId(), m_locals });
-        setJump(m_currentBlockIndex, loopContext.conditionBlockId);
-        m_currentBlockIndex = NoBlockIndex;
+        auto& loopContext = m_functionState.loopContexts.back();
+        loopContext.conditionInputs.push_back(IncomingLocals{ currentBlockId(), m_functionState.locals });
+        setJump(m_functionState.currentBlockIndex, loopContext.conditionBlockId);
+        m_functionState.currentBlockIndex = NoBlockIndex;
     }
 
     void IREmitter::emitGlobalConstant(std::string_view name, Type type, ConstantValue value)
@@ -1577,40 +1597,74 @@ namespace Caracal
             static_cast<void>(m_globalInit.builder.addBlock(m_globalInit.nextBlockId++, BlockLabel::Entry));
         }
 
-        m_currentBuilder = &m_globalInit.builder;
-        m_currentBlockIndex = m_currentBuilder->blockIndex(0);
-        m_currentReturnType = Type::Void();
-        m_nextTemporaryId = m_globalInit.nextTemporaryId;
-        m_nextLocalSlotId = m_globalInit.nextLocalSlotId;
-        m_nextBlockId = m_globalInit.nextBlockId;
+        auto resumePoint = ResumePoint{ EmissionPosition{ m_functionState.currentBuilder, m_functionState.currentBlockIndex }, std::nullopt };
+        if (!m_functionState.holdsGlobalInitCounters)
+        {
+            resumePoint.functionCounters = EmissionCounters{ m_functionState.nextTemporaryId, m_functionState.nextLocalSlotId, m_functionState.nextBlockId };
+            loadGlobalInitCounters();
+        }
+        m_globalInit.resumePoints.push_back(resumePoint);
+
+        if (m_functionState.currentBuilder != &m_globalInit.builder)
+        {
+            m_functionState.currentBlockIndex = m_globalInit.builder.blockIndex(0);
+        }
+        m_functionState.currentBuilder = &m_globalInit.builder;
+        m_functionState.currentReturnType = Type::Void();
     }
 
     void IREmitter::suspendGlobalInit()
     {
-        if (m_currentBuilder == nullptr || !m_globalInit.function.has_value())
+        if (m_globalInit.resumePoints.empty())
         {
             return;
         }
 
-        m_globalInit.nextTemporaryId = m_nextTemporaryId;
-        m_globalInit.nextLocalSlotId = m_nextLocalSlotId;
-        m_globalInit.nextBlockId = m_nextBlockId;
-        m_currentBuilder = nullptr;
-        m_currentBlockIndex = NoBlockIndex;
+        const auto resumePoint = m_globalInit.resumePoints.back();
+        m_globalInit.resumePoints.pop_back();
+        if (resumePoint.functionCounters.has_value())
+        {
+            if (m_functionState.currentBuilder != nullptr)
+            {
+                saveGlobalInitCounters();
+            }
+
+            m_functionState.nextTemporaryId = resumePoint.functionCounters->nextTemporaryId;
+            m_functionState.nextLocalSlotId = resumePoint.functionCounters->nextLocalSlotId;
+            m_functionState.nextBlockId = resumePoint.functionCounters->nextBlockId;
+            m_functionState.holdsGlobalInitCounters = false;
+        }
+        m_functionState.currentBuilder = resumePoint.position.builder;
+        m_functionState.currentBlockIndex = resumePoint.position.blockIndex;
+    }
+
+    void IREmitter::saveGlobalInitCounters() noexcept
+    {
+        m_globalInit.nextTemporaryId = m_functionState.nextTemporaryId;
+        m_globalInit.nextLocalSlotId = m_functionState.nextLocalSlotId;
+        m_globalInit.nextBlockId = m_functionState.nextBlockId;
+    }
+
+    void IREmitter::loadGlobalInitCounters() noexcept
+    {
+        m_functionState.nextTemporaryId = m_globalInit.nextTemporaryId;
+        m_functionState.nextLocalSlotId = m_globalInit.nextLocalSlotId;
+        m_functionState.nextBlockId = m_globalInit.nextBlockId;
+        m_functionState.holdsGlobalInitCounters = true;
     }
 
     IREmitter::EmissionPosition IREmitter::suspendEmission() noexcept
     {
-        const auto position = EmissionPosition{ m_currentBuilder, m_currentBlockIndex };
-        m_currentBuilder = nullptr;
-        m_currentBlockIndex = NoBlockIndex;
+        const auto position = EmissionPosition{ m_functionState.currentBuilder, m_functionState.currentBlockIndex };
+        m_functionState.currentBuilder = nullptr;
+        m_functionState.currentBlockIndex = NoBlockIndex;
         return position;
     }
 
     void IREmitter::resumeEmission(EmissionPosition position) noexcept
     {
-        m_currentBuilder = position.builder;
-        m_currentBlockIndex = position.blockIndex;
+        m_functionState.currentBuilder = position.builder;
+        m_functionState.currentBlockIndex = position.blockIndex;
     }
 
     ValueRef IREmitter::emitGlobalAddress(std::string_view name)
@@ -1810,9 +1864,9 @@ namespace Caracal
         if (m_isPreludePass)
         {
             // we also need to record function calls in prelude bodies
-            if (m_currentCalledPreludeFunctionIds.insert(functionType.id()).second)
+            if (m_functionState.currentCalledPreludeFunctionIds.insert(functionType.id()).second)
             {
-                m_currentCalledPreludeFunctions.push_back(functionType);
+                m_functionState.currentCalledPreludeFunctions.push_back(functionType);
             }
             return;
         }

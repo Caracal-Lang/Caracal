@@ -1,0 +1,14 @@
+type Outer'T(value: T)
+{
+    inner := Inner'T.new(value).value
+}
+
+type Inner'T(start: T)
+{
+    value := start
+}
+
+def main() i32
+{
+    return Outer'i32.new(7).inner;
+}

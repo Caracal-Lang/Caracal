@@ -2204,8 +2204,8 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
-    // 'a' uses 'b', 'b' uses 'c', and 'c' uses 'a'
-    void DiagnosticsBag::addConstantUsesItselfError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::vector<std::string>& cycleNames)
+    // 'a' depends on 'b', 'b' depends on 'c', and 'c' depends on 'a'
+    void DiagnosticsBag::addConstantDependsOnItselfError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::vector<std::string>& cycleNames)
     {
         auto label = std::string{};
         for (size_t index = 0; index < cycleNames.size(); ++index)
@@ -2220,15 +2220,15 @@ namespace Caracal
             }
 
             const auto& usedName = cycleNames[(index + 1) % cycleNames.size()];
-            label += "'" + cycleNames[index] + "' uses '" + usedName + "'";
+            label += "'" + cycleNames[index] + "' depends on '" + usedName + "'";
         }
 
         auto diagnostic = Diagnostic(
             DiagnosticLevel::Error,
-            DiagnosticKind::T0133_ConstantUsesItself,
+            DiagnosticKind::T0133_ConstantDependsOnItself,
             source,
             location,
-            "Give one constant of the cycle a value that does not use the others.");
+            "Give one constant of the cycle a value that does not depend on the others.");
         diagnostic.addPrimaryLabel(location, label);
 
         m_diagnostics.push_back(std::move(diagnostic));
@@ -3056,7 +3056,7 @@ namespace Caracal
         for (auto position = count; position < m_diagnostics.size(); ++position)
         {
             auto& diagnostic = m_diagnostics[position];
-            if (diagnostic.kind() == DiagnosticKind::T0125_GenericCallsNestedTooDeeply)
+            if (diagnostic.kind() == DiagnosticKind::T0125_GenericCallsNestedTooDeeply || diagnostic.areCallLabelsFinal())
             {
                 continue;
             }
@@ -3072,6 +3072,14 @@ namespace Caracal
         }
     }
 
+    void DiagnosticsBag::finalizeCallLabelsAfter(size_t count) noexcept
+    {
+        for (auto position = count; position < m_diagnostics.size(); ++position)
+        {
+            m_diagnostics[position].setCallLabelsFinal();
+        }
+    }
+
     std::vector<Diagnostic> DiagnosticsBag::takeDiagnosticsAfter(size_t count)
     {
         const auto first = m_diagnostics.begin() + static_cast<std::ptrdiff_t>(count);
@@ -3083,6 +3091,22 @@ namespace Caracal
     void DiagnosticsBag::addDiagnostics(std::vector<Diagnostic> diagnostics)
     {
         m_diagnostics.insert(m_diagnostics.end(), std::make_move_iterator(diagnostics.begin()), std::make_move_iterator(diagnostics.end()));
+    }
+
+    bool DiagnosticsBag::hasDiagnosticAt(DiagnosticKind kind, const SourceTextSharedPtr& source, const SourceLocation& location) const noexcept
+    {
+        for (const auto& diagnostic : m_diagnostics)
+        {
+            if (diagnostic.kind() == kind
+                && diagnostic.source() == source
+                && diagnostic.location().startIndex == location.startIndex
+                && diagnostic.location().endIndex == location.endIndex)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     int DiagnosticsBag::errorCount() const noexcept

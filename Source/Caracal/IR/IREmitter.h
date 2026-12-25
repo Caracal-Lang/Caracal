@@ -40,6 +40,13 @@ namespace Caracal
 {
     class CARACAL_API IREmitter
     {
+    public:
+        struct EmissionPosition
+        {
+            FunctionBuilder* builder = nullptr;
+            u32 blockIndex = 0;
+        };
+
     private:
         struct IncomingLocals
         {
@@ -55,13 +62,30 @@ namespace Caracal
             std::vector<IncomingLocals> continuationInputs;
         };
 
-    public:
-        struct EmissionPosition
+        struct EmissionCounters
         {
-            FunctionBuilder* builder = nullptr;
-            u32 blockIndex = 0;
+            TemporaryId nextTemporaryId = 0;
+            LocalSlotId nextLocalSlotId = 0;
+            BlockId nextBlockId = 0;
         };
 
+        struct ResumePoint
+        {
+            EmissionPosition position;
+            std::optional<EmissionCounters> functionCounters;
+        };
+
+        struct GlobalInitState
+        {
+            std::optional<Function> function{};
+            FunctionBuilder builder;
+            i32 nextTemporaryId = 0;
+            i32 nextLocalSlotId = 0;
+            i32 nextBlockId = 0;
+            std::vector<ResumePoint> resumePoints;
+        };
+
+    public:
         struct EnumFieldConstant
         {
             ConstantValue constant;
@@ -75,10 +99,10 @@ namespace Caracal
         [[nodiscard]] static ConstantValue constantFromFold(const FoldValue& value) noexcept;
         [[nodiscard]] bool emissionFailed() const noexcept { return m_emissionFailed; }
         void recordEmissionFailure() noexcept;
-        void beginFunction(const FunctionDefinition& definition, SourceLine sourceLine);
+        void beginFunction(const FunctionDefinition& definition, SourceLine sourceLine, const std::vector<u32>& addressTakenLocals);
         void endFunction(SourceLine closingBraceLine);
-        [[nodiscard]] SourceLine& currentSourceLine() noexcept { return m_currentSourceLine; }
-        void recordSourceLines() noexcept { m_functionBuilder.recordSourceLinesFrom(&m_currentSourceLine); }
+        [[nodiscard]] SourceLine& currentSourceLine() noexcept { return m_functionState.currentSourceLine; }
+        void recordSourceLines() noexcept { m_recordsSourceLines = true; }
         void storeLocalsInSlots() noexcept { m_storesLocalsInSlots = true; }
         [[nodiscard]] ValueRef emitConstant(ConstantValue value, Type type);
         [[nodiscard]] ValueRef emitFoldedConstant(const FoldValue& value, Type type);
@@ -89,7 +113,6 @@ namespace Caracal
         void emitLocalAssignment(u32 nameId, ValueRef value);
         [[nodiscard]] ValueRef readLocal(u32 nameId);
         [[nodiscard]] ValueRef peekLocal(u32 nameId);
-        void setAddressTakenLocals(const std::vector<u32>& sortedNameIds);
         void setPreludeMode(bool isPreludePass) noexcept;
         void setNameLexemes(const std::vector<std::string_view>& lexemes) noexcept;
         void emitRefLocalDeclaration(u32 nameId, std::string_view name, Type refType, ValueRef address);
@@ -172,6 +195,25 @@ namespace Caracal
         static constexpr u32 NoBlockIndex = std::numeric_limits<u32>::max();
         static constexpr u32 NoModuleNameId = std::numeric_limits<u32>::max();
 
+        struct FunctionEmissionState
+        {
+            LocalsMap locals;
+            std::vector<u32> addressTakenLocals;
+            std::vector<LoopContext> loopContexts;
+            std::vector<Type> currentCalledPreludeFunctions;
+            std::unordered_set<i32> currentCalledPreludeFunctionIds;
+            TemporaryId nextTemporaryId = 0;
+            LocalSlotId nextLocalSlotId = 0;
+            BlockId nextBlockId = 0;
+            std::optional<Function> pendingFunction{};
+            SourceLine currentSourceLine;
+            FunctionBuilder functionBuilder;
+            FunctionBuilder* currentBuilder = nullptr;
+            u32 currentBlockIndex = NoBlockIndex;
+            Type currentReturnType = Type::Void();
+            bool holdsGlobalInitCounters = false;
+        };
+
         [[nodiscard]] bool canEmit() const noexcept;
         void computeEntryPointFlags();
         void registerExternDefinition(const FunctionDefinition& definition);
@@ -196,6 +238,8 @@ namespace Caracal
         [[nodiscard]] ValueRef emitGlobalStorageAddress(std::string_view name, Type type);
 
         [[nodiscard]] TemporaryId nextTemporaryId() noexcept;
+        void saveGlobalInitCounters() noexcept;
+        void loadGlobalInitCounters() noexcept;
         ValueRef appendValueInstruction(const Instruction& instruction);
         void appendInstruction(const Instruction& instruction);
         [[nodiscard]] ValueRef appendBinaryInstruction(InstructionKind kind, ValueRef left, ValueRef right, Type type);
@@ -213,42 +257,22 @@ namespace Caracal
         SemanticContext& m_semanticContext;
         bool m_emissionFailed = false;
         Module& m_module;
-        LocalsMap m_locals;
         const std::vector<std::string_view>* m_nameLexemes = nullptr;
         std::vector<u32> m_moduleNameIdByCheckerNameId;
-        std::vector<u32> m_addressTakenLocals;
         bool m_storesLocalsInSlots = false;
-        std::vector<LoopContext> m_loopContexts;
+        bool m_recordsSourceLines = false;
         std::map<std::pair<i32, std::string>, EnumFieldConstant> m_enumFieldConstants;
         std::unordered_map<std::string, Type, TransparentStringHash, std::equal_to<>> m_globalTypes;
         std::vector<Type> m_pendingExternDefinitions;
         std::vector<Type> m_requiredPreludeFunctions;
         std::unordered_set<i32> m_queuedPreludeFunctionIds;
         bool m_isPreludePass = false;
-        std::vector<Type> m_currentCalledPreludeFunctions;
-        std::unordered_set<i32> m_currentCalledPreludeFunctionIds;
         std::unordered_map<u64, FoldValue> m_parameterDefaultFolds;
         std::vector<TemporaryId> m_operandBuffer;
-
-        struct GlobalInitState
-        {
-            std::optional<Function> function{};
-            FunctionBuilder builder;
-            i32 nextTemporaryId = 0;
-            i32 nextLocalSlotId = 0;
-            i32 nextBlockId = 0;
-        };
         GlobalInitState m_globalInit;
-        TemporaryId m_nextTemporaryId = 0;
-        LocalSlotId m_nextLocalSlotId = 0;
-        BlockId m_nextBlockId = 0;
-        std::optional<Function> m_pendingFunction{};
         std::vector<Function> m_completedFunctions;
-        SourceLine m_currentSourceLine;
-        FunctionBuilder m_functionBuilder;
-        FunctionBuilder* m_currentBuilder = nullptr;
-        u32 m_currentBlockIndex = NoBlockIndex;
-        Type m_currentReturnType = Type::Void();
+        FunctionEmissionState m_functionState;
+        std::vector<FunctionEmissionState> m_outerFunctionStates;
         bool m_entryPointFlagsComputed = false;
         bool m_emitEntryPoint = false;
     };

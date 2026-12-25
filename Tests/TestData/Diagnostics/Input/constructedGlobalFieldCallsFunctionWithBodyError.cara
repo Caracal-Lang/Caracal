@@ -1,0 +1,16 @@
+a :: Holder.new(1);
+
+type Holder(x: i32)
+{
+    c := f(x)
+}
+
+def f(value: i32) i32
+{
+    return true;
+}
+
+def main() i32
+{
+    return a.c;
+}
