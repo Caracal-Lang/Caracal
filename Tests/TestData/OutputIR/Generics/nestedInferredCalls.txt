@@ -1,0 +1,125 @@
+type Point
+    x: i32
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define main() i32
+block entry(0):
+    %slot0 = allocate_local : Point "constructed"
+    %0 = const 7 : i32
+    %1 = call same'i32$i32(%0) : i32
+    %2 = call same'i32$i32(%1) : i32
+    %3 = call same'i32$i32(%2) : i32
+    %4 = call same'i32$i32(%3) : i32
+    %5 = call same'i32$i32(%4) : i32
+    %6 = call same'i32$i32(%5) : i32
+    %7 = call same'i32$i32(%6) : i32
+    %8 = call same'i32$i32(%7) : i32
+    %9 = call same'i32$i32(%8) : i32
+    %10 = call same'i32$i32(%9) : i32
+    %11 = call same'i32$i32(%10) : i32
+    %12 = call same'i32$i32(%11) : i32
+    %13 = call same'i32$i32(%12) : i32
+    %14 = call same'i32$i32(%13) : i32
+    %15 = call same'i32$i32(%14) : i32
+    %16 = call same'i32$i32(%15) : i32
+    %17 = call same'i32$i32(%16) : i32
+    %18 = call same'i32$i32(%17) : i32
+    %19 = call same'i32$i32(%18) : i32
+    %20 = call same'i32$i32(%19) : i32
+    %21 = call same'i32$i32(%20) : i32
+    %22 = call same'i32$i32(%21) : i32
+    %23 = call same'i32$i32(%22) : i32
+    %24 = call same'i32$i32(%23) : i32
+    %25 = call same'i32$i32(%24) : i32
+    %26 = call same'i32$i32(%25) : i32
+    %27 = call same'i32$i32(%26) : i32
+    %28 = call same'i32$i32(%27) : i32
+    %29 = call same'i32$i32(%28) : i32
+    %30 = call same'i32$i32(%29) : i32
+    %31 = call same'i32$i32(%30) : i32
+    %32 = call same'i32$i32(%31) : i32
+    %33 = call same'i32$i32(%32) : i32
+    %34 = call same'i32$i32(%33) : i32
+    %35 = call same'i32$i32(%34) : i32
+    %36 = call same'i32$i32(%35) : i32
+    %37 = call same'i32$i32(%36) : i32
+    %38 = call same'i32$i32(%37) : i32
+    %39 = call same'i32$i32(%38) : i32
+    %40 = call same'i32$i32(%39) : i32
+    %41 = address_of %slot0 : ref Point
+    %42 = const 8 : i32
+    call Point.new$ref.Point,i32(%41, %42)
+    %43 = load_value %41 : Point
+    %44 = call xOf'Point$Point(%43) : i32
+    %45 = add %40, %44 : i32
+    return %45
+
+define Point.new$ref.Point,i32(%0: ref Point ".this", %1: i32 "x") void
+block entry(0):
+    %0 = parameter 0 : ref Point ".this"
+    %1 = parameter 1 : i32 "x"
+    %2 = address_of_field %0.0 : ref i32 "x"
+    store_value %1, %2 : i32
+    return
+
+define same'i32$i32(%0: i32 "value") i32
+block entry(0):
+    %0 = parameter 0 : i32 "value"
+    return %0
+
+define xOf'Point$Point(%0: Point "point") i32
+block entry(0):
+    %0 = parameter 0 : Point "point"
+    %slot0 = allocate_local : Point "point"
+    %1 = address_of %slot0 : ref Point
+    store_value %0, %1 : Point
+    %2 = address_of_field %1.0 : ref i32 "x"
+    %3 = load_value %2 : i32
+    %4 = call same'i32$i32(%3) : i32
+    %5 = call same'i32$i32(%4) : i32
+    %6 = call same'i32$i32(%5) : i32
+    %7 = call same'i32$i32(%6) : i32
+    %8 = call same'i32$i32(%7) : i32
+    %9 = call same'i32$i32(%8) : i32
+    %10 = call same'i32$i32(%9) : i32
+    %11 = call same'i32$i32(%10) : i32
+    %12 = call same'i32$i32(%11) : i32
+    %13 = call same'i32$i32(%12) : i32
+    %14 = call same'i32$i32(%13) : i32
+    %15 = call same'i32$i32(%14) : i32
+    %16 = call same'i32$i32(%15) : i32
+    %17 = call same'i32$i32(%16) : i32
+    %18 = call same'i32$i32(%17) : i32
+    %19 = call same'i32$i32(%18) : i32
+    %20 = call same'i32$i32(%19) : i32
+    %21 = call same'i32$i32(%20) : i32
+    %22 = call same'i32$i32(%21) : i32
+    %23 = call same'i32$i32(%22) : i32
+    %24 = call same'i32$i32(%23) : i32
+    %25 = call same'i32$i32(%24) : i32
+    %26 = call same'i32$i32(%25) : i32
+    %27 = call same'i32$i32(%26) : i32
+    %28 = call same'i32$i32(%27) : i32
+    %29 = call same'i32$i32(%28) : i32
+    %30 = call same'i32$i32(%29) : i32
+    %31 = call same'i32$i32(%30) : i32
+    %32 = call same'i32$i32(%31) : i32
+    %33 = call same'i32$i32(%32) : i32
+    %34 = call same'i32$i32(%33) : i32
+    %35 = call same'i32$i32(%34) : i32
+    %36 = call same'i32$i32(%35) : i32
+    %37 = call same'i32$i32(%36) : i32
+    %38 = call same'i32$i32(%37) : i32
+    %39 = call same'i32$i32(%38) : i32
+    %40 = call same'i32$i32(%39) : i32
+    %41 = call same'i32$i32(%40) : i32
+    %42 = call same'i32$i32(%41) : i32
+    %43 = call same'i32$i32(%42) : i32
+    return %43

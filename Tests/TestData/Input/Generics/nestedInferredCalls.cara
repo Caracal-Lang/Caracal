@@ -1,0 +1,19 @@
+type Point(x: i32)
+{
+    x := x
+}
+
+def same'T(value: T) T
+{
+    return value;
+}
+
+def xOf'T(point: T) i32
+{
+    return same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(point.x))))))))))))))))))))))))))))))))))))))));
+}
+
+def main() i32
+{
+    return same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(same(7)))))))))))))))))))))))))))))))))))))))) %+ xOf(Point.new(8));
+}

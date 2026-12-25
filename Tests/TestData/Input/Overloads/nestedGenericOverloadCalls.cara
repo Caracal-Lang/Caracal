@@ -1,0 +1,15 @@
+def last'T(first: T) T
+{
+    return first;
+}
+
+def last'T(first: T, second: T) T
+{
+    _ = first;
+    return second;
+}
+
+def main() i32
+{
+    return last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(last(7))))))))))))))))))))))))))))))))))))))));
+}

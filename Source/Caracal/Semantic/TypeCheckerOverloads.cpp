@@ -366,6 +366,14 @@ namespace Caracal
         {
             return storedCallee;
         }
+        for (const auto member : overloadSet.overloads)
+        {
+            const auto inferredCallee = tryGetInferredCallee(unit, callIndex, member);
+            if (inferredCallee != Type::Undefined())
+            {
+                return inferredCallee;
+            }
+        }
 
         const auto call = NodeIndex{ unit.fileId, callIndex };
         if (m_bodyContext.suspendedEmissionDepth > 0 && isUnresolvedOverloadCall(call))
@@ -411,7 +419,7 @@ namespace Caracal
             }
             if (m_bodyContext.isDeclarationCheck && std::ranges::find(typesWithoutContext, Type::Undefined()) != typesWithoutContext.end())
             {
-                checkArgumentsOfUnresolvedCall(unit, callIndex);
+                checkTypedArgumentsOfUnresolvedCall(unit, callIndex, typesWithoutContext);
                 return Type::Undefined();
             }
 

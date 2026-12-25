@@ -293,6 +293,7 @@ namespace Caracal
         [[nodiscard]] Type resolveGenericCallee(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet);
         [[nodiscard]] Type inferMethodTemplateCallee(const CompilationUnit& unit, u32 callIndex, Type methodTemplate, u32 receiverIndex);
         [[nodiscard]] Type specializationOf(Type templateType, const std::vector<Type>& typeArguments);
+        [[nodiscard]] Type tryGetInferredCallee(const CompilationUnit& unit, u32 callIndex, Type templateType) const noexcept;
         void addPendingSpecialization(Type specialization, NodeIndex diagnosticLocationNode);
         void typeCheckPendingSpecializations();
         void checkPendingSpecialization(size_t pendingIndex, bool runsBeforeMain);
@@ -413,6 +414,7 @@ namespace Caracal
         void requireFieldInitializerDeclarations(Type templateType, bool runsBeforeMain);
         [[nodiscard]] bool hasErrorSince(size_t diagnosticCount) const;
         void checkArgumentsOfUnresolvedCall(const CompilationUnit& unit, u32 callIndex);
+        void checkTypedArgumentsOfUnresolvedCall(const CompilationUnit& unit, u32 callIndex, std::span<const Type> argumentTypes);
         void typeCheckTestDefinitions();
         void typeCheckTestsStub();
         void copyTestsStubParameters();

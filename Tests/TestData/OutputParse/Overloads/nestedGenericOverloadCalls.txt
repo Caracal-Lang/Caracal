@@ -1,0 +1,504 @@
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: last
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: undefined
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: first
+            TypeNameNode: {
+                Type: undefined
+                Lexeme: T
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: T
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: undefined
+            NameExpression: {
+                Type: undefined
+                Name: first
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: last
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: undefined
+            Name: T
+        }
+    }
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: first
+            TypeNameNode: {
+                Type: undefined
+                Lexeme: T
+            }
+        }
+        ParameterNode: {
+            Name: second
+            TypeNameNode: {
+                Type: undefined
+                Lexeme: T
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: T
+        }
+    }
+    BlockNode(2): {
+        AssignmentStatement: {
+            Left: {
+                Discard: _
+            }
+            Right: {
+                NameExpression: {
+                    Type: undefined
+                    Name: first
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: undefined
+            NameExpression: {
+                Type: undefined
+                Name: second
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: undefined
+            FunctionCallExpression: {
+                Type: undefined
+                Function type: undefined
+                NameExpression: {
+                    Type: undefined
+                    Name: last
+                }
+                ArgumentsNode(1): {
+                    FunctionCallExpression: {
+                        Type: undefined
+                        Function type: undefined
+                        NameExpression: {
+                            Type: undefined
+                            Name: last
+                        }
+                        ArgumentsNode(1): {
+                            FunctionCallExpression: {
+                                Type: undefined
+                                Function type: undefined
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: last
+                                }
+                                ArgumentsNode(1): {
+                                    FunctionCallExpression: {
+                                        Type: undefined
+                                        Function type: undefined
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: last
+                                        }
+                                        ArgumentsNode(1): {
+                                            FunctionCallExpression: {
+                                                Type: undefined
+                                                Function type: undefined
+                                                NameExpression: {
+                                                    Type: undefined
+                                                    Name: last
+                                                }
+                                                ArgumentsNode(1): {
+                                                    FunctionCallExpression: {
+                                                        Type: undefined
+                                                        Function type: undefined
+                                                        NameExpression: {
+                                                            Type: undefined
+                                                            Name: last
+                                                        }
+                                                        ArgumentsNode(1): {
+                                                            FunctionCallExpression: {
+                                                                Type: undefined
+                                                                Function type: undefined
+                                                                NameExpression: {
+                                                                    Type: undefined
+                                                                    Name: last
+                                                                }
+                                                                ArgumentsNode(1): {
+                                                                    FunctionCallExpression: {
+                                                                        Type: undefined
+                                                                        Function type: undefined
+                                                                        NameExpression: {
+                                                                            Type: undefined
+                                                                            Name: last
+                                                                        }
+                                                                        ArgumentsNode(1): {
+                                                                            FunctionCallExpression: {
+                                                                                Type: undefined
+                                                                                Function type: undefined
+                                                                                NameExpression: {
+                                                                                    Type: undefined
+                                                                                    Name: last
+                                                                                }
+                                                                                ArgumentsNode(1): {
+                                                                                    FunctionCallExpression: {
+                                                                                        Type: undefined
+                                                                                        Function type: undefined
+                                                                                        NameExpression: {
+                                                                                            Type: undefined
+                                                                                            Name: last
+                                                                                        }
+                                                                                        ArgumentsNode(1): {
+                                                                                            FunctionCallExpression: {
+                                                                                                Type: undefined
+                                                                                                Function type: undefined
+                                                                                                NameExpression: {
+                                                                                                    Type: undefined
+                                                                                                    Name: last
+                                                                                                }
+                                                                                                ArgumentsNode(1): {
+                                                                                                    FunctionCallExpression: {
+                                                                                                        Type: undefined
+                                                                                                        Function type: undefined
+                                                                                                        NameExpression: {
+                                                                                                            Type: undefined
+                                                                                                            Name: last
+                                                                                                        }
+                                                                                                        ArgumentsNode(1): {
+                                                                                                            FunctionCallExpression: {
+                                                                                                                Type: undefined
+                                                                                                                Function type: undefined
+                                                                                                                NameExpression: {
+                                                                                                                    Type: undefined
+                                                                                                                    Name: last
+                                                                                                                }
+                                                                                                                ArgumentsNode(1): {
+                                                                                                                    FunctionCallExpression: {
+                                                                                                                        Type: undefined
+                                                                                                                        Function type: undefined
+                                                                                                                        NameExpression: {
+                                                                                                                            Type: undefined
+                                                                                                                            Name: last
+                                                                                                                        }
+                                                                                                                        ArgumentsNode(1): {
+                                                                                                                            FunctionCallExpression: {
+                                                                                                                                Type: undefined
+                                                                                                                                Function type: undefined
+                                                                                                                                NameExpression: {
+                                                                                                                                    Type: undefined
+                                                                                                                                    Name: last
+                                                                                                                                }
+                                                                                                                                ArgumentsNode(1): {
+                                                                                                                                    FunctionCallExpression: {
+                                                                                                                                        Type: undefined
+                                                                                                                                        Function type: undefined
+                                                                                                                                        NameExpression: {
+                                                                                                                                            Type: undefined
+                                                                                                                                            Name: last
+                                                                                                                                        }
+                                                                                                                                        ArgumentsNode(1): {
+                                                                                                                                            FunctionCallExpression: {
+                                                                                                                                                Type: undefined
+                                                                                                                                                Function type: undefined
+                                                                                                                                                NameExpression: {
+                                                                                                                                                    Type: undefined
+                                                                                                                                                    Name: last
+                                                                                                                                                }
+                                                                                                                                                ArgumentsNode(1): {
+                                                                                                                                                    FunctionCallExpression: {
+                                                                                                                                                        Type: undefined
+                                                                                                                                                        Function type: undefined
+                                                                                                                                                        NameExpression: {
+                                                                                                                                                            Type: undefined
+                                                                                                                                                            Name: last
+                                                                                                                                                        }
+                                                                                                                                                        ArgumentsNode(1): {
+                                                                                                                                                            FunctionCallExpression: {
+                                                                                                                                                                Type: undefined
+                                                                                                                                                                Function type: undefined
+                                                                                                                                                                NameExpression: {
+                                                                                                                                                                    Type: undefined
+                                                                                                                                                                    Name: last
+                                                                                                                                                                }
+                                                                                                                                                                ArgumentsNode(1): {
+                                                                                                                                                                    FunctionCallExpression: {
+                                                                                                                                                                        Type: undefined
+                                                                                                                                                                        Function type: undefined
+                                                                                                                                                                        NameExpression: {
+                                                                                                                                                                            Type: undefined
+                                                                                                                                                                            Name: last
+                                                                                                                                                                        }
+                                                                                                                                                                        ArgumentsNode(1): {
+                                                                                                                                                                            FunctionCallExpression: {
+                                                                                                                                                                                Type: undefined
+                                                                                                                                                                                Function type: undefined
+                                                                                                                                                                                NameExpression: {
+                                                                                                                                                                                    Type: undefined
+                                                                                                                                                                                    Name: last
+                                                                                                                                                                                }
+                                                                                                                                                                                ArgumentsNode(1): {
+                                                                                                                                                                                    FunctionCallExpression: {
+                                                                                                                                                                                        Type: undefined
+                                                                                                                                                                                        Function type: undefined
+                                                                                                                                                                                        NameExpression: {
+                                                                                                                                                                                            Type: undefined
+                                                                                                                                                                                            Name: last
+                                                                                                                                                                                        }
+                                                                                                                                                                                        ArgumentsNode(1): {
+                                                                                                                                                                                            FunctionCallExpression: {
+                                                                                                                                                                                                Type: undefined
+                                                                                                                                                                                                Function type: undefined
+                                                                                                                                                                                                NameExpression: {
+                                                                                                                                                                                                    Type: undefined
+                                                                                                                                                                                                    Name: last
+                                                                                                                                                                                                }
+                                                                                                                                                                                                ArgumentsNode(1): {
+                                                                                                                                                                                                    FunctionCallExpression: {
+                                                                                                                                                                                                        Type: undefined
+                                                                                                                                                                                                        Function type: undefined
+                                                                                                                                                                                                        NameExpression: {
+                                                                                                                                                                                                            Type: undefined
+                                                                                                                                                                                                            Name: last
+                                                                                                                                                                                                        }
+                                                                                                                                                                                                        ArgumentsNode(1): {
+                                                                                                                                                                                                            FunctionCallExpression: {
+                                                                                                                                                                                                                Type: undefined
+                                                                                                                                                                                                                Function type: undefined
+                                                                                                                                                                                                                NameExpression: {
+                                                                                                                                                                                                                    Type: undefined
+                                                                                                                                                                                                                    Name: last
+                                                                                                                                                                                                                }
+                                                                                                                                                                                                                ArgumentsNode(1): {
+                                                                                                                                                                                                                    FunctionCallExpression: {
+                                                                                                                                                                                                                        Type: undefined
+                                                                                                                                                                                                                        Function type: undefined
+                                                                                                                                                                                                                        NameExpression: {
+                                                                                                                                                                                                                            Type: undefined
+                                                                                                                                                                                                                            Name: last
+                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                        ArgumentsNode(1): {
+                                                                                                                                                                                                                            FunctionCallExpression: {
+                                                                                                                                                                                                                                Type: undefined
+                                                                                                                                                                                                                                Function type: undefined
+                                                                                                                                                                                                                                NameExpression: {
+                                                                                                                                                                                                                                    Type: undefined
+                                                                                                                                                                                                                                    Name: last
+                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                ArgumentsNode(1): {
+                                                                                                                                                                                                                                    FunctionCallExpression: {
+                                                                                                                                                                                                                                        Type: undefined
+                                                                                                                                                                                                                                        Function type: undefined
+                                                                                                                                                                                                                                        NameExpression: {
+                                                                                                                                                                                                                                            Type: undefined
+                                                                                                                                                                                                                                            Name: last
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                        ArgumentsNode(1): {
+                                                                                                                                                                                                                                            FunctionCallExpression: {
+                                                                                                                                                                                                                                                Type: undefined
+                                                                                                                                                                                                                                                Function type: undefined
+                                                                                                                                                                                                                                                NameExpression: {
+                                                                                                                                                                                                                                                    Type: undefined
+                                                                                                                                                                                                                                                    Name: last
+                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                ArgumentsNode(1): {
+                                                                                                                                                                                                                                                    FunctionCallExpression: {
+                                                                                                                                                                                                                                                        Type: undefined
+                                                                                                                                                                                                                                                        Function type: undefined
+                                                                                                                                                                                                                                                        NameExpression: {
+                                                                                                                                                                                                                                                            Type: undefined
+                                                                                                                                                                                                                                                            Name: last
+                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                        ArgumentsNode(1): {
+                                                                                                                                                                                                                                                            FunctionCallExpression: {
+                                                                                                                                                                                                                                                                Type: undefined
+                                                                                                                                                                                                                                                                Function type: undefined
+                                                                                                                                                                                                                                                                NameExpression: {
+                                                                                                                                                                                                                                                                    Type: undefined
+                                                                                                                                                                                                                                                                    Name: last
+                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                ArgumentsNode(1): {
+                                                                                                                                                                                                                                                                    FunctionCallExpression: {
+                                                                                                                                                                                                                                                                        Type: undefined
+                                                                                                                                                                                                                                                                        Function type: undefined
+                                                                                                                                                                                                                                                                        NameExpression: {
+                                                                                                                                                                                                                                                                            Type: undefined
+                                                                                                                                                                                                                                                                            Name: last
+                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                        ArgumentsNode(1): {
+                                                                                                                                                                                                                                                                            FunctionCallExpression: {
+                                                                                                                                                                                                                                                                                Type: undefined
+                                                                                                                                                                                                                                                                                Function type: undefined
+                                                                                                                                                                                                                                                                                NameExpression: {
+                                                                                                                                                                                                                                                                                    Type: undefined
+                                                                                                                                                                                                                                                                                    Name: last
+                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                ArgumentsNode(1): {
+                                                                                                                                                                                                                                                                                    FunctionCallExpression: {
+                                                                                                                                                                                                                                                                                        Type: undefined
+                                                                                                                                                                                                                                                                                        Function type: undefined
+                                                                                                                                                                                                                                                                                        NameExpression: {
+                                                                                                                                                                                                                                                                                            Type: undefined
+                                                                                                                                                                                                                                                                                            Name: last
+                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                        ArgumentsNode(1): {
+                                                                                                                                                                                                                                                                                            FunctionCallExpression: {
+                                                                                                                                                                                                                                                                                                Type: undefined
+                                                                                                                                                                                                                                                                                                Function type: undefined
+                                                                                                                                                                                                                                                                                                NameExpression: {
+                                                                                                                                                                                                                                                                                                    Type: undefined
+                                                                                                                                                                                                                                                                                                    Name: last
+                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                ArgumentsNode(1): {
+                                                                                                                                                                                                                                                                                                    FunctionCallExpression: {
+                                                                                                                                                                                                                                                                                                        Type: undefined
+                                                                                                                                                                                                                                                                                                        Function type: undefined
+                                                                                                                                                                                                                                                                                                        NameExpression: {
+                                                                                                                                                                                                                                                                                                            Type: undefined
+                                                                                                                                                                                                                                                                                                            Name: last
+                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                        ArgumentsNode(1): {
+                                                                                                                                                                                                                                                                                                            FunctionCallExpression: {
+                                                                                                                                                                                                                                                                                                                Type: undefined
+                                                                                                                                                                                                                                                                                                                Function type: undefined
+                                                                                                                                                                                                                                                                                                                NameExpression: {
+                                                                                                                                                                                                                                                                                                                    Type: undefined
+                                                                                                                                                                                                                                                                                                                    Name: last
+                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                ArgumentsNode(1): {
+                                                                                                                                                                                                                                                                                                                    FunctionCallExpression: {
+                                                                                                                                                                                                                                                                                                                        Type: undefined
+                                                                                                                                                                                                                                                                                                                        Function type: undefined
+                                                                                                                                                                                                                                                                                                                        NameExpression: {
+                                                                                                                                                                                                                                                                                                                            Type: undefined
+                                                                                                                                                                                                                                                                                                                            Name: last
+                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                        ArgumentsNode(1): {
+                                                                                                                                                                                                                                                                                                                            FunctionCallExpression: {
+                                                                                                                                                                                                                                                                                                                                Type: undefined
+                                                                                                                                                                                                                                                                                                                                Function type: undefined
+                                                                                                                                                                                                                                                                                                                                NameExpression: {
+                                                                                                                                                                                                                                                                                                                                    Type: undefined
+                                                                                                                                                                                                                                                                                                                                    Name: last
+                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                ArgumentsNode(1): {
+                                                                                                                                                                                                                                                                                                                                    FunctionCallExpression: {
+                                                                                                                                                                                                                                                                                                                                        Type: undefined
+                                                                                                                                                                                                                                                                                                                                        Function type: undefined
+                                                                                                                                                                                                                                                                                                                                        NameExpression: {
+                                                                                                                                                                                                                                                                                                                                            Type: undefined
+                                                                                                                                                                                                                                                                                                                                            Name: last
+                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                        ArgumentsNode(1): {
+                                                                                                                                                                                                                                                                                                                                            NumberLiteral: 7
+                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                }
+                                                                                                                                                                                                            }
+                                                                                                                                                                                                        }
+                                                                                                                                                                                                    }
+                                                                                                                                                                                                }
+                                                                                                                                                                                            }
+                                                                                                                                                                                        }
+                                                                                                                                                                                    }
+                                                                                                                                                                                }
+                                                                                                                                                                            }
+                                                                                                                                                                        }
+                                                                                                                                                                    }
+                                                                                                                                                                }
+                                                                                                                                                            }
+                                                                                                                                                        }
+                                                                                                                                                    }
+                                                                                                                                                }
+                                                                                                                                            }
+                                                                                                                                        }
+                                                                                                                                    }
+                                                                                                                                }
+                                                                                                                            }
+                                                                                                                        }
+                                                                                                                    }
+                                                                                                                }
+                                                                                                            }
+                                                                                                        }
+                                                                                                    }
+                                                                                                }
+                                                                                            }
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

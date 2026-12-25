@@ -118,6 +118,12 @@ namespace Caracal
 
     Type TypeChecker::inferMethodTemplateCallee(const CompilationUnit& unit, u32 callIndex, Type methodTemplate, u32 receiverIndex)
     {
+        const auto inferredCallee = tryGetInferredCallee(unit, callIndex, methodTemplate);
+        if (inferredCallee != Type::Undefined())
+        {
+            return inferredCallee;
+        }
+
         auto argumentValues = std::vector<u32>{};
         auto argumentTypes = std::vector<Type>{};
         if (!typeCheckArgumentsForInference(unit, callIndex, argumentValues, argumentTypes))
@@ -305,6 +311,12 @@ namespace Caracal
         Type templateType,
         const ExpressionContext& context)
     {
+        const auto inferredCallee = tryGetInferredCallee(unit, index, templateType);
+        if (inferredCallee != Type::Undefined())
+        {
+            return typeCheckResolvedFunctionCall(unit, index, inferredCallee, context);
+        }
+
         auto argumentValues = std::vector<u32>{};
         auto argumentTypes = std::vector<Type>{};
         if (!typeCheckArgumentsForInference(unit, index, argumentValues, argumentTypes))
@@ -338,7 +350,7 @@ namespace Caracal
         }
         if (m_bodyContext.isDeclarationCheck && std::ranges::find(argumentTypes, Type::Undefined()) != argumentTypes.end())
         {
-            checkArgumentsOfUnresolvedCall(unit, callIndex);
+            checkTypedArgumentsOfUnresolvedCall(unit, callIndex, argumentTypes);
             return false;
         }
 
@@ -541,6 +553,18 @@ namespace Caracal
             specialization,
             m_module.getFunctionDefinition(specialization).definitionNode());
         return specialization;
+    }
+
+    Type TypeChecker::tryGetInferredCallee(const CompilationUnit& unit, u32 callIndex, Type templateType) const noexcept
+    {
+        const auto callee = typeOfNode(NodeIndex{ unit.fileId, NodeLayout::functionCallee(unit.nodeBuffer, callIndex) });
+        const auto* definition = m_module.tryGetFunctionDefinition(callee);
+        if (definition == nullptr || m_module.genericFunctionData(*definition).templateType != templateType)
+        {
+            return Type::Undefined();
+        }
+
+        return callee;
     }
 
     void TypeChecker::requireGenericFunctionDeclaration(Type templateType, bool runsBeforeMain)
@@ -851,6 +875,19 @@ namespace Caracal
         for (const auto argumentNode : argumentNodes)
         {
             static_cast<void>(typeCheckExpression(unit, NodeLayout::argumentValue(unit.nodeBuffer, argumentNode), ExpressionContext{}));
+        }
+    }
+
+    void TypeChecker::checkTypedArgumentsOfUnresolvedCall(const CompilationUnit& unit, u32 callIndex, std::span<const Type> argumentTypes)
+    {
+        auto argumentNodes = std::vector<u32>{};
+        NodeLayout::functionCall(unit.nodeBuffer, callIndex, argumentNodes);
+        for (size_t position = 0; position < argumentNodes.size(); ++position)
+        {
+            if (argumentTypes[position] != Type::Undefined())
+            {
+                static_cast<void>(typeCheckExpression(unit, NodeLayout::argumentValue(unit.nodeBuffer, argumentNodes[position]), ExpressionContext{}));
+            }
         }
     }
 

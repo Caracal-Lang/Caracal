@@ -227,6 +227,13 @@ namespace Caracal
     Type TypeChecker::typeCheckInferredStaticCallReceiver(const CompilationUnit& unit, u32 index, u32 receiver, u32 call)
     {
         const auto templateType = m_module.tryGetTypeByName(nameOf(unit, receiver));
+        const auto storedReceiver = typeOfNode(NodeIndex{ unit.fileId, receiver });
+        if (storedReceiver.kind() == TypeKind::Type
+            && m_module.genericTypeData(m_module.getTypeDefinition(storedReceiver)).templateType == templateType)
+        {
+            return storedReceiver;
+        }
+
         const auto memberNameIndex = NodeLayout::subtreeBegin(unit.nodeBuffer, call);
         const auto memberName = std::string(nameOf(unit, memberNameIndex));
         const auto staticMethods = StaticMethodOverloadSet(m_module, m_module.getTypeDefinition(templateType), memberName);
