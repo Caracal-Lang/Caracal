@@ -63,38 +63,6 @@ block entry(0):
     %slot46 = allocate_local : Box'i32 "temp"
     %slot47 = allocate_local : Box'i32 "constructed"
     %slot48 = allocate_local : Box'i32 "temp"
-    %slot49 = allocate_local : Box'i32 "constructed"
-    %slot50 = allocate_local : Box'i32 "temp"
-    %slot51 = allocate_local : Box'i32 "constructed"
-    %slot52 = allocate_local : Box'i32 "temp"
-    %slot53 = allocate_local : Box'i32 "constructed"
-    %slot54 = allocate_local : Box'i32 "temp"
-    %slot55 = allocate_local : Box'i32 "constructed"
-    %slot56 = allocate_local : Box'i32 "temp"
-    %slot57 = allocate_local : Box'i32 "constructed"
-    %slot58 = allocate_local : Box'i32 "temp"
-    %slot59 = allocate_local : Box'i32 "constructed"
-    %slot60 = allocate_local : Box'i32 "temp"
-    %slot61 = allocate_local : Box'i32 "constructed"
-    %slot62 = allocate_local : Box'i32 "temp"
-    %slot63 = allocate_local : Box'i32 "constructed"
-    %slot64 = allocate_local : Box'i32 "temp"
-    %slot65 = allocate_local : Box'i32 "constructed"
-    %slot66 = allocate_local : Box'i32 "temp"
-    %slot67 = allocate_local : Box'i32 "constructed"
-    %slot68 = allocate_local : Box'i32 "temp"
-    %slot69 = allocate_local : Box'i32 "constructed"
-    %slot70 = allocate_local : Box'i32 "temp"
-    %slot71 = allocate_local : Box'i32 "constructed"
-    %slot72 = allocate_local : Box'i32 "temp"
-    %slot73 = allocate_local : Box'i32 "constructed"
-    %slot74 = allocate_local : Box'i32 "temp"
-    %slot75 = allocate_local : Box'i32 "constructed"
-    %slot76 = allocate_local : Box'i32 "temp"
-    %slot77 = allocate_local : Box'i32 "constructed"
-    %slot78 = allocate_local : Box'i32 "temp"
-    %slot79 = allocate_local : Box'i32 "constructed"
-    %slot80 = allocate_local : Box'i32 "temp"
     %0 = address_of %slot0 : ref Counter
     %1 = const 1 : i32
     call Counter.new$ref.Counter,i32(%0, %1)
@@ -123,23 +91,23 @@ block entry(0):
     %24 = call Counter.same'i32$ref.Counter,i32(%0, %23) : i32
     %25 = call Counter.same'i32$ref.Counter,i32(%0, %24) : i32
     %26 = call Counter.same'i32$ref.Counter,i32(%0, %25) : i32
-    %27 = call Counter.same'i32$ref.Counter,i32(%0, %26) : i32
-    %28 = call Counter.same'i32$ref.Counter,i32(%0, %27) : i32
-    %29 = call Counter.same'i32$ref.Counter,i32(%0, %28) : i32
-    %30 = call Counter.same'i32$ref.Counter,i32(%0, %29) : i32
-    %31 = call Counter.same'i32$ref.Counter,i32(%0, %30) : i32
-    %32 = call Counter.same'i32$ref.Counter,i32(%0, %31) : i32
-    %33 = call Counter.same'i32$ref.Counter,i32(%0, %32) : i32
-    %34 = call Counter.same'i32$ref.Counter,i32(%0, %33) : i32
-    %35 = call Counter.same'i32$ref.Counter,i32(%0, %34) : i32
-    %36 = call Counter.same'i32$ref.Counter,i32(%0, %35) : i32
-    %37 = call Counter.same'i32$ref.Counter,i32(%0, %36) : i32
-    %38 = call Counter.same'i32$ref.Counter,i32(%0, %37) : i32
-    %39 = call Counter.same'i32$ref.Counter,i32(%0, %38) : i32
-    %40 = call Counter.same'i32$ref.Counter,i32(%0, %39) : i32
-    %41 = call Counter.same'i32$ref.Counter,i32(%0, %40) : i32
-    %42 = call Counter.same'i32$ref.Counter,i32(%0, %41) : i32
-    %43 = const 3 : i32
+    %27 = const 3 : i32
+    %28 = call Box'i32.unwrap$i32(%27) : i32
+    %29 = call Box'i32.unwrap$i32(%28) : i32
+    %30 = call Box'i32.unwrap$i32(%29) : i32
+    %31 = call Box'i32.unwrap$i32(%30) : i32
+    %32 = call Box'i32.unwrap$i32(%31) : i32
+    %33 = call Box'i32.unwrap$i32(%32) : i32
+    %34 = call Box'i32.unwrap$i32(%33) : i32
+    %35 = call Box'i32.unwrap$i32(%34) : i32
+    %36 = call Box'i32.unwrap$i32(%35) : i32
+    %37 = call Box'i32.unwrap$i32(%36) : i32
+    %38 = call Box'i32.unwrap$i32(%37) : i32
+    %39 = call Box'i32.unwrap$i32(%38) : i32
+    %40 = call Box'i32.unwrap$i32(%39) : i32
+    %41 = call Box'i32.unwrap$i32(%40) : i32
+    %42 = call Box'i32.unwrap$i32(%41) : i32
+    %43 = call Box'i32.unwrap$i32(%42) : i32
     %44 = call Box'i32.unwrap$i32(%43) : i32
     %45 = call Box'i32.unwrap$i32(%44) : i32
     %46 = call Box'i32.unwrap$i32(%45) : i32
@@ -148,324 +116,180 @@ block entry(0):
     %49 = call Box'i32.unwrap$i32(%48) : i32
     %50 = call Box'i32.unwrap$i32(%49) : i32
     %51 = call Box'i32.unwrap$i32(%50) : i32
-    %52 = call Box'i32.unwrap$i32(%51) : i32
-    %53 = call Box'i32.unwrap$i32(%52) : i32
-    %54 = call Box'i32.unwrap$i32(%53) : i32
-    %55 = call Box'i32.unwrap$i32(%54) : i32
-    %56 = call Box'i32.unwrap$i32(%55) : i32
-    %57 = call Box'i32.unwrap$i32(%56) : i32
-    %58 = call Box'i32.unwrap$i32(%57) : i32
-    %59 = call Box'i32.unwrap$i32(%58) : i32
-    %60 = call Box'i32.unwrap$i32(%59) : i32
-    %61 = call Box'i32.unwrap$i32(%60) : i32
-    %62 = call Box'i32.unwrap$i32(%61) : i32
-    %63 = call Box'i32.unwrap$i32(%62) : i32
-    %64 = call Box'i32.unwrap$i32(%63) : i32
-    %65 = call Box'i32.unwrap$i32(%64) : i32
-    %66 = call Box'i32.unwrap$i32(%65) : i32
-    %67 = call Box'i32.unwrap$i32(%66) : i32
-    %68 = call Box'i32.unwrap$i32(%67) : i32
-    %69 = call Box'i32.unwrap$i32(%68) : i32
-    %70 = call Box'i32.unwrap$i32(%69) : i32
-    %71 = call Box'i32.unwrap$i32(%70) : i32
-    %72 = call Box'i32.unwrap$i32(%71) : i32
-    %73 = call Box'i32.unwrap$i32(%72) : i32
-    %74 = call Box'i32.unwrap$i32(%73) : i32
-    %75 = call Box'i32.unwrap$i32(%74) : i32
-    %76 = call Box'i32.unwrap$i32(%75) : i32
-    %77 = call Box'i32.unwrap$i32(%76) : i32
-    %78 = call Box'i32.unwrap$i32(%77) : i32
-    %79 = call Box'i32.unwrap$i32(%78) : i32
-    %80 = call Box'i32.unwrap$i32(%79) : i32
-    %81 = call Box'i32.unwrap$i32(%80) : i32
-    %82 = call Box'i32.unwrap$i32(%81) : i32
-    %83 = call Box'i32.unwrap$i32(%82) : i32
-    %84 = address_of %slot1 : ref Box'i32
-    %85 = const 4 : i32
-    call Box'i32.new$ref.Box'i32,i32(%84, %85)
-    %86 = load_value %84 : Box'i32
-    %87 = address_of %slot2 : ref Box'i32
-    store_value %86, %87 : Box'i32
-    %88 = address_of_field %87.0 : ref i32 "value"
-    %89 = load_value %88 : i32
-    %90 = address_of %slot3 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%90, %89)
-    %91 = load_value %90 : Box'i32
-    %92 = address_of %slot4 : ref Box'i32
-    store_value %91, %92 : Box'i32
-    %93 = address_of_field %92.0 : ref i32 "value"
-    %94 = load_value %93 : i32
-    %95 = address_of %slot5 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%95, %94)
-    %96 = load_value %95 : Box'i32
-    %97 = address_of %slot6 : ref Box'i32
-    store_value %96, %97 : Box'i32
-    %98 = address_of_field %97.0 : ref i32 "value"
-    %99 = load_value %98 : i32
-    %100 = address_of %slot7 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%100, %99)
-    %101 = load_value %100 : Box'i32
-    %102 = address_of %slot8 : ref Box'i32
-    store_value %101, %102 : Box'i32
-    %103 = address_of_field %102.0 : ref i32 "value"
-    %104 = load_value %103 : i32
-    %105 = address_of %slot9 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%105, %104)
-    %106 = load_value %105 : Box'i32
-    %107 = address_of %slot10 : ref Box'i32
-    store_value %106, %107 : Box'i32
-    %108 = address_of_field %107.0 : ref i32 "value"
-    %109 = load_value %108 : i32
-    %110 = address_of %slot11 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%110, %109)
-    %111 = load_value %110 : Box'i32
-    %112 = address_of %slot12 : ref Box'i32
-    store_value %111, %112 : Box'i32
-    %113 = address_of_field %112.0 : ref i32 "value"
-    %114 = load_value %113 : i32
-    %115 = address_of %slot13 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%115, %114)
-    %116 = load_value %115 : Box'i32
-    %117 = address_of %slot14 : ref Box'i32
-    store_value %116, %117 : Box'i32
-    %118 = address_of_field %117.0 : ref i32 "value"
-    %119 = load_value %118 : i32
-    %120 = address_of %slot15 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%120, %119)
-    %121 = load_value %120 : Box'i32
-    %122 = address_of %slot16 : ref Box'i32
-    store_value %121, %122 : Box'i32
-    %123 = address_of_field %122.0 : ref i32 "value"
-    %124 = load_value %123 : i32
-    %125 = address_of %slot17 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%125, %124)
-    %126 = load_value %125 : Box'i32
-    %127 = address_of %slot18 : ref Box'i32
-    store_value %126, %127 : Box'i32
-    %128 = address_of_field %127.0 : ref i32 "value"
-    %129 = load_value %128 : i32
-    %130 = address_of %slot19 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%130, %129)
-    %131 = load_value %130 : Box'i32
-    %132 = address_of %slot20 : ref Box'i32
-    store_value %131, %132 : Box'i32
-    %133 = address_of_field %132.0 : ref i32 "value"
-    %134 = load_value %133 : i32
-    %135 = address_of %slot21 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%135, %134)
-    %136 = load_value %135 : Box'i32
-    %137 = address_of %slot22 : ref Box'i32
-    store_value %136, %137 : Box'i32
-    %138 = address_of_field %137.0 : ref i32 "value"
-    %139 = load_value %138 : i32
-    %140 = address_of %slot23 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%140, %139)
-    %141 = load_value %140 : Box'i32
-    %142 = address_of %slot24 : ref Box'i32
-    store_value %141, %142 : Box'i32
-    %143 = address_of_field %142.0 : ref i32 "value"
-    %144 = load_value %143 : i32
-    %145 = address_of %slot25 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%145, %144)
-    %146 = load_value %145 : Box'i32
-    %147 = address_of %slot26 : ref Box'i32
-    store_value %146, %147 : Box'i32
-    %148 = address_of_field %147.0 : ref i32 "value"
-    %149 = load_value %148 : i32
-    %150 = address_of %slot27 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%150, %149)
-    %151 = load_value %150 : Box'i32
-    %152 = address_of %slot28 : ref Box'i32
-    store_value %151, %152 : Box'i32
-    %153 = address_of_field %152.0 : ref i32 "value"
-    %154 = load_value %153 : i32
-    %155 = address_of %slot29 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%155, %154)
-    %156 = load_value %155 : Box'i32
-    %157 = address_of %slot30 : ref Box'i32
-    store_value %156, %157 : Box'i32
-    %158 = address_of_field %157.0 : ref i32 "value"
-    %159 = load_value %158 : i32
-    %160 = address_of %slot31 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%160, %159)
-    %161 = load_value %160 : Box'i32
-    %162 = address_of %slot32 : ref Box'i32
-    store_value %161, %162 : Box'i32
-    %163 = address_of_field %162.0 : ref i32 "value"
-    %164 = load_value %163 : i32
-    %165 = address_of %slot33 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%165, %164)
-    %166 = load_value %165 : Box'i32
-    %167 = address_of %slot34 : ref Box'i32
-    store_value %166, %167 : Box'i32
-    %168 = address_of_field %167.0 : ref i32 "value"
-    %169 = load_value %168 : i32
-    %170 = address_of %slot35 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%170, %169)
-    %171 = load_value %170 : Box'i32
-    %172 = address_of %slot36 : ref Box'i32
-    store_value %171, %172 : Box'i32
-    %173 = address_of_field %172.0 : ref i32 "value"
-    %174 = load_value %173 : i32
-    %175 = address_of %slot37 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%175, %174)
-    %176 = load_value %175 : Box'i32
-    %177 = address_of %slot38 : ref Box'i32
-    store_value %176, %177 : Box'i32
-    %178 = address_of_field %177.0 : ref i32 "value"
-    %179 = load_value %178 : i32
-    %180 = address_of %slot39 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%180, %179)
-    %181 = load_value %180 : Box'i32
-    %182 = address_of %slot40 : ref Box'i32
-    store_value %181, %182 : Box'i32
-    %183 = address_of_field %182.0 : ref i32 "value"
-    %184 = load_value %183 : i32
-    %185 = address_of %slot41 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%185, %184)
-    %186 = load_value %185 : Box'i32
-    %187 = address_of %slot42 : ref Box'i32
-    store_value %186, %187 : Box'i32
-    %188 = address_of_field %187.0 : ref i32 "value"
-    %189 = load_value %188 : i32
-    %190 = address_of %slot43 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%190, %189)
-    %191 = load_value %190 : Box'i32
-    %192 = address_of %slot44 : ref Box'i32
-    store_value %191, %192 : Box'i32
-    %193 = address_of_field %192.0 : ref i32 "value"
-    %194 = load_value %193 : i32
-    %195 = address_of %slot45 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%195, %194)
-    %196 = load_value %195 : Box'i32
-    %197 = address_of %slot46 : ref Box'i32
-    store_value %196, %197 : Box'i32
-    %198 = address_of_field %197.0 : ref i32 "value"
-    %199 = load_value %198 : i32
-    %200 = address_of %slot47 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%200, %199)
-    %201 = load_value %200 : Box'i32
-    %202 = address_of %slot48 : ref Box'i32
-    store_value %201, %202 : Box'i32
-    %203 = address_of_field %202.0 : ref i32 "value"
-    %204 = load_value %203 : i32
-    %205 = address_of %slot49 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%205, %204)
-    %206 = load_value %205 : Box'i32
-    %207 = address_of %slot50 : ref Box'i32
-    store_value %206, %207 : Box'i32
-    %208 = address_of_field %207.0 : ref i32 "value"
-    %209 = load_value %208 : i32
-    %210 = address_of %slot51 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%210, %209)
-    %211 = load_value %210 : Box'i32
-    %212 = address_of %slot52 : ref Box'i32
-    store_value %211, %212 : Box'i32
-    %213 = address_of_field %212.0 : ref i32 "value"
-    %214 = load_value %213 : i32
-    %215 = address_of %slot53 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%215, %214)
-    %216 = load_value %215 : Box'i32
-    %217 = address_of %slot54 : ref Box'i32
-    store_value %216, %217 : Box'i32
-    %218 = address_of_field %217.0 : ref i32 "value"
-    %219 = load_value %218 : i32
-    %220 = address_of %slot55 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%220, %219)
-    %221 = load_value %220 : Box'i32
-    %222 = address_of %slot56 : ref Box'i32
-    store_value %221, %222 : Box'i32
-    %223 = address_of_field %222.0 : ref i32 "value"
-    %224 = load_value %223 : i32
-    %225 = address_of %slot57 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%225, %224)
-    %226 = load_value %225 : Box'i32
-    %227 = address_of %slot58 : ref Box'i32
-    store_value %226, %227 : Box'i32
-    %228 = address_of_field %227.0 : ref i32 "value"
-    %229 = load_value %228 : i32
-    %230 = address_of %slot59 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%230, %229)
-    %231 = load_value %230 : Box'i32
-    %232 = address_of %slot60 : ref Box'i32
-    store_value %231, %232 : Box'i32
-    %233 = address_of_field %232.0 : ref i32 "value"
-    %234 = load_value %233 : i32
-    %235 = address_of %slot61 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%235, %234)
-    %236 = load_value %235 : Box'i32
-    %237 = address_of %slot62 : ref Box'i32
-    store_value %236, %237 : Box'i32
-    %238 = address_of_field %237.0 : ref i32 "value"
-    %239 = load_value %238 : i32
-    %240 = address_of %slot63 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%240, %239)
-    %241 = load_value %240 : Box'i32
-    %242 = address_of %slot64 : ref Box'i32
-    store_value %241, %242 : Box'i32
-    %243 = address_of_field %242.0 : ref i32 "value"
-    %244 = load_value %243 : i32
-    %245 = address_of %slot65 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%245, %244)
-    %246 = load_value %245 : Box'i32
-    %247 = address_of %slot66 : ref Box'i32
-    store_value %246, %247 : Box'i32
-    %248 = address_of_field %247.0 : ref i32 "value"
-    %249 = load_value %248 : i32
-    %250 = address_of %slot67 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%250, %249)
-    %251 = load_value %250 : Box'i32
-    %252 = address_of %slot68 : ref Box'i32
-    store_value %251, %252 : Box'i32
-    %253 = address_of_field %252.0 : ref i32 "value"
-    %254 = load_value %253 : i32
-    %255 = address_of %slot69 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%255, %254)
-    %256 = load_value %255 : Box'i32
-    %257 = address_of %slot70 : ref Box'i32
-    store_value %256, %257 : Box'i32
-    %258 = address_of_field %257.0 : ref i32 "value"
-    %259 = load_value %258 : i32
-    %260 = address_of %slot71 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%260, %259)
-    %261 = load_value %260 : Box'i32
-    %262 = address_of %slot72 : ref Box'i32
-    store_value %261, %262 : Box'i32
-    %263 = address_of_field %262.0 : ref i32 "value"
-    %264 = load_value %263 : i32
-    %265 = address_of %slot73 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%265, %264)
-    %266 = load_value %265 : Box'i32
-    %267 = address_of %slot74 : ref Box'i32
-    store_value %266, %267 : Box'i32
-    %268 = address_of_field %267.0 : ref i32 "value"
-    %269 = load_value %268 : i32
-    %270 = address_of %slot75 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%270, %269)
-    %271 = load_value %270 : Box'i32
-    %272 = address_of %slot76 : ref Box'i32
-    store_value %271, %272 : Box'i32
-    %273 = address_of_field %272.0 : ref i32 "value"
-    %274 = load_value %273 : i32
-    %275 = address_of %slot77 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%275, %274)
-    %276 = load_value %275 : Box'i32
-    %277 = address_of %slot78 : ref Box'i32
-    store_value %276, %277 : Box'i32
-    %278 = address_of_field %277.0 : ref i32 "value"
-    %279 = load_value %278 : i32
-    %280 = address_of %slot79 : ref Box'i32
-    call Box'i32.new$ref.Box'i32,i32(%280, %279)
-    %281 = load_value %280 : Box'i32
-    %282 = address_of %slot80 : ref Box'i32
-    store_value %281, %282 : Box'i32
-    %283 = address_of_field %282.0 : ref i32 "value"
-    %284 = load_value %283 : i32
-    %285 = call Counter.sum$ref.Counter(%0) : i32
-    %286 = add %285, %42 : i32
-    %287 = add %286, %83 : i32
-    %288 = add %287, %284 : i32
-    return %288
+    %52 = address_of %slot1 : ref Box'i32
+    %53 = const 4 : i32
+    call Box'i32.new$ref.Box'i32,i32(%52, %53)
+    %54 = load_value %52 : Box'i32
+    %55 = address_of %slot2 : ref Box'i32
+    store_value %54, %55 : Box'i32
+    %56 = address_of_field %55.0 : ref i32 "value"
+    %57 = load_value %56 : i32
+    %58 = address_of %slot3 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%58, %57)
+    %59 = load_value %58 : Box'i32
+    %60 = address_of %slot4 : ref Box'i32
+    store_value %59, %60 : Box'i32
+    %61 = address_of_field %60.0 : ref i32 "value"
+    %62 = load_value %61 : i32
+    %63 = address_of %slot5 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%63, %62)
+    %64 = load_value %63 : Box'i32
+    %65 = address_of %slot6 : ref Box'i32
+    store_value %64, %65 : Box'i32
+    %66 = address_of_field %65.0 : ref i32 "value"
+    %67 = load_value %66 : i32
+    %68 = address_of %slot7 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%68, %67)
+    %69 = load_value %68 : Box'i32
+    %70 = address_of %slot8 : ref Box'i32
+    store_value %69, %70 : Box'i32
+    %71 = address_of_field %70.0 : ref i32 "value"
+    %72 = load_value %71 : i32
+    %73 = address_of %slot9 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%73, %72)
+    %74 = load_value %73 : Box'i32
+    %75 = address_of %slot10 : ref Box'i32
+    store_value %74, %75 : Box'i32
+    %76 = address_of_field %75.0 : ref i32 "value"
+    %77 = load_value %76 : i32
+    %78 = address_of %slot11 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%78, %77)
+    %79 = load_value %78 : Box'i32
+    %80 = address_of %slot12 : ref Box'i32
+    store_value %79, %80 : Box'i32
+    %81 = address_of_field %80.0 : ref i32 "value"
+    %82 = load_value %81 : i32
+    %83 = address_of %slot13 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%83, %82)
+    %84 = load_value %83 : Box'i32
+    %85 = address_of %slot14 : ref Box'i32
+    store_value %84, %85 : Box'i32
+    %86 = address_of_field %85.0 : ref i32 "value"
+    %87 = load_value %86 : i32
+    %88 = address_of %slot15 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%88, %87)
+    %89 = load_value %88 : Box'i32
+    %90 = address_of %slot16 : ref Box'i32
+    store_value %89, %90 : Box'i32
+    %91 = address_of_field %90.0 : ref i32 "value"
+    %92 = load_value %91 : i32
+    %93 = address_of %slot17 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%93, %92)
+    %94 = load_value %93 : Box'i32
+    %95 = address_of %slot18 : ref Box'i32
+    store_value %94, %95 : Box'i32
+    %96 = address_of_field %95.0 : ref i32 "value"
+    %97 = load_value %96 : i32
+    %98 = address_of %slot19 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%98, %97)
+    %99 = load_value %98 : Box'i32
+    %100 = address_of %slot20 : ref Box'i32
+    store_value %99, %100 : Box'i32
+    %101 = address_of_field %100.0 : ref i32 "value"
+    %102 = load_value %101 : i32
+    %103 = address_of %slot21 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%103, %102)
+    %104 = load_value %103 : Box'i32
+    %105 = address_of %slot22 : ref Box'i32
+    store_value %104, %105 : Box'i32
+    %106 = address_of_field %105.0 : ref i32 "value"
+    %107 = load_value %106 : i32
+    %108 = address_of %slot23 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%108, %107)
+    %109 = load_value %108 : Box'i32
+    %110 = address_of %slot24 : ref Box'i32
+    store_value %109, %110 : Box'i32
+    %111 = address_of_field %110.0 : ref i32 "value"
+    %112 = load_value %111 : i32
+    %113 = address_of %slot25 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%113, %112)
+    %114 = load_value %113 : Box'i32
+    %115 = address_of %slot26 : ref Box'i32
+    store_value %114, %115 : Box'i32
+    %116 = address_of_field %115.0 : ref i32 "value"
+    %117 = load_value %116 : i32
+    %118 = address_of %slot27 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%118, %117)
+    %119 = load_value %118 : Box'i32
+    %120 = address_of %slot28 : ref Box'i32
+    store_value %119, %120 : Box'i32
+    %121 = address_of_field %120.0 : ref i32 "value"
+    %122 = load_value %121 : i32
+    %123 = address_of %slot29 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%123, %122)
+    %124 = load_value %123 : Box'i32
+    %125 = address_of %slot30 : ref Box'i32
+    store_value %124, %125 : Box'i32
+    %126 = address_of_field %125.0 : ref i32 "value"
+    %127 = load_value %126 : i32
+    %128 = address_of %slot31 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%128, %127)
+    %129 = load_value %128 : Box'i32
+    %130 = address_of %slot32 : ref Box'i32
+    store_value %129, %130 : Box'i32
+    %131 = address_of_field %130.0 : ref i32 "value"
+    %132 = load_value %131 : i32
+    %133 = address_of %slot33 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%133, %132)
+    %134 = load_value %133 : Box'i32
+    %135 = address_of %slot34 : ref Box'i32
+    store_value %134, %135 : Box'i32
+    %136 = address_of_field %135.0 : ref i32 "value"
+    %137 = load_value %136 : i32
+    %138 = address_of %slot35 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%138, %137)
+    %139 = load_value %138 : Box'i32
+    %140 = address_of %slot36 : ref Box'i32
+    store_value %139, %140 : Box'i32
+    %141 = address_of_field %140.0 : ref i32 "value"
+    %142 = load_value %141 : i32
+    %143 = address_of %slot37 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%143, %142)
+    %144 = load_value %143 : Box'i32
+    %145 = address_of %slot38 : ref Box'i32
+    store_value %144, %145 : Box'i32
+    %146 = address_of_field %145.0 : ref i32 "value"
+    %147 = load_value %146 : i32
+    %148 = address_of %slot39 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%148, %147)
+    %149 = load_value %148 : Box'i32
+    %150 = address_of %slot40 : ref Box'i32
+    store_value %149, %150 : Box'i32
+    %151 = address_of_field %150.0 : ref i32 "value"
+    %152 = load_value %151 : i32
+    %153 = address_of %slot41 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%153, %152)
+    %154 = load_value %153 : Box'i32
+    %155 = address_of %slot42 : ref Box'i32
+    store_value %154, %155 : Box'i32
+    %156 = address_of_field %155.0 : ref i32 "value"
+    %157 = load_value %156 : i32
+    %158 = address_of %slot43 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%158, %157)
+    %159 = load_value %158 : Box'i32
+    %160 = address_of %slot44 : ref Box'i32
+    store_value %159, %160 : Box'i32
+    %161 = address_of_field %160.0 : ref i32 "value"
+    %162 = load_value %161 : i32
+    %163 = address_of %slot45 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%163, %162)
+    %164 = load_value %163 : Box'i32
+    %165 = address_of %slot46 : ref Box'i32
+    store_value %164, %165 : Box'i32
+    %166 = address_of_field %165.0 : ref i32 "value"
+    %167 = load_value %166 : i32
+    %168 = address_of %slot47 : ref Box'i32
+    call Box'i32.new$ref.Box'i32,i32(%168, %167)
+    %169 = load_value %168 : Box'i32
+    %170 = address_of %slot48 : ref Box'i32
+    store_value %169, %170 : Box'i32
+    %171 = address_of_field %170.0 : ref i32 "value"
+    %172 = load_value %171 : i32
+    %173 = call Counter.sum$ref.Counter(%0) : i32
+    %174 = add %173, %26 : i32
+    %175 = add %174, %51 : i32
+    %176 = add %175, %172 : i32
+    return %176
 
 define Counter.sum$ref.Counter(%0: ref Counter ".this") i32
 block entry(0):
@@ -496,23 +320,7 @@ block entry(0):
     %24 = call Counter.same'i32$ref.Counter,i32(%0, %23) : i32
     %25 = call Counter.same'i32$ref.Counter,i32(%0, %24) : i32
     %26 = call Counter.same'i32$ref.Counter,i32(%0, %25) : i32
-    %27 = call Counter.same'i32$ref.Counter,i32(%0, %26) : i32
-    %28 = call Counter.same'i32$ref.Counter,i32(%0, %27) : i32
-    %29 = call Counter.same'i32$ref.Counter,i32(%0, %28) : i32
-    %30 = call Counter.same'i32$ref.Counter,i32(%0, %29) : i32
-    %31 = call Counter.same'i32$ref.Counter,i32(%0, %30) : i32
-    %32 = call Counter.same'i32$ref.Counter,i32(%0, %31) : i32
-    %33 = call Counter.same'i32$ref.Counter,i32(%0, %32) : i32
-    %34 = call Counter.same'i32$ref.Counter,i32(%0, %33) : i32
-    %35 = call Counter.same'i32$ref.Counter,i32(%0, %34) : i32
-    %36 = call Counter.same'i32$ref.Counter,i32(%0, %35) : i32
-    %37 = call Counter.same'i32$ref.Counter,i32(%0, %36) : i32
-    %38 = call Counter.same'i32$ref.Counter,i32(%0, %37) : i32
-    %39 = call Counter.same'i32$ref.Counter,i32(%0, %38) : i32
-    %40 = call Counter.same'i32$ref.Counter,i32(%0, %39) : i32
-    %41 = call Counter.same'i32$ref.Counter,i32(%0, %40) : i32
-    %42 = call Counter.same'i32$ref.Counter,i32(%0, %41) : i32
-    return %42
+    return %26
 
 define Counter.new$ref.Counter,i32(%0: ref Counter ".this", %1: i32 "count") void
 block entry(0):

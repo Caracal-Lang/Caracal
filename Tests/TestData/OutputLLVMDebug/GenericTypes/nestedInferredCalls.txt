@@ -65,324 +65,180 @@ entry:
   %temp44 = alloca %"Box'i32", align 8
   %constructed45 = alloca %"Box'i32", align 8
   %temp46 = alloca %"Box'i32", align 8
-  %constructed47 = alloca %"Box'i32", align 8
-  %temp48 = alloca %"Box'i32", align 8
-  %constructed49 = alloca %"Box'i32", align 8
-  %temp50 = alloca %"Box'i32", align 8
-  %constructed51 = alloca %"Box'i32", align 8
-  %temp52 = alloca %"Box'i32", align 8
-  %constructed53 = alloca %"Box'i32", align 8
-  %temp54 = alloca %"Box'i32", align 8
-  %constructed55 = alloca %"Box'i32", align 8
-  %temp56 = alloca %"Box'i32", align 8
-  %constructed57 = alloca %"Box'i32", align 8
-  %temp58 = alloca %"Box'i32", align 8
-  %constructed59 = alloca %"Box'i32", align 8
-  %temp60 = alloca %"Box'i32", align 8
-  %constructed61 = alloca %"Box'i32", align 8
-  %temp62 = alloca %"Box'i32", align 8
-  %constructed63 = alloca %"Box'i32", align 8
-  %temp64 = alloca %"Box'i32", align 8
-  %constructed65 = alloca %"Box'i32", align 8
-  %temp66 = alloca %"Box'i32", align 8
-  %constructed67 = alloca %"Box'i32", align 8
-  %temp68 = alloca %"Box'i32", align 8
-  %constructed69 = alloca %"Box'i32", align 8
-  %temp70 = alloca %"Box'i32", align 8
-  %constructed71 = alloca %"Box'i32", align 8
-  %temp72 = alloca %"Box'i32", align 8
-  %constructed73 = alloca %"Box'i32", align 8
-  %temp74 = alloca %"Box'i32", align 8
-  %constructed75 = alloca %"Box'i32", align 8
-  %temp76 = alloca %"Box'i32", align 8
-  %constructed77 = alloca %"Box'i32", align 8
-  %temp78 = alloca %"Box'i32", align 8
   call void @"Counter.new$ref.Counter,i32"(ptr %counter, i32 1)
   %call = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 2)
-  %call79 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call)
-  %call80 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call79)
-  %call81 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call80)
-  %call82 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call81)
-  %call83 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call82)
-  %call84 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call83)
-  %call85 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call84)
-  %call86 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call85)
-  %call87 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call86)
-  %call88 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call87)
-  %call89 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call88)
-  %call90 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call89)
-  %call91 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call90)
-  %call92 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call91)
-  %call93 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call92)
-  %call94 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call93)
-  %call95 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call94)
-  %call96 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call95)
-  %call97 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call96)
-  %call98 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call97)
-  %call99 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call98)
-  %call100 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call99)
-  %call101 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call100)
-  %call102 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call101)
-  %call103 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call102)
-  %call104 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call103)
-  %call105 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call104)
-  %call106 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call105)
-  %call107 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call106)
-  %call108 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call107)
-  %call109 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call108)
-  %call110 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call109)
-  %call111 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call110)
-  %call112 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call111)
-  %call113 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call112)
-  %call114 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call113)
-  %call115 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call114)
-  %call116 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call115)
-  %call117 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call116)
-  %call118 = call i32 @"Box'i32.unwrap$i32"(i32 3)
-  %call119 = call i32 @"Box'i32.unwrap$i32"(i32 %call118)
-  %call120 = call i32 @"Box'i32.unwrap$i32"(i32 %call119)
-  %call121 = call i32 @"Box'i32.unwrap$i32"(i32 %call120)
-  %call122 = call i32 @"Box'i32.unwrap$i32"(i32 %call121)
-  %call123 = call i32 @"Box'i32.unwrap$i32"(i32 %call122)
-  %call124 = call i32 @"Box'i32.unwrap$i32"(i32 %call123)
-  %call125 = call i32 @"Box'i32.unwrap$i32"(i32 %call124)
-  %call126 = call i32 @"Box'i32.unwrap$i32"(i32 %call125)
-  %call127 = call i32 @"Box'i32.unwrap$i32"(i32 %call126)
-  %call128 = call i32 @"Box'i32.unwrap$i32"(i32 %call127)
-  %call129 = call i32 @"Box'i32.unwrap$i32"(i32 %call128)
-  %call130 = call i32 @"Box'i32.unwrap$i32"(i32 %call129)
-  %call131 = call i32 @"Box'i32.unwrap$i32"(i32 %call130)
-  %call132 = call i32 @"Box'i32.unwrap$i32"(i32 %call131)
-  %call133 = call i32 @"Box'i32.unwrap$i32"(i32 %call132)
-  %call134 = call i32 @"Box'i32.unwrap$i32"(i32 %call133)
-  %call135 = call i32 @"Box'i32.unwrap$i32"(i32 %call134)
-  %call136 = call i32 @"Box'i32.unwrap$i32"(i32 %call135)
-  %call137 = call i32 @"Box'i32.unwrap$i32"(i32 %call136)
-  %call138 = call i32 @"Box'i32.unwrap$i32"(i32 %call137)
-  %call139 = call i32 @"Box'i32.unwrap$i32"(i32 %call138)
-  %call140 = call i32 @"Box'i32.unwrap$i32"(i32 %call139)
-  %call141 = call i32 @"Box'i32.unwrap$i32"(i32 %call140)
-  %call142 = call i32 @"Box'i32.unwrap$i32"(i32 %call141)
-  %call143 = call i32 @"Box'i32.unwrap$i32"(i32 %call142)
-  %call144 = call i32 @"Box'i32.unwrap$i32"(i32 %call143)
-  %call145 = call i32 @"Box'i32.unwrap$i32"(i32 %call144)
-  %call146 = call i32 @"Box'i32.unwrap$i32"(i32 %call145)
-  %call147 = call i32 @"Box'i32.unwrap$i32"(i32 %call146)
-  %call148 = call i32 @"Box'i32.unwrap$i32"(i32 %call147)
-  %call149 = call i32 @"Box'i32.unwrap$i32"(i32 %call148)
-  %call150 = call i32 @"Box'i32.unwrap$i32"(i32 %call149)
-  %call151 = call i32 @"Box'i32.unwrap$i32"(i32 %call150)
-  %call152 = call i32 @"Box'i32.unwrap$i32"(i32 %call151)
-  %call153 = call i32 @"Box'i32.unwrap$i32"(i32 %call152)
-  %call154 = call i32 @"Box'i32.unwrap$i32"(i32 %call153)
-  %call155 = call i32 @"Box'i32.unwrap$i32"(i32 %call154)
-  %call156 = call i32 @"Box'i32.unwrap$i32"(i32 %call155)
-  %call157 = call i32 @"Box'i32.unwrap$i32"(i32 %call156)
+  %call47 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call)
+  %call48 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call47)
+  %call49 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call48)
+  %call50 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call49)
+  %call51 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call50)
+  %call52 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call51)
+  %call53 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call52)
+  %call54 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call53)
+  %call55 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call54)
+  %call56 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call55)
+  %call57 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call56)
+  %call58 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call57)
+  %call59 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call58)
+  %call60 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call59)
+  %call61 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call60)
+  %call62 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call61)
+  %call63 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call62)
+  %call64 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call63)
+  %call65 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call64)
+  %call66 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call65)
+  %call67 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call66)
+  %call68 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call67)
+  %call69 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %counter, i32 %call68)
+  %call70 = call i32 @"Box'i32.unwrap$i32"(i32 3)
+  %call71 = call i32 @"Box'i32.unwrap$i32"(i32 %call70)
+  %call72 = call i32 @"Box'i32.unwrap$i32"(i32 %call71)
+  %call73 = call i32 @"Box'i32.unwrap$i32"(i32 %call72)
+  %call74 = call i32 @"Box'i32.unwrap$i32"(i32 %call73)
+  %call75 = call i32 @"Box'i32.unwrap$i32"(i32 %call74)
+  %call76 = call i32 @"Box'i32.unwrap$i32"(i32 %call75)
+  %call77 = call i32 @"Box'i32.unwrap$i32"(i32 %call76)
+  %call78 = call i32 @"Box'i32.unwrap$i32"(i32 %call77)
+  %call79 = call i32 @"Box'i32.unwrap$i32"(i32 %call78)
+  %call80 = call i32 @"Box'i32.unwrap$i32"(i32 %call79)
+  %call81 = call i32 @"Box'i32.unwrap$i32"(i32 %call80)
+  %call82 = call i32 @"Box'i32.unwrap$i32"(i32 %call81)
+  %call83 = call i32 @"Box'i32.unwrap$i32"(i32 %call82)
+  %call84 = call i32 @"Box'i32.unwrap$i32"(i32 %call83)
+  %call85 = call i32 @"Box'i32.unwrap$i32"(i32 %call84)
+  %call86 = call i32 @"Box'i32.unwrap$i32"(i32 %call85)
+  %call87 = call i32 @"Box'i32.unwrap$i32"(i32 %call86)
+  %call88 = call i32 @"Box'i32.unwrap$i32"(i32 %call87)
+  %call89 = call i32 @"Box'i32.unwrap$i32"(i32 %call88)
+  %call90 = call i32 @"Box'i32.unwrap$i32"(i32 %call89)
+  %call91 = call i32 @"Box'i32.unwrap$i32"(i32 %call90)
+  %call92 = call i32 @"Box'i32.unwrap$i32"(i32 %call91)
+  %call93 = call i32 @"Box'i32.unwrap$i32"(i32 %call92)
   call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed, i32 4)
   %load = load %"Box'i32", ptr %constructed, align 4
   store %"Box'i32" %load, ptr %temp, align 4
   %value = getelementptr inbounds nuw %"Box'i32", ptr %temp, i32 0, i32 0
-  %load158 = load i32, ptr %value, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed1, i32 %load158)
-  %load159 = load %"Box'i32", ptr %constructed1, align 4
-  store %"Box'i32" %load159, ptr %temp2, align 4
-  %value160 = getelementptr inbounds nuw %"Box'i32", ptr %temp2, i32 0, i32 0
-  %load161 = load i32, ptr %value160, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed3, i32 %load161)
-  %load162 = load %"Box'i32", ptr %constructed3, align 4
-  store %"Box'i32" %load162, ptr %temp4, align 4
-  %value163 = getelementptr inbounds nuw %"Box'i32", ptr %temp4, i32 0, i32 0
-  %load164 = load i32, ptr %value163, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed5, i32 %load164)
-  %load165 = load %"Box'i32", ptr %constructed5, align 4
-  store %"Box'i32" %load165, ptr %temp6, align 4
-  %value166 = getelementptr inbounds nuw %"Box'i32", ptr %temp6, i32 0, i32 0
-  %load167 = load i32, ptr %value166, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed7, i32 %load167)
-  %load168 = load %"Box'i32", ptr %constructed7, align 4
-  store %"Box'i32" %load168, ptr %temp8, align 4
-  %value169 = getelementptr inbounds nuw %"Box'i32", ptr %temp8, i32 0, i32 0
-  %load170 = load i32, ptr %value169, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed9, i32 %load170)
-  %load171 = load %"Box'i32", ptr %constructed9, align 4
-  store %"Box'i32" %load171, ptr %temp10, align 4
-  %value172 = getelementptr inbounds nuw %"Box'i32", ptr %temp10, i32 0, i32 0
-  %load173 = load i32, ptr %value172, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed11, i32 %load173)
-  %load174 = load %"Box'i32", ptr %constructed11, align 4
-  store %"Box'i32" %load174, ptr %temp12, align 4
-  %value175 = getelementptr inbounds nuw %"Box'i32", ptr %temp12, i32 0, i32 0
-  %load176 = load i32, ptr %value175, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed13, i32 %load176)
-  %load177 = load %"Box'i32", ptr %constructed13, align 4
-  store %"Box'i32" %load177, ptr %temp14, align 4
-  %value178 = getelementptr inbounds nuw %"Box'i32", ptr %temp14, i32 0, i32 0
-  %load179 = load i32, ptr %value178, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed15, i32 %load179)
-  %load180 = load %"Box'i32", ptr %constructed15, align 4
-  store %"Box'i32" %load180, ptr %temp16, align 4
-  %value181 = getelementptr inbounds nuw %"Box'i32", ptr %temp16, i32 0, i32 0
-  %load182 = load i32, ptr %value181, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed17, i32 %load182)
-  %load183 = load %"Box'i32", ptr %constructed17, align 4
-  store %"Box'i32" %load183, ptr %temp18, align 4
-  %value184 = getelementptr inbounds nuw %"Box'i32", ptr %temp18, i32 0, i32 0
-  %load185 = load i32, ptr %value184, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed19, i32 %load185)
-  %load186 = load %"Box'i32", ptr %constructed19, align 4
-  store %"Box'i32" %load186, ptr %temp20, align 4
-  %value187 = getelementptr inbounds nuw %"Box'i32", ptr %temp20, i32 0, i32 0
-  %load188 = load i32, ptr %value187, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed21, i32 %load188)
-  %load189 = load %"Box'i32", ptr %constructed21, align 4
-  store %"Box'i32" %load189, ptr %temp22, align 4
-  %value190 = getelementptr inbounds nuw %"Box'i32", ptr %temp22, i32 0, i32 0
-  %load191 = load i32, ptr %value190, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed23, i32 %load191)
-  %load192 = load %"Box'i32", ptr %constructed23, align 4
-  store %"Box'i32" %load192, ptr %temp24, align 4
-  %value193 = getelementptr inbounds nuw %"Box'i32", ptr %temp24, i32 0, i32 0
-  %load194 = load i32, ptr %value193, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed25, i32 %load194)
-  %load195 = load %"Box'i32", ptr %constructed25, align 4
-  store %"Box'i32" %load195, ptr %temp26, align 4
-  %value196 = getelementptr inbounds nuw %"Box'i32", ptr %temp26, i32 0, i32 0
-  %load197 = load i32, ptr %value196, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed27, i32 %load197)
-  %load198 = load %"Box'i32", ptr %constructed27, align 4
-  store %"Box'i32" %load198, ptr %temp28, align 4
-  %value199 = getelementptr inbounds nuw %"Box'i32", ptr %temp28, i32 0, i32 0
-  %load200 = load i32, ptr %value199, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed29, i32 %load200)
-  %load201 = load %"Box'i32", ptr %constructed29, align 4
-  store %"Box'i32" %load201, ptr %temp30, align 4
-  %value202 = getelementptr inbounds nuw %"Box'i32", ptr %temp30, i32 0, i32 0
-  %load203 = load i32, ptr %value202, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed31, i32 %load203)
-  %load204 = load %"Box'i32", ptr %constructed31, align 4
-  store %"Box'i32" %load204, ptr %temp32, align 4
-  %value205 = getelementptr inbounds nuw %"Box'i32", ptr %temp32, i32 0, i32 0
-  %load206 = load i32, ptr %value205, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed33, i32 %load206)
-  %load207 = load %"Box'i32", ptr %constructed33, align 4
-  store %"Box'i32" %load207, ptr %temp34, align 4
-  %value208 = getelementptr inbounds nuw %"Box'i32", ptr %temp34, i32 0, i32 0
-  %load209 = load i32, ptr %value208, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed35, i32 %load209)
-  %load210 = load %"Box'i32", ptr %constructed35, align 4
-  store %"Box'i32" %load210, ptr %temp36, align 4
-  %value211 = getelementptr inbounds nuw %"Box'i32", ptr %temp36, i32 0, i32 0
-  %load212 = load i32, ptr %value211, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed37, i32 %load212)
-  %load213 = load %"Box'i32", ptr %constructed37, align 4
-  store %"Box'i32" %load213, ptr %temp38, align 4
-  %value214 = getelementptr inbounds nuw %"Box'i32", ptr %temp38, i32 0, i32 0
-  %load215 = load i32, ptr %value214, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed39, i32 %load215)
-  %load216 = load %"Box'i32", ptr %constructed39, align 4
-  store %"Box'i32" %load216, ptr %temp40, align 4
-  %value217 = getelementptr inbounds nuw %"Box'i32", ptr %temp40, i32 0, i32 0
-  %load218 = load i32, ptr %value217, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed41, i32 %load218)
-  %load219 = load %"Box'i32", ptr %constructed41, align 4
-  store %"Box'i32" %load219, ptr %temp42, align 4
-  %value220 = getelementptr inbounds nuw %"Box'i32", ptr %temp42, i32 0, i32 0
-  %load221 = load i32, ptr %value220, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed43, i32 %load221)
-  %load222 = load %"Box'i32", ptr %constructed43, align 4
-  store %"Box'i32" %load222, ptr %temp44, align 4
-  %value223 = getelementptr inbounds nuw %"Box'i32", ptr %temp44, i32 0, i32 0
-  %load224 = load i32, ptr %value223, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed45, i32 %load224)
-  %load225 = load %"Box'i32", ptr %constructed45, align 4
-  store %"Box'i32" %load225, ptr %temp46, align 4
-  %value226 = getelementptr inbounds nuw %"Box'i32", ptr %temp46, i32 0, i32 0
-  %load227 = load i32, ptr %value226, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed47, i32 %load227)
-  %load228 = load %"Box'i32", ptr %constructed47, align 4
-  store %"Box'i32" %load228, ptr %temp48, align 4
-  %value229 = getelementptr inbounds nuw %"Box'i32", ptr %temp48, i32 0, i32 0
-  %load230 = load i32, ptr %value229, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed49, i32 %load230)
-  %load231 = load %"Box'i32", ptr %constructed49, align 4
-  store %"Box'i32" %load231, ptr %temp50, align 4
-  %value232 = getelementptr inbounds nuw %"Box'i32", ptr %temp50, i32 0, i32 0
-  %load233 = load i32, ptr %value232, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed51, i32 %load233)
-  %load234 = load %"Box'i32", ptr %constructed51, align 4
-  store %"Box'i32" %load234, ptr %temp52, align 4
-  %value235 = getelementptr inbounds nuw %"Box'i32", ptr %temp52, i32 0, i32 0
-  %load236 = load i32, ptr %value235, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed53, i32 %load236)
-  %load237 = load %"Box'i32", ptr %constructed53, align 4
-  store %"Box'i32" %load237, ptr %temp54, align 4
-  %value238 = getelementptr inbounds nuw %"Box'i32", ptr %temp54, i32 0, i32 0
-  %load239 = load i32, ptr %value238, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed55, i32 %load239)
-  %load240 = load %"Box'i32", ptr %constructed55, align 4
-  store %"Box'i32" %load240, ptr %temp56, align 4
-  %value241 = getelementptr inbounds nuw %"Box'i32", ptr %temp56, i32 0, i32 0
-  %load242 = load i32, ptr %value241, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed57, i32 %load242)
-  %load243 = load %"Box'i32", ptr %constructed57, align 4
-  store %"Box'i32" %load243, ptr %temp58, align 4
-  %value244 = getelementptr inbounds nuw %"Box'i32", ptr %temp58, i32 0, i32 0
-  %load245 = load i32, ptr %value244, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed59, i32 %load245)
-  %load246 = load %"Box'i32", ptr %constructed59, align 4
-  store %"Box'i32" %load246, ptr %temp60, align 4
-  %value247 = getelementptr inbounds nuw %"Box'i32", ptr %temp60, i32 0, i32 0
-  %load248 = load i32, ptr %value247, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed61, i32 %load248)
-  %load249 = load %"Box'i32", ptr %constructed61, align 4
-  store %"Box'i32" %load249, ptr %temp62, align 4
-  %value250 = getelementptr inbounds nuw %"Box'i32", ptr %temp62, i32 0, i32 0
-  %load251 = load i32, ptr %value250, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed63, i32 %load251)
-  %load252 = load %"Box'i32", ptr %constructed63, align 4
-  store %"Box'i32" %load252, ptr %temp64, align 4
-  %value253 = getelementptr inbounds nuw %"Box'i32", ptr %temp64, i32 0, i32 0
-  %load254 = load i32, ptr %value253, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed65, i32 %load254)
-  %load255 = load %"Box'i32", ptr %constructed65, align 4
-  store %"Box'i32" %load255, ptr %temp66, align 4
-  %value256 = getelementptr inbounds nuw %"Box'i32", ptr %temp66, i32 0, i32 0
-  %load257 = load i32, ptr %value256, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed67, i32 %load257)
-  %load258 = load %"Box'i32", ptr %constructed67, align 4
-  store %"Box'i32" %load258, ptr %temp68, align 4
-  %value259 = getelementptr inbounds nuw %"Box'i32", ptr %temp68, i32 0, i32 0
-  %load260 = load i32, ptr %value259, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed69, i32 %load260)
-  %load261 = load %"Box'i32", ptr %constructed69, align 4
-  store %"Box'i32" %load261, ptr %temp70, align 4
-  %value262 = getelementptr inbounds nuw %"Box'i32", ptr %temp70, i32 0, i32 0
-  %load263 = load i32, ptr %value262, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed71, i32 %load263)
-  %load264 = load %"Box'i32", ptr %constructed71, align 4
-  store %"Box'i32" %load264, ptr %temp72, align 4
-  %value265 = getelementptr inbounds nuw %"Box'i32", ptr %temp72, i32 0, i32 0
-  %load266 = load i32, ptr %value265, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed73, i32 %load266)
-  %load267 = load %"Box'i32", ptr %constructed73, align 4
-  store %"Box'i32" %load267, ptr %temp74, align 4
-  %value268 = getelementptr inbounds nuw %"Box'i32", ptr %temp74, i32 0, i32 0
-  %load269 = load i32, ptr %value268, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed75, i32 %load269)
-  %load270 = load %"Box'i32", ptr %constructed75, align 4
-  store %"Box'i32" %load270, ptr %temp76, align 4
-  %value271 = getelementptr inbounds nuw %"Box'i32", ptr %temp76, i32 0, i32 0
-  %load272 = load i32, ptr %value271, align 4
-  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed77, i32 %load272)
-  %load273 = load %"Box'i32", ptr %constructed77, align 4
-  store %"Box'i32" %load273, ptr %temp78, align 4
-  %value274 = getelementptr inbounds nuw %"Box'i32", ptr %temp78, i32 0, i32 0
-  %load275 = load i32, ptr %value274, align 4
-  %call276 = call i32 @"Counter.sum$ref.Counter"(ptr %counter)
-  %add = add i32 %call276, %call117
-  %add277 = add i32 %add, %call157
-  %add278 = add i32 %add277, %load275
-  ret i32 %add278
+  %load94 = load i32, ptr %value, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed1, i32 %load94)
+  %load95 = load %"Box'i32", ptr %constructed1, align 4
+  store %"Box'i32" %load95, ptr %temp2, align 4
+  %value96 = getelementptr inbounds nuw %"Box'i32", ptr %temp2, i32 0, i32 0
+  %load97 = load i32, ptr %value96, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed3, i32 %load97)
+  %load98 = load %"Box'i32", ptr %constructed3, align 4
+  store %"Box'i32" %load98, ptr %temp4, align 4
+  %value99 = getelementptr inbounds nuw %"Box'i32", ptr %temp4, i32 0, i32 0
+  %load100 = load i32, ptr %value99, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed5, i32 %load100)
+  %load101 = load %"Box'i32", ptr %constructed5, align 4
+  store %"Box'i32" %load101, ptr %temp6, align 4
+  %value102 = getelementptr inbounds nuw %"Box'i32", ptr %temp6, i32 0, i32 0
+  %load103 = load i32, ptr %value102, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed7, i32 %load103)
+  %load104 = load %"Box'i32", ptr %constructed7, align 4
+  store %"Box'i32" %load104, ptr %temp8, align 4
+  %value105 = getelementptr inbounds nuw %"Box'i32", ptr %temp8, i32 0, i32 0
+  %load106 = load i32, ptr %value105, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed9, i32 %load106)
+  %load107 = load %"Box'i32", ptr %constructed9, align 4
+  store %"Box'i32" %load107, ptr %temp10, align 4
+  %value108 = getelementptr inbounds nuw %"Box'i32", ptr %temp10, i32 0, i32 0
+  %load109 = load i32, ptr %value108, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed11, i32 %load109)
+  %load110 = load %"Box'i32", ptr %constructed11, align 4
+  store %"Box'i32" %load110, ptr %temp12, align 4
+  %value111 = getelementptr inbounds nuw %"Box'i32", ptr %temp12, i32 0, i32 0
+  %load112 = load i32, ptr %value111, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed13, i32 %load112)
+  %load113 = load %"Box'i32", ptr %constructed13, align 4
+  store %"Box'i32" %load113, ptr %temp14, align 4
+  %value114 = getelementptr inbounds nuw %"Box'i32", ptr %temp14, i32 0, i32 0
+  %load115 = load i32, ptr %value114, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed15, i32 %load115)
+  %load116 = load %"Box'i32", ptr %constructed15, align 4
+  store %"Box'i32" %load116, ptr %temp16, align 4
+  %value117 = getelementptr inbounds nuw %"Box'i32", ptr %temp16, i32 0, i32 0
+  %load118 = load i32, ptr %value117, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed17, i32 %load118)
+  %load119 = load %"Box'i32", ptr %constructed17, align 4
+  store %"Box'i32" %load119, ptr %temp18, align 4
+  %value120 = getelementptr inbounds nuw %"Box'i32", ptr %temp18, i32 0, i32 0
+  %load121 = load i32, ptr %value120, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed19, i32 %load121)
+  %load122 = load %"Box'i32", ptr %constructed19, align 4
+  store %"Box'i32" %load122, ptr %temp20, align 4
+  %value123 = getelementptr inbounds nuw %"Box'i32", ptr %temp20, i32 0, i32 0
+  %load124 = load i32, ptr %value123, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed21, i32 %load124)
+  %load125 = load %"Box'i32", ptr %constructed21, align 4
+  store %"Box'i32" %load125, ptr %temp22, align 4
+  %value126 = getelementptr inbounds nuw %"Box'i32", ptr %temp22, i32 0, i32 0
+  %load127 = load i32, ptr %value126, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed23, i32 %load127)
+  %load128 = load %"Box'i32", ptr %constructed23, align 4
+  store %"Box'i32" %load128, ptr %temp24, align 4
+  %value129 = getelementptr inbounds nuw %"Box'i32", ptr %temp24, i32 0, i32 0
+  %load130 = load i32, ptr %value129, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed25, i32 %load130)
+  %load131 = load %"Box'i32", ptr %constructed25, align 4
+  store %"Box'i32" %load131, ptr %temp26, align 4
+  %value132 = getelementptr inbounds nuw %"Box'i32", ptr %temp26, i32 0, i32 0
+  %load133 = load i32, ptr %value132, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed27, i32 %load133)
+  %load134 = load %"Box'i32", ptr %constructed27, align 4
+  store %"Box'i32" %load134, ptr %temp28, align 4
+  %value135 = getelementptr inbounds nuw %"Box'i32", ptr %temp28, i32 0, i32 0
+  %load136 = load i32, ptr %value135, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed29, i32 %load136)
+  %load137 = load %"Box'i32", ptr %constructed29, align 4
+  store %"Box'i32" %load137, ptr %temp30, align 4
+  %value138 = getelementptr inbounds nuw %"Box'i32", ptr %temp30, i32 0, i32 0
+  %load139 = load i32, ptr %value138, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed31, i32 %load139)
+  %load140 = load %"Box'i32", ptr %constructed31, align 4
+  store %"Box'i32" %load140, ptr %temp32, align 4
+  %value141 = getelementptr inbounds nuw %"Box'i32", ptr %temp32, i32 0, i32 0
+  %load142 = load i32, ptr %value141, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed33, i32 %load142)
+  %load143 = load %"Box'i32", ptr %constructed33, align 4
+  store %"Box'i32" %load143, ptr %temp34, align 4
+  %value144 = getelementptr inbounds nuw %"Box'i32", ptr %temp34, i32 0, i32 0
+  %load145 = load i32, ptr %value144, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed35, i32 %load145)
+  %load146 = load %"Box'i32", ptr %constructed35, align 4
+  store %"Box'i32" %load146, ptr %temp36, align 4
+  %value147 = getelementptr inbounds nuw %"Box'i32", ptr %temp36, i32 0, i32 0
+  %load148 = load i32, ptr %value147, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed37, i32 %load148)
+  %load149 = load %"Box'i32", ptr %constructed37, align 4
+  store %"Box'i32" %load149, ptr %temp38, align 4
+  %value150 = getelementptr inbounds nuw %"Box'i32", ptr %temp38, i32 0, i32 0
+  %load151 = load i32, ptr %value150, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed39, i32 %load151)
+  %load152 = load %"Box'i32", ptr %constructed39, align 4
+  store %"Box'i32" %load152, ptr %temp40, align 4
+  %value153 = getelementptr inbounds nuw %"Box'i32", ptr %temp40, i32 0, i32 0
+  %load154 = load i32, ptr %value153, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed41, i32 %load154)
+  %load155 = load %"Box'i32", ptr %constructed41, align 4
+  store %"Box'i32" %load155, ptr %temp42, align 4
+  %value156 = getelementptr inbounds nuw %"Box'i32", ptr %temp42, i32 0, i32 0
+  %load157 = load i32, ptr %value156, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed43, i32 %load157)
+  %load158 = load %"Box'i32", ptr %constructed43, align 4
+  store %"Box'i32" %load158, ptr %temp44, align 4
+  %value159 = getelementptr inbounds nuw %"Box'i32", ptr %temp44, i32 0, i32 0
+  %load160 = load i32, ptr %value159, align 4
+  call void @"Box'i32.new$ref.Box'i32,i32"(ptr %constructed45, i32 %load160)
+  %load161 = load %"Box'i32", ptr %constructed45, align 4
+  store %"Box'i32" %load161, ptr %temp46, align 4
+  %value162 = getelementptr inbounds nuw %"Box'i32", ptr %temp46, i32 0, i32 0
+  %load163 = load i32, ptr %value162, align 4
+  %call164 = call i32 @"Counter.sum$ref.Counter"(ptr %counter)
+  %add = add i32 %call164, %call69
+  %add165 = add i32 %add, %call93
+  %add166 = add i32 %add165, %load163
+  ret i32 %add166
 }
 
 define i32 @"Counter.sum$ref.Counter"(ptr nonnull %0) {
@@ -413,23 +269,7 @@ entry:
   %call21 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call20)
   %call22 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call21)
   %call23 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call22)
-  %call24 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call23)
-  %call25 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call24)
-  %call26 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call25)
-  %call27 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call26)
-  %call28 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call27)
-  %call29 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call28)
-  %call30 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call29)
-  %call31 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call30)
-  %call32 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call31)
-  %call33 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call32)
-  %call34 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call33)
-  %call35 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call34)
-  %call36 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call35)
-  %call37 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call36)
-  %call38 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call37)
-  %call39 = call i32 @"Counter.same'i32$ref.Counter,i32"(ptr %0, i32 %call38)
-  ret i32 %call39
+  ret i32 %call23
 }
 
 define void @"Counter.new$ref.Counter,i32"(ptr nonnull %0, i32 %1) {

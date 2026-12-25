@@ -9,7 +9,7 @@ type Counter(count: i32)
 
     def sum() i32
     {
-        return .same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.count))))))))))))))))))))))))))))))))))))))));
+        return .same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.same(.count))))))))))))))))))))))));
     }
 }
 
@@ -26,8 +26,8 @@ type Box'T(value: T)
 def main() i32
 {
     counter := Counter.new(1);
-    method := counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(2))))))))))))))))))))))))))))))))))))))));
-    unwrapped := Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(3))))))))))))))))))))))))))))))))))))))));
-    field := Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(4).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value;
+    method := counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(counter.same(2))))))))))))))))))))))));
+    unwrapped := Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(Box.unwrap(3))))))))))))))))))))))));
+    field := Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(Box.new(4).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value).value;
     return counter.sum() %+ method %+ unwrapped %+ field;
 }
