@@ -457,6 +457,8 @@ namespace Caracal
         [[nodiscard]] CheckedValue typeCheckGroupingExpression(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckUnaryExpression(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckBinaryExpression(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
+        [[nodiscard]] CheckedValue typeCheckOperatorChain(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
+        [[nodiscard]] CheckedValue typeCheckBinaryOperator(const CompilationUnit& unit, u32 index, const CheckedValue& checkedLeft, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckNameExpression(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckFunctionCallExpression(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckResolvedFunctionCall(const CompilationUnit& unit, u32 index, Type functionType, const ExpressionContext& context);
@@ -599,6 +601,7 @@ namespace Caracal
         std::unordered_set<i32> m_typesInFieldCycle;
         std::unordered_set<i32> m_checkedTemplates;
         std::vector<ValueRef> m_callArgumentValues;
+        std::vector<u32> m_operatorChain;
         std::vector<u32> m_addressTakenScratch;
 
         Type m_defaultIntegerType = Type::Undefined();

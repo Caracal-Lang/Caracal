@@ -691,8 +691,60 @@ namespace Caracal
             case BinaryOperatorKind::SubtractionWrapping:
             case BinaryOperatorKind::MultiplicationWrapping:
             case BinaryOperatorKind::Division:
+            case BinaryOperatorKind::Equal:
+            case BinaryOperatorKind::NotEqual:
+            case BinaryOperatorKind::LessThan:
+            case BinaryOperatorKind::LessOrEqual:
+            case BinaryOperatorKind::GreaterThan:
+            case BinaryOperatorKind::GreaterOrEqual:
+            case BinaryOperatorKind::LogicalAnd:
+            case BinaryOperatorKind::LogicalOr:
             {
-                const auto checkedLeft = typeCheckExpression(unit, binaryLayout.left, context);
+                return typeCheckOperatorChain(unit, index, context);
+            }
+            default:
+            {
+                TODO("Missing BinaryOperatornKind!!");
+                return Type::Undefined();
+            }
+        }
+
+        return Type::Undefined();
+    }
+
+    TypeChecker::CheckedValue TypeChecker::typeCheckOperatorChain(const CompilationUnit& unit, u32 index, const ExpressionContext& context)
+    {
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const auto chainBegin = m_operatorChain.size();
+        auto current = index;
+        while (unit.nodeBuffer.kind(current) == NodeKind::BinaryExpression && !unit.nodeBuffer.isMemberAccessBinary(tokens, current))
+        {
+            m_operatorChain.push_back(current);
+            current = NodeLayout::binary(unit.nodeBuffer, current).left;
+        }
+
+        auto checked = typeCheckExpression(unit, current, context);
+        while (m_operatorChain.size() > chainBegin)
+        {
+            const auto operatorIndex = m_operatorChain.back();
+            m_operatorChain.pop_back();
+            checked = typeCheckBinaryOperator(unit, operatorIndex, checked, context);
+        }
+        return checked;
+    }
+
+    TypeChecker::CheckedValue TypeChecker::typeCheckBinaryOperator(const CompilationUnit& unit, u32 index, const CheckedValue& checkedLeft, const ExpressionContext& context)
+    {
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const auto binaryOperator = ConvertToBinaryOperator(tokens.getToken(static_cast<i32>(unit.nodeBuffer.mainToken(index))).kind);
+        const auto binaryLayout = NodeLayout::binary(unit.nodeBuffer, index);
+        switch (binaryOperator)
+        {
+            case BinaryOperatorKind::AdditionWrapping:
+            case BinaryOperatorKind::SubtractionWrapping:
+            case BinaryOperatorKind::MultiplicationWrapping:
+            case BinaryOperatorKind::Division:
+            {
                 auto leftType = checkedLeft.type;
                 if (leftType.isReference())
                 {
@@ -793,7 +845,6 @@ namespace Caracal
             case BinaryOperatorKind::LogicalAnd:
             case BinaryOperatorKind::LogicalOr:
             {
-                const auto checkedLeft = typeCheckExpression(unit, binaryLayout.left, context);
                 auto leftType = checkedLeft.type;
                 if (leftType.isReference())
                 {

@@ -1,0 +1,49 @@
+def main() i32
+{
+    one := 1;
+    yes := true;
+    sum := one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+
+        one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one %+ one;
+    if yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and
+        yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes and yes
+    {
+        return sum;
+    }
+    return 0;
+}
