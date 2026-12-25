@@ -153,6 +153,12 @@ namespace Caracal
         void skipUntil(std::initializer_list<TokenKind> syncKinds);
         void skipStaticIfChain();
         void synchronizeToNextStatement();
+        [[nodiscard]] bool isNestingTooDeep() const noexcept { return m_nestingDepth >= MaximumNestingDepth; }
+        CARACAL_NO_INLINE void skipTooDeepExpression();
+        CARACAL_NO_INLINE void skipTooDeepStatement();
+        void reportNestingTooDeep();
+
+        static constexpr i32 MaximumNestingDepth = 100;
 
         const TokenBuffer& m_tokens;
         DiagnosticsBag& m_diagnostics;
@@ -161,5 +167,7 @@ namespace Caracal
         std::vector<u32> m_pendingAnnotations;
         bool m_inTypeArgumentParentheses = false;
         i32 m_staticIfBlockDepth = 0;
+        i32 m_nestingDepth = 0;
+        bool m_reportedNestingTooDeep = false;
     };
 }

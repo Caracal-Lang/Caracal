@@ -39,6 +39,7 @@ namespace Caracal
         P0024_StaticWithoutIf,
         P0025_StaticAfterElse,
         P0026_StaticIfInEnumBody,
+        P0027_NestingTooDeep,
 
         // Annotation diagnostics
         T0001_UnknownAnnotation,

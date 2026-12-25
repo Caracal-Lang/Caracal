@@ -1,0 +1,12 @@
+ Error P0027 Code is nested too deeply
+    ,-[Diagnostics/Input/nestedBlocksTooDeep.cara:3:105]
+  1 | def main() i32
+  2 | {
+  3 |     {{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}
+    .                                                                                                         -
+    .                                                                                                         `-- The compiler does not support deeper nesting than this
+  4 |     return 1;
+  5 | }
+  6 | 
+    `----
+  Fix: Split the code into smaller parts, for example with local variables or functions.

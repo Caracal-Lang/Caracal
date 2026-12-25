@@ -639,6 +639,19 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
+    void DiagnosticsBag::addNestingTooDeepError(const SourceTextSharedPtr& source, const SourceLocation& location)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::P0027_NestingTooDeep,
+            source,
+            location,
+            "Split the code into smaller parts, for example with local variables or functions.");
+        diagnostic.addPrimaryLabel(location, "The compiler does not support deeper nesting than this");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
     void DiagnosticsBag::addStaticConditionFormNotSupportedError(const SourceTextSharedPtr& source, const SourceLocation& location)
     {
         auto diagnostic = Diagnostic(

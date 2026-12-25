@@ -69,6 +69,8 @@ namespace Caracal
                 return "P0025";
             case DiagnosticKind::P0026_StaticIfInEnumBody:
                 return "P0026";
+            case DiagnosticKind::P0027_NestingTooDeep:
+                return "P0027";
 
             // Annotation diagnostics
             case DiagnosticKind::T0001_UnknownAnnotation:
@@ -430,6 +432,8 @@ namespace Caracal
                 return "Static cannot follow else";
             case DiagnosticKind::P0026_StaticIfInEnumBody:
                 return "A static if cannot be in an enum body";
+            case DiagnosticKind::P0027_NestingTooDeep:
+                return "Code is nested too deeply";
 
             // Annotation diagnostics
             case DiagnosticKind::T0001_UnknownAnnotation:

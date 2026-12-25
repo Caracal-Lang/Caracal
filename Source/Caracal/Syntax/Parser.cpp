@@ -257,9 +257,17 @@ namespace Caracal
             {
                 if (scope == StatementScope::Function || scope == StatementScope::Method)
                 {
+                    if (isNestingTooDeep())
+                    {
+                        skipTooDeepStatement();
+                        return;
+                    }
+
                     const auto subtreeStart = m_nodeBuffer.nodeCount();
                     auto openBracket = advanceOnMatch(TokenKind::OpenBrace);
+                    ++m_nestingDepth;
                     parseStatements(scope);
+                    --m_nestingDepth;
                     static_cast<void>(advanceOnMatch(TokenKind::CloseBrace));
                     append(NodeKind::BlockNode, tokenIndexOf(openBracket), subtreeStart);
                     return;
@@ -716,15 +724,32 @@ namespace Caracal
 
     void Parser::parseIfStatement(StatementScope scope)
     {
+        if (isNestingTooDeep())
+        {
+            skipTooDeepStatement();
+            return;
+        }
+
         const auto subtreeStart = m_nodeBuffer.nodeCount();
         auto ifKeyword = advanceOnMatch(TokenKind::IfKeyword);
         parseExpression(scope, true, false);
+        ++m_nestingDepth;
         parseStatement(scope);
+        --m_nestingDepth;
 
         if (currentToken().kind == TokenKind::ElseKeyword)
         {
             static_cast<void>(advanceOnMatch(TokenKind::ElseKeyword));
-            parseStatement(scope);
+            if (currentToken().kind == TokenKind::IfKeyword)
+            {
+                parseIfStatement(scope);
+            }
+            else
+            {
+                ++m_nestingDepth;
+                parseStatement(scope);
+                --m_nestingDepth;
+            }
         }
 
         append(NodeKind::IfStatement, tokenIndexOf(ifKeyword), subtreeStart);
@@ -732,6 +757,12 @@ namespace Caracal
 
     void Parser::parseStaticIfStatement(StatementScope scope)
     {
+        if (isNestingTooDeep())
+        {
+            skipTooDeepStatement();
+            return;
+        }
+
         flushDanglingAnnotations();
 
         auto staticKeyword = advanceOnMatch(TokenKind::StaticKeyword);
@@ -785,7 +816,9 @@ namespace Caracal
         auto openBrace = advanceOnMatch(TokenKind::OpenBrace);
         {
             const ScopedValue<i32> blockDepthScope{ m_staticIfBlockDepth, m_staticIfBlockDepth + 1 };
+            ++m_nestingDepth;
             parseStatements(scope);
+            --m_nestingDepth;
         }
 
         flushDanglingAnnotations();
@@ -795,10 +828,18 @@ namespace Caracal
 
     void Parser::parseWhileStatement(StatementScope scope)
     {
+        if (isNestingTooDeep())
+        {
+            skipTooDeepStatement();
+            return;
+        }
+
         const auto subtreeStart = m_nodeBuffer.nodeCount();
         auto whileKeyword = advanceOnMatch(TokenKind::WhileKeyword);
         parseExpression(scope, true, false);
+        ++m_nestingDepth;
         parseStatement(scope);
+        --m_nestingDepth;
 
         append(NodeKind::WhileStatement, tokenIndexOf(whileKeyword), subtreeStart);
     }
@@ -884,8 +925,16 @@ namespace Caracal
         }
         else
         {
+            if (isNestingTooDeep())
+            {
+                skipTooDeepExpression();
+                return;
+            }
+
             advanceCurrentIndex();
+            ++m_nestingDepth;
             parseBinaryExpression(unaryPrecedence, scope, stopAtLineBreak, allowLineBreakBeforeDot);
+            --m_nestingDepth;
             append(NodeKind::UnaryExpression, tokenIndexOf(unaryOperatorToken), subtreeStart);
         }
 
@@ -914,7 +963,9 @@ namespace Caracal
             }
 
             advanceCurrentIndex();
+            ++m_nestingDepth;
             parseBinaryExpression(binaryPrecedence, scope, stopAtLineBreak, allowLineBreakBeforeDot);
+            --m_nestingDepth;
             append(NodeKind::BinaryExpression, tokenIndexOf(binaryOperatorToken), subtreeStart);
         }
     }
@@ -1077,9 +1128,17 @@ namespace Caracal
 
     void Parser::parseGroupingExpression(StatementScope scope)
     {
+        if (isNestingTooDeep())
+        {
+            skipTooDeepExpression();
+            return;
+        }
+
         const auto subtreeStart = m_nodeBuffer.nodeCount();
         auto openParenthesis = advanceOnMatch(TokenKind::OpenParenthesis);
+        ++m_nestingDepth;
         parseExpression(scope);
+        --m_nestingDepth;
         static_cast<void>(advanceOnMatch(TokenKind::CloseParenthesis));
 
         append(NodeKind::GroupingExpression, tokenIndexOf(openParenthesis), subtreeStart);
@@ -1087,6 +1146,12 @@ namespace Caracal
 
     void Parser::parseArrayLiteralExpression(StatementScope scope)
     {
+        if (isNestingTooDeep())
+        {
+            skipTooDeepExpression();
+            return;
+        }
+
         const auto subtreeStart = m_nodeBuffer.nodeCount();
         auto openBracket = advanceOnMatch(TokenKind::OpenBracket);
 
@@ -1101,7 +1166,9 @@ namespace Caracal
             }
 
             const auto positionBeforeElement = m_currentIndex;
+            ++m_nestingDepth;
             parseExpression(scope);
+            --m_nestingDepth;
 
             if (currentToken().kind == TokenKind::Comma)
             {
@@ -1204,8 +1271,18 @@ namespace Caracal
             return;
         }
 
+        if (isNestingTooDeep())
+        {
+            const auto openParenthesis = currentToken();
+            skipTooDeepExpression();
+            append(NodeKind::FunctionCallExpression, tokenIndexOf(openParenthesis), subtreeStart);
+            return;
+        }
+
         auto openParenthesis = advanceOnMatch(TokenKind::OpenParenthesis);
+        ++m_nestingDepth;
         parseArgumentList(scope);
+        --m_nestingDepth;
         static_cast<void>(advanceOnMatch(TokenKind::CloseParenthesis));
 
         append(NodeKind::FunctionCallExpression, tokenIndexOf(openParenthesis), subtreeStart);
@@ -1333,7 +1410,16 @@ namespace Caracal
         auto nameToken = advanceOnIdentifier();
         if (currentToken().kind == TokenKind::SingleQuote)
         {
-            parseTypeArgumentsNode();
+            if (isNestingTooDeep())
+            {
+                skipTooDeepExpression();
+            }
+            else
+            {
+                ++m_nestingDepth;
+                parseTypeArgumentsNode();
+                --m_nestingDepth;
+            }
             append(NodeKind::TypeNameNode, tokenIndexOf(nameToken), subtreeStart);
             return;
         }
@@ -1343,9 +1429,17 @@ namespace Caracal
 
     void Parser::parseArrayTypeNameNode()
     {
+        if (isNestingTooDeep())
+        {
+            skipTooDeepExpression();
+            return;
+        }
+
         const auto subtreeStart = m_nodeBuffer.nodeCount();
         auto openBracket = advanceOnMatch(TokenKind::OpenBracket);
+        ++m_nestingDepth;
         parseTypeNameNode();
+        --m_nestingDepth;
 
         if (currentToken().kind == TokenKind::Semicolon)
         {
@@ -1688,6 +1782,102 @@ namespace Caracal
         if (currentToken().kind == TokenKind::Semicolon)
         {
             advanceCurrentIndex();
+        }
+    }
+
+    void Parser::reportNestingTooDeep()
+    {
+        if (m_reportedNestingTooDeep)
+        {
+            return;
+        }
+
+        m_reportedNestingTooDeep = true;
+        m_diagnostics.addNestingTooDeepError(m_tokens.source(), m_tokens.getSourceLocation(currentToken()));
+    }
+
+    void Parser::skipTooDeepExpression()
+    {
+        reportNestingTooDeep();
+        appendNode(NodeKind::Error, tokenIndexOf(currentToken()));
+
+        auto openBrackets = 0;
+        while (true)
+        {
+            switch (currentToken().kind)
+            {
+                case TokenKind::EndOfFile:
+                case TokenKind::OpenBrace:
+                case TokenKind::CloseBrace:
+                {
+                    return;
+                }
+                case TokenKind::Comma:
+                case TokenKind::Semicolon:
+                case TokenKind::Colon:
+                case TokenKind::Equal:
+                {
+                    if (openBrackets == 0)
+                    {
+                        return;
+                    }
+                    break;
+                }
+                case TokenKind::OpenParenthesis:
+                case TokenKind::OpenBracket:
+                {
+                    ++openBrackets;
+                    break;
+                }
+                case TokenKind::CloseParenthesis:
+                case TokenKind::CloseBracket:
+                {
+                    if (openBrackets == 0)
+                    {
+                        return;
+                    }
+                    --openBrackets;
+                    break;
+                }
+                default:
+                {
+                    break;
+                }
+            }
+
+            advanceCurrentIndex();
+        }
+    }
+
+    void Parser::skipTooDeepStatement()
+    {
+        reportNestingTooDeep();
+        appendNode(NodeKind::Error, tokenIndexOf(currentToken()));
+
+        auto openBraces = 0;
+        while (true)
+        {
+            const auto kind = currentToken().kind;
+            if (kind == TokenKind::EndOfFile || (kind == TokenKind::CloseBrace && openBraces == 0))
+            {
+                return;
+            }
+
+            advanceCurrentIndex();
+            if (kind == TokenKind::OpenBrace)
+            {
+                ++openBraces;
+            }
+            else if (kind == TokenKind::CloseBrace)
+            {
+                --openBraces;
+            }
+
+            const auto endsStatement = kind == TokenKind::Semicolon || kind == TokenKind::CloseBrace;
+            if (endsStatement && openBraces == 0 && currentToken().kind != TokenKind::ElseKeyword)
+            {
+                return;
+            }
         }
     }
 

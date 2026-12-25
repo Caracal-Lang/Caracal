@@ -1,0 +1,9 @@
+type Point(x: i32)
+{
+    x := x
+}
+
+def main() i32
+{
+    return Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(Point.new(7).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x).x;
+}

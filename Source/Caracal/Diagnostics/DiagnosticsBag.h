@@ -67,6 +67,7 @@ namespace Caracal
         void addStaticWithoutIfError(const SourceTextSharedPtr& source, const SourceLocation& location);
         void addStaticAfterElseError(const SourceTextSharedPtr& source, const SourceLocation& location);
         void addStaticIfInEnumBodyError(const SourceTextSharedPtr& source, const SourceLocation& location);
+        void addNestingTooDeepError(const SourceTextSharedPtr& source, const SourceLocation& location);
 
         // Annotation diagnostics
         void addDanglingAnnotationError(const SourceTextSharedPtr& source, const SourceLocation& location);

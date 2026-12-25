@@ -1,0 +1,923 @@
+type Point
+    x: i32
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define main() i32
+block entry(0):
+    %slot0 = allocate_local : Point "constructed"
+    %slot1 = allocate_local : Point "temp"
+    %slot2 = allocate_local : Point "constructed"
+    %slot3 = allocate_local : Point "temp"
+    %slot4 = allocate_local : Point "constructed"
+    %slot5 = allocate_local : Point "temp"
+    %slot6 = allocate_local : Point "constructed"
+    %slot7 = allocate_local : Point "temp"
+    %slot8 = allocate_local : Point "constructed"
+    %slot9 = allocate_local : Point "temp"
+    %slot10 = allocate_local : Point "constructed"
+    %slot11 = allocate_local : Point "temp"
+    %slot12 = allocate_local : Point "constructed"
+    %slot13 = allocate_local : Point "temp"
+    %slot14 = allocate_local : Point "constructed"
+    %slot15 = allocate_local : Point "temp"
+    %slot16 = allocate_local : Point "constructed"
+    %slot17 = allocate_local : Point "temp"
+    %slot18 = allocate_local : Point "constructed"
+    %slot19 = allocate_local : Point "temp"
+    %slot20 = allocate_local : Point "constructed"
+    %slot21 = allocate_local : Point "temp"
+    %slot22 = allocate_local : Point "constructed"
+    %slot23 = allocate_local : Point "temp"
+    %slot24 = allocate_local : Point "constructed"
+    %slot25 = allocate_local : Point "temp"
+    %slot26 = allocate_local : Point "constructed"
+    %slot27 = allocate_local : Point "temp"
+    %slot28 = allocate_local : Point "constructed"
+    %slot29 = allocate_local : Point "temp"
+    %slot30 = allocate_local : Point "constructed"
+    %slot31 = allocate_local : Point "temp"
+    %slot32 = allocate_local : Point "constructed"
+    %slot33 = allocate_local : Point "temp"
+    %slot34 = allocate_local : Point "constructed"
+    %slot35 = allocate_local : Point "temp"
+    %slot36 = allocate_local : Point "constructed"
+    %slot37 = allocate_local : Point "temp"
+    %slot38 = allocate_local : Point "constructed"
+    %slot39 = allocate_local : Point "temp"
+    %slot40 = allocate_local : Point "constructed"
+    %slot41 = allocate_local : Point "temp"
+    %slot42 = allocate_local : Point "constructed"
+    %slot43 = allocate_local : Point "temp"
+    %slot44 = allocate_local : Point "constructed"
+    %slot45 = allocate_local : Point "temp"
+    %slot46 = allocate_local : Point "constructed"
+    %slot47 = allocate_local : Point "temp"
+    %slot48 = allocate_local : Point "constructed"
+    %slot49 = allocate_local : Point "temp"
+    %slot50 = allocate_local : Point "constructed"
+    %slot51 = allocate_local : Point "temp"
+    %slot52 = allocate_local : Point "constructed"
+    %slot53 = allocate_local : Point "temp"
+    %slot54 = allocate_local : Point "constructed"
+    %slot55 = allocate_local : Point "temp"
+    %slot56 = allocate_local : Point "constructed"
+    %slot57 = allocate_local : Point "temp"
+    %slot58 = allocate_local : Point "constructed"
+    %slot59 = allocate_local : Point "temp"
+    %slot60 = allocate_local : Point "constructed"
+    %slot61 = allocate_local : Point "temp"
+    %slot62 = allocate_local : Point "constructed"
+    %slot63 = allocate_local : Point "temp"
+    %slot64 = allocate_local : Point "constructed"
+    %slot65 = allocate_local : Point "temp"
+    %slot66 = allocate_local : Point "constructed"
+    %slot67 = allocate_local : Point "temp"
+    %slot68 = allocate_local : Point "constructed"
+    %slot69 = allocate_local : Point "temp"
+    %slot70 = allocate_local : Point "constructed"
+    %slot71 = allocate_local : Point "temp"
+    %slot72 = allocate_local : Point "constructed"
+    %slot73 = allocate_local : Point "temp"
+    %slot74 = allocate_local : Point "constructed"
+    %slot75 = allocate_local : Point "temp"
+    %slot76 = allocate_local : Point "constructed"
+    %slot77 = allocate_local : Point "temp"
+    %slot78 = allocate_local : Point "constructed"
+    %slot79 = allocate_local : Point "temp"
+    %slot80 = allocate_local : Point "constructed"
+    %slot81 = allocate_local : Point "temp"
+    %slot82 = allocate_local : Point "constructed"
+    %slot83 = allocate_local : Point "temp"
+    %slot84 = allocate_local : Point "constructed"
+    %slot85 = allocate_local : Point "temp"
+    %slot86 = allocate_local : Point "constructed"
+    %slot87 = allocate_local : Point "temp"
+    %slot88 = allocate_local : Point "constructed"
+    %slot89 = allocate_local : Point "temp"
+    %slot90 = allocate_local : Point "constructed"
+    %slot91 = allocate_local : Point "temp"
+    %slot92 = allocate_local : Point "constructed"
+    %slot93 = allocate_local : Point "temp"
+    %slot94 = allocate_local : Point "constructed"
+    %slot95 = allocate_local : Point "temp"
+    %slot96 = allocate_local : Point "constructed"
+    %slot97 = allocate_local : Point "temp"
+    %slot98 = allocate_local : Point "constructed"
+    %slot99 = allocate_local : Point "temp"
+    %slot100 = allocate_local : Point "constructed"
+    %slot101 = allocate_local : Point "temp"
+    %slot102 = allocate_local : Point "constructed"
+    %slot103 = allocate_local : Point "temp"
+    %slot104 = allocate_local : Point "constructed"
+    %slot105 = allocate_local : Point "temp"
+    %slot106 = allocate_local : Point "constructed"
+    %slot107 = allocate_local : Point "temp"
+    %slot108 = allocate_local : Point "constructed"
+    %slot109 = allocate_local : Point "temp"
+    %slot110 = allocate_local : Point "constructed"
+    %slot111 = allocate_local : Point "temp"
+    %slot112 = allocate_local : Point "constructed"
+    %slot113 = allocate_local : Point "temp"
+    %slot114 = allocate_local : Point "constructed"
+    %slot115 = allocate_local : Point "temp"
+    %slot116 = allocate_local : Point "constructed"
+    %slot117 = allocate_local : Point "temp"
+    %slot118 = allocate_local : Point "constructed"
+    %slot119 = allocate_local : Point "temp"
+    %slot120 = allocate_local : Point "constructed"
+    %slot121 = allocate_local : Point "temp"
+    %slot122 = allocate_local : Point "constructed"
+    %slot123 = allocate_local : Point "temp"
+    %slot124 = allocate_local : Point "constructed"
+    %slot125 = allocate_local : Point "temp"
+    %slot126 = allocate_local : Point "constructed"
+    %slot127 = allocate_local : Point "temp"
+    %slot128 = allocate_local : Point "constructed"
+    %slot129 = allocate_local : Point "temp"
+    %slot130 = allocate_local : Point "constructed"
+    %slot131 = allocate_local : Point "temp"
+    %slot132 = allocate_local : Point "constructed"
+    %slot133 = allocate_local : Point "temp"
+    %slot134 = allocate_local : Point "constructed"
+    %slot135 = allocate_local : Point "temp"
+    %slot136 = allocate_local : Point "constructed"
+    %slot137 = allocate_local : Point "temp"
+    %slot138 = allocate_local : Point "constructed"
+    %slot139 = allocate_local : Point "temp"
+    %slot140 = allocate_local : Point "constructed"
+    %slot141 = allocate_local : Point "temp"
+    %slot142 = allocate_local : Point "constructed"
+    %slot143 = allocate_local : Point "temp"
+    %slot144 = allocate_local : Point "constructed"
+    %slot145 = allocate_local : Point "temp"
+    %slot146 = allocate_local : Point "constructed"
+    %slot147 = allocate_local : Point "temp"
+    %slot148 = allocate_local : Point "constructed"
+    %slot149 = allocate_local : Point "temp"
+    %slot150 = allocate_local : Point "constructed"
+    %slot151 = allocate_local : Point "temp"
+    %slot152 = allocate_local : Point "constructed"
+    %slot153 = allocate_local : Point "temp"
+    %slot154 = allocate_local : Point "constructed"
+    %slot155 = allocate_local : Point "temp"
+    %slot156 = allocate_local : Point "constructed"
+    %slot157 = allocate_local : Point "temp"
+    %slot158 = allocate_local : Point "constructed"
+    %slot159 = allocate_local : Point "temp"
+    %slot160 = allocate_local : Point "constructed"
+    %slot161 = allocate_local : Point "temp"
+    %slot162 = allocate_local : Point "constructed"
+    %slot163 = allocate_local : Point "temp"
+    %slot164 = allocate_local : Point "constructed"
+    %slot165 = allocate_local : Point "temp"
+    %slot166 = allocate_local : Point "constructed"
+    %slot167 = allocate_local : Point "temp"
+    %slot168 = allocate_local : Point "constructed"
+    %slot169 = allocate_local : Point "temp"
+    %slot170 = allocate_local : Point "constructed"
+    %slot171 = allocate_local : Point "temp"
+    %slot172 = allocate_local : Point "constructed"
+    %slot173 = allocate_local : Point "temp"
+    %slot174 = allocate_local : Point "constructed"
+    %slot175 = allocate_local : Point "temp"
+    %slot176 = allocate_local : Point "constructed"
+    %slot177 = allocate_local : Point "temp"
+    %slot178 = allocate_local : Point "constructed"
+    %slot179 = allocate_local : Point "temp"
+    %slot180 = allocate_local : Point "constructed"
+    %slot181 = allocate_local : Point "temp"
+    %slot182 = allocate_local : Point "constructed"
+    %slot183 = allocate_local : Point "temp"
+    %slot184 = allocate_local : Point "constructed"
+    %slot185 = allocate_local : Point "temp"
+    %slot186 = allocate_local : Point "constructed"
+    %slot187 = allocate_local : Point "temp"
+    %slot188 = allocate_local : Point "constructed"
+    %slot189 = allocate_local : Point "temp"
+    %slot190 = allocate_local : Point "constructed"
+    %slot191 = allocate_local : Point "temp"
+    %slot192 = allocate_local : Point "constructed"
+    %slot193 = allocate_local : Point "temp"
+    %slot194 = allocate_local : Point "constructed"
+    %slot195 = allocate_local : Point "temp"
+    %slot196 = allocate_local : Point "constructed"
+    %slot197 = allocate_local : Point "temp"
+    %slot198 = allocate_local : Point "constructed"
+    %slot199 = allocate_local : Point "temp"
+    %0 = address_of %slot0 : ref Point
+    %1 = const 7 : i32
+    call Point.new$ref.Point,i32(%0, %1)
+    %2 = load_value %0 : Point
+    %3 = address_of %slot1 : ref Point
+    store_value %2, %3 : Point
+    %4 = address_of_field %3.0 : ref i32 "x"
+    %5 = load_value %4 : i32
+    %6 = address_of %slot2 : ref Point
+    call Point.new$ref.Point,i32(%6, %5)
+    %7 = load_value %6 : Point
+    %8 = address_of %slot3 : ref Point
+    store_value %7, %8 : Point
+    %9 = address_of_field %8.0 : ref i32 "x"
+    %10 = load_value %9 : i32
+    %11 = address_of %slot4 : ref Point
+    call Point.new$ref.Point,i32(%11, %10)
+    %12 = load_value %11 : Point
+    %13 = address_of %slot5 : ref Point
+    store_value %12, %13 : Point
+    %14 = address_of_field %13.0 : ref i32 "x"
+    %15 = load_value %14 : i32
+    %16 = address_of %slot6 : ref Point
+    call Point.new$ref.Point,i32(%16, %15)
+    %17 = load_value %16 : Point
+    %18 = address_of %slot7 : ref Point
+    store_value %17, %18 : Point
+    %19 = address_of_field %18.0 : ref i32 "x"
+    %20 = load_value %19 : i32
+    %21 = address_of %slot8 : ref Point
+    call Point.new$ref.Point,i32(%21, %20)
+    %22 = load_value %21 : Point
+    %23 = address_of %slot9 : ref Point
+    store_value %22, %23 : Point
+    %24 = address_of_field %23.0 : ref i32 "x"
+    %25 = load_value %24 : i32
+    %26 = address_of %slot10 : ref Point
+    call Point.new$ref.Point,i32(%26, %25)
+    %27 = load_value %26 : Point
+    %28 = address_of %slot11 : ref Point
+    store_value %27, %28 : Point
+    %29 = address_of_field %28.0 : ref i32 "x"
+    %30 = load_value %29 : i32
+    %31 = address_of %slot12 : ref Point
+    call Point.new$ref.Point,i32(%31, %30)
+    %32 = load_value %31 : Point
+    %33 = address_of %slot13 : ref Point
+    store_value %32, %33 : Point
+    %34 = address_of_field %33.0 : ref i32 "x"
+    %35 = load_value %34 : i32
+    %36 = address_of %slot14 : ref Point
+    call Point.new$ref.Point,i32(%36, %35)
+    %37 = load_value %36 : Point
+    %38 = address_of %slot15 : ref Point
+    store_value %37, %38 : Point
+    %39 = address_of_field %38.0 : ref i32 "x"
+    %40 = load_value %39 : i32
+    %41 = address_of %slot16 : ref Point
+    call Point.new$ref.Point,i32(%41, %40)
+    %42 = load_value %41 : Point
+    %43 = address_of %slot17 : ref Point
+    store_value %42, %43 : Point
+    %44 = address_of_field %43.0 : ref i32 "x"
+    %45 = load_value %44 : i32
+    %46 = address_of %slot18 : ref Point
+    call Point.new$ref.Point,i32(%46, %45)
+    %47 = load_value %46 : Point
+    %48 = address_of %slot19 : ref Point
+    store_value %47, %48 : Point
+    %49 = address_of_field %48.0 : ref i32 "x"
+    %50 = load_value %49 : i32
+    %51 = address_of %slot20 : ref Point
+    call Point.new$ref.Point,i32(%51, %50)
+    %52 = load_value %51 : Point
+    %53 = address_of %slot21 : ref Point
+    store_value %52, %53 : Point
+    %54 = address_of_field %53.0 : ref i32 "x"
+    %55 = load_value %54 : i32
+    %56 = address_of %slot22 : ref Point
+    call Point.new$ref.Point,i32(%56, %55)
+    %57 = load_value %56 : Point
+    %58 = address_of %slot23 : ref Point
+    store_value %57, %58 : Point
+    %59 = address_of_field %58.0 : ref i32 "x"
+    %60 = load_value %59 : i32
+    %61 = address_of %slot24 : ref Point
+    call Point.new$ref.Point,i32(%61, %60)
+    %62 = load_value %61 : Point
+    %63 = address_of %slot25 : ref Point
+    store_value %62, %63 : Point
+    %64 = address_of_field %63.0 : ref i32 "x"
+    %65 = load_value %64 : i32
+    %66 = address_of %slot26 : ref Point
+    call Point.new$ref.Point,i32(%66, %65)
+    %67 = load_value %66 : Point
+    %68 = address_of %slot27 : ref Point
+    store_value %67, %68 : Point
+    %69 = address_of_field %68.0 : ref i32 "x"
+    %70 = load_value %69 : i32
+    %71 = address_of %slot28 : ref Point
+    call Point.new$ref.Point,i32(%71, %70)
+    %72 = load_value %71 : Point
+    %73 = address_of %slot29 : ref Point
+    store_value %72, %73 : Point
+    %74 = address_of_field %73.0 : ref i32 "x"
+    %75 = load_value %74 : i32
+    %76 = address_of %slot30 : ref Point
+    call Point.new$ref.Point,i32(%76, %75)
+    %77 = load_value %76 : Point
+    %78 = address_of %slot31 : ref Point
+    store_value %77, %78 : Point
+    %79 = address_of_field %78.0 : ref i32 "x"
+    %80 = load_value %79 : i32
+    %81 = address_of %slot32 : ref Point
+    call Point.new$ref.Point,i32(%81, %80)
+    %82 = load_value %81 : Point
+    %83 = address_of %slot33 : ref Point
+    store_value %82, %83 : Point
+    %84 = address_of_field %83.0 : ref i32 "x"
+    %85 = load_value %84 : i32
+    %86 = address_of %slot34 : ref Point
+    call Point.new$ref.Point,i32(%86, %85)
+    %87 = load_value %86 : Point
+    %88 = address_of %slot35 : ref Point
+    store_value %87, %88 : Point
+    %89 = address_of_field %88.0 : ref i32 "x"
+    %90 = load_value %89 : i32
+    %91 = address_of %slot36 : ref Point
+    call Point.new$ref.Point,i32(%91, %90)
+    %92 = load_value %91 : Point
+    %93 = address_of %slot37 : ref Point
+    store_value %92, %93 : Point
+    %94 = address_of_field %93.0 : ref i32 "x"
+    %95 = load_value %94 : i32
+    %96 = address_of %slot38 : ref Point
+    call Point.new$ref.Point,i32(%96, %95)
+    %97 = load_value %96 : Point
+    %98 = address_of %slot39 : ref Point
+    store_value %97, %98 : Point
+    %99 = address_of_field %98.0 : ref i32 "x"
+    %100 = load_value %99 : i32
+    %101 = address_of %slot40 : ref Point
+    call Point.new$ref.Point,i32(%101, %100)
+    %102 = load_value %101 : Point
+    %103 = address_of %slot41 : ref Point
+    store_value %102, %103 : Point
+    %104 = address_of_field %103.0 : ref i32 "x"
+    %105 = load_value %104 : i32
+    %106 = address_of %slot42 : ref Point
+    call Point.new$ref.Point,i32(%106, %105)
+    %107 = load_value %106 : Point
+    %108 = address_of %slot43 : ref Point
+    store_value %107, %108 : Point
+    %109 = address_of_field %108.0 : ref i32 "x"
+    %110 = load_value %109 : i32
+    %111 = address_of %slot44 : ref Point
+    call Point.new$ref.Point,i32(%111, %110)
+    %112 = load_value %111 : Point
+    %113 = address_of %slot45 : ref Point
+    store_value %112, %113 : Point
+    %114 = address_of_field %113.0 : ref i32 "x"
+    %115 = load_value %114 : i32
+    %116 = address_of %slot46 : ref Point
+    call Point.new$ref.Point,i32(%116, %115)
+    %117 = load_value %116 : Point
+    %118 = address_of %slot47 : ref Point
+    store_value %117, %118 : Point
+    %119 = address_of_field %118.0 : ref i32 "x"
+    %120 = load_value %119 : i32
+    %121 = address_of %slot48 : ref Point
+    call Point.new$ref.Point,i32(%121, %120)
+    %122 = load_value %121 : Point
+    %123 = address_of %slot49 : ref Point
+    store_value %122, %123 : Point
+    %124 = address_of_field %123.0 : ref i32 "x"
+    %125 = load_value %124 : i32
+    %126 = address_of %slot50 : ref Point
+    call Point.new$ref.Point,i32(%126, %125)
+    %127 = load_value %126 : Point
+    %128 = address_of %slot51 : ref Point
+    store_value %127, %128 : Point
+    %129 = address_of_field %128.0 : ref i32 "x"
+    %130 = load_value %129 : i32
+    %131 = address_of %slot52 : ref Point
+    call Point.new$ref.Point,i32(%131, %130)
+    %132 = load_value %131 : Point
+    %133 = address_of %slot53 : ref Point
+    store_value %132, %133 : Point
+    %134 = address_of_field %133.0 : ref i32 "x"
+    %135 = load_value %134 : i32
+    %136 = address_of %slot54 : ref Point
+    call Point.new$ref.Point,i32(%136, %135)
+    %137 = load_value %136 : Point
+    %138 = address_of %slot55 : ref Point
+    store_value %137, %138 : Point
+    %139 = address_of_field %138.0 : ref i32 "x"
+    %140 = load_value %139 : i32
+    %141 = address_of %slot56 : ref Point
+    call Point.new$ref.Point,i32(%141, %140)
+    %142 = load_value %141 : Point
+    %143 = address_of %slot57 : ref Point
+    store_value %142, %143 : Point
+    %144 = address_of_field %143.0 : ref i32 "x"
+    %145 = load_value %144 : i32
+    %146 = address_of %slot58 : ref Point
+    call Point.new$ref.Point,i32(%146, %145)
+    %147 = load_value %146 : Point
+    %148 = address_of %slot59 : ref Point
+    store_value %147, %148 : Point
+    %149 = address_of_field %148.0 : ref i32 "x"
+    %150 = load_value %149 : i32
+    %151 = address_of %slot60 : ref Point
+    call Point.new$ref.Point,i32(%151, %150)
+    %152 = load_value %151 : Point
+    %153 = address_of %slot61 : ref Point
+    store_value %152, %153 : Point
+    %154 = address_of_field %153.0 : ref i32 "x"
+    %155 = load_value %154 : i32
+    %156 = address_of %slot62 : ref Point
+    call Point.new$ref.Point,i32(%156, %155)
+    %157 = load_value %156 : Point
+    %158 = address_of %slot63 : ref Point
+    store_value %157, %158 : Point
+    %159 = address_of_field %158.0 : ref i32 "x"
+    %160 = load_value %159 : i32
+    %161 = address_of %slot64 : ref Point
+    call Point.new$ref.Point,i32(%161, %160)
+    %162 = load_value %161 : Point
+    %163 = address_of %slot65 : ref Point
+    store_value %162, %163 : Point
+    %164 = address_of_field %163.0 : ref i32 "x"
+    %165 = load_value %164 : i32
+    %166 = address_of %slot66 : ref Point
+    call Point.new$ref.Point,i32(%166, %165)
+    %167 = load_value %166 : Point
+    %168 = address_of %slot67 : ref Point
+    store_value %167, %168 : Point
+    %169 = address_of_field %168.0 : ref i32 "x"
+    %170 = load_value %169 : i32
+    %171 = address_of %slot68 : ref Point
+    call Point.new$ref.Point,i32(%171, %170)
+    %172 = load_value %171 : Point
+    %173 = address_of %slot69 : ref Point
+    store_value %172, %173 : Point
+    %174 = address_of_field %173.0 : ref i32 "x"
+    %175 = load_value %174 : i32
+    %176 = address_of %slot70 : ref Point
+    call Point.new$ref.Point,i32(%176, %175)
+    %177 = load_value %176 : Point
+    %178 = address_of %slot71 : ref Point
+    store_value %177, %178 : Point
+    %179 = address_of_field %178.0 : ref i32 "x"
+    %180 = load_value %179 : i32
+    %181 = address_of %slot72 : ref Point
+    call Point.new$ref.Point,i32(%181, %180)
+    %182 = load_value %181 : Point
+    %183 = address_of %slot73 : ref Point
+    store_value %182, %183 : Point
+    %184 = address_of_field %183.0 : ref i32 "x"
+    %185 = load_value %184 : i32
+    %186 = address_of %slot74 : ref Point
+    call Point.new$ref.Point,i32(%186, %185)
+    %187 = load_value %186 : Point
+    %188 = address_of %slot75 : ref Point
+    store_value %187, %188 : Point
+    %189 = address_of_field %188.0 : ref i32 "x"
+    %190 = load_value %189 : i32
+    %191 = address_of %slot76 : ref Point
+    call Point.new$ref.Point,i32(%191, %190)
+    %192 = load_value %191 : Point
+    %193 = address_of %slot77 : ref Point
+    store_value %192, %193 : Point
+    %194 = address_of_field %193.0 : ref i32 "x"
+    %195 = load_value %194 : i32
+    %196 = address_of %slot78 : ref Point
+    call Point.new$ref.Point,i32(%196, %195)
+    %197 = load_value %196 : Point
+    %198 = address_of %slot79 : ref Point
+    store_value %197, %198 : Point
+    %199 = address_of_field %198.0 : ref i32 "x"
+    %200 = load_value %199 : i32
+    %201 = address_of %slot80 : ref Point
+    call Point.new$ref.Point,i32(%201, %200)
+    %202 = load_value %201 : Point
+    %203 = address_of %slot81 : ref Point
+    store_value %202, %203 : Point
+    %204 = address_of_field %203.0 : ref i32 "x"
+    %205 = load_value %204 : i32
+    %206 = address_of %slot82 : ref Point
+    call Point.new$ref.Point,i32(%206, %205)
+    %207 = load_value %206 : Point
+    %208 = address_of %slot83 : ref Point
+    store_value %207, %208 : Point
+    %209 = address_of_field %208.0 : ref i32 "x"
+    %210 = load_value %209 : i32
+    %211 = address_of %slot84 : ref Point
+    call Point.new$ref.Point,i32(%211, %210)
+    %212 = load_value %211 : Point
+    %213 = address_of %slot85 : ref Point
+    store_value %212, %213 : Point
+    %214 = address_of_field %213.0 : ref i32 "x"
+    %215 = load_value %214 : i32
+    %216 = address_of %slot86 : ref Point
+    call Point.new$ref.Point,i32(%216, %215)
+    %217 = load_value %216 : Point
+    %218 = address_of %slot87 : ref Point
+    store_value %217, %218 : Point
+    %219 = address_of_field %218.0 : ref i32 "x"
+    %220 = load_value %219 : i32
+    %221 = address_of %slot88 : ref Point
+    call Point.new$ref.Point,i32(%221, %220)
+    %222 = load_value %221 : Point
+    %223 = address_of %slot89 : ref Point
+    store_value %222, %223 : Point
+    %224 = address_of_field %223.0 : ref i32 "x"
+    %225 = load_value %224 : i32
+    %226 = address_of %slot90 : ref Point
+    call Point.new$ref.Point,i32(%226, %225)
+    %227 = load_value %226 : Point
+    %228 = address_of %slot91 : ref Point
+    store_value %227, %228 : Point
+    %229 = address_of_field %228.0 : ref i32 "x"
+    %230 = load_value %229 : i32
+    %231 = address_of %slot92 : ref Point
+    call Point.new$ref.Point,i32(%231, %230)
+    %232 = load_value %231 : Point
+    %233 = address_of %slot93 : ref Point
+    store_value %232, %233 : Point
+    %234 = address_of_field %233.0 : ref i32 "x"
+    %235 = load_value %234 : i32
+    %236 = address_of %slot94 : ref Point
+    call Point.new$ref.Point,i32(%236, %235)
+    %237 = load_value %236 : Point
+    %238 = address_of %slot95 : ref Point
+    store_value %237, %238 : Point
+    %239 = address_of_field %238.0 : ref i32 "x"
+    %240 = load_value %239 : i32
+    %241 = address_of %slot96 : ref Point
+    call Point.new$ref.Point,i32(%241, %240)
+    %242 = load_value %241 : Point
+    %243 = address_of %slot97 : ref Point
+    store_value %242, %243 : Point
+    %244 = address_of_field %243.0 : ref i32 "x"
+    %245 = load_value %244 : i32
+    %246 = address_of %slot98 : ref Point
+    call Point.new$ref.Point,i32(%246, %245)
+    %247 = load_value %246 : Point
+    %248 = address_of %slot99 : ref Point
+    store_value %247, %248 : Point
+    %249 = address_of_field %248.0 : ref i32 "x"
+    %250 = load_value %249 : i32
+    %251 = address_of %slot100 : ref Point
+    call Point.new$ref.Point,i32(%251, %250)
+    %252 = load_value %251 : Point
+    %253 = address_of %slot101 : ref Point
+    store_value %252, %253 : Point
+    %254 = address_of_field %253.0 : ref i32 "x"
+    %255 = load_value %254 : i32
+    %256 = address_of %slot102 : ref Point
+    call Point.new$ref.Point,i32(%256, %255)
+    %257 = load_value %256 : Point
+    %258 = address_of %slot103 : ref Point
+    store_value %257, %258 : Point
+    %259 = address_of_field %258.0 : ref i32 "x"
+    %260 = load_value %259 : i32
+    %261 = address_of %slot104 : ref Point
+    call Point.new$ref.Point,i32(%261, %260)
+    %262 = load_value %261 : Point
+    %263 = address_of %slot105 : ref Point
+    store_value %262, %263 : Point
+    %264 = address_of_field %263.0 : ref i32 "x"
+    %265 = load_value %264 : i32
+    %266 = address_of %slot106 : ref Point
+    call Point.new$ref.Point,i32(%266, %265)
+    %267 = load_value %266 : Point
+    %268 = address_of %slot107 : ref Point
+    store_value %267, %268 : Point
+    %269 = address_of_field %268.0 : ref i32 "x"
+    %270 = load_value %269 : i32
+    %271 = address_of %slot108 : ref Point
+    call Point.new$ref.Point,i32(%271, %270)
+    %272 = load_value %271 : Point
+    %273 = address_of %slot109 : ref Point
+    store_value %272, %273 : Point
+    %274 = address_of_field %273.0 : ref i32 "x"
+    %275 = load_value %274 : i32
+    %276 = address_of %slot110 : ref Point
+    call Point.new$ref.Point,i32(%276, %275)
+    %277 = load_value %276 : Point
+    %278 = address_of %slot111 : ref Point
+    store_value %277, %278 : Point
+    %279 = address_of_field %278.0 : ref i32 "x"
+    %280 = load_value %279 : i32
+    %281 = address_of %slot112 : ref Point
+    call Point.new$ref.Point,i32(%281, %280)
+    %282 = load_value %281 : Point
+    %283 = address_of %slot113 : ref Point
+    store_value %282, %283 : Point
+    %284 = address_of_field %283.0 : ref i32 "x"
+    %285 = load_value %284 : i32
+    %286 = address_of %slot114 : ref Point
+    call Point.new$ref.Point,i32(%286, %285)
+    %287 = load_value %286 : Point
+    %288 = address_of %slot115 : ref Point
+    store_value %287, %288 : Point
+    %289 = address_of_field %288.0 : ref i32 "x"
+    %290 = load_value %289 : i32
+    %291 = address_of %slot116 : ref Point
+    call Point.new$ref.Point,i32(%291, %290)
+    %292 = load_value %291 : Point
+    %293 = address_of %slot117 : ref Point
+    store_value %292, %293 : Point
+    %294 = address_of_field %293.0 : ref i32 "x"
+    %295 = load_value %294 : i32
+    %296 = address_of %slot118 : ref Point
+    call Point.new$ref.Point,i32(%296, %295)
+    %297 = load_value %296 : Point
+    %298 = address_of %slot119 : ref Point
+    store_value %297, %298 : Point
+    %299 = address_of_field %298.0 : ref i32 "x"
+    %300 = load_value %299 : i32
+    %301 = address_of %slot120 : ref Point
+    call Point.new$ref.Point,i32(%301, %300)
+    %302 = load_value %301 : Point
+    %303 = address_of %slot121 : ref Point
+    store_value %302, %303 : Point
+    %304 = address_of_field %303.0 : ref i32 "x"
+    %305 = load_value %304 : i32
+    %306 = address_of %slot122 : ref Point
+    call Point.new$ref.Point,i32(%306, %305)
+    %307 = load_value %306 : Point
+    %308 = address_of %slot123 : ref Point
+    store_value %307, %308 : Point
+    %309 = address_of_field %308.0 : ref i32 "x"
+    %310 = load_value %309 : i32
+    %311 = address_of %slot124 : ref Point
+    call Point.new$ref.Point,i32(%311, %310)
+    %312 = load_value %311 : Point
+    %313 = address_of %slot125 : ref Point
+    store_value %312, %313 : Point
+    %314 = address_of_field %313.0 : ref i32 "x"
+    %315 = load_value %314 : i32
+    %316 = address_of %slot126 : ref Point
+    call Point.new$ref.Point,i32(%316, %315)
+    %317 = load_value %316 : Point
+    %318 = address_of %slot127 : ref Point
+    store_value %317, %318 : Point
+    %319 = address_of_field %318.0 : ref i32 "x"
+    %320 = load_value %319 : i32
+    %321 = address_of %slot128 : ref Point
+    call Point.new$ref.Point,i32(%321, %320)
+    %322 = load_value %321 : Point
+    %323 = address_of %slot129 : ref Point
+    store_value %322, %323 : Point
+    %324 = address_of_field %323.0 : ref i32 "x"
+    %325 = load_value %324 : i32
+    %326 = address_of %slot130 : ref Point
+    call Point.new$ref.Point,i32(%326, %325)
+    %327 = load_value %326 : Point
+    %328 = address_of %slot131 : ref Point
+    store_value %327, %328 : Point
+    %329 = address_of_field %328.0 : ref i32 "x"
+    %330 = load_value %329 : i32
+    %331 = address_of %slot132 : ref Point
+    call Point.new$ref.Point,i32(%331, %330)
+    %332 = load_value %331 : Point
+    %333 = address_of %slot133 : ref Point
+    store_value %332, %333 : Point
+    %334 = address_of_field %333.0 : ref i32 "x"
+    %335 = load_value %334 : i32
+    %336 = address_of %slot134 : ref Point
+    call Point.new$ref.Point,i32(%336, %335)
+    %337 = load_value %336 : Point
+    %338 = address_of %slot135 : ref Point
+    store_value %337, %338 : Point
+    %339 = address_of_field %338.0 : ref i32 "x"
+    %340 = load_value %339 : i32
+    %341 = address_of %slot136 : ref Point
+    call Point.new$ref.Point,i32(%341, %340)
+    %342 = load_value %341 : Point
+    %343 = address_of %slot137 : ref Point
+    store_value %342, %343 : Point
+    %344 = address_of_field %343.0 : ref i32 "x"
+    %345 = load_value %344 : i32
+    %346 = address_of %slot138 : ref Point
+    call Point.new$ref.Point,i32(%346, %345)
+    %347 = load_value %346 : Point
+    %348 = address_of %slot139 : ref Point
+    store_value %347, %348 : Point
+    %349 = address_of_field %348.0 : ref i32 "x"
+    %350 = load_value %349 : i32
+    %351 = address_of %slot140 : ref Point
+    call Point.new$ref.Point,i32(%351, %350)
+    %352 = load_value %351 : Point
+    %353 = address_of %slot141 : ref Point
+    store_value %352, %353 : Point
+    %354 = address_of_field %353.0 : ref i32 "x"
+    %355 = load_value %354 : i32
+    %356 = address_of %slot142 : ref Point
+    call Point.new$ref.Point,i32(%356, %355)
+    %357 = load_value %356 : Point
+    %358 = address_of %slot143 : ref Point
+    store_value %357, %358 : Point
+    %359 = address_of_field %358.0 : ref i32 "x"
+    %360 = load_value %359 : i32
+    %361 = address_of %slot144 : ref Point
+    call Point.new$ref.Point,i32(%361, %360)
+    %362 = load_value %361 : Point
+    %363 = address_of %slot145 : ref Point
+    store_value %362, %363 : Point
+    %364 = address_of_field %363.0 : ref i32 "x"
+    %365 = load_value %364 : i32
+    %366 = address_of %slot146 : ref Point
+    call Point.new$ref.Point,i32(%366, %365)
+    %367 = load_value %366 : Point
+    %368 = address_of %slot147 : ref Point
+    store_value %367, %368 : Point
+    %369 = address_of_field %368.0 : ref i32 "x"
+    %370 = load_value %369 : i32
+    %371 = address_of %slot148 : ref Point
+    call Point.new$ref.Point,i32(%371, %370)
+    %372 = load_value %371 : Point
+    %373 = address_of %slot149 : ref Point
+    store_value %372, %373 : Point
+    %374 = address_of_field %373.0 : ref i32 "x"
+    %375 = load_value %374 : i32
+    %376 = address_of %slot150 : ref Point
+    call Point.new$ref.Point,i32(%376, %375)
+    %377 = load_value %376 : Point
+    %378 = address_of %slot151 : ref Point
+    store_value %377, %378 : Point
+    %379 = address_of_field %378.0 : ref i32 "x"
+    %380 = load_value %379 : i32
+    %381 = address_of %slot152 : ref Point
+    call Point.new$ref.Point,i32(%381, %380)
+    %382 = load_value %381 : Point
+    %383 = address_of %slot153 : ref Point
+    store_value %382, %383 : Point
+    %384 = address_of_field %383.0 : ref i32 "x"
+    %385 = load_value %384 : i32
+    %386 = address_of %slot154 : ref Point
+    call Point.new$ref.Point,i32(%386, %385)
+    %387 = load_value %386 : Point
+    %388 = address_of %slot155 : ref Point
+    store_value %387, %388 : Point
+    %389 = address_of_field %388.0 : ref i32 "x"
+    %390 = load_value %389 : i32
+    %391 = address_of %slot156 : ref Point
+    call Point.new$ref.Point,i32(%391, %390)
+    %392 = load_value %391 : Point
+    %393 = address_of %slot157 : ref Point
+    store_value %392, %393 : Point
+    %394 = address_of_field %393.0 : ref i32 "x"
+    %395 = load_value %394 : i32
+    %396 = address_of %slot158 : ref Point
+    call Point.new$ref.Point,i32(%396, %395)
+    %397 = load_value %396 : Point
+    %398 = address_of %slot159 : ref Point
+    store_value %397, %398 : Point
+    %399 = address_of_field %398.0 : ref i32 "x"
+    %400 = load_value %399 : i32
+    %401 = address_of %slot160 : ref Point
+    call Point.new$ref.Point,i32(%401, %400)
+    %402 = load_value %401 : Point
+    %403 = address_of %slot161 : ref Point
+    store_value %402, %403 : Point
+    %404 = address_of_field %403.0 : ref i32 "x"
+    %405 = load_value %404 : i32
+    %406 = address_of %slot162 : ref Point
+    call Point.new$ref.Point,i32(%406, %405)
+    %407 = load_value %406 : Point
+    %408 = address_of %slot163 : ref Point
+    store_value %407, %408 : Point
+    %409 = address_of_field %408.0 : ref i32 "x"
+    %410 = load_value %409 : i32
+    %411 = address_of %slot164 : ref Point
+    call Point.new$ref.Point,i32(%411, %410)
+    %412 = load_value %411 : Point
+    %413 = address_of %slot165 : ref Point
+    store_value %412, %413 : Point
+    %414 = address_of_field %413.0 : ref i32 "x"
+    %415 = load_value %414 : i32
+    %416 = address_of %slot166 : ref Point
+    call Point.new$ref.Point,i32(%416, %415)
+    %417 = load_value %416 : Point
+    %418 = address_of %slot167 : ref Point
+    store_value %417, %418 : Point
+    %419 = address_of_field %418.0 : ref i32 "x"
+    %420 = load_value %419 : i32
+    %421 = address_of %slot168 : ref Point
+    call Point.new$ref.Point,i32(%421, %420)
+    %422 = load_value %421 : Point
+    %423 = address_of %slot169 : ref Point
+    store_value %422, %423 : Point
+    %424 = address_of_field %423.0 : ref i32 "x"
+    %425 = load_value %424 : i32
+    %426 = address_of %slot170 : ref Point
+    call Point.new$ref.Point,i32(%426, %425)
+    %427 = load_value %426 : Point
+    %428 = address_of %slot171 : ref Point
+    store_value %427, %428 : Point
+    %429 = address_of_field %428.0 : ref i32 "x"
+    %430 = load_value %429 : i32
+    %431 = address_of %slot172 : ref Point
+    call Point.new$ref.Point,i32(%431, %430)
+    %432 = load_value %431 : Point
+    %433 = address_of %slot173 : ref Point
+    store_value %432, %433 : Point
+    %434 = address_of_field %433.0 : ref i32 "x"
+    %435 = load_value %434 : i32
+    %436 = address_of %slot174 : ref Point
+    call Point.new$ref.Point,i32(%436, %435)
+    %437 = load_value %436 : Point
+    %438 = address_of %slot175 : ref Point
+    store_value %437, %438 : Point
+    %439 = address_of_field %438.0 : ref i32 "x"
+    %440 = load_value %439 : i32
+    %441 = address_of %slot176 : ref Point
+    call Point.new$ref.Point,i32(%441, %440)
+    %442 = load_value %441 : Point
+    %443 = address_of %slot177 : ref Point
+    store_value %442, %443 : Point
+    %444 = address_of_field %443.0 : ref i32 "x"
+    %445 = load_value %444 : i32
+    %446 = address_of %slot178 : ref Point
+    call Point.new$ref.Point,i32(%446, %445)
+    %447 = load_value %446 : Point
+    %448 = address_of %slot179 : ref Point
+    store_value %447, %448 : Point
+    %449 = address_of_field %448.0 : ref i32 "x"
+    %450 = load_value %449 : i32
+    %451 = address_of %slot180 : ref Point
+    call Point.new$ref.Point,i32(%451, %450)
+    %452 = load_value %451 : Point
+    %453 = address_of %slot181 : ref Point
+    store_value %452, %453 : Point
+    %454 = address_of_field %453.0 : ref i32 "x"
+    %455 = load_value %454 : i32
+    %456 = address_of %slot182 : ref Point
+    call Point.new$ref.Point,i32(%456, %455)
+    %457 = load_value %456 : Point
+    %458 = address_of %slot183 : ref Point
+    store_value %457, %458 : Point
+    %459 = address_of_field %458.0 : ref i32 "x"
+    %460 = load_value %459 : i32
+    %461 = address_of %slot184 : ref Point
+    call Point.new$ref.Point,i32(%461, %460)
+    %462 = load_value %461 : Point
+    %463 = address_of %slot185 : ref Point
+    store_value %462, %463 : Point
+    %464 = address_of_field %463.0 : ref i32 "x"
+    %465 = load_value %464 : i32
+    %466 = address_of %slot186 : ref Point
+    call Point.new$ref.Point,i32(%466, %465)
+    %467 = load_value %466 : Point
+    %468 = address_of %slot187 : ref Point
+    store_value %467, %468 : Point
+    %469 = address_of_field %468.0 : ref i32 "x"
+    %470 = load_value %469 : i32
+    %471 = address_of %slot188 : ref Point
+    call Point.new$ref.Point,i32(%471, %470)
+    %472 = load_value %471 : Point
+    %473 = address_of %slot189 : ref Point
+    store_value %472, %473 : Point
+    %474 = address_of_field %473.0 : ref i32 "x"
+    %475 = load_value %474 : i32
+    %476 = address_of %slot190 : ref Point
+    call Point.new$ref.Point,i32(%476, %475)
+    %477 = load_value %476 : Point
+    %478 = address_of %slot191 : ref Point
+    store_value %477, %478 : Point
+    %479 = address_of_field %478.0 : ref i32 "x"
+    %480 = load_value %479 : i32
+    %481 = address_of %slot192 : ref Point
+    call Point.new$ref.Point,i32(%481, %480)
+    %482 = load_value %481 : Point
+    %483 = address_of %slot193 : ref Point
+    store_value %482, %483 : Point
+    %484 = address_of_field %483.0 : ref i32 "x"
+    %485 = load_value %484 : i32
+    %486 = address_of %slot194 : ref Point
+    call Point.new$ref.Point,i32(%486, %485)
+    %487 = load_value %486 : Point
+    %488 = address_of %slot195 : ref Point
+    store_value %487, %488 : Point
+    %489 = address_of_field %488.0 : ref i32 "x"
+    %490 = load_value %489 : i32
+    %491 = address_of %slot196 : ref Point
+    call Point.new$ref.Point,i32(%491, %490)
+    %492 = load_value %491 : Point
+    %493 = address_of %slot197 : ref Point
+    store_value %492, %493 : Point
+    %494 = address_of_field %493.0 : ref i32 "x"
+    %495 = load_value %494 : i32
+    %496 = address_of %slot198 : ref Point
+    call Point.new$ref.Point,i32(%496, %495)
+    %497 = load_value %496 : Point
+    %498 = address_of %slot199 : ref Point
+    store_value %497, %498 : Point
+    %499 = address_of_field %498.0 : ref i32 "x"
+    %500 = load_value %499 : i32
+    return %500
+
+define Point.new$ref.Point,i32(%0: ref Point ".this", %1: i32 "x") void
+block entry(0):
+    %0 = parameter 0 : ref Point ".this"
+    %1 = parameter 1 : i32 "x"
+    %2 = address_of_field %0.0 : ref i32 "x"
+    store_value %1, %2 : i32
+    return
