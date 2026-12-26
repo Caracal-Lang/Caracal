@@ -485,7 +485,7 @@ namespace Caracal
         const auto isConversion = isConversionIntrinsicKind(intrinsicKind);
 
         auto foldedCall = std::optional<FoldValue>{};
-        if (isBitwiseIntrinsic)
+        if (isBitwiseIntrinsic || isConversion)
         {
             std::vector<std::optional<FoldValue>> foldedArguments(fixedParameterCount);
             for (size_t i = 0; i < fixedParameterCount; ++i)
@@ -501,14 +501,22 @@ namespace Caracal
                         const auto* parameterDescription = m_module.tryGetBuiltinTypeDescription(parameterType);
                         if (argumentType != parameterType && parameterDescription != nullptr)
                         {
-                            foldedArguments[i] = widenFoldValue(argument.folded.value(), *parameterDescription);
+                            foldedArguments[i] = convertFoldValue(argument.folded.value(), *parameterDescription);
                         }
                     }
                 }
             }
 
             auto foldResult = FoldResult{ FoldResultKind::NotFoldable, FoldValue{} };
-            if (intrinsicKind == IntrinsicKind::BitNot)
+            if (isConversion)
+            {
+                const auto* targetDescription = m_module.tryGetBuiltinTypeDescription(checkedDefinition.parentType());
+                if (foldedArguments[0].has_value() && targetDescription != nullptr)
+                {
+                    foldResult = FoldResult{ FoldResultKind::Value, convertFoldValue(*foldedArguments[0], *targetDescription) };
+                }
+            }
+            else if (intrinsicKind == IntrinsicKind::BitNot)
             {
                 if (fixedParameterCount >= 1 && foldedArguments[0].has_value())
                 {
@@ -559,11 +567,6 @@ namespace Caracal
             {
                 m_bodyContext.sawUnfoldedIntrinsicCall = true;
             }
-        }
-
-        if (isConversion)
-        {
-            m_bodyContext.sawUnfoldedIntrinsicCall = true;
         }
 
         // the call is not emitted when it folded, a parameter got no argument or the receiver is missing

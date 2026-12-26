@@ -13,6 +13,7 @@
 #include <string>
 #include <type_traits>
 #include <variant>
+#include <vector>
 
 namespace Caracal
 {
@@ -78,11 +79,11 @@ namespace Caracal
         const auto rightDescription = NumberDescriptionOf(*right.foldValue());
         if (isWideningConversion(leftDescription, rightDescription))
         {
-            left = CompileTimeValue{ widenFoldValue(*left.foldValue(), rightDescription) };
+            left = CompileTimeValue{ convertFoldValue(*left.foldValue(), rightDescription) };
         }
         else if (isWideningConversion(rightDescription, leftDescription))
         {
-            right = CompileTimeValue{ widenFoldValue(*right.foldValue(), leftDescription) };
+            right = CompileTimeValue{ convertFoldValue(*right.foldValue(), leftDescription) };
         }
     }
 
@@ -556,6 +557,11 @@ namespace Caracal
         const auto operatorKind = ConvertToBinaryOperator(tokenKindOf(unit, binaryNode));
         if (operatorKind == BinaryOperatorKind::MemberAccess)
         {
+            if (isWrapCall(unit, binaryNode))
+            {
+                return evaluateWrapCall(unit, binaryNode);
+            }
+
             return evaluateEnumField(unit, binaryNode);
         }
 
@@ -693,6 +699,69 @@ namespace Caracal
         }
 
         return CompileTimeValue{ result.value };
+    }
+
+    bool CompileTimeEvaluator::isWrapCall(const CompilationUnit& unit, u32 memberAccessNode) const
+    {
+        const auto& buffer = unit.nodeBuffer;
+        const auto memberLayout = NodeLayout::binary(buffer, memberAccessNode);
+        if (buffer.kind(memberLayout.left) != NodeKind::NameExpression || buffer.subtreeSize(memberLayout.left) > 1
+            || buffer.kind(memberLayout.right) != NodeKind::FunctionCallExpression)
+        {
+            return false;
+        }
+
+        const auto targetZero = zeroOfNumberType(m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(memberLayout.left)));
+        if (!targetZero || !isIntegerFoldValue(*targetZero))
+        {
+            return false;
+        }
+
+        const auto callee = NodeLayout::functionCallee(buffer, memberLayout.right);
+        return m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(callee)) == BuiltinWrapMethodName;
+    }
+
+    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateWrapCall(const CompilationUnit& unit, u32 memberAccessNode)
+    {
+        if (m_isInsideEnumValue)
+        {
+            return std::nullopt;
+        }
+
+        const auto& buffer = unit.nodeBuffer;
+        const auto memberLayout = NodeLayout::binary(buffer, memberAccessNode);
+        auto arguments = std::vector<u32>{};
+        const auto callLayout = NodeLayout::functionCall(buffer, memberLayout.right, arguments);
+        if (callLayout.hasTypeArguments || arguments.size() != 1 || NodeLayout::isNamedArgument(buffer, arguments.front()))
+        {
+            reportFormNotSupported(unit, memberAccessNode);
+            return std::nullopt;
+        }
+
+        const auto argument = evaluateExpression(unit, arguments.front(), std::nullopt);
+        if (!argument)
+        {
+            return std::nullopt;
+        }
+
+        const auto targetTypeName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(memberLayout.left));
+        if (!argument->isNumber() || argument->isFloat())
+        {
+            if (!isInsideConstantValue())
+            {
+                m_diagnostics.addConversionNotSupportedError(
+                    unit.source,
+                    expressionSourceLocationOf(unit, arguments.front()),
+                    std::string(argument->typeName()),
+                    std::string(targetTypeName),
+                    argument->isFloat());
+            }
+
+            return std::nullopt;
+        }
+
+        const auto targetDescription = NumberDescriptionOf(*zeroOfNumberType(targetTypeName));
+        return CompileTimeValue{ convertFoldValue(*argument->foldValue(), targetDescription) };
     }
 
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateEnumField(const CompilationUnit& unit, u32 memberAccessNode)

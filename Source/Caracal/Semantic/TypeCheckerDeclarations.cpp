@@ -697,7 +697,7 @@ namespace Caracal
                 && bindingDescription != nullptr
                 && (bindingDescription->kind == BuiltinTypeKind::Int || bindingDescription->kind == BuiltinTypeKind::Float))
             {
-                folded = widenFoldValue(folded.value(), *bindingDescription);
+                folded = convertFoldValue(folded.value(), *bindingDescription);
             }
 
             const auto nameId = nameIdOf(unit, declarationLayout.left);

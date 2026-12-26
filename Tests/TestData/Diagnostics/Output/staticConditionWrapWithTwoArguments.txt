@@ -1,0 +1,9 @@
+ Error T0132 The condition of a static if cannot use this kind of expression
+    ,-[Diagnostics/Input/staticConditionWrapWithTwoArguments.cara:1:11]
+  1 | static if u8.wrap(1, 2) == 1
+    .           -------------
+    .                 `-- A static if cannot compute this expression
+  2 | {
+  3 | }
+  4 | 
+    `----

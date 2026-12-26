@@ -627,7 +627,7 @@ namespace Caracal
         return std::nullopt;
     }
 
-    FoldValue widenFoldValue(const FoldValue& value, const BuiltinTypeDescription& target) noexcept
+    FoldValue convertFoldValue(const FoldValue& value, const BuiltinTypeDescription& target) noexcept
     {
         if (target.kind == BuiltinTypeKind::Float)
         {

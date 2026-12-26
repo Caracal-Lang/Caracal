@@ -799,7 +799,7 @@ namespace Caracal
     {
         if (operand.folded.has_value())
         {
-            operand.folded = widenFoldValue(operand.folded.value(), targetDescription);
+            operand.folded = convertFoldValue(operand.folded.value(), targetDescription);
             operand.value = ValueRef{};
         }
         else

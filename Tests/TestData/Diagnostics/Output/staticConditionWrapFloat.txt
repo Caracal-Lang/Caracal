@@ -1,0 +1,10 @@
+ Error T0138 Conversion not supported
+    ,-[Diagnostics/Input/staticConditionWrapFloat.cara:1:19]
+  1 | static if u8.wrap(1.5) == 1
+    .                   ---
+    .                    `-- 'f32' cannot be converted to 'u8' here
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Use 'u8.truncate' to convert a float to an integer.
