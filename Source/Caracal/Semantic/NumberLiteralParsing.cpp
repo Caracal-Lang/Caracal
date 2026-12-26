@@ -101,50 +101,16 @@ namespace Caracal
         return value;
     }
 
-    std::optional<UntypedNumberLiteral> tryGetUntypedNumberLiteral(const NodeBuffer& buffer, const TokenBuffer& tokens, u32 expressionNode)
+    bool isUntypedNumberLiteral(const NodeBuffer& buffer, const TokenBuffer& tokens, u32 expressionNode)
     {
-        auto literal = UntypedNumberLiteral{ NodeLayout::stripGroupings(buffer, expressionNode), false };
-        if (buffer.kind(literal.node) == NodeKind::UnaryExpression
-            && tokens.getToken(static_cast<i32>(buffer.mainToken(literal.node))).kind == TokenKind::Minus)
+        auto node = NodeLayout::stripGroupings(buffer, expressionNode);
+        if (buffer.kind(node) == NodeKind::UnaryExpression
+            && tokens.getToken(static_cast<i32>(buffer.mainToken(node))).kind == TokenKind::Minus)
         {
-            literal.node = NodeLayout::stripGroupings(buffer, NodeLayout::unaryOperand(literal.node));
-            literal.isNegated = true;
+            node = NodeLayout::stripGroupings(buffer, NodeLayout::unaryOperand(node));
         }
 
-        if (buffer.kind(literal.node) != NodeKind::NumberLiteral || NodeLayout::optionalChild(buffer, literal.node).hasChild)
-        {
-            return std::nullopt;
-        }
-
-        return literal;
-    }
-
-    bool numberLiteralFitsType(std::string_view lexeme, bool isNegated, const BuiltinTypeDescription& description)
-    {
-        const auto isFloatingLiteral = lexeme.find('.') != std::string_view::npos;
-        if (description.kind == BuiltinTypeKind::Float)
-        {
-            if (!isFloatingLiteral)
-            {
-                return false;
-            }
-            if (description.bits == 32)
-            {
-                return tryParseF32Literal(lexeme).has_value();
-            }
-            return tryParseF64Literal(lexeme).has_value();
-        }
-
-        if (description.kind != BuiltinTypeKind::Int || isFloatingLiteral || (isNegated && !description.isSigned))
-        {
-            return false;
-        }
-
-        if (isNegated)
-        {
-            return tryParseNegatedIntegerLiteral(lexeme, description).has_value();
-        }
-        return tryParseIntegerLiteral(lexeme, description).has_value();
+        return buffer.kind(node) == NodeKind::NumberLiteral && !NodeLayout::optionalChild(buffer, node).hasChild;
     }
 
     std::optional<NumberLiteralValue> tryParseNumberLiteralValue(std::string_view lexeme, Type type, const SemanticContext& module)

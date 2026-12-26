@@ -67,6 +67,25 @@ namespace Caracal
             }, value);
     }
 
+    static void WidenSmallerNumber(CompileTimeValue& left, CompileTimeValue& right)
+    {
+        if (!left.isNumber() || !right.isNumber())
+        {
+            return;
+        }
+
+        const auto leftDescription = NumberDescriptionOf(*left.foldValue());
+        const auto rightDescription = NumberDescriptionOf(*right.foldValue());
+        if (isWideningConversion(leftDescription, rightDescription))
+        {
+            left = CompileTimeValue{ widenFoldValue(*left.foldValue(), rightDescription) };
+        }
+        else if (isWideningConversion(rightDescription, leftDescription))
+        {
+            right = CompileTimeValue{ widenFoldValue(*right.foldValue(), leftDescription) };
+        }
+    }
+
     [[nodiscard]] static std::optional<FoldValue> EnumNumberOfType(std::string_view baseTypeName, i64 number)
     {
         if (baseTypeName == "bool")
@@ -439,16 +458,9 @@ namespace Caracal
         return zeroOfNumberType(options.defaultIntegerType);
     }
 
-    std::optional<FoldValue> CompileTimeEvaluator::literalTypeBesideOperand(const CompilationUnit& unit, const UntypedNumberLiteral& literal, const std::optional<CompileTimeValue>& otherOperand, const std::optional<FoldValue>& literalType) const
+    std::optional<FoldValue> CompileTimeEvaluator::literalTypeBesideOperand(const std::optional<CompileTimeValue>& otherOperand, const std::optional<FoldValue>& literalType)
     {
         if (!otherOperand || !otherOperand->isNumber())
-        {
-            return literalType;
-        }
-
-        const auto description = NumberDescriptionOf(*otherOperand->foldValue());
-        const auto lexeme = m_compilationContext.getLexeme(unit.fileId, unit.nodeBuffer.mainToken(literal.node));
-        if (!numberLiteralFitsType(lexeme, literal.isNegated, description))
         {
             return literalType;
         }
@@ -556,19 +568,19 @@ namespace Caracal
 
         const auto binaryLayout = NodeLayout::binary(unit.nodeBuffer, binaryNode);
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
-        const auto leftLiteral = tryGetUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.left);
-        const auto rightLiteral = tryGetUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.right);
+        const auto isLeftLiteral = isUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.left);
+        const auto isRightLiteral = isUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.right);
         auto left = std::optional<CompileTimeValue>{};
         auto right = std::optional<CompileTimeValue>{};
-        if (leftLiteral && !rightLiteral)
+        if (isLeftLiteral && !isRightLiteral)
         {
             right = evaluateExpression(unit, binaryLayout.right, literalType);
-            left = evaluateExpression(unit, binaryLayout.left, literalTypeBesideOperand(unit, *leftLiteral, right, literalType));
+            left = evaluateExpression(unit, binaryLayout.left, literalTypeBesideOperand(right, literalType));
         }
-        else if (rightLiteral && !leftLiteral)
+        else if (isRightLiteral && !isLeftLiteral)
         {
             left = evaluateExpression(unit, binaryLayout.left, literalType);
-            right = evaluateExpression(unit, binaryLayout.right, literalTypeBesideOperand(unit, *rightLiteral, left, literalType));
+            right = evaluateExpression(unit, binaryLayout.right, literalTypeBesideOperand(left, literalType));
         }
         else
         {
@@ -587,6 +599,11 @@ namespace Caracal
             || operatorKind == BinaryOperatorKind::SubtractionWrapping
             || operatorKind == BinaryOperatorKind::MultiplicationWrapping;
         const auto isArithmetic = isWrapping || operatorKind == BinaryOperatorKind::Division;
+        if (isArithmetic)
+        {
+            WidenSmallerNumber(*left, *right);
+        }
+
         const auto leftTypeName = left->typeName();
         const auto rightTypeName = right->typeName();
         const auto isEnumWithBaseType = !isArithmetic && (IsEnumOfBaseType(*left, rightTypeName) || IsEnumOfBaseType(*right, leftTypeName));

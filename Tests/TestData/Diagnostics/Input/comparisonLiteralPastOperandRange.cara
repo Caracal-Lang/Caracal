@@ -1,0 +1,4 @@
+def isLarge(value: u8) bool
+{
+    return value == 300;
+}

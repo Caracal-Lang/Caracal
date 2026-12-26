@@ -1,0 +1,172 @@
+ConstantDeclaration: {
+    Type: undefined
+    Left: {
+        NameExpression: {
+            Type: undefined
+            Name: sum
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                NumberLiteral: 200
+                TypeNameNode: {
+                    Type: undefined
+                    Lexeme: u8
+                }
+            }
+            Operation: AdditionWrapping
+            Right: {
+                NumberLiteral: 100
+                TypeNameNode: {
+                    Type: undefined
+                    Lexeme: i32
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: undefined
+    Left: {
+        NameExpression: {
+            Type: undefined
+            Name: product
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                NumberLiteral: 0.5
+                TypeNameNode: {
+                    Type: undefined
+                    Lexeme: f32
+                }
+            }
+            Operation: MultiplicationWrapping
+            Right: {
+                NumberLiteral: 4.0
+                TypeNameNode: {
+                    Type: undefined
+                    Lexeme: f64
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: undefined
+    Left: {
+        NameExpression: {
+            Type: undefined
+            Name: quotient
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                NumberLiteral: 7
+                TypeNameNode: {
+                    Type: undefined
+                    Lexeme: u8
+                }
+            }
+            Operation: Division
+            Right: {
+                NumberLiteral: 2
+                TypeNameNode: {
+                    Type: undefined
+                    Lexeme: i32
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: sum
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        NumberLiteral: 300
+                                    }
+                                }
+                            }
+                            Operation: LogicalAnd
+                            Right: {
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: product
+                                        }
+                                    }
+                                    Operation: GreaterThan
+                                    Right: {
+                                        NumberLiteral: 1.9
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: quotient
+                                }
+                            }
+                            Operation: GreaterThan
+                            Right: {
+                                NumberLiteral: 3.4
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        NumberLiteral: 7
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: undefined
+            NumberLiteral: 0
+        }
+    }
+}

@@ -85,3 +85,29 @@ test "comparisons with literals and f64 use the type of the variable"
     Assert.isTrue(0.1 <= value);
     Assert.isTrue(0.1'f64 >= 0.1);
 }
+
+test "addition widens u8 to i32"
+{
+    small := 200'u8;
+    large := 100;
+    Assert.isTrue(small %+ large == 300);
+    Assert.isTrue(large %+ small == 300);
+    Assert.isTrue(200'u8 %+ 100'i32 == 300);
+    Assert.isTrue(100'i32 %+ 200'u8 == 300);
+}
+
+test "addition widens i8 to i64"
+{
+    small := -5'i8;
+    large := 4000000000'i64;
+    Assert.isTrue(small %+ large == 3999999995'i64);
+    Assert.isTrue(-5'i8 %+ 4000000000'i64 == 3999999995'i64);
+}
+
+test "division widens u8 to i32"
+{
+    small := 200'u8;
+    large := 400;
+    Assert.isTrue(approxEquals(small / large, 0.5, 0.001));
+    Assert.isTrue(approxEquals(200'u8 / 400'i32, 0.5, 0.001));
+}

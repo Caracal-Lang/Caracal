@@ -1,0 +1,4 @@
+def add(value: u8) u8
+{
+    return value %+ 300;
+}

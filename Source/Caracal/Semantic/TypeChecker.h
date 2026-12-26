@@ -469,7 +469,9 @@ namespace Caracal
         [[nodiscard]] CheckedValue typeCheckOperatorChain(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckBinaryOperator(const CompilationUnit& unit, u32 index, CheckedValue checkedLeft, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckRightOperand(const CompilationUnit& unit, u32 index, CheckedValue& checkedLeft, const ExpressionContext& context);
-        [[nodiscard]] ExpressionContext contextForLiteralOperand(const CompilationUnit& unit, const UntypedNumberLiteral& literal, Type otherOperandType, const ExpressionContext& context) const;
+        void widenSmallerOperand(CheckedValue& left, CheckedValue& right);
+        void widenOperand(CheckedValue& operand, Type targetType, const BuiltinTypeDescription& targetDescription);
+        [[nodiscard]] ExpressionContext contextForLiteralOperand(Type otherOperandType, const ExpressionContext& context) const;
         [[nodiscard]] CheckedValue typeCheckNameExpression(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckFunctionCallExpression(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckResolvedFunctionCall(const CompilationUnit& unit, u32 index, Type functionType, const ExpressionContext& context);

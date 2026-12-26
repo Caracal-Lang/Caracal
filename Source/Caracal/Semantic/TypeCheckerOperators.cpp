@@ -720,7 +720,7 @@ namespace Caracal
         }
 
         auto checked = CheckedValue{ Type::Undefined() };
-        if (!tryGetUntypedNumberLiteral(unit.nodeBuffer, tokens, current).has_value())
+        if (!isUntypedNumberLiteral(unit.nodeBuffer, tokens, current))
         {
             checked = typeCheckExpression(unit, current, context);
         }
@@ -737,30 +737,71 @@ namespace Caracal
     {
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         const auto binaryLayout = NodeLayout::binary(unit.nodeBuffer, index);
-        const auto leftLiteral = tryGetUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.left);
-        const auto rightLiteral = tryGetUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.right);
-        if (leftLiteral.has_value() && rightLiteral.has_value())
+        const auto isLeftLiteral = isUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.left);
+        const auto isRightLiteral = isUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.right);
+        if (isLeftLiteral && isRightLiteral)
         {
             checkedLeft = typeCheckExpression(unit, binaryLayout.left, context);
             return typeCheckExpression(unit, binaryLayout.right, context);
         }
 
-        if (leftLiteral.has_value())
+        if (isLeftLiteral)
         {
             const auto checkedRight = typeCheckExpression(unit, binaryLayout.right, context);
-            checkedLeft = typeCheckExpression(unit, binaryLayout.left, contextForLiteralOperand(unit, leftLiteral.value(), checkedRight.type, context));
+            checkedLeft = typeCheckExpression(unit, binaryLayout.left, contextForLiteralOperand(checkedRight.type, context));
             return checkedRight;
         }
 
-        if (rightLiteral.has_value())
+        if (isRightLiteral)
         {
-            return typeCheckExpression(unit, binaryLayout.right, contextForLiteralOperand(unit, rightLiteral.value(), checkedLeft.type, context));
+            return typeCheckExpression(unit, binaryLayout.right, contextForLiteralOperand(checkedLeft.type, context));
         }
 
         return typeCheckExpression(unit, binaryLayout.right, context);
     }
 
-    TypeChecker::ExpressionContext TypeChecker::contextForLiteralOperand(const CompilationUnit& unit, const UntypedNumberLiteral& literal, Type otherOperandType, const ExpressionContext& context) const
+    void TypeChecker::widenSmallerOperand(CheckedValue& left, CheckedValue& right)
+    {
+        const auto leftType = left.type.toValue();
+        const auto rightType = right.type.toValue();
+        const auto rune = m_module.wellKnown().rune;
+        if (leftType == rightType || leftType == rune || rightType == rune)
+        {
+            return;
+        }
+
+        const auto* leftDescription = m_module.tryGetBuiltinTypeDescription(leftType);
+        const auto* rightDescription = m_module.tryGetBuiltinTypeDescription(rightType);
+        if (leftDescription == nullptr || rightDescription == nullptr)
+        {
+            return;
+        }
+
+        if (isAssignableTo(leftType, rightType))
+        {
+            widenOperand(left, rightType, *rightDescription);
+        }
+        else if (isAssignableTo(rightType, leftType))
+        {
+            widenOperand(right, leftType, *leftDescription);
+        }
+    }
+
+    void TypeChecker::widenOperand(CheckedValue& operand, Type targetType, const BuiltinTypeDescription& targetDescription)
+    {
+        if (operand.folded.has_value())
+        {
+            operand.folded = widenFoldValue(operand.folded.value(), targetDescription);
+            operand.value = ValueRef{};
+        }
+        else
+        {
+            operand.value = m_emitter.emitWidened(operand.value, operand.type.toValue(), targetType);
+        }
+        operand.type = targetType;
+    }
+
+    TypeChecker::ExpressionContext TypeChecker::contextForLiteralOperand(Type otherOperandType, const ExpressionContext& context) const
     {
         const auto literalType = otherOperandType.toValue();
         if (literalType == m_module.wellKnown().rune || (literalType == m_defaultIntegerType && !context.contextualNumberType.has_value()))
@@ -768,8 +809,7 @@ namespace Caracal
             return context;
         }
 
-        const auto* description = m_module.tryGetBuiltinTypeDescription(literalType);
-        if (description == nullptr || !numberLiteralFitsType(nameOf(unit, literal.node), literal.isNegated, *description))
+        if (m_module.tryGetBuiltinTypeDescription(literalType) == nullptr)
         {
             return context;
         }
@@ -791,7 +831,8 @@ namespace Caracal
             case BinaryOperatorKind::MultiplicationWrapping:
             case BinaryOperatorKind::Division:
             {
-                const auto checkedRight = typeCheckRightOperand(unit, index, checkedLeft, context);
+                auto checkedRight = typeCheckRightOperand(unit, index, checkedLeft, context);
+                widenSmallerOperand(checkedLeft, checkedRight);
                 auto leftType = checkedLeft.type;
                 if (leftType.isReference())
                 {
@@ -803,8 +844,6 @@ namespace Caracal
                     rightType = rightType.toValue();
                 }
 
-                // TODO we need to be able look up the resulting type for a binary expression,
-                // for now we'll just make sure left and right have the same type and use that one
                 if (leftType != rightType)
                 {
                     if (leftType != Type::Undefined() && rightType != Type::Undefined())

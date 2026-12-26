@@ -1094,21 +1094,9 @@ namespace Caracal
             const auto* sourceDescription = m_module.tryGetBuiltinTypeDescription(sourceType);
             const auto* targetDescription = m_module.tryGetBuiltinTypeDescription(targetType);
             if (sourceDescription != nullptr && targetDescription != nullptr
-                && sourceDescription->kind == targetDescription->kind
-                && sourceDescription->bits < targetDescription->bits)
+                && isWideningConversion(*sourceDescription, *targetDescription))
             {
-                if (sourceDescription->kind == BuiltinTypeKind::Int)
-                {
-                    if (sourceDescription->isSigned == targetDescription->isSigned)
-                    {
-                        return true;
-                    }
-                    return targetDescription->isSigned && sourceType != m_module.wellKnown().rune;
-                }
-                if (sourceDescription->kind == BuiltinTypeKind::Float)
-                {
-                    return true;
-                }
+                return sourceType != m_module.wellKnown().rune || !targetDescription->isSigned;
             }
         }
 

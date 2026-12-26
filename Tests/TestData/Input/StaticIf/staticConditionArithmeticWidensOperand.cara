@@ -1,0 +1,14 @@
+offset :: 200'u8;
+
+static if offset %+ 100'i32 == 300 and 7'i64 %- offset < 0
+{
+    def taken() i32
+    {
+        return 3;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

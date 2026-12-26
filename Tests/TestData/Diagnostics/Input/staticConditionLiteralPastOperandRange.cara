@@ -1,0 +1,5 @@
+level :: 3'u8;
+
+static if level == 300
+{
+}

@@ -1,0 +1,11 @@
+ Error T0062 Constant expression overflows its type
+    ,-[Diagnostics/Input/negativeLiteralBesideUnsigned.cara:3:21]
+  1 | def add(value: u8) u8
+  2 | {
+  3 |     return value %+ -1;
+    .                     --
+    .                      `-- This constant expression does not fit in 'u8'.
+  4 | }
+  5 | 
+    `----
+  Fix: Use a wider type, or values that fit in 'u8'.

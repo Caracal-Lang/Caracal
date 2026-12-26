@@ -1,0 +1,7 @@
+def main() i32
+{
+    left := 1.5;
+    right := 2'u8;
+    _ = left %+ right;
+    return 0;
+}

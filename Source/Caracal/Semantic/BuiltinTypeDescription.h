@@ -20,6 +20,21 @@ namespace Caracal
         bool isSigned = true;
     };
 
+    [[nodiscard]] constexpr bool isWideningConversion(const BuiltinTypeDescription& source, const BuiltinTypeDescription& target) noexcept
+    {
+        if (source.kind != target.kind || source.bits >= target.bits)
+        {
+            return false;
+        }
+
+        if (source.kind == BuiltinTypeKind::Int)
+        {
+            return source.isSigned == target.isSigned || target.isSigned;
+        }
+
+        return source.kind == BuiltinTypeKind::Float;
+    }
+
     struct WellKnownTypes
     {
         Type boolean = Type::Undefined();

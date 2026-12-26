@@ -1,0 +1,33 @@
+def add(left: i16, right: i32) i32
+{
+    return left %+ right;
+}
+
+def multiply(left: i32, right: u8) i32
+{
+    return left %* right;
+}
+
+def divide(left: u8, right: i32) f32
+{
+    return left / right;
+}
+
+def subtract(left: f32, right: f64) f64
+{
+    return left %- right;
+}
+
+def main() i32
+{
+    quotient := divide(7, 2);
+    if add(-5, 10) == 5 and multiply(-3, 250) == -750 and quotient > 3.4 and quotient < 3.6
+    {
+        difference := subtract(1.5, 0.5);
+        if difference > 0.9 and difference < 1.1
+        {
+            return 7;
+        }
+    }
+    return 0;
+}

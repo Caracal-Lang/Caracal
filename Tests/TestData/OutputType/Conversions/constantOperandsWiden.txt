@@ -1,0 +1,172 @@
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: sum
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: i32
+            Left: {
+                NumberLiteral: 200
+                TypeNameNode: {
+                    Type: u8
+                    Lexeme: u8
+                }
+            }
+            Operation: AdditionWrapping
+            Right: {
+                NumberLiteral: 100
+                TypeNameNode: {
+                    Type: i32
+                    Lexeme: i32
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: f64
+    Left: {
+        NameExpression: {
+            Type: f64
+            Name: product
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f64
+            Left: {
+                NumberLiteral: 0.5
+                TypeNameNode: {
+                    Type: f32
+                    Lexeme: f32
+                }
+            }
+            Operation: MultiplicationWrapping
+            Right: {
+                NumberLiteral: 4.0
+                TypeNameNode: {
+                    Type: f64
+                    Lexeme: f64
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: f32
+    Left: {
+        NameExpression: {
+            Type: f32
+            Name: quotient
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f32
+            Left: {
+                NumberLiteral: 7
+                TypeNameNode: {
+                    Type: u8
+                    Lexeme: u8
+                }
+            }
+            Operation: Division
+            Right: {
+                NumberLiteral: 2
+                TypeNameNode: {
+                    Type: i32
+                    Lexeme: i32
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        NameExpression: {
+                                            Type: i32
+                                            Name: sum
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        NumberLiteral: 300
+                                    }
+                                }
+                            }
+                            Operation: LogicalAnd
+                            Right: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        NameExpression: {
+                                            Type: f64
+                                            Name: product
+                                        }
+                                    }
+                                    Operation: GreaterThan
+                                    Right: {
+                                        NumberLiteral: 1.9
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                NameExpression: {
+                                    Type: f32
+                                    Name: quotient
+                                }
+                            }
+                            Operation: GreaterThan
+                            Right: {
+                                NumberLiteral: 3.4
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 7
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}
