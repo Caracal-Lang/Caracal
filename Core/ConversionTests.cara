@@ -61,3 +61,27 @@ test "bitNot of u8 widened to i32"
     Assert.isTrue(i32.bitNot(value) == -256);
     Assert.isTrue(i32.bitNot(255'u8) == -256);
 }
+
+test "comparisons with literals and u8 use the type of the variable"
+{
+    value := 255'u8;
+    Assert.isTrue(value %+ 1 == 0'u8);
+    Assert.isTrue(1 %+ value == 0'u8);
+    Assert.isTrue(255'u8 %+ 1 == 0'u8);
+}
+
+test "comparisons with literals and i64 use the type of the variable"
+{
+    value := 5'i64;
+    Assert.isTrue(value == 5);
+    Assert.isTrue(5 == value);
+    Assert.isTrue(5'i64 == 5);
+}
+
+test "comparisons with literals and f64 use the type of the variable"
+{
+    value := 0.1'f64;
+    Assert.isTrue(value >= 0.1);
+    Assert.isTrue(0.1 <= value);
+    Assert.isTrue(0.1'f64 >= 0.1);
+}

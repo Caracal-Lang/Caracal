@@ -1,9 +1,9 @@
 level : u8 : 3;
 
-static if level == 3
+static if level == 3'i8
 {
 }
 
-static if 3 == level
+static if 3'i8 == level
 {
 }

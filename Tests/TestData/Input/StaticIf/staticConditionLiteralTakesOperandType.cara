@@ -1,0 +1,25 @@
+level : u8 : 3;
+ratio : f64 : 0.1;
+
+static if level == 3 and 3 == level
+{
+    first :: 1;
+}
+else
+{
+    first :: 0;
+}
+
+static if ratio >= 0.1 and ratio <= 0.1 and level %+ 253 == 0
+{
+    second :: 2;
+}
+else
+{
+    second :: 0;
+}
+
+def main() i32
+{
+    return first %+ second;
+}

@@ -1,0 +1,14 @@
+def main() i32
+{
+    value := 0.1'f64;
+    if value >= 0.1 and value <= 0.1
+    {
+        doubled := value %* 2.0;
+        halved := 0.05 %+ doubled;
+        if halved > 0.2
+        {
+            return 7;
+        }
+    }
+    return 0;
+}

@@ -430,6 +430,32 @@ namespace Caracal
         return zeroOfNumberType(options.defaultIntegerType);
     }
 
+    std::optional<FoldValue> CompileTimeEvaluator::literalTypeBesideOperand(const CompilationUnit& unit, const UntypedNumberLiteral& literal, const std::optional<CompileTimeValue>& otherOperand, const std::optional<FoldValue>& literalType) const
+    {
+        if (!otherOperand || !otherOperand->isNumber())
+        {
+            return literalType;
+        }
+
+        const auto description = std::visit([](const auto number)
+            {
+                using Number = std::remove_const_t<decltype(number)>;
+                auto kind = BuiltinTypeKind::Int;
+                if constexpr (std::is_floating_point_v<Number>)
+                {
+                    kind = BuiltinTypeKind::Float;
+                }
+                return BuiltinTypeDescription{ kind, static_cast<i32>(sizeof(Number) * 8), std::is_signed_v<Number> };
+            }, *otherOperand->foldValue());
+        const auto lexeme = m_compilationContext.getLexeme(unit.fileId, unit.nodeBuffer.mainToken(literal.node));
+        if (!numberLiteralFitsType(lexeme, literal.isNegated, description))
+        {
+            return literalType;
+        }
+
+        return *otherOperand->foldValue();
+    }
+
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateUnary(const CompilationUnit& unit, u32 unaryNode, const std::optional<FoldValue>& literalType)
     {
         const auto operatorKind = tokenKindOf(unit, unaryNode);
@@ -529,8 +555,26 @@ namespace Caracal
         }
 
         const auto binaryLayout = NodeLayout::binary(unit.nodeBuffer, binaryNode);
-        const auto left = evaluateExpression(unit, binaryLayout.left, literalType);
-        const auto right = evaluateExpression(unit, binaryLayout.right, literalType);
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const auto leftLiteral = tryGetUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.left);
+        const auto rightLiteral = tryGetUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.right);
+        auto left = std::optional<CompileTimeValue>{};
+        auto right = std::optional<CompileTimeValue>{};
+        if (leftLiteral && !rightLiteral)
+        {
+            right = evaluateExpression(unit, binaryLayout.right, literalType);
+            left = evaluateExpression(unit, binaryLayout.left, literalTypeBesideOperand(unit, *leftLiteral, right, literalType));
+        }
+        else if (rightLiteral && !leftLiteral)
+        {
+            left = evaluateExpression(unit, binaryLayout.left, literalType);
+            right = evaluateExpression(unit, binaryLayout.right, literalTypeBesideOperand(unit, *rightLiteral, left, literalType));
+        }
+        else
+        {
+            left = evaluateExpression(unit, binaryLayout.left, literalType);
+            right = evaluateExpression(unit, binaryLayout.right, literalType);
+        }
 
         if (!left || !right)
         {

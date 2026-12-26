@@ -719,7 +719,11 @@ namespace Caracal
             current = NodeLayout::binary(unit.nodeBuffer, current).left;
         }
 
-        auto checked = typeCheckExpression(unit, current, context);
+        auto checked = CheckedValue{ Type::Undefined() };
+        if (!tryGetUntypedNumberLiteral(unit.nodeBuffer, tokens, current).has_value())
+        {
+            checked = typeCheckExpression(unit, current, context);
+        }
         while (m_operatorChain.size() > chainBegin)
         {
             const auto operatorIndex = m_operatorChain.back();
@@ -729,7 +733,53 @@ namespace Caracal
         return checked;
     }
 
-    TypeChecker::CheckedValue TypeChecker::typeCheckBinaryOperator(const CompilationUnit& unit, u32 index, const CheckedValue& checkedLeft, const ExpressionContext& context)
+    TypeChecker::CheckedValue TypeChecker::typeCheckRightOperand(const CompilationUnit& unit, u32 index, CheckedValue& checkedLeft, const ExpressionContext& context)
+    {
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const auto binaryLayout = NodeLayout::binary(unit.nodeBuffer, index);
+        const auto leftLiteral = tryGetUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.left);
+        const auto rightLiteral = tryGetUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.right);
+        if (leftLiteral.has_value() && rightLiteral.has_value())
+        {
+            checkedLeft = typeCheckExpression(unit, binaryLayout.left, context);
+            return typeCheckExpression(unit, binaryLayout.right, context);
+        }
+
+        if (leftLiteral.has_value())
+        {
+            const auto checkedRight = typeCheckExpression(unit, binaryLayout.right, context);
+            checkedLeft = typeCheckExpression(unit, binaryLayout.left, contextForLiteralOperand(unit, leftLiteral.value(), checkedRight.type, context));
+            return checkedRight;
+        }
+
+        if (rightLiteral.has_value())
+        {
+            return typeCheckExpression(unit, binaryLayout.right, contextForLiteralOperand(unit, rightLiteral.value(), checkedLeft.type, context));
+        }
+
+        return typeCheckExpression(unit, binaryLayout.right, context);
+    }
+
+    TypeChecker::ExpressionContext TypeChecker::contextForLiteralOperand(const CompilationUnit& unit, const UntypedNumberLiteral& literal, Type otherOperandType, const ExpressionContext& context) const
+    {
+        const auto literalType = otherOperandType.toValue();
+        if (literalType == m_module.wellKnown().rune || (literalType == m_defaultIntegerType && !context.contextualNumberType.has_value()))
+        {
+            return context;
+        }
+
+        const auto* description = m_module.tryGetBuiltinTypeDescription(literalType);
+        if (description == nullptr || !numberLiteralFitsType(nameOf(unit, literal.node), literal.isNegated, *description))
+        {
+            return context;
+        }
+
+        auto literalContext = context;
+        literalContext.contextualNumberType = literalType;
+        return literalContext;
+    }
+
+    TypeChecker::CheckedValue TypeChecker::typeCheckBinaryOperator(const CompilationUnit& unit, u32 index, CheckedValue checkedLeft, const ExpressionContext& context)
     {
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         const auto binaryOperator = ConvertToBinaryOperator(tokens.getToken(static_cast<i32>(unit.nodeBuffer.mainToken(index))).kind);
@@ -741,12 +791,12 @@ namespace Caracal
             case BinaryOperatorKind::MultiplicationWrapping:
             case BinaryOperatorKind::Division:
             {
+                const auto checkedRight = typeCheckRightOperand(unit, index, checkedLeft, context);
                 auto leftType = checkedLeft.type;
                 if (leftType.isReference())
                 {
                     leftType = leftType.toValue();
                 }
-                const auto checkedRight = typeCheckExpression(unit, binaryLayout.right, context);
                 auto rightType = checkedRight.type;
                 if (rightType.isReference())
                 {
@@ -841,22 +891,21 @@ namespace Caracal
             case BinaryOperatorKind::LogicalAnd:
             case BinaryOperatorKind::LogicalOr:
             {
+                // and/or open the block for the right operand before it is checked
+                // whether the whole expression folds and needs no blocks is only known afterwards
+                auto shortCircuit = ShortCircuitFrame{};
+                const auto isShortCircuitOperator = binaryOperator == BinaryOperatorKind::LogicalAnd || binaryOperator == BinaryOperatorKind::LogicalOr;
+                if (isShortCircuitOperator && checkedLeft.type.toValue() == m_module.wellKnown().boolean)
+                {
+                    shortCircuit = m_emitter.beginShortCircuit(binaryOperator == BinaryOperatorKind::LogicalAnd, materializeValue(checkedLeft));
+                }
+
+                const auto checkedRight = typeCheckRightOperand(unit, index, checkedLeft, context);
                 auto leftType = checkedLeft.type;
                 if (leftType.isReference())
                 {
                     leftType = leftType.toValue();
                 }
-
-                // and/or open the block for the right operand before it is checked
-                // whether the whole expression folds and needs no blocks is only known afterwards
-                auto shortCircuit = ShortCircuitFrame{};
-                const auto isShortCircuitOperator = binaryOperator == BinaryOperatorKind::LogicalAnd || binaryOperator == BinaryOperatorKind::LogicalOr;
-                if (isShortCircuitOperator && leftType == m_module.wellKnown().boolean)
-                {
-                    shortCircuit = m_emitter.beginShortCircuit(binaryOperator == BinaryOperatorKind::LogicalAnd, materializeValue(checkedLeft));
-                }
-
-                const auto checkedRight = typeCheckExpression(unit, binaryLayout.right, context);
                 auto rightType = checkedRight.type;
                 if (rightType.isReference())
                 {
