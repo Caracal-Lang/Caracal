@@ -227,5 +227,11 @@ namespace Caracal
         T0097_PreludeTypeMissing,
         T0098_PreludeCFunctionMissing,
         T0099_PreludeCFunctionMismatch,
+
+        // Compiler limit diagnostics
+        C0001_TooManyFiles,
+
+        // Internal diagnostics
+        C9999_InternalCompilerError,
     };
 }

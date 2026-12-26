@@ -1,7 +1,5 @@
 #include <Caracal/Syntax/SpecialFunctionType.h>
 
-#include <Caracal/Defines.h>
-
 namespace Caracal
 {
     std::string stringify(SpecialFunctionType specialFunctionType)
@@ -22,8 +20,7 @@ namespace Caracal
             }
             default:
             {
-                TODO("String for SpecialFunctionType value was not defined yet");
-                return std::string();
+                return std::string("Unknown");
             }
         }
     }

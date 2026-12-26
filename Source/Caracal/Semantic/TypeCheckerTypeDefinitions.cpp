@@ -77,7 +77,8 @@ namespace Caracal
             const auto typeType = m_module.tryGetTypeByName(nameOf(unit, typeIndex));
             if (typeType == Type::Undefined())
             {
-                TODO("This shouldn't happen");
+                reportInternalError(unit, typeIndex, "this type is not registered");
+                continue;
             }
 
             auto& typeDefinition = m_module.getTypeDefinition(typeType);
@@ -194,7 +195,8 @@ namespace Caracal
         const auto typeType = m_module.tryGetTypeByName(nameOf(unit, index));
         if (typeType == Type::Undefined())
         {
-            TODO("This shouldn't happen");
+            reportInternalError(unit, index, "this type is not registered");
+            return;
         }
 
         auto annotations = std::vector<u32>{};
@@ -278,7 +280,8 @@ namespace Caracal
         auto methodType = typeOfNode(NodeIndex{ unit.fileId, methodIndex });
         if (methodType == Type::Undefined())
         {
-            TODO("This shouldn't happen");
+            reportInternalError(unit, methodIndex, "this method has no type");
+            return;
         }
 
         if (methodLayout.hasTypeParameters)
@@ -384,7 +387,8 @@ namespace Caracal
         auto constructorType = tryGetOverload(m_module.getTypeDefinition(typeType).tryGetMethodOverloadSet("new"));
         if (constructorType == Type::Undefined())
         {
-            TODO("This shouldn't happen");
+            reportInternalError(unit, typeIndex, "this type has no constructor");
+            return;
         }
 
         std::vector<Parameter> constructorParameters{};
@@ -764,7 +768,8 @@ namespace Caracal
             const auto typeType = m_module.tryGetTypeByName(nameOf(unitFor(declaration), declaration.index));
             if (typeType == Type::Undefined())
             {
-                TODO("This shouldn't happen");
+                reportInternalError(unitFor(declaration), declaration.index, "this type is not registered");
+                continue;
             }
 
             requireFields(typeType, false);
@@ -994,7 +999,8 @@ namespace Caracal
             const auto typeType = m_module.tryGetTypeByName(nameOf(unit, index));
             if (typeType == Type::Undefined())
             {
-                TODO("This shouldn't happen");
+                reportInternalError(unit, index, "this type is not registered");
+                continue;
             }
 
             std::vector<u32> annotations;
@@ -1597,10 +1603,6 @@ namespace Caracal
         if (returnTypes.size() == 1)
         {
             m_bodyContext.currentReturnType = returnTypes[0];
-        }
-        else if (returnTypes.size() > 1)
-        {
-            TODO("Handle multiple return types in function definition");
         }
 
         m_bodyContext.currentFunctionName = methodDefinition.fullName();

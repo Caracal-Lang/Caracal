@@ -49,7 +49,8 @@ namespace Caracal
         const auto entry = m_enumIndexByTypeId.find(enumType.id());
         if (enumType == Type::Undefined() || entry == m_enumIndexByTypeId.end())
         {
-            TODO("This shouldn't happen");
+            reportInternalError(unit, index, "this enum has no type");
+            return;
         }
 
         auto stepValue = std::optional<i32>{};

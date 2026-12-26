@@ -1,5 +1,4 @@
 ﻿#include "AnnotationKind.h"
-#include <Caracal/Defines.h>
 #include <unordered_map>
 
 namespace Caracal
@@ -19,7 +18,6 @@ namespace Caracal
         if (it != kindToString.end())
             return std::string(it->second);
 
-        TODO("String for AnnotationKind value was not defined yet");
-        return std::string();
+        return std::string("Unknown");
     }
 }

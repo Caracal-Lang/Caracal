@@ -235,10 +235,33 @@ static void CapacityFloorCoversLoneDef()
     CaraTest::areEqual(5U, nodeBuffer.nodeCount());
 }
 
+static void GrownNodeBufferKeepsItsNodes()
+{
+    constexpr u32 nodeCount = 40;
+    Caracal::NodeBuffer nodeBuffer{ 1 };
+    for (u32 index = 0; index < nodeCount; ++index)
+    {
+        if (nodeBuffer.nodeCount() == nodeBuffer.capacity())
+        {
+            nodeBuffer.grow();
+        }
+        nodeBuffer.append(Caracal::NodeKind::NameExpression, index, index + 1);
+    }
+
+    CaraTest::areEqual(nodeCount, nodeBuffer.nodeCount());
+    for (u32 index = 0; index < nodeCount; ++index)
+    {
+        CaraTest::isTrue(nodeBuffer.kind(index) == Caracal::NodeKind::NameExpression);
+        CaraTest::areEqual(index, nodeBuffer.mainToken(index));
+        CaraTest::areEqual(index + 1, nodeBuffer.subtreeSize(index));
+    }
+}
+
 static auto tests =
 {
     CaraTest::addTest("FileTests", FileTests, FileTests_Data),
     CaraTest::addTest("NodeBufferRoundTrips", NodeBufferRoundTrips),
     CaraTest::addTest("CapacityBoundHoldsOnDegenerateInputs", CapacityBoundHoldsOnDegenerateInputs),
     CaraTest::addTest("CapacityFloorCoversLoneDef", CapacityFloorCoversLoneDef),
+    CaraTest::addTest("GrownNodeBufferKeepsItsNodes", GrownNodeBufferKeepsItsNodes),
 };

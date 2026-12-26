@@ -109,7 +109,8 @@ namespace Caracal
         auto functionType = typeOfNode(NodeIndex{ unit.fileId, index });
         if (functionType == Type::Undefined())
         {
-            TODO("This shouldn't happen");
+            reportInternalError(unit, index, "this function has no type");
+            return;
         }
 
         if (functionLayout.hasTypeParameters)
@@ -245,7 +246,7 @@ namespace Caracal
             {
                 if (type.isReference())
                 {
-                    TODO("Add error diagnostics for already being a reference");
+                    reportInternalError(unit, index, "this type is already a reference");
                     return Type::Undefined();
                 }
                 type = type.toReference();
@@ -549,6 +550,11 @@ namespace Caracal
                     TypeNameSpan(m_compilationContext, unit, returnTypeNode));
             }
             types.push_back(returnType);
+        }
+        if (types.size() > 1)
+        {
+            reportInternalError(unit, returnTypeNodes[1], "the type checker supports only 1 return type");
+            types.resize(1, Type::Undefined());
         }
         return types;
     }

@@ -83,6 +83,7 @@ namespace Caracal
         void flushDanglingAnnotations();
 
         void append(NodeKind kind, u32 mainToken, u32 subtreeStart);
+        CARACAL_NO_INLINE void appendToFullBuffer(NodeKind kind, u32 mainToken, u32 subtreeStart);
         void appendNode(NodeKind kind, u32 mainToken);
         [[nodiscard]] NodeKind lastKind() const noexcept;
 

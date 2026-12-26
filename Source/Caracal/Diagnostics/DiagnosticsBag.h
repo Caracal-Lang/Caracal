@@ -240,6 +240,13 @@ namespace Caracal
         void addPreludeCFunctionMismatchError(const std::string& functionName, const std::string& signature);
         void addPreludeCFunctionWithoutRequiredError(const std::string& functionName);
 
+        // Compiler limit diagnostics
+        void addTooManyFilesError(size_t maximumFileCount);
+
+        // Internal diagnostics
+        void addInternalCompilerError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& problem);
+        void addInternalCompilerError(const std::string& problem);
+
         const std::vector<Diagnostic>& diagnostics() const;
         void removeDiagnosticsAfter(size_t count);
         void addSpecializationCallLabels(size_t count, const SourceTextSharedPtr& callSource, const SourceLocation& callLocation, const std::string& specializationName);

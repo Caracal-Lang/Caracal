@@ -1,7 +1,5 @@
 #include <Caracal/Syntax/UnaryOperatorKind.h>
 
-#include <Caracal/Defines.h>
-
 namespace Caracal
 {
     std::string stringify(UnaryOperatorKind kind)
@@ -22,9 +20,8 @@ namespace Caracal
             }
             default:
             {
-                TODO("Invalid unary operator kind");
+                return std::string("Unknown");
             }
         }
-        return std::string();
     }
 }

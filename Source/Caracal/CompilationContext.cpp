@@ -1,8 +1,5 @@
 #include <Caracal/CompilationContext.h>
 
-#include <cstdlib>
-#include <iostream>
-#include <limits>
 
 namespace Caracal
 {
@@ -18,10 +15,10 @@ namespace Caracal
         UnitOrigin origin,
         bool runsItsTests)
     {
-        if (m_units.size() > std::numeric_limits<u16>::max())
+        if (m_units.size() >= MaximumFileCount)
         {
-            std::cerr << "error: too many compilation units, the token fileId is 16 bits wide\n";
-            std::abort();
+            m_hasTooManyFiles = true;
+            return;
         }
 
         m_units.push_back({
@@ -55,6 +52,11 @@ namespace Caracal
     const std::vector<CompilationUnit>& CompilationContext::units() const noexcept
     {
         return m_units;
+    }
+
+    bool CompilationContext::hasTooManyFiles() const noexcept
+    {
+        return m_hasTooManyFiles;
     }
 
     bool CompilationContext::preludeWasLoaded() const noexcept

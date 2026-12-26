@@ -223,7 +223,7 @@ namespace Caracal
             }
             default:
             {
-                TODO("Missing UnaryOperatorKind!!");
+                reportInternalError(unit, index, "the type checker does not know this operator");
                 return Type::Undefined();
             }
         }
@@ -422,10 +422,6 @@ namespace Caracal
                             if (returnTypes.size() == 1)
                             {
                                 returnType = returnTypes[0];
-                            }
-                            else if (returnTypes.size() > 1)
-                            {
-                                TODO("Handle multiple return types");
                             }
 
                             if (checkedMethodDefinition.functionType() == FunctionType::SynthesizedConstructor)
@@ -704,7 +700,7 @@ namespace Caracal
             }
             default:
             {
-                TODO("Missing BinaryOperatornKind!!");
+                reportInternalError(unit, index, "the type checker does not know this operator");
                 return Type::Undefined();
             }
         }
@@ -980,7 +976,7 @@ namespace Caracal
             }
             default:
             {
-                TODO("Missing BinaryOperatornKind!!");
+                reportInternalError(unit, index, "the type checker does not know this operator");
                 return Type::Undefined();
             }
         }

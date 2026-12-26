@@ -481,6 +481,18 @@ namespace Caracal
         m_diagnostics.addStatementLoweringFailedError(unit.source, location.value_or(ExpressionSourceLocation(m_compilationContext, unit, index)));
     }
 
+    void TypeChecker::reportInternalError(const CompilationUnit& unit, u32 index, const std::string& problem)
+    {
+        const auto mainToken = unit.nodeBuffer.mainToken(index);
+        if (mainToken == InvalidTokenIndex)
+        {
+            m_diagnostics.addInternalCompilerError(problem);
+            return;
+        }
+
+        m_diagnostics.addInternalCompilerError(unit.source, m_compilationContext.sourceLocation(unit.fileId, mainToken), problem);
+    }
+
     void TypeChecker::typeCheckStatementNode(const CompilationUnit& unit, u32 index)
     {
         switch (unit.nodeBuffer.kind(index))
@@ -568,7 +580,8 @@ namespace Caracal
         const auto functionType = typeOfNode(NodeIndex{ unit.fileId, index });
         if (functionType == Type::Undefined())
         {
-            TODO("This shouldn't happen");
+            reportInternalError(unit, index, "this function has no type");
+            return;
         }
 
         typeCheckFunctionBody(unit, index, functionType);
@@ -604,10 +617,6 @@ namespace Caracal
         if (returnTypes.size() == 1)
         {
             m_bodyContext.currentReturnType = returnTypes[0];
-        }
-        else if (returnTypes.size() > 1)
-        {
-            TODO("Handle multiple return types in function definition");
         }
 
         m_bodyContext.currentFunctionName = functionDefinition.fullName();
@@ -870,7 +879,8 @@ namespace Caracal
             }
             default:
             {
-                TODO("Missing Expression!!");
+                reportInternalError(unit, index, "the type checker does not know this expression");
+                return Type::Undefined();
             }
         }
         return Type::Undefined();

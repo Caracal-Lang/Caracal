@@ -72,6 +72,5 @@ std::string stringify(TokenKind kind)
     if (it != kindToString.end())
         return std::string(it->second);
 
-    TODO("String for TokenKind value was not defined yet");
-    return std::string();
+    return std::string("Unknown");
 }

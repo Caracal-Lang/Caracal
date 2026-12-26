@@ -424,6 +424,7 @@ namespace Caracal
         void typeCheckStatementNode(const CompilationUnit& unit, u32 index);
         void recordLoweringFailure(const CompilationUnit& unit, u32 index, bool failedBefore);
         void reportLoweringFailure();
+        void reportInternalError(const CompilationUnit& unit, u32 index, const std::string& problem);
         void typeCheckConstantDeclaration(const CompilationUnit& unit, u32 index);
         void typeCheckInitConstantDeclaration(const CompilationUnit& unit, u32 index);
         void typeCheckVariableDeclaration(const CompilationUnit& unit, u32 index);

@@ -1,13 +1,15 @@
 #include <Caracal/Syntax/MethodModifier.h>
 
-#include <Caracal/Defines.h>
-
 namespace Caracal
 {
     std::string stringify(MethodModifier modifier)
     {
         switch (modifier)
         {
+            case MethodModifier::None:
+            {
+                return std::string("None");
+            }
             case MethodModifier::Public:
             {
                 return std::string("Public");
@@ -22,8 +24,7 @@ namespace Caracal
             }
             default:
             {
-                TODO("String for MethodModifier value was not defined yet");
-                return std::string();
+                return std::string("Unknown");
             }
         }
     }

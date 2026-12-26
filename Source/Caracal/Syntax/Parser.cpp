@@ -3,8 +3,6 @@
 #include <Caracal/Syntax/Parser.h>
 
 #include <algorithm>
-#include <cstdlib>
-#include <iostream>
 #include <string>
 
 namespace Caracal
@@ -43,12 +41,18 @@ namespace Caracal
 
     void Parser::append(NodeKind kind, u32 mainToken, u32 subtreeStart)
     {
-        if (m_nodeBuffer.nodeCount() >= m_nodeBuffer.capacity())
+        if (m_nodeBuffer.nodeCount() >= m_nodeBuffer.capacity()) [[unlikely]]
         {
-            std::cerr << "Parser: node capacity exceeded\n";
-            std::abort();
+            appendToFullBuffer(kind, mainToken, subtreeStart);
+            return;
         }
 
+        m_nodeBuffer.append(kind, mainToken, m_nodeBuffer.nodeCount() - subtreeStart + 1);
+    }
+
+    void Parser::appendToFullBuffer(NodeKind kind, u32 mainToken, u32 subtreeStart)
+    {
+        m_nodeBuffer.grow();
         m_nodeBuffer.append(kind, mainToken, m_nodeBuffer.nodeCount() - subtreeStart + 1);
     }
 

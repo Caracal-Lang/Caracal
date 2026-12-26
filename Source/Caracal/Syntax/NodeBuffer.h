@@ -20,6 +20,8 @@ namespace Caracal
 
         CARACAL_DELETE_COPY_DEFAULT_MOVE(NodeBuffer)
 
+        void grow();
+
         inline void append(NodeKind kind, u32 mainToken, u32 subtreeSize) noexcept
         {
             const auto index = m_count;

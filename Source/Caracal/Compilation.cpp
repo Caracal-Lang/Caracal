@@ -7,8 +7,6 @@
 #include <Caracal/Text/SourceEncoding.h>
 
 #include <algorithm>
-#include <cstdlib>
-#include <iostream>
 
 namespace Caracal
 {
@@ -51,10 +49,15 @@ namespace Caracal
 
     bool loadPrelude(CompilationContext& compilationContext, DiagnosticsBag& diagnostics)
     {
+        if (compilationContext.hasTooManyFiles())
+        {
+            diagnostics.addTooManyFilesError(MaximumFileCount);
+            return false;
+        }
         if (compilationContext.preludeWasLoaded())
         {
-            std::cerr << "error: the prelude was loaded twice into one compilation\n";
-            std::abort();
+            diagnostics.addInternalCompilerError("the prelude was loaded 2 times");
+            return false;
         }
         compilationContext.markPreludeLoaded();
 
@@ -78,8 +81,7 @@ namespace Caracal
             TypeChecker preludeChecker{ compilationContext, isPreludePass, diagnostics, preludeModule };
             if (!preludeChecker.typeCheck() && diagnostics.diagnostics().size() == diagnosticCount)
             {
-                std::cerr << "error: the prelude type checks but the compiler could not lower it\n";
-                std::abort();
+                diagnostics.addInternalCompilerError("the prelude has no errors but the compiler could not lower it");
             }
             compilationContext.semanticContext().preludeFunctionPool().setPools(preludeModule.constants(), preludeModule.names());
         }
@@ -114,6 +116,12 @@ namespace Caracal
 
     void lexAndParse(CompilationContext& compilationContext, DiagnosticsBag& diagnostics)
     {
+        if (compilationContext.hasTooManyFiles())
+        {
+            diagnostics.addTooManyFilesError(MaximumFileCount);
+            return;
+        }
+
         for (auto& unit : compilationContext.units())
         {
             if (unit.wasProcessed)

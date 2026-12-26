@@ -302,6 +302,36 @@ namespace
     {
         return CollectFileTestData(DiagnosticsPreludeInputDirectory(), DiagnosticsPreludeOutputDirectory());
     }
+
+    static void PreludeLoadedTwiceIsAnInternalError()
+    {
+        Caracal::DiagnosticsBag diagnostics;
+        Caracal::CompilationContext compilationContext;
+        AddRepositoryPrelude(compilationContext);
+        CaraTest::isTrue(Caracal::loadPrelude(compilationContext, diagnostics));
+        CaraTest::isTrue(!Caracal::loadPrelude(compilationContext, diagnostics));
+        CaraTest::equalsFile(
+            DiagnosticsDataDirectory() / "OutputInternalError" / "preludeLoadedTwice.txt",
+            Caracal::formatDiagnostics(diagnostics, TestDiagnosticOptions));
+    }
+
+    static void TooManyFilesAreAnError()
+    {
+        constexpr size_t limit = 65536;
+        Caracal::CompilationContext compilationContext;
+        for (size_t index = 0; index <= limit; ++index)
+        {
+            compilationContext.addSource("", "empty.cara", Caracal::UnitOrigin::User);
+        }
+
+        CaraTest::areEqual(limit, compilationContext.units().size());
+
+        Caracal::DiagnosticsBag diagnostics;
+        Caracal::lexAndParse(compilationContext, diagnostics);
+        CaraTest::equalsFile(
+            DiagnosticsDataDirectory() / "OutputInternalError" / "tooManyFiles.txt",
+            Caracal::formatDiagnostics(diagnostics, TestDiagnosticOptions));
+    }
 }
 
 static auto tests =
@@ -310,4 +340,6 @@ static auto tests =
     CaraTest::addTest("TestBuildFileTests", TestBuildFileTests, TestBuildFileTests_Data),
     CaraTest::addTest("BuiltinFileTests", BuiltinFileTests, BuiltinFileTests_Data),
     CaraTest::addTest("PreludeFileTests", PreludeFileTests, PreludeFileTests_Data),
+    CaraTest::addTest("PreludeLoadedTwiceIsAnInternalError", PreludeLoadedTwiceIsAnInternalError),
+    CaraTest::addTest("TooManyFilesAreAnError", TooManyFilesAreAnError),
 };

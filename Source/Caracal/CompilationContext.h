@@ -36,12 +36,15 @@ namespace Caracal
         NodeBuffer nodeBuffer;
     };
 
+    inline constexpr size_t MaximumFileCount = 65536;
+
     class CARACAL_API CompilationContext
     {
     public:
         explicit CompilationContext(TypeCheckerOptions options = {});
         CARACAL_DELETE_COPY_DEFAULT_MOVE(CompilationContext)
 
+        // a file past the limit is not added
         void addSource(
             std::string content,
             const std::filesystem::path& path,
@@ -55,6 +58,7 @@ namespace Caracal
         [[nodiscard]] std::vector<CompilationUnit>& units() noexcept;
         [[nodiscard]] const std::vector<CompilationUnit>& units() const noexcept;
 
+        [[nodiscard]] bool hasTooManyFiles() const noexcept;
         [[nodiscard]] bool preludeWasLoaded() const noexcept;
         void markPreludeLoaded() noexcept;
 
@@ -70,6 +74,7 @@ namespace Caracal
     private:
         std::vector<CompilationUnit> m_units;
         TypeCheckerOptions m_options;
+        bool m_hasTooManyFiles = false;
         bool m_preludeWasLoaded = false;
         SemanticContext m_semanticContext;
     };

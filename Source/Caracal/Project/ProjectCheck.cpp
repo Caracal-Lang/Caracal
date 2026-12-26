@@ -143,7 +143,7 @@ namespace Caracal
         if (!typeCheck(compilationContext, diagnostics, irModule))
         {
             if (!diagnostics.hasErrors())
-                result.errors.push_back("internal error: this program type checks but the compiler could not lower it");
+                diagnostics.addInternalCompilerError("this program has no errors but the compiler could not lower it");
 
             return result;
         }

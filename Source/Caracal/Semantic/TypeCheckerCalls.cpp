@@ -204,10 +204,6 @@ namespace Caracal
         {
             returnType = returnTypes[0];
         }
-        else if (returnTypes.size() > 1)
-        {
-            TODO("Handle multiple return types");
-        }
 
         auto result = CheckedValue{ recordType(unit, index, returnType) };
         result.value = emittedCallValue;
@@ -280,7 +276,7 @@ namespace Caracal
         }
         if (parameterCount < parameterOffset)
         {
-            TODO("This shouldn't happen");
+            reportInternalError(unit, callIndex, "the called method has no parameter for its object");
             return false;
         }
 

@@ -129,6 +129,13 @@ namespace Caracal
 
     void TypeChecker::popScope(bool emitUnusedWarnings)
     {
+        // first scope is the global scope, it needs to stay
+        if (m_scopeFrames.size() <= 1)
+        {
+            m_diagnostics.addInternalCompilerError("the type checker closed too many scopes");
+            return;
+        }
+
         const auto boundNamesStart = m_scopeFrames.back().boundNamesStart;
         if (emitUnusedWarnings)
         {
@@ -141,10 +148,6 @@ namespace Caracal
         }
         m_boundNames.resize(boundNamesStart);
         m_scopeFrames.pop_back();
-        if (m_scopeFrames.size() == 0)
-        {
-            TODO("Popped too many scopes");
-        }
     }
 
     ScopeKind TypeChecker::currentScopeKind() const noexcept

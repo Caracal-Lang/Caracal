@@ -1,5 +1,7 @@
 #include <Caracal/Syntax/NodeBuffer.h>
 
+#include <utility>
+
 namespace Caracal
 {
     NodeBuffer::NodeBuffer(u32 capacity)
@@ -8,6 +10,16 @@ namespace Caracal
         , m_mainTokens{ std::make_unique_for_overwrite<u32[]>(capacity) }
         , m_subtreeSizes{ std::make_unique_for_overwrite<u32[]>(capacity) }
     {
+    }
+
+    void NodeBuffer::grow()
+    {
+        NodeBuffer larger{ std::max(m_capacity * 2, 16U) };
+        std::copy_n(m_kinds.get(), m_count, larger.m_kinds.get());
+        std::copy_n(m_mainTokens.get(), m_count, larger.m_mainTokens.get());
+        std::copy_n(m_subtreeSizes.get(), m_count, larger.m_subtreeSizes.get());
+        larger.m_count = m_count;
+        *this = std::move(larger);
     }
 
     bool NodeBuffer::isReference(const TokenBuffer& tokens, u32 index) const noexcept

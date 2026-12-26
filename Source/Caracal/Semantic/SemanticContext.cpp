@@ -521,14 +521,17 @@ namespace Caracal
         // lazily add the intrinsics for this array type
         auto parameters = std::vector<Parameter>{};
         auto returnTypes = std::vector<Type>{};
+        auto intrinsicKind = IntrinsicKind::None;
         if (methodName == "at")
         {
+            intrinsicKind = IntrinsicKind::ArrayAt;
             parameters.emplace_back(ImplicitThisName, baseArrayType.toReference());
             parameters.emplace_back("index", m_wellKnownTypes.i32);
             returnTypes.push_back(elementType);
         }
         else if (methodName == "set")
         {
+            intrinsicKind = IntrinsicKind::ArraySet;
             parameters.emplace_back(ImplicitThisName, baseArrayType.toReference());
             parameters.emplace_back("index", m_wellKnownTypes.i32);
             parameters.emplace_back("value", elementType);
@@ -536,18 +539,21 @@ namespace Caracal
         }
         else if (methodName == "add" && baseArrayType.kind() == TypeKind::DynamicArray)
         {
+            intrinsicKind = IntrinsicKind::ArrayAdd;
             parameters.emplace_back(ImplicitThisName, baseArrayType.toReference());
             parameters.emplace_back("value", elementType);
             returnTypes.push_back(Type::Void());
         }
         else if (methodName == "remove" && baseArrayType.kind() == TypeKind::DynamicArray)
         {
+            intrinsicKind = IntrinsicKind::ArrayRemove;
             parameters.emplace_back(ImplicitThisName, baseArrayType.toReference());
             parameters.emplace_back("index", m_wellKnownTypes.i32);
             returnTypes.push_back(Type::Void());
         }
         else if (methodName == "slice" && baseArrayType.kind() != TypeKind::Slice)
         {
+            intrinsicKind = IntrinsicKind::ArraySlice;
             parameters.emplace_back(ImplicitThisName, baseArrayType.toReference());
             returnTypes.push_back(getOrCreateArrayType(TypeKind::Slice, elementType, 0));
         }
@@ -559,30 +565,7 @@ namespace Caracal
         auto methodId = m_nextId += VariantCount;
         auto methodType = Type{ methodId, TypeKind::Method };
         m_functionDefinitions.emplace_back(methodType, baseArrayType, FunctionType::Intrinsic, std::string(methodName), fullMethodName, false, parameters, returnTypes);
-        if (methodName == "at")
-        {
-            m_functionDefinitions.back().setIntrinsicKind(IntrinsicKind::ArrayAt);
-        }
-        else if (methodName == "set")
-        {
-            m_functionDefinitions.back().setIntrinsicKind(IntrinsicKind::ArraySet);
-        }
-        else if (methodName == "add")
-        {
-            m_functionDefinitions.back().setIntrinsicKind(IntrinsicKind::ArrayAdd);
-        }
-        else if (methodName == "remove")
-        {
-            m_functionDefinitions.back().setIntrinsicKind(IntrinsicKind::ArrayRemove);
-        }
-        else if (methodName == "slice")
-        {
-            m_functionDefinitions.back().setIntrinsicKind(IntrinsicKind::ArraySlice);
-        }
-        else
-        {
-            TODO("Unhandled array intrinsic method");
-        }
+        m_functionDefinitions.back().setIntrinsicKind(intrinsicKind);
         m_functionDefinitionIndexById.try_emplace(methodId, m_functionDefinitions.size() - 1);
         m_arrayIntrinsicsByFullName.try_emplace(std::move(fullMethodName), methodType);
 

@@ -359,6 +359,10 @@ namespace Caracal
                 return "T0098";
             case DiagnosticKind::T0099_PreludeCFunctionMismatch:
                 return "T0099";
+            case DiagnosticKind::C0001_TooManyFiles:
+                return "C0001";
+            case DiagnosticKind::C9999_InternalCompilerError:
+                return "C9999";
             case DiagnosticKind::Unknown:
             default:
                 return "?????";
@@ -722,6 +726,10 @@ namespace Caracal
                 return "Prelude does not declare a C function the compiler needs";
             case DiagnosticKind::T0099_PreludeCFunctionMismatch:
                 return "Prelude declares a C function differently than the compiler needs";
+            case DiagnosticKind::C0001_TooManyFiles:
+                return "This project has too many files";
+            case DiagnosticKind::C9999_InternalCompilerError:
+                return "Internal compiler error";
             case DiagnosticKind::Unknown:
             default:
                 return "Unknown diagnostic";

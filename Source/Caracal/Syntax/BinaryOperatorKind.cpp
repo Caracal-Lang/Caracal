@@ -1,7 +1,5 @@
 #include <Caracal/Syntax/BinaryOperatorKind.h>
 
-#include <Caracal/Defines.h>
-
 #include <unordered_map>
 
 namespace Caracal
@@ -31,7 +29,6 @@ namespace Caracal
         if (it != opToString.end())
             return it->second;
 
-        TODO("Invalid binary operator kind");
-        return std::string();
+        return std::string("Unknown");
     }
 }

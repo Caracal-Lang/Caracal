@@ -1,0 +1,2 @@
+ Error C0001 This project has too many files
+  Fix: Use at most 65536 files, including the files of the libraries.

@@ -3050,6 +3050,35 @@ namespace Caracal
             "Add required = true to the #extern annotation of " + functionName + ".");
     }
 
+    void DiagnosticsBag::addTooManyFilesError(size_t maximumFileCount)
+    {
+        m_diagnostics.emplace_back(
+            DiagnosticLevel::Error,
+            DiagnosticKind::C0001_TooManyFiles,
+            "Use at most " + std::to_string(maximumFileCount) + " files, including the files of the libraries.");
+    }
+
+    void DiagnosticsBag::addInternalCompilerError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& problem)
+    {
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::C9999_InternalCompilerError,
+            source,
+            location,
+            "Report this error and the code that caused it.");
+        diagnostic.addPrimaryLabel(location, "This is a bug in the compiler: " + problem);
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
+    void DiagnosticsBag::addInternalCompilerError(const std::string& problem)
+    {
+        m_diagnostics.emplace_back(
+            DiagnosticLevel::Error,
+            DiagnosticKind::C9999_InternalCompilerError,
+            "Report this error and the code that caused it. This is a bug in the compiler: " + problem + ".");
+    }
+
     const std::vector<Diagnostic>& DiagnosticsBag::diagnostics() const
     {
         return m_diagnostics;
