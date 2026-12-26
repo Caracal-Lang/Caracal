@@ -33,6 +33,7 @@ namespace Caracal
         Type i64 = Type::Undefined();
         Type f32 = Type::Undefined();
         Type f64 = Type::Undefined();
+        Type rune = Type::Undefined();
         Type cstring = Type::Undefined();
         Type rawptr = Type::Undefined();
         Type string = Type::Undefined();

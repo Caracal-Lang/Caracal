@@ -486,7 +486,7 @@ namespace Caracal
         auto foldedCall = std::optional<FoldValue>{};
         if (isBitwiseIntrinsic)
         {
-            std::vector<const FoldValue*> foldedArguments(fixedParameterCount, nullptr);
+            std::vector<std::optional<FoldValue>> foldedArguments(fixedParameterCount);
             for (size_t i = 0; i < fixedParameterCount; ++i)
             {
                 const auto argumentNode = m_orderedSlotStack[orderedStart + i];
@@ -494,7 +494,14 @@ namespace Caracal
                 {
                     if (argument.node == argumentNode && argument.folded.has_value())
                     {
-                        foldedArguments[i] = &argument.folded.value();
+                        foldedArguments[i] = argument.folded;
+                        const auto argumentType = typeOfNode(NodeIndex{ unit.fileId, argumentNode }).toValue();
+                        const auto parameterType = checkedParameters[i + parameterOffset].type().toValue();
+                        const auto* parameterDescription = m_module.tryGetBuiltinTypeDescription(parameterType);
+                        if (argumentType != parameterType && parameterDescription != nullptr)
+                        {
+                            foldedArguments[i] = widenFoldValue(argument.folded.value(), *parameterDescription);
+                        }
                     }
                 }
             }
@@ -502,12 +509,12 @@ namespace Caracal
             auto foldResult = FoldResult{ FoldResultKind::NotFoldable, FoldValue{} };
             if (intrinsicKind == IntrinsicKind::BitNot)
             {
-                if (fixedParameterCount >= 1 && foldedArguments[0] != nullptr)
+                if (fixedParameterCount >= 1 && foldedArguments[0].has_value())
                 {
                     foldResult = foldBitNot(*foldedArguments[0]);
                 }
             }
-            else if (fixedParameterCount >= 2 && foldedArguments[0] != nullptr && foldedArguments[1] != nullptr)
+            else if (fixedParameterCount >= 2 && foldedArguments[0].has_value() && foldedArguments[1].has_value())
             {
                 switch (intrinsicKind)
                 {

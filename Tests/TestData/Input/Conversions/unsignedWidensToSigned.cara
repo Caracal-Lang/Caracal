@@ -1,0 +1,29 @@
+type Box(content: u8)
+{
+    content : i32 = content
+}
+
+def same(value: i32) i32
+{
+    return value;
+}
+
+def withDefault(value: i32 = 7'u8) i32
+{
+    return value;
+}
+
+def widen(value: u8) i32
+{
+    return value;
+}
+
+def main() i32
+{
+    small := 200'u8;
+    declared : i32 = small;
+    assigned := 1;
+    assigned = small;
+    box := Box.new(small);
+    return declared %+ assigned %+ box.content %+ same(small) %+ withDefault() %+ widen(small);
+}

@@ -9,6 +9,12 @@ namespace Caracal
 {
     namespace
     {
+        template <typename Target>
+        [[nodiscard]] FoldValue CastFoldValue(const FoldValue& value) noexcept
+        {
+            return std::visit([](const auto payload) { return FoldValue{ static_cast<Target>(payload) }; }, value);
+        }
+
         template <typename TPayload>
         constexpr bool IsSubWordInteger = std::is_integral_v<TPayload> && !std::is_same_v<TPayload, bool>
             && !std::is_same_v<TPayload, i64> && !std::is_same_v<TPayload, u64>;
@@ -619,5 +625,63 @@ namespace Caracal
         }
 
         return std::nullopt;
+    }
+
+    FoldValue widenFoldValue(const FoldValue& value, const BuiltinTypeDescription& target) noexcept
+    {
+        if (target.kind == BuiltinTypeKind::Float)
+        {
+            if (target.bits == 64)
+            {
+                return CastFoldValue<f64>(value);
+            }
+            else
+            {
+                return CastFoldValue<f32>(value);
+            }
+        }
+
+        if (target.isSigned)
+        {
+            switch (target.bits)
+            {
+                case 8:
+                {
+                    return CastFoldValue<i8>(value);
+                }
+                case 16:
+                {
+                    return CastFoldValue<i16>(value);
+                }
+                case 32:
+                {
+                    return CastFoldValue<i32>(value);
+                }
+                default:
+                {
+                    return CastFoldValue<i64>(value);
+                }
+            }
+        }
+
+        switch (target.bits)
+        {
+            case 8:
+            {
+                return CastFoldValue<u8>(value);
+            }
+            case 16:
+            {
+                return CastFoldValue<u16>(value);
+            }
+            case 32:
+            {
+                return CastFoldValue<u32>(value);
+            }
+            default:
+            {
+                return CastFoldValue<u64>(value);
+            }
+        }
     }
 }

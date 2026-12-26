@@ -1088,7 +1088,7 @@ namespace Caracal
             return true;
         }
 
-        // numbers are only allowed to be assigned to a bigger type and only same signedness
+        // numbers are only allowed to be assigned to a bigger type
         if (sourceType.isBaseType() && targetType.isBaseType())
         {
             const auto* sourceDescription = m_module.tryGetBuiltinTypeDescription(sourceType);
@@ -1099,7 +1099,11 @@ namespace Caracal
             {
                 if (sourceDescription->kind == BuiltinTypeKind::Int)
                 {
-                    return sourceDescription->isSigned == targetDescription->isSigned;
+                    if (sourceDescription->isSigned == targetDescription->isSigned)
+                    {
+                        return true;
+                    }
+                    return targetDescription->isSigned && sourceType != m_module.wellKnown().rune;
                 }
                 if (sourceDescription->kind == BuiltinTypeKind::Float)
                 {

@@ -1,0 +1,7 @@
+def main() i32
+{
+    a := 1'i8;
+    b : u16 = a;
+    _ = b;
+    return 0;
+}

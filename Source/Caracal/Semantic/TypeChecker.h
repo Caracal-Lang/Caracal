@@ -38,7 +38,12 @@ namespace Caracal
     enum class ArgumentRank : u8
     {
         Variadic,
-        Widened,
+        WidenedToSigned64,
+        WidenedToSigned32,
+        WidenedToSigned16,
+        WidenedSameSign64,
+        WidenedSameSign32,
+        WidenedSameSign16,
         Contextual,
         Exact
     };

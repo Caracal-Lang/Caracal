@@ -1,0 +1,63 @@
+type ConversionTestBox(content: i32)
+{
+    content := content
+}
+
+def conversionTestArgument(value: i32) i32
+{
+    return value;
+}
+
+def conversionTestReturn(value: u8) i32
+{
+    return value;
+}
+
+test "u8 widens to i32"
+{
+    small := 200'u8;
+    fromVariable : i32 = small;
+    fromConstant : i32 : 200'u8;
+    Assert.isTrue(fromVariable == 200);
+    Assert.isTrue(fromConstant == 200);
+}
+
+test "u32 past the i32 range widens to i64"
+{
+    large := 4000000000'u32;
+    fromVariable : i64 = large;
+    fromConstant : i64 : 4000000000'u32;
+    Assert.isTrue(fromVariable == 4000000000'i64);
+    Assert.isTrue(fromConstant == 4000000000'i64);
+}
+
+test "u8 widens to an i32 argument"
+{
+    value := 255'u8;
+    Assert.isTrue(conversionTestArgument(value) == 255);
+    Assert.isTrue(conversionTestArgument(255'u8) == 255);
+}
+
+test "u8 widens to an i32 return value"
+{
+    value := 255'u8;
+    Assert.isTrue(conversionTestReturn(value) == 255);
+    Assert.isTrue(conversionTestReturn(255'u8) == 255);
+}
+
+test "u8 widens to an i32 field"
+{
+    value := 255'u8;
+    box := ConversionTestBox.new(0);
+    box.content = value;
+    Assert.isTrue(box.content == 255);
+    box.content = 254'u8;
+    Assert.isTrue(box.content == 254);
+}
+
+test "bitNot of u8 widened to i32"
+{
+    value := 255'u8;
+    Assert.isTrue(i32.bitNot(value) == -256);
+    Assert.isTrue(i32.bitNot(255'u8) == -256);
+}

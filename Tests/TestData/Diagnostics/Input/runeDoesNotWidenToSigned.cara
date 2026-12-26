@@ -1,0 +1,7 @@
+def main() i32
+{
+    letter := 65'rune;
+    code : i64 = letter;
+    _ = code;
+    return 0;
+}

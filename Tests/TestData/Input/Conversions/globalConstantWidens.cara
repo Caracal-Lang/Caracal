@@ -1,0 +1,6 @@
+limit : i32 : 200'u8;
+
+def main() i32
+{
+    return limit;
+}

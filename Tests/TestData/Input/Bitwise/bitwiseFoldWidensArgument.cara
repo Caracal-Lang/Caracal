@@ -1,0 +1,12 @@
+inverted :: u32.bitNot(200'u8);
+masked :: i32.bitAnd(6'i16, 3);
+
+def main() i32
+{
+    small := 200'u8;
+    if u32.bitNot(small) == inverted
+    {
+        return masked;
+    }
+    return 0;
+}

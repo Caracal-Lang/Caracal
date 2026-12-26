@@ -1,0 +1,43 @@
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: limit
+        }
+    }
+    ExplicitType: {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    Right: {
+        NumberLiteral: 200
+        TypeNameNode: {
+            Type: u8
+            Lexeme: u8
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            NameExpression: {
+                Type: i32
+                Name: limit
+            }
+        }
+    }
+}

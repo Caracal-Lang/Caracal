@@ -2,6 +2,7 @@
 
 #include <Caracal/API.h>
 #include <Caracal/Defines.h>
+#include <Caracal/Semantic/BuiltinTypeDescription.h>
 
 #include <array>
 #include <optional>
@@ -35,6 +36,7 @@ namespace Caracal
     [[nodiscard]] CARACAL_API bool isIntegerFoldValue(const FoldValue& value) noexcept;
     [[nodiscard]] CARACAL_API bool isFloatFoldValue(const FoldValue& value) noexcept;
     [[nodiscard]] CARACAL_API std::optional<FoldValue> zeroOfNumberType(std::string_view typeName);
+    [[nodiscard]] CARACAL_API FoldValue widenFoldValue(const FoldValue& value, const BuiltinTypeDescription& target) noexcept;
 
     [[nodiscard]] CARACAL_API FoldResult foldAddition(const FoldValue& lhs, const FoldValue& rhs);
     [[nodiscard]] CARACAL_API FoldResult foldSubtraction(const FoldValue& lhs, const FoldValue& rhs);
