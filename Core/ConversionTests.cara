@@ -111,3 +111,23 @@ test "division widens u8 to i32"
     Assert.isTrue(approxEquals(small / large, 0.5, 0.001));
     Assert.isTrue(approxEquals(200'u8 / 400'i32, 0.5, 0.001));
 }
+
+test "comparison widens i8 to i32"
+{
+    small := -1'i8;
+    large := 200;
+    Assert.isTrue(small < large);
+    Assert.isTrue(large > small);
+    Assert.isTrue(-1'i8 < 200'i32);
+    Assert.isTrue(200'i32 > -1'i8);
+}
+
+test "comparison widens i32 to i64"
+{
+    small := 5;
+    large := 5'i64;
+    Assert.isTrue(small == large);
+    Assert.isTrue(large == small);
+    Assert.isTrue(5'i32 == 5'i64);
+    Assert.isTrue(5'i64 == 5'i32);
+}

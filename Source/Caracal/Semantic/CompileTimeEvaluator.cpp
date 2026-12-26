@@ -599,7 +599,7 @@ namespace Caracal
             || operatorKind == BinaryOperatorKind::SubtractionWrapping
             || operatorKind == BinaryOperatorKind::MultiplicationWrapping;
         const auto isArithmetic = isWrapping || operatorKind == BinaryOperatorKind::Division;
-        if (isArithmetic)
+        if (!isLogical)
         {
             WidenSmallerNumber(*left, *right);
         }

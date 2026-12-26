@@ -939,7 +939,11 @@ namespace Caracal
                     shortCircuit = m_emitter.beginShortCircuit(binaryOperator == BinaryOperatorKind::LogicalAnd, materializeValue(checkedLeft));
                 }
 
-                const auto checkedRight = typeCheckRightOperand(unit, index, checkedLeft, context);
+                auto checkedRight = typeCheckRightOperand(unit, index, checkedLeft, context);
+                if (!isShortCircuitOperator)
+                {
+                    widenSmallerOperand(checkedLeft, checkedRight);
+                }
                 auto leftType = checkedLeft.type;
                 if (leftType.isReference())
                 {
