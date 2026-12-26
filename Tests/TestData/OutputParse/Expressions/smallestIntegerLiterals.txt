@@ -1,0 +1,273 @@
+ConstantDeclaration: {
+    Type: undefined
+    Left: {
+        NameExpression: {
+            Type: undefined
+            Name: smallest
+        }
+    }
+    Right: {
+        UnaryExpression: {
+            Type: undefined
+            Operation: ValueNegation
+            Expression: {
+                NumberLiteral: 9223372036854775808
+                TypeNameNode: {
+                    Type: undefined
+                    Lexeme: i64
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: smallestI16
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i16
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: undefined
+            UnaryExpression: {
+                Type: undefined
+                Operation: ValueNegation
+                Expression: {
+                    NumberLiteral: 32768
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(4): {
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: a
+                }
+            }
+            ExplicitType: {
+                TypeNameNode: {
+                    Type: undefined
+                    Lexeme: i8
+                }
+            }
+            Right: {
+                UnaryExpression: {
+                    Type: undefined
+                    Operation: ValueNegation
+                    Expression: {
+                        NumberLiteral: 128
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: b
+                }
+            }
+            Right: {
+                UnaryExpression: {
+                    Type: undefined
+                    Operation: ValueNegation
+                    Expression: {
+                        NumberLiteral: 128
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: i8
+                        }
+                    }
+                }
+            }
+        }
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: a
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: b
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: LogicalAnd
+                            Right: {
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: a
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        UnaryExpression: {
+                                            Type: undefined
+                                            Operation: ValueNegation
+                                            Expression: {
+                                                NumberLiteral: 128
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: a
+                                }
+                            }
+                            Operation: LessThan
+                            Right: {
+                                UnaryExpression: {
+                                    Type: undefined
+                                    Operation: ValueNegation
+                                    Expression: {
+                                        NumberLiteral: 127
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(2): {
+                    VariableDeclaration: {
+                        Type: undefined
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: c
+                            }
+                        }
+                        ExplicitType: {
+                            TypeNameNode: {
+                                Type: undefined
+                                Lexeme: i64
+                            }
+                        }
+                        Right: {
+                            UnaryExpression: {
+                                Type: undefined
+                                Operation: ValueNegation
+                                Expression: {
+                                    NumberLiteral: 9223372036854775808
+                                }
+                            }
+                        }
+                    }
+                    IfStatement: {
+                        Condition: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: undefined
+                                        Left: {
+                                            FunctionCallExpression: {
+                                                Type: undefined
+                                                Function type: undefined
+                                                NameExpression: {
+                                                    Type: undefined
+                                                    Name: smallestI16
+                                                }
+                                                ArgumentsNode(0): {
+                                                }
+                                            }
+                                        }
+                                        Operation: LessThan
+                                        Right: {
+                                            UnaryExpression: {
+                                                Type: undefined
+                                                Operation: ValueNegation
+                                                Expression: {
+                                                    NumberLiteral: 32767
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Operation: LogicalAnd
+                                Right: {
+                                    BinaryExpression: {
+                                        Type: undefined
+                                        Left: {
+                                            NameExpression: {
+                                                Type: undefined
+                                                Name: c
+                                            }
+                                        }
+                                        Operation: Equal
+                                        Right: {
+                                            NameExpression: {
+                                                Type: undefined
+                                                Name: smallest
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        True: {
+                            BlockNode(1): {
+                                ReturnStatement: {
+                                    Type: undefined
+                                    NumberLiteral: 7
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: undefined
+            NumberLiteral: 0
+        }
+    }
+}

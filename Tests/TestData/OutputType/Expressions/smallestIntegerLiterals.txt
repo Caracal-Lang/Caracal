@@ -1,0 +1,273 @@
+ConstantDeclaration: {
+    Type: i64
+    Left: {
+        NameExpression: {
+            Type: i64
+            Name: smallest
+        }
+    }
+    Right: {
+        UnaryExpression: {
+            Type: i64
+            Operation: ValueNegation
+            Expression: {
+                NumberLiteral: 9223372036854775808
+                TypeNameNode: {
+                    Type: i64
+                    Lexeme: i64
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i16
+    Name: smallestI16
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i16
+            Lexeme: i16
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i16
+            UnaryExpression: {
+                Type: i16
+                Operation: ValueNegation
+                Expression: {
+                    NumberLiteral: 32768
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(4): {
+        VariableDeclaration: {
+            Type: i8
+            Left: {
+                NameExpression: {
+                    Type: i8
+                    Name: a
+                }
+            }
+            ExplicitType: {
+                TypeNameNode: {
+                    Type: i8
+                    Lexeme: i8
+                }
+            }
+            Right: {
+                UnaryExpression: {
+                    Type: i8
+                    Operation: ValueNegation
+                    Expression: {
+                        NumberLiteral: 128
+                    }
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: i8
+            Left: {
+                NameExpression: {
+                    Type: i8
+                    Name: b
+                }
+            }
+            Right: {
+                UnaryExpression: {
+                    Type: i8
+                    Operation: ValueNegation
+                    Expression: {
+                        NumberLiteral: 128
+                        TypeNameNode: {
+                            Type: i8
+                            Lexeme: i8
+                        }
+                    }
+                }
+            }
+        }
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        NameExpression: {
+                                            Type: i8
+                                            Name: a
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        NameExpression: {
+                                            Type: i8
+                                            Name: b
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: LogicalAnd
+                            Right: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        NameExpression: {
+                                            Type: i8
+                                            Name: a
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        UnaryExpression: {
+                                            Type: i8
+                                            Operation: ValueNegation
+                                            Expression: {
+                                                NumberLiteral: 128
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                NameExpression: {
+                                    Type: i8
+                                    Name: a
+                                }
+                            }
+                            Operation: LessThan
+                            Right: {
+                                UnaryExpression: {
+                                    Type: i8
+                                    Operation: ValueNegation
+                                    Expression: {
+                                        NumberLiteral: 127
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(2): {
+                    VariableDeclaration: {
+                        Type: i64
+                        Left: {
+                            NameExpression: {
+                                Type: i64
+                                Name: c
+                            }
+                        }
+                        ExplicitType: {
+                            TypeNameNode: {
+                                Type: i64
+                                Lexeme: i64
+                            }
+                        }
+                        Right: {
+                            UnaryExpression: {
+                                Type: i64
+                                Operation: ValueNegation
+                                Expression: {
+                                    NumberLiteral: 9223372036854775808
+                                }
+                            }
+                        }
+                    }
+                    IfStatement: {
+                        Condition: {
+                            BinaryExpression: {
+                                Type: bool
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: bool
+                                        Left: {
+                                            FunctionCallExpression: {
+                                                Type: i16
+                                                Function type: () -> i16
+                                                NameExpression: {
+                                                    Type: () -> i16
+                                                    Name: smallestI16
+                                                }
+                                                ArgumentsNode(0): {
+                                                }
+                                            }
+                                        }
+                                        Operation: LessThan
+                                        Right: {
+                                            UnaryExpression: {
+                                                Type: i16
+                                                Operation: ValueNegation
+                                                Expression: {
+                                                    NumberLiteral: 32767
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Operation: LogicalAnd
+                                Right: {
+                                    BinaryExpression: {
+                                        Type: bool
+                                        Left: {
+                                            NameExpression: {
+                                                Type: i64
+                                                Name: c
+                                            }
+                                        }
+                                        Operation: Equal
+                                        Right: {
+                                            NameExpression: {
+                                                Type: i64
+                                                Name: smallest
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        True: {
+                            BlockNode(1): {
+                                ReturnStatement: {
+                                    Type: i32
+                                    NumberLiteral: 7
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

@@ -59,27 +59,6 @@ namespace Caracal
         return value;
     }
 
-    std::optional<i32> tryParseNegatedI32Literal(std::string_view lexeme)
-    {
-        std::int64_t magnitude = 0;
-        const auto* begin = lexeme.data();
-        const auto* end = begin + lexeme.size();
-        const auto result = std::from_chars(begin, end, magnitude);
-        if (result.ec != std::errc{} || result.ptr != end)
-        {
-            return std::nullopt;
-        }
-
-        const auto negated = -magnitude;
-        if (negated < static_cast<std::int64_t>(std::numeric_limits<i32>::min())
-            || negated > static_cast<std::int64_t>(std::numeric_limits<i32>::max()))
-        {
-            return std::nullopt;
-        }
-
-        return static_cast<i32>(negated);
-    }
-
     std::optional<u8> tryParseU8Literal(std::string_view lexeme)
     {
         u32 value = 0;
@@ -161,9 +140,9 @@ namespace Caracal
             return false;
         }
 
-        if (isNegated && description.bits == 32)
+        if (isNegated)
         {
-            return tryParseNegatedI32Literal(lexeme).has_value();
+            return tryParseNegatedIntegerLiteral(lexeme, description).has_value();
         }
         return tryParseIntegerLiteral(lexeme, description).has_value();
     }

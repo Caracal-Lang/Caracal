@@ -1,0 +1,12 @@
+ Error T0041 Number literal out of range
+    ,-[Diagnostics/Input/smallestLiteralOutOfRange.cara:3:19]
+  1 | def main() i32
+  2 | {
+  3 |     value : i8 = -129;
+    .                   ---
+    .                    `-- Literal '129' does not fit in type 'i8'
+  4 |     if value == 0
+  5 |     {
+  6 |         return 1;
+    `----
+  Fix: Use a smaller literal that fits in type 'i8', or change the target type.

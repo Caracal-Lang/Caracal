@@ -53,6 +53,20 @@ namespace Caracal
             }, *zero);
     }
 
+    [[nodiscard]] static BuiltinTypeDescription NumberDescriptionOf(const FoldValue& value)
+    {
+        return std::visit([](const auto number)
+            {
+                using Number = std::remove_const_t<decltype(number)>;
+                auto kind = BuiltinTypeKind::Int;
+                if constexpr (std::is_floating_point_v<Number>)
+                {
+                    kind = BuiltinTypeKind::Float;
+                }
+                return BuiltinTypeDescription{ kind, static_cast<i32>(sizeof(Number) * 8), std::is_signed_v<Number> };
+            }, value);
+    }
+
     [[nodiscard]] static std::optional<FoldValue> EnumNumberOfType(std::string_view baseTypeName, i64 number)
     {
         if (baseTypeName == "bool")
@@ -373,27 +387,22 @@ namespace Caracal
         return CompileTimeValue{ *value };
     }
 
-    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateNegatedI32Literal(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType)
+    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateNegatedIntegerLiteral(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType)
     {
         const auto type = numberTypeOf(unit, numberNode, literalType);
-        if (!type || !std::holds_alternative<i32>(*type))
+        if (!type || !isIntegerFoldValue(*type))
         {
             return std::nullopt;
         }
 
         const auto lexeme = m_compilationContext.getLexeme(unit.fileId, unit.nodeBuffer.mainToken(numberNode));
-        if (tryParseNumberFoldValue(lexeme, *type))
-        {
-            return std::nullopt;
-        }
-
-        const auto negatedValue = tryParseNegatedI32Literal(lexeme);
+        const auto negatedValue = tryParseNegatedIntegerLiteral(lexeme, NumberDescriptionOf(*type));
         if (!negatedValue)
         {
             return std::nullopt;
         }
 
-        return CompileTimeValue{ FoldValue{ *negatedValue } };
+        return CompileTimeValue{ foldValueOf(*negatedValue) };
     }
 
     std::optional<FoldValue> CompileTimeEvaluator::numberTypeOf(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType) const
@@ -437,16 +446,7 @@ namespace Caracal
             return literalType;
         }
 
-        const auto description = std::visit([](const auto number)
-            {
-                using Number = std::remove_const_t<decltype(number)>;
-                auto kind = BuiltinTypeKind::Int;
-                if constexpr (std::is_floating_point_v<Number>)
-                {
-                    kind = BuiltinTypeKind::Float;
-                }
-                return BuiltinTypeDescription{ kind, static_cast<i32>(sizeof(Number) * 8), std::is_signed_v<Number> };
-            }, *otherOperand->foldValue());
+        const auto description = NumberDescriptionOf(*otherOperand->foldValue());
         const auto lexeme = m_compilationContext.getLexeme(unit.fileId, unit.nodeBuffer.mainToken(literal.node));
         if (!numberLiteralFitsType(lexeme, literal.isNegated, description))
         {
@@ -468,7 +468,7 @@ namespace Caracal
         const auto operandNode = NodeLayout::unaryOperand(unaryNode);
         if (operatorKind == TokenKind::Minus && unit.nodeBuffer.kind(operandNode) == NodeKind::NumberLiteral)
         {
-            const auto negatedLiteral = evaluateNegatedI32Literal(unit, operandNode, literalType);
+            const auto negatedLiteral = evaluateNegatedIntegerLiteral(unit, operandNode, literalType);
             if (negatedLiteral)
             {
                 return negatedLiteral;

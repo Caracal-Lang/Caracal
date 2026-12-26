@@ -147,7 +147,7 @@ namespace Caracal
         void addEnum(const CompilationUnit& unit, u32 enumIndex);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateExpression(const CompilationUnit& unit, u32 expressionNode, const std::optional<FoldValue>& literalType);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateNumber(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType);
-        [[nodiscard]] std::optional<CompileTimeValue> evaluateNegatedI32Literal(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType);
+        [[nodiscard]] std::optional<CompileTimeValue> evaluateNegatedIntegerLiteral(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType);
         [[nodiscard]] std::optional<FoldValue> numberTypeOf(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType) const;
         [[nodiscard]] std::optional<FoldValue> literalTypeBesideOperand(const CompilationUnit& unit, const UntypedNumberLiteral& literal, const std::optional<CompileTimeValue>& otherOperand, const std::optional<FoldValue>& literalType) const;
         [[nodiscard]] std::optional<CompileTimeValue> evaluateName(const CompilationUnit& unit, u32 nameNode);

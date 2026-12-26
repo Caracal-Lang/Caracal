@@ -1,0 +1,21 @@
+smallest :: -9223372036854775808'i64;
+
+def smallestI16() i16
+{
+    return -32768;
+}
+
+def main() i32
+{
+    a : i8 = -128;
+    b := -128'i8;
+    if a == b and a == -128 and a < -127
+    {
+        c : i64 = -9223372036854775808;
+        if smallestI16() < -32767 and c == smallest
+        {
+            return 7;
+        }
+    }
+    return 0;
+}

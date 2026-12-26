@@ -1,0 +1,14 @@
+level :: -128'i8;
+
+static if level == -128 and -9223372036854775808'i64 < 0
+{
+    def taken() i32
+    {
+        return 3;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

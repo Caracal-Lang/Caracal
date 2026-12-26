@@ -166,14 +166,10 @@ namespace Caracal
         {
             parsedValue = tryParseNumberLiteralValue(lexeme, numberType, m_module);
             if (!parsedValue.has_value() && context.negatedLiteral
-                && numberDescription->kind == BuiltinTypeKind::Int && numberDescription->isSigned && numberDescription->bits == 32)
+                && numberDescription->kind == BuiltinTypeKind::Int && numberDescription->isSigned)
             {
-                const auto negatedValue = tryParseNegatedI32Literal(lexeme);
-                if (negatedValue.has_value())
-                {
-                    parsedValue = NumberLiteralValue{ negatedValue.value() };
-                    literalConsumedSign = true;
-                }
+                parsedValue = tryParseNegatedIntegerLiteral(lexeme, *numberDescription);
+                literalConsumedSign = parsedValue.has_value();
             }
 
             if (!parsedValue.has_value())

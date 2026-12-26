@@ -22,7 +22,6 @@ namespace Caracal
     [[nodiscard]] CARACAL_API std::optional<UntypedNumberLiteral> tryGetUntypedNumberLiteral(const NodeBuffer& buffer, const TokenBuffer& tokens, u32 expressionNode);
     [[nodiscard]] CARACAL_API bool numberLiteralFitsType(std::string_view lexeme, bool isNegated, const BuiltinTypeDescription& description);
     [[nodiscard]] CARACAL_API std::optional<i32> tryParseI32Literal(std::string_view lexeme);
-    [[nodiscard]] CARACAL_API std::optional<i32> tryParseNegatedI32Literal(std::string_view lexeme);
     [[nodiscard]] CARACAL_API std::optional<u8> tryParseU8Literal(std::string_view lexeme);
     [[nodiscard]] CARACAL_API std::optional<f64> tryParseF64Literal(std::string_view lexeme);
     [[nodiscard]] CARACAL_API std::optional<f32> tryParseF32Literal(std::string_view lexeme);

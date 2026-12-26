@@ -42,34 +42,6 @@ static std::vector<std::tuple<std::string>> I32LiteralsNotParse_Data()
     };
 }
 
-static void NegatedI32LiteralsParse(const std::string& lexeme, i32 expected)
-{
-    CaraTest::isTrue(Caracal::tryParseNegatedI32Literal(lexeme) == expected);
-}
-
-static std::vector<std::tuple<std::string, i32>> NegatedI32LiteralsParse_Data()
-{
-    return {
-        std::make_tuple("5", -5),
-        std::make_tuple("0", 0),
-        std::make_tuple("2147483648", std::numeric_limits<i32>::min()),
-    };
-}
-
-static void NegatedI32LiteralsNotParse(const std::string& lexeme)
-{
-    CaraTest::isFalse(Caracal::tryParseNegatedI32Literal(lexeme).has_value());
-}
-
-static std::vector<std::tuple<std::string>> NegatedI32LiteralsNotParse_Data()
-{
-    return {
-        std::make_tuple("2147483649"),
-        std::make_tuple("1.5"),
-        std::make_tuple(""),
-    };
-}
-
 static void U8LiteralsParse(const std::string& lexeme, u8 expected)
 {
     CaraTest::isTrue(Caracal::tryParseU8Literal(lexeme) == expected);
@@ -294,8 +266,6 @@ static const auto tests =
 {
     CaraTest::addTest("I32LiteralsParse", I32LiteralsParse, I32LiteralsParse_Data),
     CaraTest::addTest("I32LiteralsNotParse", I32LiteralsNotParse, I32LiteralsNotParse_Data),
-    CaraTest::addTest("NegatedI32LiteralsParse", NegatedI32LiteralsParse, NegatedI32LiteralsParse_Data),
-    CaraTest::addTest("NegatedI32LiteralsNotParse", NegatedI32LiteralsNotParse, NegatedI32LiteralsNotParse_Data),
     CaraTest::addTest("U8LiteralsParse", U8LiteralsParse, U8LiteralsParse_Data),
     CaraTest::addTest("U8LiteralsNotParse", U8LiteralsNotParse, U8LiteralsNotParse_Data),
     CaraTest::addTest("F64LiteralsParse", F64LiteralsParse, F64LiteralsParse_Data),
