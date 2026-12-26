@@ -1,0 +1,5 @@
+#builtin(kind = int, bits = 8, signed = false)
+type u8
+{
+    def u8.wrap(value: u8) u8 {}
+}

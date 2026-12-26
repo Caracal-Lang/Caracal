@@ -143,6 +143,7 @@ namespace Caracal
         [[nodiscard]] ValueRef emitDefensiveRefCopy(ValueRef address, Type valueType);
 
         [[nodiscard]] ValueRef emitWidened(ValueRef value, Type sourceType, Type targetType);
+        [[nodiscard]] ValueRef emitConversion(ValueRef value, Type sourceType, Type targetType);
         [[nodiscard]] ValueRef emitIntToFloat(ValueRef value, Type sourceType, Type targetType);
         [[nodiscard]] ValueRef emitBinary(BinaryOperatorKind binaryOperator, ValueRef left, ValueRef right, Type resultType, Type operandType);
         [[nodiscard]] ValueRef emitUnary(UnaryOperatorKind unaryOperator, ValueRef operand, Type resultType);

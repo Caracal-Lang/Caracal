@@ -279,7 +279,7 @@ namespace Caracal
         : m_typeChecker{ typeChecker }
         , m_emissionPosition{ typeChecker.m_emitter.suspendEmission() }
         , m_diagnosticCount{ typeChecker.m_diagnostics.diagnostics().size() }
-        , m_sawUnfoldedBitwiseCall{ typeChecker.m_bodyContext.sawUnfoldedBitwiseCall }
+        , m_sawUnfoldedIntrinsicCall{ typeChecker.m_bodyContext.sawUnfoldedIntrinsicCall }
         , m_leadingDotRootPending{ typeChecker.m_bodyContext.leadingDotRootPending }
     {
         ++m_typeChecker.m_bodyContext.suspendedEmissionDepth;
@@ -294,7 +294,7 @@ namespace Caracal
         {
             m_typeChecker.m_diagnostics.addDiagnostics(std::exchange(m_typeChecker.m_demandedDiagnostics, {}));
         }
-        m_typeChecker.m_bodyContext.sawUnfoldedBitwiseCall = m_sawUnfoldedBitwiseCall;
+        m_typeChecker.m_bodyContext.sawUnfoldedIntrinsicCall = m_sawUnfoldedIntrinsicCall;
         m_typeChecker.m_bodyContext.leadingDotRootPending = m_leadingDotRootPending;
     }
 

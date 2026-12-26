@@ -1216,6 +1216,25 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
+    void DiagnosticsBag::addConversionNotSupportedError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& sourceTypeName, const std::string& targetTypeName, bool isFloatSource)
+    {
+        auto fix = "'" + targetTypeName + ".wrap' only converts integers.";
+        if (isFloatSource)
+        {
+            fix = "Use '" + targetTypeName + ".truncate' to convert a float to an integer.";
+        }
+
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0138_ConversionNotSupported,
+            source,
+            location,
+            fix);
+        diagnostic.addPrimaryLabel(location, "'" + sourceTypeName + "' cannot be converted to '" + targetTypeName + "' here");
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
     void DiagnosticsBag::addInvalidOperatorMethodSignatureError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& methodName, const std::string& expectedSignature)
     {
         auto diagnostic = Diagnostic(
@@ -1229,11 +1248,11 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
-    void DiagnosticsBag::addBitwiseMethodOnNonIntegerTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& methodName, const std::string& typeName)
+    void DiagnosticsBag::addIntegerMethodOnNonIntegerTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& methodName, const std::string& typeName)
     {
         auto diagnostic = Diagnostic(
             DiagnosticLevel::Error,
-            DiagnosticKind::T0083_BitwiseMethodOnNonIntegerType,
+            DiagnosticKind::T0083_IntegerMethodOnNonIntegerType,
             source,
             location,
             "Declare '" + methodName + "' on 'i32' or 'u8' instead.");

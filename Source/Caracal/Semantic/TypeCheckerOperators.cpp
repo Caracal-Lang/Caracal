@@ -656,9 +656,12 @@ namespace Caracal
                     auto& typeDefinition = m_module.getTypeDefinition(leftType);
                     const auto methodType = tryGetOverload(typeDefinition.tryGetMethodOverloadSet(name));
                     auto isIntrinsic = false;
+                    auto isConversion = false;
                     if (methodType != Type::Undefined())
                     {
-                        isIntrinsic = m_module.getFunctionDefinition(methodType).functionType() == FunctionType::Intrinsic;
+                        const auto& methodDefinition = m_module.getFunctionDefinition(methodType);
+                        isIntrinsic = methodDefinition.functionType() == FunctionType::Intrinsic;
+                        isConversion = isConversionIntrinsicKind(methodDefinition.intrinsicKind());
                     }
 
                     if (!isIntrinsic)
@@ -669,6 +672,11 @@ namespace Caracal
                             formatTypeName(m_module, leftType.toValue()),
                             name);
                         return Type::Undefined();
+                    }
+
+                    if (isConversion)
+                    {
+                        return typeCheckConversionCall(unit, index, methodType, context);
                     }
 
                     return finishResolvedMethodCall(unit, index, binaryLayout.right, nameExpressionIndex, methodType, context);

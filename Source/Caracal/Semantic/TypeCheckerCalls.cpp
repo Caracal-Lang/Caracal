@@ -482,6 +482,7 @@ namespace Caracal
             || intrinsicKind == IntrinsicKind::BitNot
             || intrinsicKind == IntrinsicKind::ShiftLeft
             || intrinsicKind == IntrinsicKind::ShiftRight;
+        const auto isConversion = isConversionIntrinsicKind(intrinsicKind);
 
         auto foldedCall = std::optional<FoldValue>{};
         if (isBitwiseIntrinsic)
@@ -556,14 +557,20 @@ namespace Caracal
             }
             else
             {
-                m_bodyContext.sawUnfoldedBitwiseCall = true;
+                m_bodyContext.sawUnfoldedIntrinsicCall = true;
             }
+        }
+
+        if (isConversion)
+        {
+            m_bodyContext.sawUnfoldedIntrinsicCall = true;
         }
 
         // the call is not emitted when it folded, a parameter got no argument or the receiver is missing
         const auto calleeKind = checkedDefinition.functionType();
         auto canEmitCall = !foldedCall.has_value()
             && (isBitwiseIntrinsic
+                || isConversion
                 || isElementIntrinsic
                 || isSliceIntrinsic
                 || isGrowthIntrinsic
@@ -864,6 +871,11 @@ namespace Caracal
             else if (isBitwiseIntrinsic)
             {
                 emittedCallValue = m_emitter.emitBitwiseIntrinsic(intrinsicKind, callArguments, callReturnType.toValue());
+            }
+            else if (isConversion)
+            {
+                emittedCallValue = m_emitter.emitConversion(
+                    callArguments.front(), checkedDefinition.parameters().front().type().toValue(), callReturnType.toValue());
             }
             else
             {

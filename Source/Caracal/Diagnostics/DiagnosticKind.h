@@ -92,6 +92,7 @@ namespace Caracal
         T0108_EnumValueDoesNotFit,
         T0078_ArrayElementTypeMismatch,
         T0080_ArrayLengthMismatch,
+        T0138_ConversionNotSupported,
 
         // Declaration-shape and reference diagnostics
         T0028_NonExternVariadicFunction,
@@ -214,7 +215,7 @@ namespace Caracal
         T0070_BuiltinMethodBodyIgnored,
         T0071_UnknownBuiltinMethodIgnored,
         T0072_InvalidOperatorMethodSignature,
-        T0083_BitwiseMethodOnNonIntegerType,
+        T0083_IntegerMethodOnNonIntegerType,
         T0089_UnsupportedFloatBits,
 
         // Test diagnostics

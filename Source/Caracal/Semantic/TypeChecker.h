@@ -251,7 +251,7 @@ namespace Caracal
             TypeChecker& m_typeChecker;
             IREmitter::EmissionPosition m_emissionPosition;
             size_t m_diagnosticCount = 0;
-            bool m_sawUnfoldedBitwiseCall = false;
+            bool m_sawUnfoldedIntrinsicCall = false;
             bool m_leadingDotRootPending = false;
         };
 
@@ -476,6 +476,8 @@ namespace Caracal
         [[nodiscard]] CheckedValue typeCheckFunctionCallExpression(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckResolvedFunctionCall(const CompilationUnit& unit, u32 index, Type functionType, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckMemberAccessExpression(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
+        [[nodiscard]] CheckedValue typeCheckConversionCall(const CompilationUnit& unit, u32 index, Type conversionTemplate, const ExpressionContext& context);
+        [[nodiscard]] bool checkConversionSource(const CompilationUnit& unit, u32 callIndex, Type conversion);
         [[nodiscard]] CheckedValue finishResolvedMethodCall(const CompilationUnit& unit, u32 index, u32 callIndex, u32 nameExpressionIndex, Type methodType, const ExpressionContext& context, std::optional<ValueRef> implicitArgument = std::nullopt);
         [[nodiscard]] bool typeCheckCallArguments(const CompilationUnit& unit, u32 callIndex, Type functionType, const ExpressionContext& context, ValueRef& emittedCallValue, std::optional<FoldValue>& emittedCallFold, std::optional<ValueRef> implicitArgument = std::nullopt);
 

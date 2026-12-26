@@ -1,0 +1,13 @@
+def extend(value: i8) u32
+{
+    return u32.wrap(value);
+}
+
+def main() i32
+{
+    if extend(-1) == 4294967295
+    {
+        return 7;
+    }
+    return 0;
+}

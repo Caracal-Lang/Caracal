@@ -57,6 +57,7 @@ namespace Caracal
         Binary,
         Unary,
         Shift,
+        Conversion,
     };
 
     struct BuiltinIntrinsicDefinition
@@ -75,6 +76,7 @@ namespace Caracal
             { BuiltinBitNotMethodName, BuiltinIntrinsicShape::Unary, IntrinsicKind::BitNot },
             { BuiltinShiftLeftMethodName, BuiltinIntrinsicShape::Shift, IntrinsicKind::ShiftLeft },
             { BuiltinShiftRightMethodName, BuiltinIntrinsicShape::Shift, IntrinsicKind::ShiftRight },
+            { BuiltinWrapMethodName, BuiltinIntrinsicShape::Conversion, IntrinsicKind::ConvertWrap },
         };
 
         for (const auto& definition : Definitions)
@@ -107,7 +109,7 @@ namespace Caracal
         const auto isIntegerType = typeDescription != nullptr && typeDescription->kind == BuiltinTypeKind::Int;
         if (intrinsicDefinition != nullptr && !isIntegerType)
         {
-            diagnostics.addBitwiseMethodOnNonIntegerTypeError(
+            diagnostics.addIntegerMethodOnNonIntegerTypeError(
                 unit.source,
                 methodLocation,
                 std::string(methodName),
@@ -185,6 +187,16 @@ namespace Caracal
                             && parameters[1].type() == module.wellKnown().i32);
                         break;
                     }
+                    case BuiltinIntrinsicShape::Conversion:
+                    {
+                        isValidSignature = false;
+                        if (methodDefinition.isTemplate() && parameters.size() == 1)
+                        {
+                            const auto& typeParameters = module.genericFunctionData(methodDefinition).typeParameters;
+                            isValidSignature = typeParameters.size() == 1 && parameters[0].type() == typeParameters[0];
+                        }
+                        break;
+                    }
                 }
             }
 
@@ -207,6 +219,11 @@ namespace Caracal
                     case BuiltinIntrinsicShape::Shift:
                     {
                         expectedSignature = formattedTypeName + "." + methodDefinition.name() + "(value: " + formattedTypeName + ", amount: i32) " + formattedTypeName;
+                        break;
+                    }
+                    case BuiltinIntrinsicShape::Conversion:
+                    {
+                        expectedSignature = formattedTypeName + "." + methodDefinition.name() + "'T(value: T) " + formattedTypeName;
                         break;
                     }
                 }

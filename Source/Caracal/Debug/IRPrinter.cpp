@@ -659,6 +659,7 @@ namespace Caracal
             }
             case InstructionKind::IntToFloat:
             case InstructionKind::IntWiden:
+            case InstructionKind::IntWrap:
             case InstructionKind::FloatWiden:
             {
                 appendResult(instruction);
@@ -669,6 +670,10 @@ namespace Caracal
                 else if (instruction.kind == InstructionKind::IntWiden)
                 {
                     m_builder.append(" = int_widen ");
+                }
+                else if (instruction.kind == InstructionKind::IntWrap)
+                {
+                    m_builder.append(" = int_wrap ");
                 }
                 else
                 {

@@ -622,7 +622,7 @@ namespace Caracal
             }
         }
 
-        m_bodyContext.sawUnfoldedBitwiseCall = false;
+        m_bodyContext.sawUnfoldedIntrinsicCall = false;
         auto checkedRight = CheckedValue{ Type::Undefined() };
         {
             auto context = ExpressionContext{};
@@ -683,7 +683,7 @@ namespace Caracal
                     std::string(name));
             }
 
-            if (isGlobalConstant && m_bodyContext.sawUnfoldedBitwiseCall)
+            if (isGlobalConstant && m_bodyContext.sawUnfoldedIntrinsicCall)
             {
                 m_diagnostics.addGlobalConstantNotComputableError(
                     unit.source,

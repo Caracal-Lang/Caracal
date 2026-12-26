@@ -131,3 +131,30 @@ test "comparison widens i32 to i64"
     Assert.isTrue(5'i32 == 5'i64);
     Assert.isTrue(5'i64 == 5'i32);
 }
+
+test "wrap keeps the low bits"
+{
+    large := 300;
+    negative := -1;
+    Assert.isTrue(u8.wrap(large) == 44);
+    Assert.isTrue(u8.wrap(negative) == 255);
+    Assert.isTrue(u8.wrap(300) == 44);
+    Assert.isTrue(u8.wrap(-1) == 255);
+}
+
+test "wrap to the same size changes the sign"
+{
+    large := 4294967295'u32;
+    small := 200'u8;
+    Assert.isTrue(i32.wrap(large) == -1);
+    Assert.isTrue(i8.wrap(small) == -56);
+    Assert.isTrue(i32.wrap(4294967295'u32) == -1);
+    Assert.isTrue(i8.wrap(200'u8) == -56);
+}
+
+test "wrap to a larger type extends the sign"
+{
+    value := -1'i8;
+    Assert.isTrue(u32.wrap(value) == 4294967295);
+    Assert.isTrue(u32.wrap(-1'i8) == 4294967295);
+}

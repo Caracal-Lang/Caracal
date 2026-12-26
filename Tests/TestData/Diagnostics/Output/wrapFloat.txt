@@ -1,0 +1,12 @@
+ Error T0138 Conversion not supported
+    ,-[Diagnostics/Input/wrapFloat.cara:3:22]
+  1 | def main() i32
+  2 | {
+  3 |     value := u8.wrap(1.5);
+    .                      ---
+    .                       `-- 'f32' cannot be converted to 'u8' here
+  4 |     _ = value;
+  5 |     return 0;
+  6 | }
+    `----
+  Fix: Use 'u8.truncate' to convert a float to an integer.

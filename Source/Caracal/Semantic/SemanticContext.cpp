@@ -792,6 +792,7 @@ namespace Caracal
             std::move(returnTypes));
         m_functionDefinitionIndexById.try_emplace(functionType.id(), m_functionDefinitions.size() - 1);
         definition.setDefinitionNode(definitionNode);
+        definition.setIntrinsicKind(templateDefinition.intrinsicKind());
         setSpecialization(definition, templateType, std::move(typeArguments));
         m_genericSpecializations.emplace(std::move(genericSpecialization), functionType);
 
