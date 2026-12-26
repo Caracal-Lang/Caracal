@@ -1,0 +1,19 @@
+ Error T0138 Conversion not supported
+     ,-[Diagnostics/Input/wrapFloatInGenericFunction.cara:3:20]
+   1 | def low'T(value: T) u8
+   2 | {
+   3 |     return u8.wrap(value);
+     .                    -----
+     .                      `-- 'f32' cannot be converted to 'u8' here
+   4 | }
+   5 | 
+   6 | def main() i32
+   7 | {
+   8 |     _ = low(1.5);
+     .         --------
+     .             `-- low'f32 is called here
+   9 |     return 0;
+  10 | }
+  11 | 
+     `----
+  Fix: Use 'u8.truncate' to convert a float to an integer.
