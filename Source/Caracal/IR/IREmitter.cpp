@@ -997,6 +997,11 @@ namespace Caracal
             return value;
         }
 
+        if (sourceDescription->kind == BuiltinTypeKind::Float && targetDescription->kind == BuiltinTypeKind::Int)
+        {
+            return appendValueInstruction(Instruction::CreateConversion(InstructionKind::FloatToInt, nextTemporaryId(), targetType, value.id(), sourceType));
+        }
+
         if (sourceDescription->bits < targetDescription->bits)
         {
             return emitWidened(value, sourceType, targetType);

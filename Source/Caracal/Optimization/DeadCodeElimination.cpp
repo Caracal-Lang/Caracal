@@ -41,6 +41,7 @@ namespace Caracal
             case InstructionKind::IntWiden:
             case InstructionKind::IntWrap:
             case InstructionKind::FloatWiden:
+            case InstructionKind::FloatToInt:
             {
                 useOperand(function.aAt(instructionIndex));
                 return InstructionResult::RemovableValue;

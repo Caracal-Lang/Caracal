@@ -1,6 +1,7 @@
 #include <Caracal/Optimization/OperatorFolding.h>
 
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <limits>
 #include <type_traits>
@@ -13,6 +14,28 @@ namespace Caracal
         [[nodiscard]] FoldValue CastFoldValue(const FoldValue& value) noexcept
         {
             return std::visit([](const auto payload) { return FoldValue{ static_cast<Target>(payload) }; }, value);
+        }
+
+        template <typename TInteger>
+        [[nodiscard]] TInteger TruncateToInteger(f64 value) noexcept
+        {
+            using Limits = std::numeric_limits<TInteger>;
+            if (std::isnan(value))
+            {
+                return 0;
+            }
+
+            if (value <= static_cast<f64>(Limits::min()))
+            {
+                return Limits::min();
+            }
+
+            if (value >= static_cast<f64>(Limits::max()))
+            {
+                return Limits::max();
+            }
+
+            return static_cast<TInteger>(value);
         }
 
         template <typename TPayload>
@@ -625,6 +648,18 @@ namespace Caracal
         }
 
         return std::nullopt;
+    }
+
+    FoldValue foldFloatToInteger(const FoldValue& value, const BuiltinTypeDescription& target) noexcept
+    {
+        const auto number = std::get<f64>(convertFoldValue(value, BuiltinTypeDescription{ BuiltinTypeKind::Float, 64, true }));
+        const auto targetZero = convertFoldValue(FoldValue{ i32{ 0 } }, target);
+        return std::visit(
+            [number](const auto zero)
+            {
+                return FoldValue{ TruncateToInteger<std::decay_t<decltype(zero)>>(number) };
+            },
+            targetZero);
     }
 
     FoldValue convertFoldValue(const FoldValue& value, const BuiltinTypeDescription& target) noexcept

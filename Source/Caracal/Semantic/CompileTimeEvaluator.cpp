@@ -557,9 +557,9 @@ namespace Caracal
         const auto operatorKind = ConvertToBinaryOperator(tokenKindOf(unit, binaryNode));
         if (operatorKind == BinaryOperatorKind::MemberAccess)
         {
-            if (isWrapCall(unit, binaryNode))
+            if (isConversionCall(unit, binaryNode))
             {
-                return evaluateWrapCall(unit, binaryNode);
+                return evaluateConversionCall(unit, binaryNode);
             }
 
             return evaluateEnumField(unit, binaryNode);
@@ -701,7 +701,7 @@ namespace Caracal
         return CompileTimeValue{ result.value };
     }
 
-    bool CompileTimeEvaluator::isWrapCall(const CompilationUnit& unit, u32 memberAccessNode) const
+    bool CompileTimeEvaluator::isConversionCall(const CompilationUnit& unit, u32 memberAccessNode) const
     {
         const auto& buffer = unit.nodeBuffer;
         const auto memberLayout = NodeLayout::binary(buffer, memberAccessNode);
@@ -718,10 +718,11 @@ namespace Caracal
         }
 
         const auto callee = NodeLayout::functionCallee(buffer, memberLayout.right);
-        return m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(callee)) == BuiltinWrapMethodName;
+        const auto methodName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(callee));
+        return methodName == BuiltinWrapMethodName || methodName == BuiltinTruncateMethodName;
     }
 
-    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateWrapCall(const CompilationUnit& unit, u32 memberAccessNode)
+    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateConversionCall(const CompilationUnit& unit, u32 memberAccessNode)
     {
         if (m_isInsideEnumValue)
         {
@@ -745,7 +746,10 @@ namespace Caracal
         }
 
         const auto targetTypeName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(memberLayout.left));
-        if (!argument->isNumber() || argument->isFloat())
+        const auto callee = NodeLayout::functionCallee(buffer, memberLayout.right);
+        const auto methodName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(callee));
+        const auto isTruncate = methodName == BuiltinTruncateMethodName;
+        if (!argument->isNumber() || argument->isFloat() != isTruncate)
         {
             if (!isInsideConstantValue())
             {
@@ -754,13 +758,19 @@ namespace Caracal
                     expressionSourceLocationOf(unit, arguments.front()),
                     std::string(argument->typeName()),
                     std::string(targetTypeName),
-                    argument->isFloat());
+                    std::string(methodName),
+                    argument->isNumber());
             }
 
             return std::nullopt;
         }
 
         const auto targetDescription = NumberDescriptionOf(*zeroOfNumberType(targetTypeName));
+        if (isTruncate)
+        {
+            return CompileTimeValue{ foldFloatToInteger(*argument->foldValue(), targetDescription) };
+        }
+
         return CompileTimeValue{ convertFoldValue(*argument->foldValue(), targetDescription) };
     }
 

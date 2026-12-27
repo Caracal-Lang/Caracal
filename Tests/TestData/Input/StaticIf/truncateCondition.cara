@@ -1,0 +1,22 @@
+ratio :: 5.7;
+
+static if i32.truncate(ratio) == 5 and u8.truncate(300.0) == 255
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if i32.truncate(ratio) == 6
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

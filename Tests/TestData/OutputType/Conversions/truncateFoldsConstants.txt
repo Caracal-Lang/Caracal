@@ -1,0 +1,415 @@
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: positive
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: i32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: i32
+                    Function type: (f32) -> i32
+                    NameExpression: {
+                        Type: (f32) -> i32
+                        Name: truncate
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 5.7
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: negative
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: i32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: i32
+                    Function type: (f32) -> i32
+                    NameExpression: {
+                        Type: (f32) -> i32
+                        Name: truncate
+                    }
+                    ArgumentsNode(1): {
+                        UnaryExpression: {
+                            Type: f32
+                            Operation: ValueNegation
+                            Expression: {
+                                NumberLiteral: 5.7
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: u8
+    Left: {
+        NameExpression: {
+            Type: u8
+            Name: outsideRange
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: u8
+            Left: {
+                NameExpression: {
+                    Type: u8
+                    Name: u8
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: u8
+                    Function type: (f32) -> u8
+                    NameExpression: {
+                        Type: (f32) -> u8
+                        Name: truncate
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 300.0
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: u8
+    Left: {
+        NameExpression: {
+            Type: u8
+            Name: negativeToUnsigned
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: u8
+            Left: {
+                NameExpression: {
+                    Type: u8
+                    Name: u8
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: u8
+                    Function type: (f32) -> u8
+                    NameExpression: {
+                        Type: (f32) -> u8
+                        Name: truncate
+                    }
+                    ArgumentsNode(1): {
+                        UnaryExpression: {
+                            Type: f32
+                            Operation: ValueNegation
+                            Expression: {
+                                NumberLiteral: 1.0
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: notANumber
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: i32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: i32
+                    Function type: (f32) -> i32
+                    NameExpression: {
+                        Type: (f32) -> i32
+                        Name: truncate
+                    }
+                    ArgumentsNode(1): {
+                        BinaryExpression: {
+                            Type: f32
+                            Left: {
+                                NumberLiteral: 0.0
+                            }
+                            Operation: Division
+                            Right: {
+                                NumberLiteral: 0.0
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: f32AtLimitOfI32
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: i32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: i32
+                    Function type: (f32) -> i32
+                    NameExpression: {
+                        Type: (f32) -> i32
+                        Name: truncate
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 2147483647.0
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: i64
+    Left: {
+        NameExpression: {
+            Type: i64
+            Name: smallest
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: i64
+            Left: {
+                NameExpression: {
+                    Type: i64
+                    Name: i64
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: i64
+                    Function type: (f32) -> i64
+                    NameExpression: {
+                        Type: (f32) -> i64
+                        Name: truncate
+                    }
+                    ArgumentsNode(1): {
+                        UnaryExpression: {
+                            Type: f32
+                            Operation: ValueNegation
+                            Expression: {
+                                NumberLiteral: 99999999999999999999.0
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: u64
+    Left: {
+        NameExpression: {
+            Type: u64
+            Name: largest
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: u64
+            Left: {
+                NameExpression: {
+                    Type: u64
+                    Name: u64
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: u64
+                    Function type: (f64) -> u64
+                    NameExpression: {
+                        Type: (f64) -> u64
+                        Name: truncate
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 99999999999999999999.0
+                        TypeNameNode: {
+                            Type: f64
+                            Lexeme: f64
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        BinaryExpression: {
+                                            Type: bool
+                                            Left: {
+                                                NameExpression: {
+                                                    Type: i32
+                                                    Name: positive
+                                                }
+                                            }
+                                            Operation: Equal
+                                            Right: {
+                                                NumberLiteral: 5
+                                            }
+                                        }
+                                    }
+                                    Operation: LogicalAnd
+                                    Right: {
+                                        BinaryExpression: {
+                                            Type: bool
+                                            Left: {
+                                                NameExpression: {
+                                                    Type: i32
+                                                    Name: negative
+                                                }
+                                            }
+                                            Operation: Equal
+                                            Right: {
+                                                UnaryExpression: {
+                                                    Type: i32
+                                                    Operation: ValueNegation
+                                                    Expression: {
+                                                        NumberLiteral: 5
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: LogicalAnd
+                            Right: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        NameExpression: {
+                                            Type: u8
+                                            Name: outsideRange
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        NumberLiteral: 255
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                NameExpression: {
+                                    Type: u8
+                                    Name: negativeToUnsigned
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                NumberLiteral: 0
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 7
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

@@ -15,6 +15,7 @@
 #include <llvm/IR/GlobalVariable.h>
 #include <llvm/IR/IRBuilder.h>
 #include <llvm/IR/Instructions.h>
+#include <llvm/IR/Intrinsics.h>
 #include <llvm/IR/LLVMContext.h>
 #include <llvm/IR/Module.h>
 #include <llvm/Support/raw_ostream.h>
@@ -794,6 +795,26 @@ namespace Caracal
                     return false;
 
                 defineValue(instruction.resultId, m_irBuilder->CreateTrunc(operand, targetType, "int_wrap"));
+                return true;
+            }
+            case InstructionKind::FloatToInt:
+            {
+                auto* operand = tryResolve(instruction.a);
+                if (operand == nullptr)
+                    return false;
+
+                auto* targetType = lowerType(instruction.type);
+                if (targetType == nullptr)
+                    return false;
+
+                auto intrinsic = llvm::Intrinsic::fptosi_sat;
+                const auto* description = m_irModule.tryGetBuiltinTypeDescription(instruction.type);
+                if (description != nullptr && !description->isSigned)
+                {
+                    intrinsic = llvm::Intrinsic::fptoui_sat;
+                }
+
+                defineValue(instruction.resultId, m_irBuilder->CreateIntrinsic(intrinsic, { targetType, operand->getType() }, { operand }, {}, "float_to_int"));
                 return true;
             }
             case InstructionKind::FloatWiden:

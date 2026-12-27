@@ -1,0 +1,12 @@
+ Error T0138 Conversion not supported
+    ,-[Diagnostics/Input/truncateInteger.cara:3:26]
+  1 | def main() i32
+  2 | {
+  3 |     value := u8.truncate(5);
+    .                          -
+    .                          `-- 'i32' cannot be converted to 'u8' here
+  4 |     _ = value;
+  5 |     return 0;
+  6 | }
+    `----
+  Fix: Use 'u8.wrap' to convert an integer to another integer type.

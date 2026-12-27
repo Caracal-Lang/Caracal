@@ -1,0 +1,10 @@
+ Error T0138 Conversion not supported
+    ,-[Diagnostics/Input/staticConditionTruncateInteger.cara:1:23]
+  1 | static if u8.truncate(5) == 5
+    .                       -
+    .                       `-- 'i32' cannot be converted to 'u8' here
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Use 'u8.wrap' to convert an integer to another integer type.

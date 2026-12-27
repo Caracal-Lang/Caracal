@@ -1,5 +1,6 @@
 #include <Caracal/Semantic/TypeChecker.h>
 
+#include <Caracal/Constants.h>
 #include <Caracal/Diagnostics/DiagnosticFormatting.h>
 #include <Caracal/Semantic/TypeCheckerInternal.h>
 #include <Caracal/Syntax/NodeLayout.h>
@@ -55,12 +56,21 @@ namespace Caracal
         const auto& definition = m_module.getFunctionDefinition(conversion);
         const auto sourceType = definition.parameters().front().type();
         const auto* sourceDescription = m_module.tryGetBuiltinTypeDescription(sourceType);
-        if (sourceDescription != nullptr && sourceDescription->kind == BuiltinTypeKind::Int)
+        auto acceptedKind = BuiltinTypeKind::Int;
+        auto methodName = BuiltinWrapMethodName;
+        if (definition.intrinsicKind() == IntrinsicKind::ConvertTruncate)
+        {
+            acceptedKind = BuiltinTypeKind::Float;
+            methodName = BuiltinTruncateMethodName;
+        }
+
+        if (sourceDescription != nullptr && sourceDescription->kind == acceptedKind)
         {
             return true;
         }
 
-        const auto isFloatSource = sourceDescription != nullptr && sourceDescription->kind == BuiltinTypeKind::Float;
+        const auto isNumberSource = sourceDescription != nullptr
+            && (sourceDescription->kind == BuiltinTypeKind::Int || sourceDescription->kind == BuiltinTypeKind::Float);
         auto location = ExpressionSourceLocation(m_compilationContext, unit, callIndex);
         auto arguments = std::vector<u32>{};
         NodeLayout::functionCall(unit.nodeBuffer, callIndex, arguments);
@@ -74,7 +84,8 @@ namespace Caracal
             location,
             formatTypeName(m_module, sourceType),
             formatTypeName(m_module, definition.parentType()),
-            isFloatSource);
+            methodName,
+            isNumberSource);
         return false;
     }
 }

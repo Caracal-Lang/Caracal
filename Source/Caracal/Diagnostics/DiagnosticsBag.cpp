@@ -1,4 +1,7 @@
 #include <Caracal/Diagnostics/DiagnosticsBag.h>
+
+#include <Caracal/Constants.h>
+
 #include <iterator>
 
 #include <unordered_map>
@@ -1216,12 +1219,30 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
-    void DiagnosticsBag::addConversionNotSupportedError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& sourceTypeName, const std::string& targetTypeName, bool isFloatSource)
+    void DiagnosticsBag::addConversionNotSupportedError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& sourceTypeName, const std::string& targetTypeName, const std::string& methodName, bool isNumberSource)
     {
-        auto fix = "'" + targetTypeName + ".wrap' only converts integers.";
-        if (isFloatSource)
+        auto label = "'" + sourceTypeName + "' cannot be converted to '" + targetTypeName + "' here";
+        auto fix = std::string{};
+        if (sourceTypeName == targetTypeName)
         {
-            fix = "Use '" + targetTypeName + ".truncate' to convert a float to an integer.";
+            label = "This value already has the type '" + targetTypeName + "'";
+            fix = "Remove the call of '" + targetTypeName + "." + methodName + "'.";
+        }
+        else if (methodName == BuiltinTruncateMethodName)
+        {
+            fix = "'" + targetTypeName + ".truncate' only converts floats.";
+            if (isNumberSource)
+            {
+                fix = "Use '" + targetTypeName + ".wrap' to convert an integer to another integer type.";
+            }
+        }
+        else
+        {
+            fix = "'" + targetTypeName + ".wrap' only converts integers.";
+            if (isNumberSource)
+            {
+                fix = "Use '" + targetTypeName + ".truncate' to convert a float to an integer.";
+            }
         }
 
         auto diagnostic = Diagnostic(
@@ -1230,7 +1251,7 @@ namespace Caracal
             source,
             location,
             fix);
-        diagnostic.addPrimaryLabel(location, "'" + sourceTypeName + "' cannot be converted to '" + targetTypeName + "' here");
+        diagnostic.addPrimaryLabel(location, label);
 
         m_diagnostics.push_back(std::move(diagnostic));
     }

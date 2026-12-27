@@ -158,3 +158,32 @@ test "wrap to a larger type extends the sign"
     Assert.isTrue(u32.wrap(value) == 4294967295);
     Assert.isTrue(u32.wrap(-1'i8) == 4294967295);
 }
+
+test "truncate drops the fraction"
+{
+    positive := 5.7;
+    negative := -5.7;
+    Assert.isTrue(i32.truncate(positive) == 5);
+    Assert.isTrue(i32.truncate(negative) == -5);
+    Assert.isTrue(i32.truncate(5.7) == 5);
+    Assert.isTrue(i32.truncate(-5.7) == -5);
+}
+
+test "truncate clamps a value outside the range"
+{
+    large := 3000000000.0;
+    negative := -1.0;
+    Assert.isTrue(i32.truncate(large) == 2147483647);
+    Assert.isTrue(u8.truncate(large) == 255);
+    Assert.isTrue(u8.truncate(negative) == 0);
+    Assert.isTrue(i32.truncate(3000000000.0) == 2147483647);
+    Assert.isTrue(u8.truncate(3000000000.0) == 255);
+    Assert.isTrue(u8.truncate(-1.0) == 0);
+}
+
+test "truncate of NaN returns zero"
+{
+    zero := 0.0;
+    Assert.isTrue(i32.truncate(zero / zero) == 0);
+    Assert.isTrue(i32.truncate(0.0 / 0.0) == 0);
+}

@@ -39,6 +39,7 @@ namespace Caracal
         ShiftLeft,
         ShiftRight,
         ConvertWrap,
+        ConvertTruncate,
     };
 
     [[nodiscard]] CARACAL_API bool isBitwiseIntrinsicKind(IntrinsicKind kind) noexcept;

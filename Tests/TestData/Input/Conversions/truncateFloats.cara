@@ -1,0 +1,23 @@
+def toInteger(value: f32) i32
+{
+    return i32.truncate(value);
+}
+
+def toByte(value: f64) u8
+{
+    return u8.truncate(value);
+}
+
+def toLong(value: f64) i64
+{
+    return i64.truncate(value);
+}
+
+def main() i32
+{
+    if toInteger(-5.7) == -5 and toByte(300.0'f64) == 255 and toLong(5.7'f64) == 5
+    {
+        return 7;
+    }
+    return 0;
+}

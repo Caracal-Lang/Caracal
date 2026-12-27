@@ -77,6 +77,7 @@ namespace Caracal
             { BuiltinShiftLeftMethodName, BuiltinIntrinsicShape::Shift, IntrinsicKind::ShiftLeft },
             { BuiltinShiftRightMethodName, BuiltinIntrinsicShape::Shift, IntrinsicKind::ShiftRight },
             { BuiltinWrapMethodName, BuiltinIntrinsicShape::Conversion, IntrinsicKind::ConvertWrap },
+            { BuiltinTruncateMethodName, BuiltinIntrinsicShape::Conversion, IntrinsicKind::ConvertTruncate },
         };
 
         for (const auto& definition : Definitions)

@@ -16,6 +16,7 @@ type i32
     def i32.shiftRight(value: i32, amount: i32) i32 {}
 
     def i32.wrap'T(value: T) i32 {}
+    def i32.truncate'T(value: T) i32 {}
 
     def i32.equals(lhs: i32, rhs: i32) bool {}
     def i32.notEquals(lhs: i32, rhs: i32) bool {}

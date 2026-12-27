@@ -31,6 +31,7 @@ namespace Caracal
 
     // the conversion method names on builtin types
     inline constexpr const char* BuiltinWrapMethodName = "wrap";
+    inline constexpr const char* BuiltinTruncateMethodName = "truncate";
 
     // the operator method names on builtin types
     inline constexpr const char* BuiltinAddMethodName = "add";

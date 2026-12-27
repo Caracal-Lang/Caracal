@@ -513,7 +513,15 @@ namespace Caracal
                 const auto* targetDescription = m_module.tryGetBuiltinTypeDescription(checkedDefinition.parentType());
                 if (foldedArguments[0].has_value() && targetDescription != nullptr)
                 {
-                    foldResult = FoldResult{ FoldResultKind::Value, convertFoldValue(*foldedArguments[0], *targetDescription) };
+                    foldResult.kind = FoldResultKind::Value;
+                    if (intrinsicKind == IntrinsicKind::ConvertTruncate)
+                    {
+                        foldResult.value = foldFloatToInteger(*foldedArguments[0], *targetDescription);
+                    }
+                    else
+                    {
+                        foldResult.value = convertFoldValue(*foldedArguments[0], *targetDescription);
+                    }
                 }
             }
             else if (intrinsicKind == IntrinsicKind::BitNot)
