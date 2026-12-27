@@ -1,0 +1,75 @@
+global low : u8 = 65
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define toUnsigned$rune(%0: rune "value") u32
+block entry(0):
+    %0 = parameter 0 : rune "value"
+    %1 = int_wrap %0 : rune -> u32
+    return %1
+
+define toSigned$rune(%0: rune "value") i32
+block entry(0):
+    %0 = parameter 0 : rune "value"
+    %1 = int_wrap %0 : rune -> i32
+    return %1
+
+define toByte$rune(%0: rune "value") u8
+block entry(0):
+    %0 = parameter 0 : rune "value"
+    %1 = int_wrap %0 : rune -> u8
+    return %1
+
+define toLong$rune(%0: rune "value") i64
+block entry(0):
+    %0 = parameter 0 : rune "value"
+    %1 = int_widen %0 : rune -> i64
+    return %1
+
+define main() i32
+block entry(0):
+    %0 = const 65 : rune
+    %1 = call toUnsigned$rune(%0) : u32
+    %2 = const 65 : u32
+    %3 = equal %1, %2 : bool
+    branch if %3, and.rhs(1), and.merge(2)
+block and.rhs(1):
+    %4 = const 66 : rune
+    %5 = call toSigned$rune(%4) : i32
+    %6 = const 66 : i32
+    %7 = equal %5, %6 : bool
+    jump and.merge(2)
+block and.merge(2):
+    %8 = phi [entry(0): %3], [and.rhs(1): %7] : bool
+    branch if %8, and.rhs(3), and.merge(4)
+block and.rhs(3):
+    %9 = const 321 : rune
+    %10 = call toByte$rune(%9) : u8
+    %11 = address_of_global @low : ref u8
+    %12 = load_value %11 : u8
+    %13 = equal %10, %12 : bool
+    jump and.merge(4)
+block and.merge(4):
+    %14 = phi [and.merge(2): %8], [and.rhs(3): %13] : bool
+    branch if %14, and.rhs(5), and.merge(6)
+block and.rhs(5):
+    %15 = const 67 : rune
+    %16 = call toLong$rune(%15) : i64
+    %17 = const 67 : i64
+    %18 = equal %16, %17 : bool
+    jump and.merge(6)
+block and.merge(6):
+    %19 = phi [and.merge(4): %14], [and.rhs(5): %18] : bool
+    branch if %19, if.true(7), if.continuation(8)
+block if.true(7):
+    %20 = const 7 : i32
+    return %20
+block if.continuation(8):
+    %21 = const 0 : i32
+    return %21

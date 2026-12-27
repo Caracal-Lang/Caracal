@@ -1,0 +1,35 @@
+letter :: rune.from(65);
+
+def fromUnsigned(value: u32) rune
+{
+    return rune.from(value);
+}
+
+def fromSigned(value: i32) rune
+{
+    return rune.from(value);
+}
+
+def fromByte(value: u8) rune
+{
+    return rune.from(value);
+}
+
+def fromLong(value: u64) rune
+{
+    return rune.from(value);
+}
+
+def sameType(value: rune) rune
+{
+    return rune.from(value);
+}
+
+def main() i32
+{
+    if fromUnsigned(65) == letter and fromSigned(66) == 66'rune and fromByte(67) == 67'rune and fromLong(68) == 68'rune
+    {
+        return 7;
+    }
+    return 0;
+}

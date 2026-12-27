@@ -352,6 +352,58 @@ test "f64 from a literal does not lose precision"
     Assert.isTrue(approxEquals(f64.from(-0.1), -0.1'f64, 0.0));
 }
 
+test "from converts each integer type to a rune"
+{
+    valueU8 := 200'u8;
+    valueI8 := 65'i8;
+    valueU16 := 8364'u16;
+    valueI16 := 8364'i16;
+    valueU32 := 128008'u32;
+    valueI32 := 128008'i32;
+    valueU64 := 128008'u64;
+    valueI64 := 128008'i64;
+
+    Assert.isTrue(rune.from(valueU8) == 200'rune);
+    Assert.isTrue(rune.from(valueI8) == 65'rune);
+    Assert.isTrue(rune.from(valueU16) == 8364'rune);
+    Assert.isTrue(rune.from(valueI16) == 8364'rune);
+    Assert.isTrue(rune.from(valueU32) == 128008'rune);
+    Assert.isTrue(rune.from(valueI32) == 128008'rune);
+    Assert.isTrue(rune.from(valueU64) == 128008'rune);
+    Assert.isTrue(rune.from(valueI64) == 128008'rune);
+    Assert.isTrue(rune.from(200'u8) == 200'rune);
+    Assert.isTrue(rune.from(65'i8) == 65'rune);
+    Assert.isTrue(rune.from(8364'u16) == 8364'rune);
+    Assert.isTrue(rune.from(8364'i16) == 8364'rune);
+    Assert.isTrue(rune.from(128008'u32) == 128008'rune);
+    Assert.isTrue(rune.from(128008'i32) == 128008'rune);
+    Assert.isTrue(rune.from(128008'u64) == 128008'rune);
+    Assert.isTrue(rune.from(128008'i64) == 128008'rune);
+}
+
+test "from converts a rune to its code point"
+{
+    cat := 128008'rune;
+    letter := 65'rune;
+
+    Assert.isTrue(i8.from(letter) == 65);
+    Assert.isTrue(u8.from(letter) == 65);
+    Assert.isTrue(i16.from(letter) == 65);
+    Assert.isTrue(u16.from(letter) == 65);
+    Assert.isTrue(i32.from(cat) == 128008);
+    Assert.isTrue(u32.from(cat) == 128008);
+    Assert.isTrue(i64.from(cat) == 128008);
+    Assert.isTrue(u64.from(cat) == 128008);
+    Assert.isTrue(i8.from(65'rune) == 65);
+    Assert.isTrue(u8.from(65'rune) == 65);
+    Assert.isTrue(i16.from(65'rune) == 65);
+    Assert.isTrue(u16.from(65'rune) == 65);
+    Assert.isTrue(i32.from(128008'rune) == 128008);
+    Assert.isTrue(u32.from(128008'rune) == 128008);
+    Assert.isTrue(i64.from(128008'rune) == 128008);
+    Assert.isTrue(u64.from(128008'rune) == 128008);
+}
+
 test "truncate drops the fraction"
 {
     positive := 5.7;

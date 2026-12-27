@@ -1,0 +1,433 @@
+ConstantDeclaration: {
+    Type: rune
+    Left: {
+        NameExpression: {
+            Type: rune
+            Name: letter
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: rune
+            Left: {
+                NameExpression: {
+                    Type: rune
+                    Name: rune
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: rune
+                    Function type: (i32) -> rune
+                    NameExpression: {
+                        Type: (i32) -> rune
+                        Name: from
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 65
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (u32) -> rune
+    Name: fromUnsigned
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: u32
+                Lexeme: u32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: rune
+            Lexeme: rune
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: rune
+            BinaryExpression: {
+                Type: rune
+                Left: {
+                    NameExpression: {
+                        Type: rune
+                        Name: rune
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: rune
+                        Function type: (u32) -> rune
+                        NameExpression: {
+                            Type: (u32) -> rune
+                            Name: from
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: u32
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (i32) -> rune
+    Name: fromSigned
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: rune
+            Lexeme: rune
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: rune
+            BinaryExpression: {
+                Type: rune
+                Left: {
+                    NameExpression: {
+                        Type: rune
+                        Name: rune
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: rune
+                        Function type: (i32) -> rune
+                        NameExpression: {
+                            Type: (i32) -> rune
+                            Name: from
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: i32
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (u8) -> rune
+    Name: fromByte
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: u8
+                Lexeme: u8
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: rune
+            Lexeme: rune
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: rune
+            BinaryExpression: {
+                Type: rune
+                Left: {
+                    NameExpression: {
+                        Type: rune
+                        Name: rune
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: rune
+                        Function type: (u8) -> rune
+                        NameExpression: {
+                            Type: (u8) -> rune
+                            Name: from
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: u8
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (u64) -> rune
+    Name: fromLong
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: u64
+                Lexeme: u64
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: rune
+            Lexeme: rune
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: rune
+            BinaryExpression: {
+                Type: rune
+                Left: {
+                    NameExpression: {
+                        Type: rune
+                        Name: rune
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: rune
+                        Function type: (u64) -> rune
+                        NameExpression: {
+                            Type: (u64) -> rune
+                            Name: from
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: u64
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (rune) -> rune
+    Name: sameType
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: rune
+                Lexeme: rune
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: rune
+            Lexeme: rune
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: rune
+            BinaryExpression: {
+                Type: rune
+                Left: {
+                    NameExpression: {
+                        Type: rune
+                        Name: rune
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: rune
+                        Function type: (rune) -> rune
+                        NameExpression: {
+                            Type: (rune) -> rune
+                            Name: from
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: rune
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        BinaryExpression: {
+                                            Type: bool
+                                            Left: {
+                                                FunctionCallExpression: {
+                                                    Type: rune
+                                                    Function type: (u32) -> rune
+                                                    NameExpression: {
+                                                        Type: (u32) -> rune
+                                                        Name: fromUnsigned
+                                                    }
+                                                    ArgumentsNode(1): {
+                                                        NumberLiteral: 65
+                                                    }
+                                                }
+                                            }
+                                            Operation: Equal
+                                            Right: {
+                                                NameExpression: {
+                                                    Type: rune
+                                                    Name: letter
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Operation: LogicalAnd
+                                    Right: {
+                                        BinaryExpression: {
+                                            Type: bool
+                                            Left: {
+                                                FunctionCallExpression: {
+                                                    Type: rune
+                                                    Function type: (i32) -> rune
+                                                    NameExpression: {
+                                                        Type: (i32) -> rune
+                                                        Name: fromSigned
+                                                    }
+                                                    ArgumentsNode(1): {
+                                                        NumberLiteral: 66
+                                                    }
+                                                }
+                                            }
+                                            Operation: Equal
+                                            Right: {
+                                                NumberLiteral: 66
+                                                TypeNameNode: {
+                                                    Type: rune
+                                                    Lexeme: rune
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: LogicalAnd
+                            Right: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        FunctionCallExpression: {
+                                            Type: rune
+                                            Function type: (u8) -> rune
+                                            NameExpression: {
+                                                Type: (u8) -> rune
+                                                Name: fromByte
+                                            }
+                                            ArgumentsNode(1): {
+                                                NumberLiteral: 67
+                                            }
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        NumberLiteral: 67
+                                        TypeNameNode: {
+                                            Type: rune
+                                            Lexeme: rune
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                FunctionCallExpression: {
+                                    Type: rune
+                                    Function type: (u64) -> rune
+                                    NameExpression: {
+                                        Type: (u64) -> rune
+                                        Name: fromLong
+                                    }
+                                    ArgumentsNode(1): {
+                                        NumberLiteral: 68
+                                    }
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                NumberLiteral: 68
+                                TypeNameNode: {
+                                    Type: rune
+                                    Lexeme: rune
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 7
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

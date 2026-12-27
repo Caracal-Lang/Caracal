@@ -33,6 +33,9 @@ namespace Caracal
     inline constexpr const char* BuiltinFromMethodName = "from";
     inline constexpr const char* BuiltinTruncateMethodName = "truncate";
 
+    // the builtin integer type without a truncate method
+    inline constexpr const char* BuiltinRuneTypeName = "rune";
+
     // the operator method names on builtin types
     inline constexpr const char* BuiltinAddMethodName = "add";
     inline constexpr const char* BuiltinSubtractMethodName = "subtract";

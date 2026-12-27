@@ -1,0 +1,40 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+@low = local_unnamed_addr constant i8 65
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i32 @"toUnsigned$rune"(i32 returned %0) local_unnamed_addr #0 {
+entry:
+  ret i32 %0
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i32 @"toSigned$rune"(i32 returned %0) local_unnamed_addr #0 {
+entry:
+  ret i32 %0
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i8 @"toByte$rune"(i32 %0) local_unnamed_addr #0 {
+entry:
+  %int_wrap = trunc i32 %0 to i8
+  ret i8 %int_wrap
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define range(i64 0, 4294967296) i64 @"toLong$rune"(i32 %0) local_unnamed_addr #0 {
+entry:
+  %int_widen = zext i32 %0 to i64
+  ret i64 %int_widen
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define noundef range(i32 0, 8) i32 @main() local_unnamed_addr #0 {
+and.merge4:
+  ret i32 7
+}
+
+attributes #0 = { mustprogress nofree norecurse nosync nounwind willreturn memory(none) }

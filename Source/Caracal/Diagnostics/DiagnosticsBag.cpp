@@ -1243,7 +1243,7 @@ namespace Caracal
         else
         {
             fix = "'" + targetTypeName + ".from' only converts integers.";
-            if (isNumberSource)
+            if (isNumberSource && targetTypeName != BuiltinRuneTypeName)
             {
                 fix = "Use '" + targetTypeName + ".truncate' to convert a float to an integer.";
             }
