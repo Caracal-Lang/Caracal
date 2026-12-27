@@ -303,6 +303,8 @@ namespace Caracal
                 return "T0136";
             case DiagnosticKind::T0137_StaticConditionConstantValueNotKnown:
                 return "T0137";
+            case DiagnosticKind::T0138_ConversionNotSupported:
+                return "T0138";
             case DiagnosticKind::T0076_MemberAccessInDefaultParameter:
                 return "T0076";
             case DiagnosticKind::T0077_PrivateMethodCallOutsideType:
@@ -319,7 +321,7 @@ namespace Caracal
                 return "T0081";
             case DiagnosticKind::T0082_GlobalConstantWithCall:
                 return "T0082";
-            case DiagnosticKind::T0083_BitwiseMethodOnNonIntegerType:
+            case DiagnosticKind::T0083_MethodNotAvailableOnBuiltinType:
                 return "T0083";
             case DiagnosticKind::T0089_UnsupportedFloatBits:
                 return "T0089";
@@ -620,8 +622,8 @@ namespace Caracal
                 return "Unknown method in builtin type is ignored";
             case DiagnosticKind::T0072_InvalidOperatorMethodSignature:
                 return "Invalid operator method signature";
-            case DiagnosticKind::T0083_BitwiseMethodOnNonIntegerType:
-                return "Bitwise methods are only available on integer types";
+            case DiagnosticKind::T0083_MethodNotAvailableOnBuiltinType:
+                return "This method is not available on this type";
             case DiagnosticKind::T0089_UnsupportedFloatBits:
                 return "Unsupported bit count for floats";
             case DiagnosticKind::T0073_MethodCallMissingDot:
@@ -710,6 +712,8 @@ namespace Caracal
                 return "The condition of a static if uses a constant that gets its value at startup";
             case DiagnosticKind::T0137_StaticConditionConstantValueNotKnown:
                 return "The condition of a static if uses a value that is not known at compile time";
+            case DiagnosticKind::T0138_ConversionNotSupported:
+                return "Conversion not supported";
             case DiagnosticKind::T0076_MemberAccessInDefaultParameter:
                 return "Member access is not allowed for default parameters";
             case DiagnosticKind::T0077_PrivateMethodCallOutsideType:

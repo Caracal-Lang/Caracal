@@ -1,0 +1,129 @@
+ConstantDeclaration: {
+    Type: undefined
+    Left: {
+        NameExpression: {
+            Type: undefined
+            Name: offset
+        }
+    }
+    Right: {
+        NumberLiteral: 200
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: u8
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: offset
+                                }
+                            }
+                            Operation: AdditionWrapping
+                            Right: {
+                                NumberLiteral: 100
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: i32
+                                }
+                            }
+                        }
+                    }
+                    Operation: Equal
+                    Right: {
+                        NumberLiteral: 300
+                    }
+                }
+            }
+            Operation: LogicalAnd
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NumberLiteral: 7
+                                TypeNameNode: {
+                                    Type: undefined
+                                    Lexeme: i64
+                                }
+                            }
+                            Operation: SubtractionWrapping
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: offset
+                                }
+                            }
+                        }
+                    }
+                    Operation: LessThan
+                    Right: {
+                        NumberLiteral: 0
+                    }
+                }
+            }
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            FunctionDefinitionStatement: {
+                Type: undefined
+                Name: taken
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: i32
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        NumberLiteral: 3
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: undefined
+            FunctionCallExpression: {
+                Type: undefined
+                Function type: undefined
+                NameExpression: {
+                    Type: undefined
+                    Name: taken
+                }
+                ArgumentsNode(0): {
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,250 @@
+FunctionDefinitionStatement: {
+    Type: (T) -> i64
+    Name: widen
+    TypeParametersNode(1): {
+        TypeParameterNode: {
+            Type: T
+            Name: T
+        }
+    }
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: T
+                Lexeme: T
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i64
+            Lexeme: i64
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: undefined
+            BinaryExpression: {
+                Type: undefined
+                Left: {
+                    NameExpression: {
+                        Type: undefined
+                        Name: i64
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: undefined
+                        Function type: undefined
+                        NameExpression: {
+                            Type: undefined
+                            Name: from
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: undefined
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: (u8) -> i64
+        Name: widen'u8
+        BlockNode(1): {
+            ReturnStatement: {
+                Type: i64
+                BinaryExpression: {
+                    Type: i64
+                    Left: {
+                        NameExpression: {
+                            Type: i64
+                            Name: i64
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: i64
+                            Function type: (u8) -> i64
+                            NameExpression: {
+                                Type: (u8) -> i64
+                                Name: from
+                            }
+                            ArgumentsNode(1): {
+                                NameExpression: {
+                                    Type: u8
+                                    Name: value
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Specialization: {
+        Type: (i32) -> i64
+        Name: widen'i32
+        BlockNode(1): {
+            ReturnStatement: {
+                Type: i64
+                BinaryExpression: {
+                    Type: i64
+                    Left: {
+                        NameExpression: {
+                            Type: i64
+                            Name: i64
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: i64
+                            Function type: (i32) -> i64
+                            NameExpression: {
+                                Type: (i32) -> i64
+                                Name: from
+                            }
+                            ArgumentsNode(1): {
+                                NameExpression: {
+                                    Type: i32
+                                    Name: value
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(4): {
+        VariableDeclaration: {
+            Type: u8
+            Left: {
+                NameExpression: {
+                    Type: u8
+                    Name: unsignedValue
+                }
+            }
+            Right: {
+                NumberLiteral: 200
+                TypeNameNode: {
+                    Type: u8
+                    Lexeme: u8
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: signedValue
+                }
+            }
+            Right: {
+                UnaryExpression: {
+                    Type: i32
+                    Operation: ValueNegation
+                    Expression: {
+                        NumberLiteral: 5
+                    }
+                }
+            }
+        }
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                FunctionCallExpression: {
+                                    Type: i64
+                                    Function type: (u8) -> i64
+                                    NameExpression: {
+                                        Type: (u8) -> i64
+                                        Name: widen
+                                    }
+                                    ArgumentsNode(1): {
+                                        NameExpression: {
+                                            Type: u8
+                                            Name: unsignedValue
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                NumberLiteral: 200
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                FunctionCallExpression: {
+                                    Type: i64
+                                    Function type: (i32) -> i64
+                                    NameExpression: {
+                                        Type: (i32) -> i64
+                                        Name: widen
+                                    }
+                                    ArgumentsNode(1): {
+                                        NameExpression: {
+                                            Type: i32
+                                            Name: signedValue
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                UnaryExpression: {
+                                    Type: i64
+                                    Operation: ValueNegation
+                                    Expression: {
+                                        NumberLiteral: 5
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 7
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

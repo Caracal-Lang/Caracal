@@ -1,4 +1,7 @@
 #include <Caracal/Diagnostics/DiagnosticsBag.h>
+
+#include <Caracal/Constants.h>
+
 #include <iterator>
 
 #include <unordered_map>
@@ -1216,6 +1219,47 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
+    void DiagnosticsBag::addConversionNotSupportedError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& sourceTypeName, const std::string& targetTypeName, const std::string& methodName, bool isNumberSource, bool isFloatTarget)
+    {
+        auto label = "'" + sourceTypeName + "' cannot be converted to '" + targetTypeName + "' here";
+        auto fix = std::string{};
+        if (sourceTypeName == targetTypeName)
+        {
+            label = "This value already has the type '" + targetTypeName + "'";
+            fix = "Remove the call of '" + targetTypeName + "." + methodName + "'.";
+        }
+        else if (methodName == BuiltinTruncateMethodName)
+        {
+            fix = "'" + targetTypeName + ".truncate' only converts floats.";
+            if (isNumberSource)
+            {
+                fix = "Use '" + targetTypeName + ".from' to convert an integer to another integer type.";
+            }
+        }
+        else if (isFloatTarget)
+        {
+            fix = "'" + targetTypeName + ".from' only converts integers and floats.";
+        }
+        else
+        {
+            fix = "'" + targetTypeName + ".from' only converts integers.";
+            if (isNumberSource && targetTypeName != BuiltinRuneTypeName)
+            {
+                fix = "Use '" + targetTypeName + ".truncate' to convert a float to an integer.";
+            }
+        }
+
+        auto diagnostic = Diagnostic(
+            DiagnosticLevel::Error,
+            DiagnosticKind::T0138_ConversionNotSupported,
+            source,
+            location,
+            fix);
+        diagnostic.addPrimaryLabel(location, label);
+
+        m_diagnostics.push_back(std::move(diagnostic));
+    }
+
     void DiagnosticsBag::addInvalidOperatorMethodSignatureError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& methodName, const std::string& expectedSignature)
     {
         auto diagnostic = Diagnostic(
@@ -1229,11 +1273,11 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
-    void DiagnosticsBag::addBitwiseMethodOnNonIntegerTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& methodName, const std::string& typeName)
+    void DiagnosticsBag::addMethodNotAvailableOnBuiltinTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& methodName, const std::string& typeName)
     {
         auto diagnostic = Diagnostic(
             DiagnosticLevel::Error,
-            DiagnosticKind::T0083_BitwiseMethodOnNonIntegerType,
+            DiagnosticKind::T0083_MethodNotAvailableOnBuiltinType,
             source,
             location,
             "Declare '" + methodName + "' on 'i32' or 'u8' instead.");

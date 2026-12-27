@@ -1,0 +1,149 @@
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(3): {
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: value
+                }
+            }
+            Right: {
+                NumberLiteral: 0.1
+                TypeNameNode: {
+                    Type: undefined
+                    Lexeme: f64
+                }
+            }
+        }
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: value
+                                }
+                            }
+                            Operation: GreaterOrEqual
+                            Right: {
+                                NumberLiteral: 0.1
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: value
+                                }
+                            }
+                            Operation: LessOrEqual
+                            Right: {
+                                NumberLiteral: 0.1
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(3): {
+                    VariableDeclaration: {
+                        Type: undefined
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: doubled
+                            }
+                        }
+                        Right: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: value
+                                    }
+                                }
+                                Operation: MultiplicationWrapping
+                                Right: {
+                                    NumberLiteral: 2.0
+                                }
+                            }
+                        }
+                    }
+                    VariableDeclaration: {
+                        Type: undefined
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: halved
+                            }
+                        }
+                        Right: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    NumberLiteral: 0.05
+                                }
+                                Operation: AdditionWrapping
+                                Right: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: doubled
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    IfStatement: {
+                        Condition: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: halved
+                                    }
+                                }
+                                Operation: GreaterThan
+                                Right: {
+                                    NumberLiteral: 0.2
+                                }
+                            }
+                        }
+                        True: {
+                            BlockNode(1): {
+                                ReturnStatement: {
+                                    Type: undefined
+                                    NumberLiteral: 7
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: undefined
+            NumberLiteral: 0
+        }
+    }
+}

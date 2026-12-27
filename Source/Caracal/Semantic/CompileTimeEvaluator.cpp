@@ -13,6 +13,7 @@
 #include <string>
 #include <type_traits>
 #include <variant>
+#include <vector>
 
 namespace Caracal
 {
@@ -51,6 +52,39 @@ namespace Caracal
                 using Number = std::remove_const_t<decltype(number)>;
                 return EnumIntegerType{ std::is_signed_v<Number>, static_cast<i32>(sizeof(Number) * 8) };
             }, *zero);
+    }
+
+    [[nodiscard]] static BuiltinTypeDescription NumberDescriptionOf(const FoldValue& value)
+    {
+        return std::visit([](const auto number)
+            {
+                using Number = std::remove_const_t<decltype(number)>;
+                auto kind = BuiltinTypeKind::Int;
+                if constexpr (std::is_floating_point_v<Number>)
+                {
+                    kind = BuiltinTypeKind::Float;
+                }
+                return BuiltinTypeDescription{ kind, static_cast<i32>(sizeof(Number) * 8), std::is_signed_v<Number> };
+            }, value);
+    }
+
+    static void WidenSmallerNumber(CompileTimeValue& left, CompileTimeValue& right)
+    {
+        if (!left.isNumber() || !right.isNumber())
+        {
+            return;
+        }
+
+        const auto leftDescription = NumberDescriptionOf(*left.foldValue());
+        const auto rightDescription = NumberDescriptionOf(*right.foldValue());
+        if (isWideningConversion(leftDescription, rightDescription))
+        {
+            left = CompileTimeValue{ convertFoldValue(*left.foldValue(), rightDescription) };
+        }
+        else if (isWideningConversion(rightDescription, leftDescription))
+        {
+            right = CompileTimeValue{ convertFoldValue(*right.foldValue(), leftDescription) };
+        }
     }
 
     [[nodiscard]] static std::optional<FoldValue> EnumNumberOfType(std::string_view baseTypeName, i64 number)
@@ -373,27 +407,22 @@ namespace Caracal
         return CompileTimeValue{ *value };
     }
 
-    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateNegatedI32Literal(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType)
+    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateNegatedIntegerLiteral(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType)
     {
         const auto type = numberTypeOf(unit, numberNode, literalType);
-        if (!type || !std::holds_alternative<i32>(*type))
+        if (!type || !isIntegerFoldValue(*type))
         {
             return std::nullopt;
         }
 
         const auto lexeme = m_compilationContext.getLexeme(unit.fileId, unit.nodeBuffer.mainToken(numberNode));
-        if (tryParseNumberFoldValue(lexeme, *type))
-        {
-            return std::nullopt;
-        }
-
-        const auto negatedValue = tryParseNegatedI32Literal(lexeme);
+        const auto negatedValue = tryParseNegatedIntegerLiteral(lexeme, NumberDescriptionOf(*type));
         if (!negatedValue)
         {
             return std::nullopt;
         }
 
-        return CompileTimeValue{ FoldValue{ *negatedValue } };
+        return CompileTimeValue{ foldValueOf(*negatedValue) };
     }
 
     std::optional<FoldValue> CompileTimeEvaluator::numberTypeOf(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType) const
@@ -430,6 +459,16 @@ namespace Caracal
         return zeroOfNumberType(options.defaultIntegerType);
     }
 
+    std::optional<FoldValue> CompileTimeEvaluator::literalTypeBesideOperand(const std::optional<CompileTimeValue>& otherOperand, const std::optional<FoldValue>& literalType)
+    {
+        if (!otherOperand || !otherOperand->isNumber())
+        {
+            return literalType;
+        }
+
+        return *otherOperand->foldValue();
+    }
+
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateUnary(const CompilationUnit& unit, u32 unaryNode, const std::optional<FoldValue>& literalType)
     {
         const auto operatorKind = tokenKindOf(unit, unaryNode);
@@ -442,7 +481,7 @@ namespace Caracal
         const auto operandNode = NodeLayout::unaryOperand(unaryNode);
         if (operatorKind == TokenKind::Minus && unit.nodeBuffer.kind(operandNode) == NodeKind::NumberLiteral)
         {
-            const auto negatedLiteral = evaluateNegatedI32Literal(unit, operandNode, literalType);
+            const auto negatedLiteral = evaluateNegatedIntegerLiteral(unit, operandNode, literalType);
             if (negatedLiteral)
             {
                 return negatedLiteral;
@@ -518,6 +557,11 @@ namespace Caracal
         const auto operatorKind = ConvertToBinaryOperator(tokenKindOf(unit, binaryNode));
         if (operatorKind == BinaryOperatorKind::MemberAccess)
         {
+            if (isConversionCall(unit, binaryNode))
+            {
+                return evaluateConversionCall(unit, binaryNode);
+            }
+
             return evaluateEnumField(unit, binaryNode);
         }
 
@@ -529,8 +573,26 @@ namespace Caracal
         }
 
         const auto binaryLayout = NodeLayout::binary(unit.nodeBuffer, binaryNode);
-        const auto left = evaluateExpression(unit, binaryLayout.left, literalType);
-        const auto right = evaluateExpression(unit, binaryLayout.right, literalType);
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const auto isLeftLiteral = isUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.left);
+        const auto isRightLiteral = isUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.right);
+        auto left = std::optional<CompileTimeValue>{};
+        auto right = std::optional<CompileTimeValue>{};
+        if (isLeftLiteral && !isRightLiteral)
+        {
+            right = evaluateExpression(unit, binaryLayout.right, literalType);
+            left = evaluateExpression(unit, binaryLayout.left, literalTypeBesideOperand(right, literalType));
+        }
+        else if (isRightLiteral && !isLeftLiteral)
+        {
+            left = evaluateExpression(unit, binaryLayout.left, literalType);
+            right = evaluateExpression(unit, binaryLayout.right, literalTypeBesideOperand(left, literalType));
+        }
+        else
+        {
+            left = evaluateExpression(unit, binaryLayout.left, literalType);
+            right = evaluateExpression(unit, binaryLayout.right, literalType);
+        }
 
         if (!left || !right)
         {
@@ -543,6 +605,11 @@ namespace Caracal
             || operatorKind == BinaryOperatorKind::SubtractionWrapping
             || operatorKind == BinaryOperatorKind::MultiplicationWrapping;
         const auto isArithmetic = isWrapping || operatorKind == BinaryOperatorKind::Division;
+        if (!isLogical)
+        {
+            WidenSmallerNumber(*left, *right);
+        }
+
         const auto leftTypeName = left->typeName();
         const auto rightTypeName = right->typeName();
         const auto isEnumWithBaseType = !isArithmetic && (IsEnumOfBaseType(*left, rightTypeName) || IsEnumOfBaseType(*right, leftTypeName));
@@ -632,6 +699,95 @@ namespace Caracal
         }
 
         return CompileTimeValue{ result.value };
+    }
+
+    bool CompileTimeEvaluator::isConversionCall(const CompilationUnit& unit, u32 memberAccessNode) const
+    {
+        const auto& buffer = unit.nodeBuffer;
+        const auto memberLayout = NodeLayout::binary(buffer, memberAccessNode);
+        if (buffer.kind(memberLayout.left) != NodeKind::NameExpression || buffer.subtreeSize(memberLayout.left) > 1
+            || buffer.kind(memberLayout.right) != NodeKind::FunctionCallExpression)
+        {
+            return false;
+        }
+
+        const auto targetZero = zeroOfNumberType(m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(memberLayout.left)));
+        if (!targetZero)
+        {
+            return false;
+        }
+
+        const auto callee = NodeLayout::functionCallee(buffer, memberLayout.right);
+        const auto methodName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(callee));
+        return methodName == BuiltinFromMethodName || (methodName == BuiltinTruncateMethodName && isIntegerFoldValue(*targetZero));
+    }
+
+    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateConversionCall(const CompilationUnit& unit, u32 memberAccessNode)
+    {
+        if (m_isInsideEnumValue)
+        {
+            return std::nullopt;
+        }
+
+        const auto& buffer = unit.nodeBuffer;
+        const auto memberLayout = NodeLayout::binary(buffer, memberAccessNode);
+        auto arguments = std::vector<u32>{};
+        const auto callLayout = NodeLayout::functionCall(buffer, memberLayout.right, arguments);
+        if (callLayout.hasTypeArguments || arguments.size() != 1 || NodeLayout::isNamedArgument(buffer, arguments.front()))
+        {
+            reportFormNotSupported(unit, memberAccessNode);
+            return std::nullopt;
+        }
+
+        const auto targetTypeName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(memberLayout.left));
+        const auto targetZero = *zeroOfNumberType(targetTypeName);
+        const auto isFloatTarget = isFloatFoldValue(targetZero);
+        auto literalType = std::optional<FoldValue>{};
+        if (isFloatTarget && isUntypedNumberLiteral(buffer, m_compilationContext.tokenBuffer(unit.fileId), arguments.front()))
+        {
+            // 0.1 in f64.from(0.1) is an f64
+            literalType = targetZero;
+        }
+
+        const auto argument = evaluateExpression(unit, arguments.front(), literalType);
+        if (!argument)
+        {
+            return std::nullopt;
+        }
+
+        const auto callee = NodeLayout::functionCallee(buffer, memberLayout.right);
+        const auto methodName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(callee));
+        const auto isTruncate = methodName == BuiltinTruncateMethodName;
+        auto isAccepted = argument->isNumber() && (isFloatTarget || !argument->isFloat());
+        if (isTruncate)
+        {
+            isAccepted = argument->isFloat();
+        }
+
+        if (!isAccepted)
+        {
+            if (!isInsideConstantValue())
+            {
+                m_diagnostics.addConversionNotSupportedError(
+                    unit.source,
+                    expressionSourceLocationOf(unit, arguments.front()),
+                    std::string(argument->typeName()),
+                    std::string(targetTypeName),
+                    std::string(methodName),
+                    argument->isNumber(),
+                    isFloatTarget);
+            }
+
+            return std::nullopt;
+        }
+
+        const auto targetDescription = NumberDescriptionOf(targetZero);
+        if (isTruncate)
+        {
+            return CompileTimeValue{ foldFloatToInteger(*argument->foldValue(), targetDescription) };
+        }
+
+        return CompileTimeValue{ convertFoldValue(*argument->foldValue(), targetDescription) };
     }
 
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateEnumField(const CompilationUnit& unit, u32 memberAccessNode)

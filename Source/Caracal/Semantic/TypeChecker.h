@@ -10,6 +10,7 @@
 #include <Caracal/Semantic/BodyCheckContext.h>
 #include <Caracal/Semantic/BuiltinTypeDescription.h>
 #include <Caracal/Semantic/CompileTimeEvaluator.h>
+#include <Caracal/Semantic/NumberLiteralParsing.h>
 #include <Caracal/Semantic/Parameter.h>
 #include <Caracal/Semantic/Scope.h>
 #include <Caracal/Semantic/SemanticContext.h>
@@ -38,7 +39,12 @@ namespace Caracal
     enum class ArgumentRank : u8
     {
         Variadic,
-        Widened,
+        WidenedToSigned64,
+        WidenedToSigned32,
+        WidenedToSigned16,
+        WidenedSameSign64,
+        WidenedSameSign32,
+        WidenedSameSign16,
         Contextual,
         Exact
     };
@@ -245,7 +251,7 @@ namespace Caracal
             TypeChecker& m_typeChecker;
             IREmitter::EmissionPosition m_emissionPosition;
             size_t m_diagnosticCount = 0;
-            bool m_sawUnfoldedBitwiseCall = false;
+            bool m_sawUnfoldedIntrinsicCall = false;
             bool m_leadingDotRootPending = false;
         };
 
@@ -291,6 +297,7 @@ namespace Caracal
         void addTypeParameterBindings(const CompilationUnit& unit, u32 typeParametersNode, const std::vector<Type>& types);
         [[nodiscard]] CheckedValue typeCheckGenericFunctionCall(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet, const ExpressionContext& context);
         [[nodiscard]] Type resolveGenericCallee(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet);
+        [[nodiscard]] bool isConversionOfFloatLiteralToFloat(const CompilationUnit& unit, u32 callIndex, Type targetType) const;
         [[nodiscard]] Type inferMethodTemplateCallee(const CompilationUnit& unit, u32 callIndex, Type methodTemplate, u32 receiverIndex);
         [[nodiscard]] Type specializationOf(Type templateType, const std::vector<Type>& typeArguments);
         [[nodiscard]] Type tryGetInferredCallee(const CompilationUnit& unit, u32 callIndex, Type templateType) const noexcept;
@@ -461,11 +468,17 @@ namespace Caracal
         [[nodiscard]] CheckedValue typeCheckUnaryExpression(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckBinaryExpression(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckOperatorChain(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
-        [[nodiscard]] CheckedValue typeCheckBinaryOperator(const CompilationUnit& unit, u32 index, const CheckedValue& checkedLeft, const ExpressionContext& context);
+        [[nodiscard]] CheckedValue typeCheckBinaryOperator(const CompilationUnit& unit, u32 index, CheckedValue checkedLeft, const ExpressionContext& context);
+        [[nodiscard]] CheckedValue typeCheckRightOperand(const CompilationUnit& unit, u32 index, CheckedValue& checkedLeft, const ExpressionContext& context);
+        void widenSmallerOperand(CheckedValue& left, CheckedValue& right);
+        void widenOperand(CheckedValue& operand, Type targetType, const BuiltinTypeDescription& targetDescription);
+        [[nodiscard]] ExpressionContext contextForLiteralOperand(Type otherOperandType, const ExpressionContext& context) const;
         [[nodiscard]] CheckedValue typeCheckNameExpression(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckFunctionCallExpression(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckResolvedFunctionCall(const CompilationUnit& unit, u32 index, Type functionType, const ExpressionContext& context);
         [[nodiscard]] CheckedValue typeCheckMemberAccessExpression(const CompilationUnit& unit, u32 index, const ExpressionContext& context);
+        [[nodiscard]] CheckedValue typeCheckConversionCall(const CompilationUnit& unit, u32 index, Type conversionTemplate, const ExpressionContext& context);
+        [[nodiscard]] bool checkConversionSource(const CompilationUnit& unit, u32 callIndex, Type conversion);
         [[nodiscard]] CheckedValue finishResolvedMethodCall(const CompilationUnit& unit, u32 index, u32 callIndex, u32 nameExpressionIndex, Type methodType, const ExpressionContext& context, std::optional<ValueRef> implicitArgument = std::nullopt);
         [[nodiscard]] bool typeCheckCallArguments(const CompilationUnit& unit, u32 callIndex, Type functionType, const ExpressionContext& context, ValueRef& emittedCallValue, std::optional<FoldValue>& emittedCallFold, std::optional<ValueRef> implicitArgument = std::nullopt);
 

@@ -1,0 +1,346 @@
+TypeDefinitionStatement: {
+    Type: Box
+    Name: Box
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: content
+            TypeNameNode: {
+                Type: u8
+                Lexeme: u8
+            }
+        }
+    }
+    BlockNode(1): {
+        TypeFieldDeclaration: {
+            IsConstant: false
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: content
+                }
+            }
+            ExplicitType: {
+                TypeNameNode: {
+                    Type: i32
+                    Lexeme: i32
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: u8
+                    Name: content
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (i32) -> i32
+    Name: same
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            NameExpression: {
+                Type: i32
+                Name: value
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (i32) -> i32
+    Name: withDefault
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+            DefaultValue: {
+                NumberLiteral: 7
+                TypeNameNode: {
+                    Type: u8
+                    Lexeme: u8
+                }
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            NameExpression: {
+                Type: i32
+                Name: value
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (u8) -> i32
+    Name: widen
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: u8
+                Lexeme: u8
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: u8
+            NameExpression: {
+                Type: u8
+                Name: value
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(6): {
+        VariableDeclaration: {
+            Type: u8
+            Left: {
+                NameExpression: {
+                    Type: u8
+                    Name: small
+                }
+            }
+            Right: {
+                NumberLiteral: 200
+                TypeNameNode: {
+                    Type: u8
+                    Lexeme: u8
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: declared
+                }
+            }
+            ExplicitType: {
+                TypeNameNode: {
+                    Type: i32
+                    Lexeme: i32
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: u8
+                    Name: small
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: assigned
+                }
+            }
+            Right: {
+                NumberLiteral: 1
+            }
+        }
+        AssignmentStatement: {
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: assigned
+                }
+            }
+            Right: {
+                NameExpression: {
+                    Type: u8
+                    Name: small
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: Box
+            Left: {
+                NameExpression: {
+                    Type: Box
+                    Name: box
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: Box
+                    Left: {
+                        NameExpression: {
+                            Type: Box
+                            Name: Box
+                        }
+                    }
+                    Operation: ConstructorCall
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: Box
+                            Function type: (ref Box, u8) -> void
+                            NameExpression: {
+                                Type: (ref Box, u8) -> void
+                                Name: new
+                            }
+                            ArgumentsNode(1): {
+                                NameExpression: {
+                                    Type: u8
+                                    Name: small
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    BinaryExpression: {
+                        Type: i32
+                        Left: {
+                            BinaryExpression: {
+                                Type: i32
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: i32
+                                        Left: {
+                                            BinaryExpression: {
+                                                Type: i32
+                                                Left: {
+                                                    NameExpression: {
+                                                        Type: i32
+                                                        Name: declared
+                                                    }
+                                                }
+                                                Operation: AdditionWrapping
+                                                Right: {
+                                                    NameExpression: {
+                                                        Type: i32
+                                                        Name: assigned
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Operation: AdditionWrapping
+                                        Right: {
+                                            BinaryExpression: {
+                                                Type: i32
+                                                Left: {
+                                                    NameExpression: {
+                                                        Type: Box
+                                                        Name: box
+                                                    }
+                                                }
+                                                Operation: MemberAccess
+                                                Right: {
+                                                    NameExpression: {
+                                                        Type: i32
+                                                        Name: content
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Operation: AdditionWrapping
+                                Right: {
+                                    FunctionCallExpression: {
+                                        Type: i32
+                                        Function type: (i32) -> i32
+                                        NameExpression: {
+                                            Type: (i32) -> i32
+                                            Name: same
+                                        }
+                                        ArgumentsNode(1): {
+                                            NameExpression: {
+                                                Type: u8
+                                                Name: small
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Operation: AdditionWrapping
+                        Right: {
+                            FunctionCallExpression: {
+                                Type: i32
+                                Function type: (i32) -> i32
+                                NameExpression: {
+                                    Type: (i32) -> i32
+                                    Name: withDefault
+                                }
+                                ArgumentsNode(0): {
+                                }
+                            }
+                        }
+                    }
+                }
+                Operation: AdditionWrapping
+                Right: {
+                    FunctionCallExpression: {
+                        Type: i32
+                        Function type: (u8) -> i32
+                        NameExpression: {
+                            Type: (u8) -> i32
+                            Name: widen
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: u8
+                                Name: small
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,42 @@
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define pickSigned$i64(%0: i64 "value") i32
+block entry(0):
+    %0 = parameter 0 : i64 "value"
+    %1 = const 64 : i32
+    return %1
+
+define pickSigned$i32(%0: i32 "value") i32
+block entry(0):
+    %0 = parameter 0 : i32 "value"
+    %1 = const 32 : i32
+    return %1
+
+define pickUnsigned$u16(%0: u16 "value") i32
+block entry(0):
+    %0 = parameter 0 : u16 "value"
+    %1 = const 16 : i32
+    return %1
+
+define pickUnsigned$u64(%0: u64 "value") i32
+block entry(0):
+    %0 = parameter 0 : u64 "value"
+    %1 = const 64 : i32
+    return %1
+
+define main() i32
+block entry(0):
+    %0 = const 1 : i16
+    %1 = const 1 : u8
+    %2 = int_widen %0 : i16 -> i32
+    %3 = call pickSigned$i32(%2) : i32
+    %4 = int_widen %1 : u8 -> u16
+    %5 = call pickUnsigned$u16(%4) : i32
+    %6 = add %3, %5 : i32
+    return %6

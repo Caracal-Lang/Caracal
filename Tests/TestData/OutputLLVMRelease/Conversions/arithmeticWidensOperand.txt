@@ -1,0 +1,45 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i32 @"add$i16,i32"(i16 %0, i32 %1) local_unnamed_addr #0 {
+entry:
+  %int_widen = sext i16 %0 to i32
+  %add = add i32 %1, %int_widen
+  ret i32 %add
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i32 @"multiply$i32,u8"(i32 %0, i8 %1) local_unnamed_addr #0 {
+entry:
+  %int_widen = zext i8 %1 to i32
+  %multiply = mul i32 %0, %int_widen
+  ret i32 %multiply
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define float @"divide$u8,i32"(i8 %0, i32 %1) local_unnamed_addr #0 {
+entry:
+  %int_to_float = uitofp i8 %0 to float
+  %int_to_float1 = sitofp i32 %1 to float
+  %divide = fdiv float %int_to_float, %int_to_float1
+  ret float %divide
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define double @"subtract$f32,f64"(float %0, double %1) local_unnamed_addr #0 {
+entry:
+  %float_widen = fpext float %0 to double
+  %subtract = fsub double %float_widen, %1
+  ret double %subtract
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define noundef range(i32 0, 8) i32 @main() local_unnamed_addr #0 {
+common.ret:
+  ret i32 7
+}
+
+attributes #0 = { mustprogress nofree norecurse nosync nounwind willreturn memory(none) }

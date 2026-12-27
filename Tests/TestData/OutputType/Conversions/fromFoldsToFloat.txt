@@ -1,0 +1,380 @@
+ConstantDeclaration: {
+    Type: f32
+    Left: {
+        NameExpression: {
+            Type: f32
+            Name: exact
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f32
+            Left: {
+                NameExpression: {
+                    Type: f32
+                    Name: f32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: f32
+                    Function type: (i32) -> f32
+                    NameExpression: {
+                        Type: (i32) -> f32
+                        Name: from
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 7
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: f32
+    Left: {
+        NameExpression: {
+            Type: f32
+            Name: rounded
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f32
+            Left: {
+                NameExpression: {
+                    Type: f32
+                    Name: f32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: f32
+                    Function type: (i32) -> f32
+                    NameExpression: {
+                        Type: (i32) -> f32
+                        Name: from
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 16777217
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: f32
+    Left: {
+        NameExpression: {
+            Type: f32
+            Name: largest
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f32
+            Left: {
+                NameExpression: {
+                    Type: f32
+                    Name: f32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: f32
+                    Function type: (u64) -> f32
+                    NameExpression: {
+                        Type: (u64) -> f32
+                        Name: from
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 18446744073709551615
+                        TypeNameNode: {
+                            Type: u64
+                            Lexeme: u64
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: f64
+    Left: {
+        NameExpression: {
+            Type: f64
+            Name: integerToDouble
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f64
+            Left: {
+                NameExpression: {
+                    Type: f64
+                    Name: f64
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: f64
+                    Function type: (i32) -> f64
+                    NameExpression: {
+                        Type: (i32) -> f64
+                        Name: from
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 16777217
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: f64
+    Left: {
+        NameExpression: {
+            Type: f64
+            Name: literal
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f64
+            Left: {
+                NameExpression: {
+                    Type: f64
+                    Name: f64
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: f64
+                    Function type: (f64) -> f64
+                    NameExpression: {
+                        Type: (f64) -> f64
+                        Name: from
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 0.1
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: f64
+    Left: {
+        NameExpression: {
+            Type: f64
+            Name: negativeLiteral
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f64
+            Left: {
+                NameExpression: {
+                    Type: f64
+                    Name: f64
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: f64
+                    Function type: (f64) -> f64
+                    NameExpression: {
+                        Type: (f64) -> f64
+                        Name: from
+                    }
+                    ArgumentsNode(1): {
+                        UnaryExpression: {
+                            Type: f64
+                            Operation: ValueNegation
+                            Expression: {
+                                NumberLiteral: 0.1
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: f64
+    Left: {
+        NameExpression: {
+            Type: f64
+            Name: typedLiteral
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f64
+            Left: {
+                NameExpression: {
+                    Type: f64
+                    Name: f64
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: f64
+                    Function type: (f32) -> f64
+                    NameExpression: {
+                        Type: (f32) -> f64
+                        Name: from
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 0.1
+                        TypeNameNode: {
+                            Type: f32
+                            Lexeme: f32
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: f32
+    Left: {
+        NameExpression: {
+            Type: f32
+            Name: narrowed
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f32
+            Left: {
+                NameExpression: {
+                    Type: f32
+                    Name: f32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: f32
+                    Function type: (f64) -> f32
+                    NameExpression: {
+                        Type: (f64) -> f32
+                        Name: from
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 0.1
+                        TypeNameNode: {
+                            Type: f64
+                            Lexeme: f64
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: f32
+    Left: {
+        NameExpression: {
+            Type: f32
+            Name: tooLarge
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: f32
+            Left: {
+                NameExpression: {
+                    Type: f32
+                    Name: f32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: f32
+                    Function type: (f64) -> f32
+                    NameExpression: {
+                        Type: (f64) -> f32
+                        Name: from
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 9999999999999999999999999999999999999999.0
+                        TypeNameNode: {
+                            Type: f64
+                            Lexeme: f64
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: f32
+                            Left: {
+                                NameExpression: {
+                                    Type: f32
+                                    Name: exact
+                                }
+                            }
+                            Operation: Division
+                            Right: {
+                                NumberLiteral: 2.0
+                            }
+                        }
+                    }
+                    Operation: GreaterThan
+                    Right: {
+                        NumberLiteral: 3.4
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 7
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

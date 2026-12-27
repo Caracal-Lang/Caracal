@@ -4,7 +4,23 @@ def isNan(value: f32) bool
     return !(value <= 0.0 or value > 0.0);
 }
 
+def isNan(value: f64) bool
+{
+    return !(value <= 0.0 or value > 0.0);
+}
+
 def approxEquals(left: f32, right: f32, tolerance: f32) bool
+{
+    difference := left %- right;
+    if difference < 0.0
+    {
+        difference = -difference;
+    }
+
+    return difference <= tolerance;
+}
+
+def approxEquals(left: f64, right: f64, tolerance: f64) bool
 {
     difference := left %- right;
     if difference < 0.0
@@ -17,32 +33,51 @@ def approxEquals(left: f32, right: f32, tolerance: f32) bool
 
 test "float division returns NaN for zero divided by zero"
 {
-    zero := 0.0;
-    Assert.isTrue(isNan(zero / zero));
+    zeroF32 := 0.0;
+    zeroF64 := 0.0'f64;
+
+    Assert.isTrue(isNan(zeroF32 / zeroF32));
+    Assert.isTrue(isNan(zeroF64 / zeroF64));
 }
 
 test "float division returns infinity for float zero divisor"
 {
-    infinity :: 1.0 / 0.0;
-    zero := 0.0;
-    Assert.isTrue(infinity > 1000000.0);
+    infinityF32 :: 1.0 / 0.0;
+    zeroF32 := 0.0;
+    infinityF64 :: 1.0'f64 / 0.0'f64;
+    zeroF64 := 0.0'f64;
+    
+    Assert.isTrue(infinityF32 > 1000000.0);
     Assert.isTrue(-1.0 / 0.0 < -1000000.0);
-    Assert.isTrue(1.0 / zero >= infinity and 1.0 / zero <= infinity);
-    Assert.isTrue(-1.0 / zero < -1000000.0);
+    Assert.isTrue(1.0 / zeroF32 >= infinityF32 and 1.0 / zeroF32 <= infinityF32);
+    Assert.isTrue(-1.0 / zeroF32 < -1000000.0);
+    
+    Assert.isTrue(infinityF64 > 1000000.0);
+    Assert.isTrue(-1.0'f64 / 0.0'f64 < -1000000.0);
+    Assert.isTrue(1.0 / zeroF64 >= infinityF64 and 1.0 / zeroF64 <= infinityF64);
+    Assert.isTrue(-1.0 / zeroF64 < -1000000.0);
 }
 
 test "float division returns infinity or NaN for integer zero divisor"
 {
-    one := 1;
-    zero := 0;
-    Assert.isTrue(one / zero > 1000000.0);
-    Assert.isTrue(-one / zero < -1000000.0);
-    Assert.isTrue(isNan(zero / zero));
+    oneI32 := 1;
+    zeroI32 := 0;
+    oneI64 := 1'i64;
+    zeroI64 := 0'i64;
+
+    Assert.isTrue(oneI32 / zeroI32 > 1000000.0);
+    Assert.isTrue(-oneI32 / zeroI32 < -1000000.0);
+    Assert.isTrue(isNan(zeroI32 / zeroI32));
+
+    Assert.isTrue(oneI64 / zeroI64 > 1000000.0);
+    Assert.isTrue(-oneI64 / zeroI64 < -1000000.0);
+    Assert.isTrue(isNan(zeroI64 / zeroI64));
 }
 
 test "isNan returns true for NaN"
 {
     Assert.isTrue(isNan(0.0 / 0.0));
+    Assert.isTrue(isNan(0.0'f64 / 0.0'f64));
 }
 
 test "isNan returns false for other values"
@@ -53,23 +88,39 @@ test "isNan returns false for other values"
     Assert.isFalse(isNan(-1.5));
     Assert.isFalse(isNan(1.0 / 0.0));
     Assert.isFalse(isNan(-1.0 / 0.0));
+
+    Assert.isFalse(isNan(0.0'f64));
+    Assert.isFalse(isNan(-0.0'f64));
+    Assert.isFalse(isNan(1.5'f64));
+    Assert.isFalse(isNan(-1.5'f64));
+    Assert.isFalse(isNan(1.0'f64 / 0.0'f64));
+    Assert.isFalse(isNan(-1.0'f64 / 0.0'f64));
 }
 
 test "approxEquals returns true for equal values"
 {
     Assert.isTrue(approxEquals(1.5, 1.5, 0.0));
     Assert.isTrue(approxEquals(0.0, -0.0, 0.0));
+
+    Assert.isTrue(approxEquals(1.5'f64, 1.5'f64, 0.0'f64));
+    Assert.isTrue(approxEquals(0.0'f64, -0.0'f64, 0.0'f64));
 }
 
 test "approxEquals returns true for a difference equal to the tolerance"
 {
     Assert.isTrue(approxEquals(1.5, 1.0, 0.5));
+
+    Assert.isTrue(approxEquals(1.5'f64, 1.0'f64, 0.5'f64));
 }
 
 test "approxEquals returns false for a difference more than the tolerance"
 {
     Assert.isFalse(approxEquals(1.0, 2.0, 0.5));
     Assert.isFalse(approxEquals(2.0, 1.0, 0.5));
+
+    Assert.isFalse(approxEquals(1.0'f64, 2.0'f64, 0.5'f64));
+    Assert.isFalse(approxEquals(2.0'f64, 1.0'f64, 0.5'f64));
+    Assert.isFalse(approxEquals(1.0'f64, 1.0000000001'f64, 0.0'f64));
 }
 
 test "approxEquals returns false for NaN"
@@ -77,4 +128,8 @@ test "approxEquals returns false for NaN"
     Assert.isFalse(approxEquals(0.0 / 0.0, 1.0, 10.0));
     Assert.isFalse(approxEquals(1.0, 0.0 / 0.0, 10.0));
     Assert.isFalse(approxEquals(0.0 / 0.0, 0.0 / 0.0, 10.0));
+
+    Assert.isFalse(approxEquals(0.0'f64 / 0.0'f64, 1.0'f64, 10.0'f64));
+    Assert.isFalse(approxEquals(1.0'f64, 0.0'f64 / 0.0'f64, 10.0'f64));
+    Assert.isFalse(approxEquals(0.0'f64 / 0.0'f64, 0.0'f64 / 0.0'f64, 10.0'f64));
 }

@@ -1,0 +1,199 @@
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(5): {
+        VariableDeclaration: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: value
+                }
+            }
+            Right: {
+                NumberLiteral: 254
+                TypeNameNode: {
+                    Type: undefined
+                    Lexeme: u8
+                }
+            }
+        }
+        AssignmentStatement: {
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: value
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: value
+                        }
+                    }
+                    Operation: AdditionWrapping
+                    Right: {
+                        NumberLiteral: 1
+                    }
+                }
+            }
+        }
+        AssignmentStatement: {
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: value
+                }
+            }
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NumberLiteral: 1
+                    }
+                    Operation: AdditionWrapping
+                    Right: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: value
+                        }
+                    }
+                }
+            }
+        }
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: value
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                NumberLiteral: 0
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NumberLiteral: 5
+                            }
+                            Operation: GreaterThan
+                            Right: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: value
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(2): {
+                    VariableDeclaration: {
+                        Type: undefined
+                        Left: {
+                            NameExpression: {
+                                Type: undefined
+                                Name: negative
+                            }
+                        }
+                        Right: {
+                            UnaryExpression: {
+                                Type: undefined
+                                Operation: ValueNegation
+                                Expression: {
+                                    NumberLiteral: 3
+                                    TypeNameNode: {
+                                        Type: undefined
+                                        Lexeme: i64
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    IfStatement: {
+                        Condition: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: undefined
+                                        Left: {
+                                            NameExpression: {
+                                                Type: undefined
+                                                Name: negative
+                                            }
+                                        }
+                                        Operation: Equal
+                                        Right: {
+                                            UnaryExpression: {
+                                                Type: undefined
+                                                Operation: ValueNegation
+                                                Expression: {
+                                                    NumberLiteral: 3
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Operation: LogicalAnd
+                                Right: {
+                                    BinaryExpression: {
+                                        Type: undefined
+                                        Left: {
+                                            GroupingExpression: {
+                                                Type: undefined
+                                                NumberLiteral: 4
+                                            }
+                                        }
+                                        Operation: GreaterThan
+                                        Right: {
+                                            NameExpression: {
+                                                Type: undefined
+                                                Name: negative
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        True: {
+                            BlockNode(1): {
+                                ReturnStatement: {
+                                    Type: undefined
+                                    NumberLiteral: 7
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: undefined
+            NumberLiteral: 0
+        }
+    }
+}

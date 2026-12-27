@@ -43,7 +43,7 @@ namespace Caracal
         DeclarationContext declarationContext = DeclarationContext::None;
         bool isDeclarationCheck = false;
         bool leadingDotRootPending = false;
-        bool sawUnfoldedBitwiseCall = false;
+        bool sawUnfoldedIntrinsicCall = false;
         bool runsBeforeMain = false;
     };
 }

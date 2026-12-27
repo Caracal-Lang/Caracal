@@ -1,0 +1,25 @@
+global low : u8 = 44
+global allBits : u8 = 255
+global negative : i8 = -56
+global sameSize : i32 = -1
+global larger : u32 = 4294967295
+global widened : i32 = 44
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define main() i32
+block entry(0):
+    %17 = const true : bool
+    branch if %17, if.true(1), if.continuation(2)
+block if.true(1):
+    %18 = const 7 : i32
+    return %18
+block if.continuation(2):
+    %19 = const 0 : i32
+    return %19

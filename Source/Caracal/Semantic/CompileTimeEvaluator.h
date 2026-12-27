@@ -7,6 +7,7 @@
 #include <Caracal/Optimization/OperatorFolding.h>
 #include <Caracal/Semantic/TokenNameIds.h>
 #include <Caracal/Syntax/TokenKind.h>
+#include <Caracal/Semantic/NumberLiteralParsing.h>
 
 #include <optional>
 #include <string>
@@ -146,11 +147,14 @@ namespace Caracal
         void addEnum(const CompilationUnit& unit, u32 enumIndex);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateExpression(const CompilationUnit& unit, u32 expressionNode, const std::optional<FoldValue>& literalType);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateNumber(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType);
-        [[nodiscard]] std::optional<CompileTimeValue> evaluateNegatedI32Literal(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType);
+        [[nodiscard]] std::optional<CompileTimeValue> evaluateNegatedIntegerLiteral(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType);
         [[nodiscard]] std::optional<FoldValue> numberTypeOf(const CompilationUnit& unit, u32 numberNode, const std::optional<FoldValue>& literalType) const;
+        [[nodiscard]] static std::optional<FoldValue> literalTypeBesideOperand(const std::optional<CompileTimeValue>& otherOperand, const std::optional<FoldValue>& literalType);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateName(const CompilationUnit& unit, u32 nameNode);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateUnary(const CompilationUnit& unit, u32 unaryNode, const std::optional<FoldValue>& literalType);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateBinary(const CompilationUnit& unit, u32 binaryNode, const std::optional<FoldValue>& literalType);
+        [[nodiscard]] bool isConversionCall(const CompilationUnit& unit, u32 memberAccessNode) const;
+        [[nodiscard]] std::optional<CompileTimeValue> evaluateConversionCall(const CompilationUnit& unit, u32 memberAccessNode);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateEnumField(const CompilationUnit& unit, u32 memberAccessNode);
         void evaluateEnum(EnumDeclaration& enumDeclaration);
         [[nodiscard]] std::optional<EnumNumbering> enumNumberingOf(const CompilationUnit& unit, u32 enumIndex) const;

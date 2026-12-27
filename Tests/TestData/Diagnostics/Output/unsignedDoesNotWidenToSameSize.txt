@@ -1,0 +1,13 @@
+ Error T0023 Explicit variable type mismatch
+    ,-[Diagnostics/Input/unsignedDoesNotWidenToSameSize.cara:4:15]
+  1 | def main() i32
+  2 | {
+  3 |     a := 1'u32;
+  4 |     b : i32 = a;
+    .               -
+    .               `-- Variable is declared as 'i32', but its initializer has type 'u32'
+  5 |     _ = b;
+  6 |     return 0;
+  7 | }
+    `----
+  Fix: Initialize this variable with a value of type 'i32' or change its explicit type.

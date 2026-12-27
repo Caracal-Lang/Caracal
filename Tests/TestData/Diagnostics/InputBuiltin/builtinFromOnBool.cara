@@ -1,0 +1,5 @@
+#builtin(kind = bool)
+type bool
+{
+    def bool.from'T(value: T) bool {}
+}

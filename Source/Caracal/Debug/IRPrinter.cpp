@@ -659,7 +659,10 @@ namespace Caracal
             }
             case InstructionKind::IntToFloat:
             case InstructionKind::IntWiden:
+            case InstructionKind::IntWrap:
             case InstructionKind::FloatWiden:
+            case InstructionKind::FloatNarrow:
+            case InstructionKind::FloatToInt:
             {
                 appendResult(instruction);
                 if (instruction.kind == InstructionKind::IntToFloat)
@@ -669,6 +672,18 @@ namespace Caracal
                 else if (instruction.kind == InstructionKind::IntWiden)
                 {
                     m_builder.append(" = int_widen ");
+                }
+                else if (instruction.kind == InstructionKind::IntWrap)
+                {
+                    m_builder.append(" = int_wrap ");
+                }
+                else if (instruction.kind == InstructionKind::FloatNarrow)
+                {
+                    m_builder.append(" = float_narrow ");
+                }
+                else if (instruction.kind == InstructionKind::FloatToInt)
+                {
+                    m_builder.append(" = float_to_int ");
                 }
                 else
                 {

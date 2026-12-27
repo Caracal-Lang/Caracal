@@ -1,0 +1,6 @@
+def main() i32
+{
+    value := i32.from("a");
+    _ = value;
+    return 0;
+}

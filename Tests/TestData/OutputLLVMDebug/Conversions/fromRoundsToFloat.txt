@@ -1,0 +1,78 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define float @"unsignedToFloat$u8"(i8 %0) {
+entry:
+  %int_to_float = uitofp i8 %0 to float
+  ret float %int_to_float
+}
+
+define float @"signedToFloat$i32"(i32 %0) {
+entry:
+  %int_to_float = sitofp i32 %0 to float
+  ret float %int_to_float
+}
+
+define double @"longToDouble$i64"(i64 %0) {
+entry:
+  %int_to_float = sitofp i64 %0 to double
+  ret double %int_to_float
+}
+
+define float @"doubleToFloat$f64"(double %0) {
+entry:
+  %float_narrow = fptrunc double %0 to float
+  ret float %float_narrow
+}
+
+define double @"floatToDouble$f32"(float %0) {
+entry:
+  %float_widen = fpext float %0 to double
+  ret double %float_widen
+}
+
+define float @"sameType$f32"(float %0) {
+entry:
+  ret float %0
+}
+
+define i32 @main() {
+entry:
+  %call = call float @"unsignedToFloat$u8"(i8 -56)
+  %greater_than = fcmp ogt float %call, 1.995000e+02
+  br i1 %greater_than, label %and.rhs, label %and.merge
+
+and.rhs:                                          ; preds = %entry
+  %call3 = call float @"signedToFloat$i32"(i32 -7)
+  %less_than = fcmp olt float %call3, -6.500000e+00
+  br label %and.merge
+
+and.merge:                                        ; preds = %and.rhs, %entry
+  %phi = phi i1 [ %greater_than, %entry ], [ %less_than, %and.rhs ]
+  br i1 %phi, label %and.rhs1, label %and.merge2
+
+and.rhs1:                                         ; preds = %and.merge
+  %call4 = call double @"longToDouble$i64"(i64 5)
+  %greater_than5 = fcmp ogt double %call4, 4.500000e+00
+  br label %and.merge2
+
+and.merge2:                                       ; preds = %and.rhs1, %and.merge
+  %phi6 = phi i1 [ %phi, %and.merge ], [ %greater_than5, %and.rhs1 ]
+  br i1 %phi6, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %and.merge2
+  ret i32 7
+
+if.continuation:                                  ; preds = %and.merge2
+  ret i32 0
+}

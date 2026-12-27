@@ -1,0 +1,12 @@
+sum :: 200'u8 %+ 100'i32;
+product :: 0.5'f32 %* 4.0'f64;
+quotient :: 7'u8 / 2'i32;
+
+def main() i32
+{
+    if sum == 300 and product > 1.9 and quotient > 3.4
+    {
+        return 7;
+    }
+    return 0;
+}

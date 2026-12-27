@@ -1,0 +1,185 @@
+FunctionDefinitionStatement: {
+    Type: (i64) -> i32
+    Name: pickSigned
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: i64
+                Lexeme: i64
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 64
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (i32) -> i32
+    Name: pickSigned
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 32
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (u16) -> i32
+    Name: pickUnsigned
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: u16
+                Lexeme: u16
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 16
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (u64) -> i32
+    Name: pickUnsigned
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: u64
+                Lexeme: u64
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 64
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(3): {
+        VariableDeclaration: {
+            Type: i16
+            Left: {
+                NameExpression: {
+                    Type: i16
+                    Name: signedValue
+                }
+            }
+            Right: {
+                NumberLiteral: 1
+                TypeNameNode: {
+                    Type: i16
+                    Lexeme: i16
+                }
+            }
+        }
+        VariableDeclaration: {
+            Type: u8
+            Left: {
+                NameExpression: {
+                    Type: u8
+                    Name: unsignedValue
+                }
+            }
+            Right: {
+                NumberLiteral: 1
+                TypeNameNode: {
+                    Type: u8
+                    Lexeme: u8
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    FunctionCallExpression: {
+                        Type: i32
+                        Function type: (i32) -> i32
+                        NameExpression: {
+                            Type: (i32) -> i32
+                            Name: pickSigned
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: i16
+                                Name: signedValue
+                            }
+                        }
+                    }
+                }
+                Operation: AdditionWrapping
+                Right: {
+                    FunctionCallExpression: {
+                        Type: i32
+                        Function type: (u16) -> i32
+                        NameExpression: {
+                            Type: (u16) -> i32
+                            Name: pickUnsigned
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: u8
+                                Name: unsignedValue
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

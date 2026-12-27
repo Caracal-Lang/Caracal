@@ -1,0 +1,74 @@
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define unsignedToFloat$u8(%0: u8 "value") f32
+block entry(0):
+    %0 = parameter 0 : u8 "value"
+    %1 = int_to_float %0 : u8 -> f32
+    return %1
+
+define signedToFloat$i32(%0: i32 "value") f32
+block entry(0):
+    %0 = parameter 0 : i32 "value"
+    %1 = int_to_float %0 : i32 -> f32
+    return %1
+
+define longToDouble$i64(%0: i64 "value") f64
+block entry(0):
+    %0 = parameter 0 : i64 "value"
+    %1 = int_to_float %0 : i64 -> f64
+    return %1
+
+define doubleToFloat$f64(%0: f64 "value") f32
+block entry(0):
+    %0 = parameter 0 : f64 "value"
+    %1 = float_narrow %0 : f64 -> f32
+    return %1
+
+define floatToDouble$f32(%0: f32 "value") f64
+block entry(0):
+    %0 = parameter 0 : f32 "value"
+    %1 = float_widen %0 : f32 -> f64
+    return %1
+
+define sameType$f32(%0: f32 "value") f32
+block entry(0):
+    %0 = parameter 0 : f32 "value"
+    return %0
+
+define main() i32
+block entry(0):
+    %0 = const 200 : u8
+    %1 = call unsignedToFloat$u8(%0) : f32
+    %2 = const 199.500000 : f32
+    %3 = greater_than %1, %2 : bool
+    branch if %3, and.rhs(1), and.merge(2)
+block and.rhs(1):
+    %4 = const -7 : i32
+    %5 = call signedToFloat$i32(%4) : f32
+    %6 = const -6.500000 : f32
+    %7 = less_than %5, %6 : bool
+    jump and.merge(2)
+block and.merge(2):
+    %8 = phi [entry(0): %3], [and.rhs(1): %7] : bool
+    branch if %8, and.rhs(3), and.merge(4)
+block and.rhs(3):
+    %9 = const 5 : i64
+    %10 = call longToDouble$i64(%9) : f64
+    %11 = const 4.500000 : f64
+    %12 = greater_than %10, %11 : bool
+    jump and.merge(4)
+block and.merge(4):
+    %13 = phi [and.merge(2): %8], [and.rhs(3): %12] : bool
+    branch if %13, if.true(5), if.continuation(6)
+block if.true(5):
+    %14 = const 7 : i32
+    return %14
+block if.continuation(6):
+    %15 = const 0 : i32
+    return %15

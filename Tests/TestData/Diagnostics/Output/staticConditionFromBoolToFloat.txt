@@ -1,0 +1,10 @@
+ Error T0138 Conversion not supported
+    ,-[Diagnostics/Input/staticConditionFromBoolToFloat.cara:1:20]
+  1 | static if f32.from(true) > 0.5
+    .                    ----
+    .                      `-- 'bool' cannot be converted to 'f32' here
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: 'f32.from' only converts integers and floats.

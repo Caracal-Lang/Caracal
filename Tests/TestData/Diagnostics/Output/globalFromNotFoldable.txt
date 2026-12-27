@@ -1,0 +1,12 @@
+ Error T0084 Global constant initializers must be computable at compile time
+    ,-[Diagnostics/Input/globalFromNotFoldable.cara:3:6]
+  1 | v :: init i32;
+  2 | 
+  3 | g :: u8.from(v);
+    .      ----------
+    .           `-- This initializer uses values that are not known until the program runs
+  4 | 
+  5 | def main() u8
+  6 | {
+    `----
+  Fix: Initialize 'g' with values that are known at compile time.

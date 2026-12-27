@@ -656,9 +656,12 @@ namespace Caracal
                     auto& typeDefinition = m_module.getTypeDefinition(leftType);
                     const auto methodType = tryGetOverload(typeDefinition.tryGetMethodOverloadSet(name));
                     auto isIntrinsic = false;
+                    auto isConversion = false;
                     if (methodType != Type::Undefined())
                     {
-                        isIntrinsic = m_module.getFunctionDefinition(methodType).functionType() == FunctionType::Intrinsic;
+                        const auto& methodDefinition = m_module.getFunctionDefinition(methodType);
+                        isIntrinsic = methodDefinition.functionType() == FunctionType::Intrinsic;
+                        isConversion = isConversionIntrinsicKind(methodDefinition.intrinsicKind());
                     }
 
                     if (!isIntrinsic)
@@ -669,6 +672,11 @@ namespace Caracal
                             formatTypeName(m_module, leftType.toValue()),
                             name);
                         return Type::Undefined();
+                    }
+
+                    if (isConversion)
+                    {
+                        return typeCheckConversionCall(unit, index, methodType, context);
                     }
 
                     return finishResolvedMethodCall(unit, index, binaryLayout.right, nameExpressionIndex, methodType, context);
@@ -719,7 +727,11 @@ namespace Caracal
             current = NodeLayout::binary(unit.nodeBuffer, current).left;
         }
 
-        auto checked = typeCheckExpression(unit, current, context);
+        auto checked = CheckedValue{ Type::Undefined() };
+        if (!isUntypedNumberLiteral(unit.nodeBuffer, tokens, current))
+        {
+            checked = typeCheckExpression(unit, current, context);
+        }
         while (m_operatorChain.size() > chainBegin)
         {
             const auto operatorIndex = m_operatorChain.back();
@@ -729,7 +741,93 @@ namespace Caracal
         return checked;
     }
 
-    TypeChecker::CheckedValue TypeChecker::typeCheckBinaryOperator(const CompilationUnit& unit, u32 index, const CheckedValue& checkedLeft, const ExpressionContext& context)
+    TypeChecker::CheckedValue TypeChecker::typeCheckRightOperand(const CompilationUnit& unit, u32 index, CheckedValue& checkedLeft, const ExpressionContext& context)
+    {
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const auto binaryLayout = NodeLayout::binary(unit.nodeBuffer, index);
+        const auto isLeftLiteral = isUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.left);
+        const auto isRightLiteral = isUntypedNumberLiteral(unit.nodeBuffer, tokens, binaryLayout.right);
+        if (isLeftLiteral && isRightLiteral)
+        {
+            checkedLeft = typeCheckExpression(unit, binaryLayout.left, context);
+            return typeCheckExpression(unit, binaryLayout.right, context);
+        }
+
+        if (isLeftLiteral)
+        {
+            const auto checkedRight = typeCheckExpression(unit, binaryLayout.right, context);
+            checkedLeft = typeCheckExpression(unit, binaryLayout.left, contextForLiteralOperand(checkedRight.type, context));
+            return checkedRight;
+        }
+
+        if (isRightLiteral)
+        {
+            return typeCheckExpression(unit, binaryLayout.right, contextForLiteralOperand(checkedLeft.type, context));
+        }
+
+        return typeCheckExpression(unit, binaryLayout.right, context);
+    }
+
+    void TypeChecker::widenSmallerOperand(CheckedValue& left, CheckedValue& right)
+    {
+        const auto leftType = left.type.toValue();
+        const auto rightType = right.type.toValue();
+        const auto rune = m_module.wellKnown().rune;
+        if (leftType == rightType || leftType == rune || rightType == rune)
+        {
+            return;
+        }
+
+        const auto* leftDescription = m_module.tryGetBuiltinTypeDescription(leftType);
+        const auto* rightDescription = m_module.tryGetBuiltinTypeDescription(rightType);
+        if (leftDescription == nullptr || rightDescription == nullptr)
+        {
+            return;
+        }
+
+        if (isAssignableTo(leftType, rightType))
+        {
+            widenOperand(left, rightType, *rightDescription);
+        }
+        else if (isAssignableTo(rightType, leftType))
+        {
+            widenOperand(right, leftType, *leftDescription);
+        }
+    }
+
+    void TypeChecker::widenOperand(CheckedValue& operand, Type targetType, const BuiltinTypeDescription& targetDescription)
+    {
+        if (operand.folded.has_value())
+        {
+            operand.folded = convertFoldValue(operand.folded.value(), targetDescription);
+            operand.value = ValueRef{};
+        }
+        else
+        {
+            operand.value = m_emitter.emitWidened(operand.value, operand.type.toValue(), targetType);
+        }
+        operand.type = targetType;
+    }
+
+    TypeChecker::ExpressionContext TypeChecker::contextForLiteralOperand(Type otherOperandType, const ExpressionContext& context) const
+    {
+        const auto literalType = otherOperandType.toValue();
+        if (literalType == m_module.wellKnown().rune || (literalType == m_defaultIntegerType && !context.contextualNumberType.has_value()))
+        {
+            return context;
+        }
+
+        if (m_module.tryGetBuiltinTypeDescription(literalType) == nullptr)
+        {
+            return context;
+        }
+
+        auto literalContext = context;
+        literalContext.contextualNumberType = literalType;
+        return literalContext;
+    }
+
+    TypeChecker::CheckedValue TypeChecker::typeCheckBinaryOperator(const CompilationUnit& unit, u32 index, CheckedValue checkedLeft, const ExpressionContext& context)
     {
         const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
         const auto binaryOperator = ConvertToBinaryOperator(tokens.getToken(static_cast<i32>(unit.nodeBuffer.mainToken(index))).kind);
@@ -741,20 +839,19 @@ namespace Caracal
             case BinaryOperatorKind::MultiplicationWrapping:
             case BinaryOperatorKind::Division:
             {
+                auto checkedRight = typeCheckRightOperand(unit, index, checkedLeft, context);
+                widenSmallerOperand(checkedLeft, checkedRight);
                 auto leftType = checkedLeft.type;
                 if (leftType.isReference())
                 {
                     leftType = leftType.toValue();
                 }
-                const auto checkedRight = typeCheckExpression(unit, binaryLayout.right, context);
                 auto rightType = checkedRight.type;
                 if (rightType.isReference())
                 {
                     rightType = rightType.toValue();
                 }
 
-                // TODO we need to be able look up the resulting type for a binary expression,
-                // for now we'll just make sure left and right have the same type and use that one
                 if (leftType != rightType)
                 {
                     if (leftType != Type::Undefined() && rightType != Type::Undefined())
@@ -841,22 +938,25 @@ namespace Caracal
             case BinaryOperatorKind::LogicalAnd:
             case BinaryOperatorKind::LogicalOr:
             {
+                // and/or open the block for the right operand before it is checked
+                // whether the whole expression folds and needs no blocks is only known afterwards
+                auto shortCircuit = ShortCircuitFrame{};
+                const auto isShortCircuitOperator = binaryOperator == BinaryOperatorKind::LogicalAnd || binaryOperator == BinaryOperatorKind::LogicalOr;
+                if (isShortCircuitOperator && checkedLeft.type.toValue() == m_module.wellKnown().boolean)
+                {
+                    shortCircuit = m_emitter.beginShortCircuit(binaryOperator == BinaryOperatorKind::LogicalAnd, materializeValue(checkedLeft));
+                }
+
+                auto checkedRight = typeCheckRightOperand(unit, index, checkedLeft, context);
+                if (!isShortCircuitOperator)
+                {
+                    widenSmallerOperand(checkedLeft, checkedRight);
+                }
                 auto leftType = checkedLeft.type;
                 if (leftType.isReference())
                 {
                     leftType = leftType.toValue();
                 }
-
-                // and/or open the block for the right operand before it is checked
-                // whether the whole expression folds and needs no blocks is only known afterwards
-                auto shortCircuit = ShortCircuitFrame{};
-                const auto isShortCircuitOperator = binaryOperator == BinaryOperatorKind::LogicalAnd || binaryOperator == BinaryOperatorKind::LogicalOr;
-                if (isShortCircuitOperator && leftType == m_module.wellKnown().boolean)
-                {
-                    shortCircuit = m_emitter.beginShortCircuit(binaryOperator == BinaryOperatorKind::LogicalAnd, materializeValue(checkedLeft));
-                }
-
-                const auto checkedRight = typeCheckExpression(unit, binaryLayout.right, context);
                 auto rightType = checkedRight.type;
                 if (rightType.isReference())
                 {

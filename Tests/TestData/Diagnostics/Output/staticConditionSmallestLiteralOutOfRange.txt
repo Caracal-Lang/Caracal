@@ -1,0 +1,10 @@
+ Error T0041 Number literal out of range
+    ,-[Diagnostics/Input/staticConditionSmallestLiteralOutOfRange.cara:1:12]
+  1 | static if -129'i8 == 0'i8
+    .            ---
+    .             `-- Literal '129' does not fit in type 'i8'
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Use a smaller literal that fits in type 'i8', or change the target type.

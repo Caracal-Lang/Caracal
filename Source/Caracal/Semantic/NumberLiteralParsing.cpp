@@ -1,5 +1,7 @@
 #include "NumberLiteralParsing.h"
 
+#include <Caracal/Syntax/NodeLayout.h>
+
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -57,27 +59,6 @@ namespace Caracal
         return value;
     }
 
-    std::optional<i32> tryParseNegatedI32Literal(std::string_view lexeme)
-    {
-        std::int64_t magnitude = 0;
-        const auto* begin = lexeme.data();
-        const auto* end = begin + lexeme.size();
-        const auto result = std::from_chars(begin, end, magnitude);
-        if (result.ec != std::errc{} || result.ptr != end)
-        {
-            return std::nullopt;
-        }
-
-        const auto negated = -magnitude;
-        if (negated < static_cast<std::int64_t>(std::numeric_limits<i32>::min())
-            || negated > static_cast<std::int64_t>(std::numeric_limits<i32>::max()))
-        {
-            return std::nullopt;
-        }
-
-        return static_cast<i32>(negated);
-    }
-
     std::optional<u8> tryParseU8Literal(std::string_view lexeme)
     {
         u32 value = 0;
@@ -118,6 +99,28 @@ namespace Caracal
         }
 
         return value;
+    }
+
+    std::optional<u32> tryGetUntypedNumberLiteral(const NodeBuffer& buffer, const TokenBuffer& tokens, u32 expressionNode)
+    {
+        auto node = NodeLayout::stripGroupings(buffer, expressionNode);
+        if (buffer.kind(node) == NodeKind::UnaryExpression
+            && tokens.getToken(static_cast<i32>(buffer.mainToken(node))).kind == TokenKind::Minus)
+        {
+            node = NodeLayout::stripGroupings(buffer, NodeLayout::unaryOperand(node));
+        }
+
+        if (buffer.kind(node) != NodeKind::NumberLiteral || NodeLayout::optionalChild(buffer, node).hasChild)
+        {
+            return std::nullopt;
+        }
+
+        return node;
+    }
+
+    bool isUntypedNumberLiteral(const NodeBuffer& buffer, const TokenBuffer& tokens, u32 expressionNode)
+    {
+        return tryGetUntypedNumberLiteral(buffer, tokens, expressionNode).has_value();
     }
 
     std::optional<NumberLiteralValue> tryParseNumberLiteralValue(std::string_view lexeme, Type type, const SemanticContext& module)

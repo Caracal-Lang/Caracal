@@ -1,0 +1,22 @@
+count :: 7;
+
+static if f32.from(count) / 2.0 > 3.4 and f64.from(0.1) <= 0.1'f64
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if f64.from(0.1'f32) <= 0.1'f64
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

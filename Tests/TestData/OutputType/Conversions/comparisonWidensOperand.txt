@@ -1,0 +1,235 @@
+FunctionDefinitionStatement: {
+    Type: (u8, i32) -> bool
+    Name: isLess
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: left
+            TypeNameNode: {
+                Type: u8
+                Lexeme: u8
+            }
+        }
+        ParameterNode: {
+            Name: right
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: bool
+            Lexeme: bool
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: bool
+            BinaryExpression: {
+                Type: bool
+                Left: {
+                    NameExpression: {
+                        Type: u8
+                        Name: left
+                    }
+                }
+                Operation: LessThan
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: right
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (i64, i32) -> bool
+    Name: isEqual
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: left
+            TypeNameNode: {
+                Type: i64
+                Lexeme: i64
+            }
+        }
+        ParameterNode: {
+            Name: right
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: bool
+            Lexeme: bool
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: bool
+            BinaryExpression: {
+                Type: bool
+                Left: {
+                    NameExpression: {
+                        Type: i64
+                        Name: left
+                    }
+                }
+                Operation: Equal
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: right
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (f64, f32) -> bool
+    Name: isGreater
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: left
+            TypeNameNode: {
+                Type: f64
+                Lexeme: f64
+            }
+        }
+        ParameterNode: {
+            Name: right
+            TypeNameNode: {
+                Type: f32
+                Lexeme: f32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: bool
+            Lexeme: bool
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: bool
+            BinaryExpression: {
+                Type: bool
+                Left: {
+                    NameExpression: {
+                        Type: f64
+                        Name: left
+                    }
+                }
+                Operation: GreaterThan
+                Right: {
+                    NameExpression: {
+                        Type: f32
+                        Name: right
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                FunctionCallExpression: {
+                                    Type: bool
+                                    Function type: (u8, i32) -> bool
+                                    NameExpression: {
+                                        Type: (u8, i32) -> bool
+                                        Name: isLess
+                                    }
+                                    ArgumentsNode(2): {
+                                        NumberLiteral: 200
+                                        NumberLiteral: 300
+                                    }
+                                }
+                            }
+                            Operation: LogicalAnd
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: bool
+                                    Function type: (i64, i32) -> bool
+                                    NameExpression: {
+                                        Type: (i64, i32) -> bool
+                                        Name: isEqual
+                                    }
+                                    ArgumentsNode(2): {
+                                        UnaryExpression: {
+                                            Type: i64
+                                            Operation: ValueNegation
+                                            Expression: {
+                                                NumberLiteral: 5
+                                            }
+                                        }
+                                        UnaryExpression: {
+                                            Type: i32
+                                            Operation: ValueNegation
+                                            Expression: {
+                                                NumberLiteral: 5
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: bool
+                            Function type: (f64, f32) -> bool
+                            NameExpression: {
+                                Type: (f64, f32) -> bool
+                                Name: isGreater
+                            }
+                            ArgumentsNode(2): {
+                                NumberLiteral: 1.5
+                                NumberLiteral: 0.5
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 7
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

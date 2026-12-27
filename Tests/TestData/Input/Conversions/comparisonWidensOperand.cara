@@ -1,0 +1,23 @@
+def isLess(left: u8, right: i32) bool
+{
+    return left < right;
+}
+
+def isEqual(left: i64, right: i32) bool
+{
+    return left == right;
+}
+
+def isGreater(left: f64, right: f32) bool
+{
+    return left > right;
+}
+
+def main() i32
+{
+    if isLess(200, 300) and isEqual(-5, -5) and isGreater(1.5, 0.5)
+    {
+        return 7;
+    }
+    return 0;
+}

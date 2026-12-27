@@ -1,0 +1,11 @@
+ Error T0041 Number literal out of range
+    ,-[Diagnostics/Input/comparisonLiteralPastOperandRange.cara:3:21]
+  1 | def isLarge(value: u8) bool
+  2 | {
+  3 |     return value == 300;
+    .                     ---
+    .                      `-- Literal '300' does not fit in type 'u8'
+  4 | }
+  5 | 
+    `----
+  Fix: Use a smaller literal that fits in type 'u8', or change the target type.

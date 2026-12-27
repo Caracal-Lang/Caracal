@@ -15,6 +15,9 @@ type u16
     def u16.shiftLeft(value: u16, amount: i32) u16 {}
     def u16.shiftRight(value: u16, amount: i32) u16 {}
 
+    def u16.from'T(value: T) u16 {}
+    def u16.truncate'T(value: T) u16 {}
+
     def u16.equals(lhs: u16, rhs: u16) bool {}
     def u16.notEquals(lhs: u16, rhs: u16) bool {}
     def u16.lessThan(lhs: u16, rhs: u16) bool {}

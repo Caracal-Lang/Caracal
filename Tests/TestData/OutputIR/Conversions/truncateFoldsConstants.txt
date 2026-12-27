@@ -1,0 +1,27 @@
+global positive : i32 = 5
+global negative : i32 = -5
+global outsideRange : u8 = 255
+global negativeToUnsigned : u8 = 0
+global notANumber : i32 = 0
+global f32AtLimitOfI32 : i32 = 2147483647
+global smallest : i64 = -9223372036854775808
+global largest : u64 = 18446744073709551615
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define main() i32
+block entry(0):
+    %11 = const true : bool
+    branch if %11, if.true(1), if.continuation(2)
+block if.true(1):
+    %12 = const 7 : i32
+    return %12
+block if.continuation(2):
+    %13 = const 0 : i32
+    return %13

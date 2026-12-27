@@ -1,0 +1,17 @@
+positive :: i32.truncate(5.7);
+negative :: i32.truncate(-5.7);
+outsideRange :: u8.truncate(300.0);
+negativeToUnsigned :: u8.truncate(-1.0);
+notANumber :: i32.truncate(0.0 / 0.0);
+f32AtLimitOfI32 :: i32.truncate(2147483647.0);
+smallest :: i64.truncate(-99999999999999999999.0);
+largest :: u64.truncate(99999999999999999999.0'f64);
+
+def main() i32
+{
+    if positive == 5 and negative == -5 and outsideRange == 255 and negativeToUnsigned == 0
+    {
+        return 7;
+    }
+    return 0;
+}

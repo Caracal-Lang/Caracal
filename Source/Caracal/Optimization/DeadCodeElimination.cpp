@@ -39,7 +39,10 @@ namespace Caracal
             case InstructionKind::BitNot:
             case InstructionKind::IntToFloat:
             case InstructionKind::IntWiden:
+            case InstructionKind::IntWrap:
             case InstructionKind::FloatWiden:
+            case InstructionKind::FloatNarrow:
+            case InstructionKind::FloatToInt:
             {
                 useOperand(function.aAt(instructionIndex));
                 return InstructionResult::RemovableValue;

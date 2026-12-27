@@ -983,6 +983,45 @@ namespace Caracal
         return value;
     }
 
+    ValueRef IREmitter::emitConversion(ValueRef value, Type sourceType, Type targetType)
+    {
+        if (!canEmit() || value.id() < 0)
+        {
+            return ValueRef{};
+        }
+
+        const auto* sourceDescription = m_semanticContext.tryGetBuiltinTypeDescription(sourceType);
+        const auto* targetDescription = m_semanticContext.tryGetBuiltinTypeDescription(targetType);
+        if (sourceType == targetType || sourceDescription == nullptr || targetDescription == nullptr)
+        {
+            return value;
+        }
+
+        const auto isFloatSource = sourceDescription->kind == BuiltinTypeKind::Float;
+        const auto isFloatTarget = targetDescription->kind == BuiltinTypeKind::Float;
+        if (isFloatSource && !isFloatTarget)
+        {
+            return appendValueInstruction(Instruction::CreateConversion(InstructionKind::FloatToInt, nextTemporaryId(), targetType, value.id(), sourceType));
+        }
+
+        if (isFloatTarget && !isFloatSource)
+        {
+            return emitIntToFloat(value, sourceType, targetType);
+        }
+
+        if (sourceDescription->bits < targetDescription->bits)
+        {
+            return emitWidened(value, sourceType, targetType);
+        }
+
+        if (isFloatSource)
+        {
+            return appendValueInstruction(Instruction::CreateConversion(InstructionKind::FloatNarrow, nextTemporaryId(), targetType, value.id(), sourceType));
+        }
+
+        return appendValueInstruction(Instruction::CreateConversion(InstructionKind::IntWrap, nextTemporaryId(), targetType, value.id(), sourceType));
+    }
+
     ValueRef IREmitter::emitIntToFloat(ValueRef value, Type sourceType, Type targetType)
     {
         if (!canEmit() || value.id() < 0)

@@ -1,0 +1,22 @@
+global sum : i32 = 300
+global product : f64 = 2.000000
+global quotient : f32 = 3.500000
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define main() i32
+block entry(0):
+    %8 = const true : bool
+    branch if %8, if.true(1), if.continuation(2)
+block if.true(1):
+    %9 = const 7 : i32
+    return %9
+block if.continuation(2):
+    %10 = const 0 : i32
+    return %10

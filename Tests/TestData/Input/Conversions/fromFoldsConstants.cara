@@ -1,0 +1,15 @@
+low :: u8.from(300);
+allBits :: u8.from(-1);
+negative :: i8.from(200);
+sameSize :: i32.from(4294967295'u32);
+larger :: u32.from(-1'i8);
+widened : i32 : u8.from(300);
+
+def main() i32
+{
+    if low == 44 and allBits == 255 and negative == -56 and sameSize == -1 and larger == 4294967295 and widened == 44
+    {
+        return 7;
+    }
+    return 0;
+}

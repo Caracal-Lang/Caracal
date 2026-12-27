@@ -1,0 +1,416 @@
+FunctionDefinitionStatement: {
+    Type: (i16, i32) -> i32
+    Name: add
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: left
+            TypeNameNode: {
+                Type: i16
+                Lexeme: i16
+            }
+        }
+        ParameterNode: {
+            Name: right
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: i16
+                        Name: left
+                    }
+                }
+                Operation: AdditionWrapping
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: right
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (i32, u8) -> i32
+    Name: multiply
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: left
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+        ParameterNode: {
+            Name: right
+            TypeNameNode: {
+                Type: u8
+                Lexeme: u8
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: left
+                    }
+                }
+                Operation: MultiplicationWrapping
+                Right: {
+                    NameExpression: {
+                        Type: u8
+                        Name: right
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (u8, i32) -> f32
+    Name: divide
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: left
+            TypeNameNode: {
+                Type: u8
+                Lexeme: u8
+            }
+        }
+        ParameterNode: {
+            Name: right
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: f32
+            Lexeme: f32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: f32
+            BinaryExpression: {
+                Type: f32
+                Left: {
+                    NameExpression: {
+                        Type: u8
+                        Name: left
+                    }
+                }
+                Operation: Division
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: right
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (f32, f64) -> f64
+    Name: subtract
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: left
+            TypeNameNode: {
+                Type: f32
+                Lexeme: f32
+            }
+        }
+        ParameterNode: {
+            Name: right
+            TypeNameNode: {
+                Type: f64
+                Lexeme: f64
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: f64
+            Lexeme: f64
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: f64
+            BinaryExpression: {
+                Type: f64
+                Left: {
+                    NameExpression: {
+                        Type: f32
+                        Name: left
+                    }
+                }
+                Operation: SubtractionWrapping
+                Right: {
+                    NameExpression: {
+                        Type: f64
+                        Name: right
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(3): {
+        VariableDeclaration: {
+            Type: f32
+            Left: {
+                NameExpression: {
+                    Type: f32
+                    Name: quotient
+                }
+            }
+            Right: {
+                FunctionCallExpression: {
+                    Type: f32
+                    Function type: (u8, i32) -> f32
+                    NameExpression: {
+                        Type: (u8, i32) -> f32
+                        Name: divide
+                    }
+                    ArgumentsNode(2): {
+                        NumberLiteral: 7
+                        NumberLiteral: 2
+                    }
+                }
+            }
+        }
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        BinaryExpression: {
+                                            Type: bool
+                                            Left: {
+                                                FunctionCallExpression: {
+                                                    Type: i32
+                                                    Function type: (i16, i32) -> i32
+                                                    NameExpression: {
+                                                        Type: (i16, i32) -> i32
+                                                        Name: add
+                                                    }
+                                                    ArgumentsNode(2): {
+                                                        UnaryExpression: {
+                                                            Type: i16
+                                                            Operation: ValueNegation
+                                                            Expression: {
+                                                                NumberLiteral: 5
+                                                            }
+                                                        }
+                                                        NumberLiteral: 10
+                                                    }
+                                                }
+                                            }
+                                            Operation: Equal
+                                            Right: {
+                                                NumberLiteral: 5
+                                            }
+                                        }
+                                    }
+                                    Operation: LogicalAnd
+                                    Right: {
+                                        BinaryExpression: {
+                                            Type: bool
+                                            Left: {
+                                                FunctionCallExpression: {
+                                                    Type: i32
+                                                    Function type: (i32, u8) -> i32
+                                                    NameExpression: {
+                                                        Type: (i32, u8) -> i32
+                                                        Name: multiply
+                                                    }
+                                                    ArgumentsNode(2): {
+                                                        UnaryExpression: {
+                                                            Type: i32
+                                                            Operation: ValueNegation
+                                                            Expression: {
+                                                                NumberLiteral: 3
+                                                            }
+                                                        }
+                                                        NumberLiteral: 250
+                                                    }
+                                                }
+                                            }
+                                            Operation: Equal
+                                            Right: {
+                                                UnaryExpression: {
+                                                    Type: i32
+                                                    Operation: ValueNegation
+                                                    Expression: {
+                                                        NumberLiteral: 750
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: LogicalAnd
+                            Right: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        NameExpression: {
+                                            Type: f32
+                                            Name: quotient
+                                        }
+                                    }
+                                    Operation: GreaterThan
+                                    Right: {
+                                        NumberLiteral: 3.4
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                NameExpression: {
+                                    Type: f32
+                                    Name: quotient
+                                }
+                            }
+                            Operation: LessThan
+                            Right: {
+                                NumberLiteral: 3.6
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(2): {
+                    VariableDeclaration: {
+                        Type: f64
+                        Left: {
+                            NameExpression: {
+                                Type: f64
+                                Name: difference
+                            }
+                        }
+                        Right: {
+                            FunctionCallExpression: {
+                                Type: f64
+                                Function type: (f32, f64) -> f64
+                                NameExpression: {
+                                    Type: (f32, f64) -> f64
+                                    Name: subtract
+                                }
+                                ArgumentsNode(2): {
+                                    NumberLiteral: 1.5
+                                    NumberLiteral: 0.5
+                                }
+                            }
+                        }
+                    }
+                    IfStatement: {
+                        Condition: {
+                            BinaryExpression: {
+                                Type: bool
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: bool
+                                        Left: {
+                                            NameExpression: {
+                                                Type: f64
+                                                Name: difference
+                                            }
+                                        }
+                                        Operation: GreaterThan
+                                        Right: {
+                                            NumberLiteral: 0.9
+                                        }
+                                    }
+                                }
+                                Operation: LogicalAnd
+                                Right: {
+                                    BinaryExpression: {
+                                        Type: bool
+                                        Left: {
+                                            NameExpression: {
+                                                Type: f64
+                                                Name: difference
+                                            }
+                                        }
+                                        Operation: LessThan
+                                        Right: {
+                                            NumberLiteral: 1.1
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        True: {
+                            BlockNode(1): {
+                                ReturnStatement: {
+                                    Type: i32
+                                    NumberLiteral: 7
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

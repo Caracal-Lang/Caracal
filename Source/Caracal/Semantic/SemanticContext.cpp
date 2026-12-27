@@ -792,6 +792,7 @@ namespace Caracal
             std::move(returnTypes));
         m_functionDefinitionIndexById.try_emplace(functionType.id(), m_functionDefinitions.size() - 1);
         definition.setDefinitionNode(definitionNode);
+        definition.setIntrinsicKind(templateDefinition.intrinsicKind());
         setSpecialization(definition, templateType, std::move(typeArguments));
         m_genericSpecializations.emplace(std::move(genericSpecialization), functionType);
 
@@ -1302,6 +1303,7 @@ namespace Caracal
         m_wellKnownTypes.i64 = tryGetTypeByName("i64");
         m_wellKnownTypes.f32 = tryGetTypeByName("f32");
         m_wellKnownTypes.f64 = tryGetTypeByName("f64");
+        m_wellKnownTypes.rune = tryGetTypeByName("rune");
         m_wellKnownTypes.cstring = tryGetTypeByName("cstring");
         m_wellKnownTypes.rawptr = tryGetTypeByName("rawptr");
         m_wellKnownTypes.string = tryGetTypeByName("string");

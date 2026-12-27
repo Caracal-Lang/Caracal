@@ -1,0 +1,15 @@
+def main() i32
+{
+    value := 254'u8;
+    value = value %+ 1;
+    value = 1 %+ value;
+    if value == 0 and 5 > value
+    {
+        negative := -3'i64;
+        if negative == -3 and (4) > negative
+        {
+            return 7;
+        }
+    }
+    return 0;
+}

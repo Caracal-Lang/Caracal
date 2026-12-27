@@ -1,6 +1,7 @@
 #include <Caracal/Semantic/TypeChecker.h>
 
 #include <Caracal/Diagnostics/DiagnosticFormatting.h>
+#include <Caracal/Optimization/OperatorFolding.h>
 #include <Caracal/Profiling.h>
 #include <Caracal/ScopedValue.h>
 #include <Caracal/Semantic/TypeCheckerInternal.h>
@@ -19,70 +20,6 @@
 
 namespace Caracal
 {
-    template <typename Target>
-    [[nodiscard]] static FoldValue CastFoldValue(const FoldValue& value) noexcept
-    {
-        return std::visit([](const auto payload) { return FoldValue{ static_cast<Target>(payload) }; }, value);
-    }
-
-    [[nodiscard]] static FoldValue WidenFoldValue(const FoldValue& value, const BuiltinTypeDescription& target) noexcept
-    {
-        if (target.kind == BuiltinTypeKind::Float)
-        {
-            if (target.bits == 64)
-            {
-                return CastFoldValue<f64>(value);
-            }
-            else
-            {
-                return CastFoldValue<f32>(value);
-            }
-        }
-
-        if (target.isSigned)
-        {
-            switch (target.bits)
-            {
-                case 8:
-                {
-                    return CastFoldValue<i8>(value);
-                }
-                case 16:
-                {
-                    return CastFoldValue<i16>(value);
-                }
-                case 32:
-                {
-                    return CastFoldValue<i32>(value);
-                }
-                default:
-                {
-                    return CastFoldValue<i64>(value);
-                }
-            }
-        }
-
-        switch (target.bits)
-        {
-            case 8:
-            {
-                return CastFoldValue<u8>(value);
-            }
-            case 16:
-            {
-                return CastFoldValue<u16>(value);
-            }
-            case 32:
-            {
-                return CastFoldValue<u32>(value);
-            }
-            default:
-            {
-                return CastFoldValue<u64>(value);
-            }
-        }
-    }
-
     [[nodiscard]] static bool IsConstructorCallExpression(
         SemanticContext& module,
         const CompilationUnit& unit,
@@ -685,7 +622,7 @@ namespace Caracal
             }
         }
 
-        m_bodyContext.sawUnfoldedBitwiseCall = false;
+        m_bodyContext.sawUnfoldedIntrinsicCall = false;
         auto checkedRight = CheckedValue{ Type::Undefined() };
         {
             auto context = ExpressionContext{};
@@ -746,7 +683,7 @@ namespace Caracal
                     std::string(name));
             }
 
-            if (isGlobalConstant && m_bodyContext.sawUnfoldedBitwiseCall)
+            if (isGlobalConstant && m_bodyContext.sawUnfoldedIntrinsicCall)
             {
                 m_diagnostics.addGlobalConstantNotComputableError(
                     unit.source,
@@ -760,7 +697,7 @@ namespace Caracal
                 && bindingDescription != nullptr
                 && (bindingDescription->kind == BuiltinTypeKind::Int || bindingDescription->kind == BuiltinTypeKind::Float))
             {
-                folded = WidenFoldValue(folded.value(), *bindingDescription);
+                folded = convertFoldValue(folded.value(), *bindingDescription);
             }
 
             const auto nameId = nameIdOf(unit, declarationLayout.left);

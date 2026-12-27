@@ -8,6 +8,8 @@ type rune
     def rune.shiftLeft(value: rune, amount: i32) rune {}
     def rune.shiftRight(value: rune, amount: i32) rune {}
 
+    def rune.from'T(value: T) rune {}
+
     def rune.equals(lhs: rune, rhs: rune) bool {}
     def rune.notEquals(lhs: rune, rhs: rune) bool {}
     def rune.lessThan(lhs: rune, rhs: rune) bool {}

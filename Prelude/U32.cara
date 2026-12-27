@@ -15,6 +15,9 @@ type u32
     def u32.shiftLeft(value: u32, amount: i32) u32 {}
     def u32.shiftRight(value: u32, amount: i32) u32 {}
 
+    def u32.from'T(value: T) u32 {}
+    def u32.truncate'T(value: T) u32 {}
+
     def u32.equals(lhs: u32, rhs: u32) bool {}
     def u32.notEquals(lhs: u32, rhs: u32) bool {}
     def u32.lessThan(lhs: u32, rhs: u32) bool {}

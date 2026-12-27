@@ -1,0 +1,149 @@
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(3): {
+        VariableDeclaration: {
+            Type: f64
+            Left: {
+                NameExpression: {
+                    Type: f64
+                    Name: value
+                }
+            }
+            Right: {
+                NumberLiteral: 0.1
+                TypeNameNode: {
+                    Type: f64
+                    Lexeme: f64
+                }
+            }
+        }
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                NameExpression: {
+                                    Type: f64
+                                    Name: value
+                                }
+                            }
+                            Operation: GreaterOrEqual
+                            Right: {
+                                NumberLiteral: 0.1
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                NameExpression: {
+                                    Type: f64
+                                    Name: value
+                                }
+                            }
+                            Operation: LessOrEqual
+                            Right: {
+                                NumberLiteral: 0.1
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(3): {
+                    VariableDeclaration: {
+                        Type: f64
+                        Left: {
+                            NameExpression: {
+                                Type: f64
+                                Name: doubled
+                            }
+                        }
+                        Right: {
+                            BinaryExpression: {
+                                Type: f64
+                                Left: {
+                                    NameExpression: {
+                                        Type: f64
+                                        Name: value
+                                    }
+                                }
+                                Operation: MultiplicationWrapping
+                                Right: {
+                                    NumberLiteral: 2.0
+                                }
+                            }
+                        }
+                    }
+                    VariableDeclaration: {
+                        Type: f64
+                        Left: {
+                            NameExpression: {
+                                Type: f64
+                                Name: halved
+                            }
+                        }
+                        Right: {
+                            BinaryExpression: {
+                                Type: f64
+                                Left: {
+                                    NumberLiteral: 0.05
+                                }
+                                Operation: AdditionWrapping
+                                Right: {
+                                    NameExpression: {
+                                        Type: f64
+                                        Name: doubled
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    IfStatement: {
+                        Condition: {
+                            BinaryExpression: {
+                                Type: bool
+                                Left: {
+                                    NameExpression: {
+                                        Type: f64
+                                        Name: halved
+                                    }
+                                }
+                                Operation: GreaterThan
+                                Right: {
+                                    NumberLiteral: 0.2
+                                }
+                            }
+                        }
+                        True: {
+                            BlockNode(1): {
+                                ReturnStatement: {
+                                    Type: i32
+                                    NumberLiteral: 7
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

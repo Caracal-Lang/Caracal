@@ -122,6 +122,41 @@ namespace Caracal
         return definition.fullName();
     }
 
+    // first we check the same signedness and then the closest size
+    [[nodiscard]] static ArgumentRank RankOfWidening(const SemanticContext& module, Type argumentType, Type parameterType) noexcept
+    {
+        const auto* argumentDescription = module.tryGetBuiltinTypeDescription(argumentType);
+        const auto* parameterDescription = module.tryGetBuiltinTypeDescription(parameterType);
+        // a mutable slice to an immutable slice
+        if (argumentDescription == nullptr || parameterDescription == nullptr)
+        {
+            return ArgumentRank::WidenedSameSign64;
+        }
+
+        const auto isSameSign = argumentDescription->isSigned == parameterDescription->isSigned;
+        if (parameterDescription->bits <= 16)
+        {
+            if (isSameSign)
+            {
+                return ArgumentRank::WidenedSameSign16;
+            }
+            return ArgumentRank::WidenedToSigned16;
+        }
+        if (parameterDescription->bits <= 32)
+        {
+            if (isSameSign)
+            {
+                return ArgumentRank::WidenedSameSign32;
+            }
+            return ArgumentRank::WidenedToSigned32;
+        }
+        if (isSameSign)
+        {
+            return ArgumentRank::WidenedSameSign64;
+        }
+        return ArgumentRank::WidenedToSigned64;
+    }
+
     [[nodiscard]] static bool IsBetterCandidate(std::span<const ArgumentRank> candidate, std::span<const ArgumentRank> other) noexcept
     {
         auto isBetterForOne = false;
@@ -244,7 +279,7 @@ namespace Caracal
         : m_typeChecker{ typeChecker }
         , m_emissionPosition{ typeChecker.m_emitter.suspendEmission() }
         , m_diagnosticCount{ typeChecker.m_diagnostics.diagnostics().size() }
-        , m_sawUnfoldedBitwiseCall{ typeChecker.m_bodyContext.sawUnfoldedBitwiseCall }
+        , m_sawUnfoldedIntrinsicCall{ typeChecker.m_bodyContext.sawUnfoldedIntrinsicCall }
         , m_leadingDotRootPending{ typeChecker.m_bodyContext.leadingDotRootPending }
     {
         ++m_typeChecker.m_bodyContext.suspendedEmissionDepth;
@@ -259,7 +294,7 @@ namespace Caracal
         {
             m_typeChecker.m_diagnostics.addDiagnostics(std::exchange(m_typeChecker.m_demandedDiagnostics, {}));
         }
-        m_typeChecker.m_bodyContext.sawUnfoldedBitwiseCall = m_sawUnfoldedBitwiseCall;
+        m_typeChecker.m_bodyContext.sawUnfoldedIntrinsicCall = m_sawUnfoldedIntrinsicCall;
         m_typeChecker.m_bodyContext.leadingDotRootPending = m_leadingDotRootPending;
     }
 
@@ -568,7 +603,7 @@ namespace Caracal
         }
         else
         {
-            rank = ArgumentRank::Widened;
+            rank = RankOfWidening(m_module, argumentType, parameterType);
         }
         return true;
     }

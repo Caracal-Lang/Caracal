@@ -1,0 +1,77 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+@low = constant i8 65
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @"toUnsigned$rune"(i32 %0) {
+entry:
+  ret i32 %0
+}
+
+define i32 @"toSigned$rune"(i32 %0) {
+entry:
+  ret i32 %0
+}
+
+define i8 @"toByte$rune"(i32 %0) {
+entry:
+  %int_wrap = trunc i32 %0 to i8
+  ret i8 %int_wrap
+}
+
+define i64 @"toLong$rune"(i32 %0) {
+entry:
+  %int_widen = zext i32 %0 to i64
+  ret i64 %int_widen
+}
+
+define i32 @main() {
+entry:
+  %call = call i32 @"toUnsigned$rune"(i32 65)
+  %equal = icmp eq i32 %call, 65
+  br i1 %equal, label %and.rhs, label %and.merge
+
+and.rhs:                                          ; preds = %entry
+  %call5 = call i32 @"toSigned$rune"(i32 66)
+  %equal6 = icmp eq i32 %call5, 66
+  br label %and.merge
+
+and.merge:                                        ; preds = %and.rhs, %entry
+  %phi = phi i1 [ %equal, %entry ], [ %equal6, %and.rhs ]
+  br i1 %phi, label %and.rhs1, label %and.merge2
+
+and.rhs1:                                         ; preds = %and.merge
+  %call7 = call i8 @"toByte$rune"(i32 321)
+  %load = load i8, ptr @low, align 1
+  %equal8 = icmp eq i8 %call7, %load
+  br label %and.merge2
+
+and.merge2:                                       ; preds = %and.rhs1, %and.merge
+  %phi9 = phi i1 [ %phi, %and.merge ], [ %equal8, %and.rhs1 ]
+  br i1 %phi9, label %and.rhs3, label %and.merge4
+
+and.rhs3:                                         ; preds = %and.merge2
+  %call10 = call i64 @"toLong$rune"(i32 67)
+  %equal11 = icmp eq i64 %call10, 67
+  br label %and.merge4
+
+and.merge4:                                       ; preds = %and.rhs3, %and.merge2
+  %phi12 = phi i1 [ %phi9, %and.merge2 ], [ %equal11, %and.rhs3 ]
+  br i1 %phi12, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %and.merge4
+  ret i32 7
+
+if.continuation:                                  ; preds = %and.merge4
+  ret i32 0
+}

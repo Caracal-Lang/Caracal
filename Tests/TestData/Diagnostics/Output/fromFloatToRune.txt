@@ -1,0 +1,12 @@
+ Error T0138 Conversion not supported
+    ,-[Diagnostics/Input/fromFloatToRune.cara:3:24]
+  1 | def main() i32
+  2 | {
+  3 |     value := rune.from(65.5);
+    .                        ----
+    .                          `-- 'f32' cannot be converted to 'rune' here
+  4 |     _ = value;
+  5 |     return 0;
+  6 | }
+    `----
+  Fix: 'rune.from' only converts integers.

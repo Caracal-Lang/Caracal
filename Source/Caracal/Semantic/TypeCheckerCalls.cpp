@@ -482,11 +482,12 @@ namespace Caracal
             || intrinsicKind == IntrinsicKind::BitNot
             || intrinsicKind == IntrinsicKind::ShiftLeft
             || intrinsicKind == IntrinsicKind::ShiftRight;
+        const auto isConversion = isConversionIntrinsicKind(intrinsicKind);
 
         auto foldedCall = std::optional<FoldValue>{};
-        if (isBitwiseIntrinsic)
+        if (isBitwiseIntrinsic || isConversion)
         {
-            std::vector<const FoldValue*> foldedArguments(fixedParameterCount, nullptr);
+            std::vector<std::optional<FoldValue>> foldedArguments(fixedParameterCount);
             for (size_t i = 0; i < fixedParameterCount; ++i)
             {
                 const auto argumentNode = m_orderedSlotStack[orderedStart + i];
@@ -494,20 +495,43 @@ namespace Caracal
                 {
                     if (argument.node == argumentNode && argument.folded.has_value())
                     {
-                        foldedArguments[i] = &argument.folded.value();
+                        foldedArguments[i] = argument.folded;
+                        const auto argumentType = typeOfNode(NodeIndex{ unit.fileId, argumentNode }).toValue();
+                        const auto parameterType = checkedParameters[i + parameterOffset].type().toValue();
+                        const auto* parameterDescription = m_module.tryGetBuiltinTypeDescription(parameterType);
+                        if (argumentType != parameterType && parameterDescription != nullptr)
+                        {
+                            foldedArguments[i] = convertFoldValue(argument.folded.value(), *parameterDescription);
+                        }
                     }
                 }
             }
 
             auto foldResult = FoldResult{ FoldResultKind::NotFoldable, FoldValue{} };
-            if (intrinsicKind == IntrinsicKind::BitNot)
+            if (isConversion)
             {
-                if (fixedParameterCount >= 1 && foldedArguments[0] != nullptr)
+                const auto* targetDescription = m_module.tryGetBuiltinTypeDescription(checkedDefinition.parentType());
+                if (foldedArguments[0].has_value() && targetDescription != nullptr)
+                {
+                    foldResult.kind = FoldResultKind::Value;
+                    if (intrinsicKind == IntrinsicKind::ConvertTruncate)
+                    {
+                        foldResult.value = foldFloatToInteger(*foldedArguments[0], *targetDescription);
+                    }
+                    else
+                    {
+                        foldResult.value = convertFoldValue(*foldedArguments[0], *targetDescription);
+                    }
+                }
+            }
+            else if (intrinsicKind == IntrinsicKind::BitNot)
+            {
+                if (fixedParameterCount >= 1 && foldedArguments[0].has_value())
                 {
                     foldResult = foldBitNot(*foldedArguments[0]);
                 }
             }
-            else if (fixedParameterCount >= 2 && foldedArguments[0] != nullptr && foldedArguments[1] != nullptr)
+            else if (fixedParameterCount >= 2 && foldedArguments[0].has_value() && foldedArguments[1].has_value())
             {
                 switch (intrinsicKind)
                 {
@@ -549,7 +573,7 @@ namespace Caracal
             }
             else
             {
-                m_bodyContext.sawUnfoldedBitwiseCall = true;
+                m_bodyContext.sawUnfoldedIntrinsicCall = true;
             }
         }
 
@@ -557,6 +581,7 @@ namespace Caracal
         const auto calleeKind = checkedDefinition.functionType();
         auto canEmitCall = !foldedCall.has_value()
             && (isBitwiseIntrinsic
+                || isConversion
                 || isElementIntrinsic
                 || isSliceIntrinsic
                 || isGrowthIntrinsic
@@ -857,6 +882,11 @@ namespace Caracal
             else if (isBitwiseIntrinsic)
             {
                 emittedCallValue = m_emitter.emitBitwiseIntrinsic(intrinsicKind, callArguments, callReturnType.toValue());
+            }
+            else if (isConversion)
+            {
+                emittedCallValue = m_emitter.emitConversion(
+                    callArguments.front(), checkedDefinition.parameters().front().type().toValue(), callReturnType.toValue());
             }
             else
             {

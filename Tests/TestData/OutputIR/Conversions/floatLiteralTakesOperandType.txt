@@ -1,0 +1,37 @@
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define main() i32
+block entry(0):
+    %0 = const 0.100000 : f64
+    %1 = const 0.100000 : f64
+    %2 = greater_or_equal %0, %1 : bool
+    branch if %2, and.rhs(1), and.merge(2)
+block and.rhs(1):
+    %3 = const 0.100000 : f64
+    %4 = less_or_equal %0, %3 : bool
+    jump and.merge(2)
+block and.merge(2):
+    %5 = phi [entry(0): %2], [and.rhs(1): %4] : bool
+    branch if %5, if.true(3), if.continuation(4)
+block if.true(3):
+    %6 = const 2.000000 : f64
+    %7 = multiply %0, %6 : f64
+    %8 = const 0.050000 : f64
+    %9 = add %8, %7 : f64
+    %10 = const 0.200000 : f64
+    %11 = greater_than %9, %10 : bool
+    branch if %11, if.true(5), if.continuation(6)
+block if.true(5):
+    %12 = const 7 : i32
+    return %12
+block if.continuation(6):
+    jump if.continuation(4)
+block if.continuation(4):
+    %13 = const 0 : i32
+    return %13

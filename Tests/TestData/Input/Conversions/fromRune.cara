@@ -1,0 +1,30 @@
+low :: u8.from(321'rune);
+
+def toUnsigned(value: rune) u32
+{
+    return u32.from(value);
+}
+
+def toSigned(value: rune) i32
+{
+    return i32.from(value);
+}
+
+def toByte(value: rune) u8
+{
+    return u8.from(value);
+}
+
+def toLong(value: rune) i64
+{
+    return i64.from(value);
+}
+
+def main() i32
+{
+    if toUnsigned(65'rune) == 65 and toSigned(66'rune) == 66 and toByte(321'rune) == low and toLong(67'rune) == 67
+    {
+        return 7;
+    }
+    return 0;
+}

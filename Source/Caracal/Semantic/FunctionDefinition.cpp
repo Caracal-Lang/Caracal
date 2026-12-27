@@ -62,4 +62,9 @@ namespace Caracal
             || kind == IntrinsicKind::ShiftLeft
             || kind == IntrinsicKind::ShiftRight;
     }
+
+    bool isConversionIntrinsicKind(IntrinsicKind kind) noexcept
+    {
+        return kind == IntrinsicKind::ConvertFrom || kind == IntrinsicKind::ConvertTruncate;
+    }
 }

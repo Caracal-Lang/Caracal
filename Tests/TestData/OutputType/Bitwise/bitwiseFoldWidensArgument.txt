@@ -1,0 +1,164 @@
+ConstantDeclaration: {
+    Type: u32
+    Left: {
+        NameExpression: {
+            Type: u32
+            Name: inverted
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: u32
+            Left: {
+                NameExpression: {
+                    Type: u32
+                    Name: u32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: u32
+                    Function type: (u32) -> u32
+                    NameExpression: {
+                        Type: (u32) -> u32
+                        Name: bitNot
+                    }
+                    ArgumentsNode(1): {
+                        NumberLiteral: 200
+                        TypeNameNode: {
+                            Type: u8
+                            Lexeme: u8
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: masked
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: i32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: i32
+                    Function type: (i32, i32) -> i32
+                    NameExpression: {
+                        Type: (i32, i32) -> i32
+                        Name: bitAnd
+                    }
+                    ArgumentsNode(2): {
+                        NumberLiteral: 6
+                        TypeNameNode: {
+                            Type: i16
+                            Lexeme: i16
+                        }
+                        NumberLiteral: 3
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(3): {
+        VariableDeclaration: {
+            Type: u8
+            Left: {
+                NameExpression: {
+                    Type: u8
+                    Name: small
+                }
+            }
+            Right: {
+                NumberLiteral: 200
+                TypeNameNode: {
+                    Type: u8
+                    Lexeme: u8
+                }
+            }
+        }
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: u32
+                            Left: {
+                                NameExpression: {
+                                    Type: u32
+                                    Name: u32
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: u32
+                                    Function type: (u32) -> u32
+                                    NameExpression: {
+                                        Type: (u32) -> u32
+                                        Name: bitNot
+                                    }
+                                    ArgumentsNode(1): {
+                                        NameExpression: {
+                                            Type: u8
+                                            Name: small
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: Equal
+                    Right: {
+                        NameExpression: {
+                            Type: u32
+                            Name: inverted
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NameExpression: {
+                            Type: i32
+                            Name: masked
+                        }
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

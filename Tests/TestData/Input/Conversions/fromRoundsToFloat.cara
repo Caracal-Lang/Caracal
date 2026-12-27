@@ -1,0 +1,38 @@
+def unsignedToFloat(value: u8) f32
+{
+    return f32.from(value);
+}
+
+def signedToFloat(value: i32) f32
+{
+    return f32.from(value);
+}
+
+def longToDouble(value: i64) f64
+{
+    return f64.from(value);
+}
+
+def doubleToFloat(value: f64) f32
+{
+    return f32.from(value);
+}
+
+def floatToDouble(value: f32) f64
+{
+    return f64.from(value);
+}
+
+def sameType(value: f32) f32
+{
+    return f32.from(value);
+}
+
+def main() i32
+{
+    if unsignedToFloat(200) > 199.5 and signedToFloat(-7) < -6.5 and longToDouble(5) > 4.5
+    {
+        return 7;
+    }
+    return 0;
+}

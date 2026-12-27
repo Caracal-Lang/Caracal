@@ -15,6 +15,9 @@ type i8
     def i8.shiftLeft(value: i8, amount: i32) i8 {}
     def i8.shiftRight(value: i8, amount: i32) i8 {}
 
+    def i8.from'T(value: T) i8 {}
+    def i8.truncate'T(value: T) i8 {}
+
     def i8.equals(lhs: i8, rhs: i8) bool {}
     def i8.notEquals(lhs: i8, rhs: i8) bool {}
     def i8.lessThan(lhs: i8, rhs: i8) bool {}

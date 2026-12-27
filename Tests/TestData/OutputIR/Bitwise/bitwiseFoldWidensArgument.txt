@@ -1,0 +1,27 @@
+global inverted : u32 = 4294967095
+global masked : i32 = 2
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define main() i32
+block entry(0):
+    %0 = const 200 : u8
+    %1 = int_widen %0 : u8 -> u32
+    %2 = bit_not %1 : u32
+    %3 = address_of_global @inverted : ref u32
+    %4 = load_value %3 : u32
+    %5 = equal %2, %4 : bool
+    branch if %5, if.true(1), if.continuation(2)
+block if.true(1):
+    %6 = address_of_global @masked : ref i32
+    %7 = load_value %6 : i32
+    return %7
+block if.continuation(2):
+    %8 = const 0 : i32
+    return %8

@@ -1,0 +1,276 @@
+FunctionDefinitionStatement: {
+    Type: (f32) -> i32
+    Name: toInteger
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: f32
+                Lexeme: f32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: i32
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: i32
+                        Function type: (f32) -> i32
+                        NameExpression: {
+                            Type: (f32) -> i32
+                            Name: truncate
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: f32
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (f64) -> u8
+    Name: toByte
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: f64
+                Lexeme: f64
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: u8
+            Lexeme: u8
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: u8
+            BinaryExpression: {
+                Type: u8
+                Left: {
+                    NameExpression: {
+                        Type: u8
+                        Name: u8
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: u8
+                        Function type: (f64) -> u8
+                        NameExpression: {
+                            Type: (f64) -> u8
+                            Name: truncate
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: f64
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (f64) -> i64
+    Name: toLong
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: f64
+                Lexeme: f64
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i64
+            Lexeme: i64
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i64
+            BinaryExpression: {
+                Type: i64
+                Left: {
+                    NameExpression: {
+                        Type: i64
+                        Name: i64
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: i64
+                        Function type: (f64) -> i64
+                        NameExpression: {
+                            Type: (f64) -> i64
+                            Name: truncate
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: f64
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        FunctionCallExpression: {
+                                            Type: i32
+                                            Function type: (f32) -> i32
+                                            NameExpression: {
+                                                Type: (f32) -> i32
+                                                Name: toInteger
+                                            }
+                                            ArgumentsNode(1): {
+                                                UnaryExpression: {
+                                                    Type: f32
+                                                    Operation: ValueNegation
+                                                    Expression: {
+                                                        NumberLiteral: 5.7
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        UnaryExpression: {
+                                            Type: i32
+                                            Operation: ValueNegation
+                                            Expression: {
+                                                NumberLiteral: 5
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: LogicalAnd
+                            Right: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        FunctionCallExpression: {
+                                            Type: u8
+                                            Function type: (f64) -> u8
+                                            NameExpression: {
+                                                Type: (f64) -> u8
+                                                Name: toByte
+                                            }
+                                            ArgumentsNode(1): {
+                                                NumberLiteral: 300.0
+                                                TypeNameNode: {
+                                                    Type: f64
+                                                    Lexeme: f64
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        NumberLiteral: 255
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                FunctionCallExpression: {
+                                    Type: i64
+                                    Function type: (f64) -> i64
+                                    NameExpression: {
+                                        Type: (f64) -> i64
+                                        Name: toLong
+                                    }
+                                    ArgumentsNode(1): {
+                                        NumberLiteral: 5.7
+                                        TypeNameNode: {
+                                            Type: f64
+                                            Lexeme: f64
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                NumberLiteral: 5
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 7
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

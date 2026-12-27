@@ -1,0 +1,239 @@
+ConstantDeclaration: {
+    Type: u8
+    Left: {
+        NameExpression: {
+            Type: u8
+            Name: level
+        }
+    }
+    ExplicitType: {
+        TypeNameNode: {
+            Type: u8
+            Lexeme: u8
+        }
+    }
+    Right: {
+        NumberLiteral: 3
+    }
+}
+ConstantDeclaration: {
+    Type: f64
+    Left: {
+        NameExpression: {
+            Type: f64
+            Name: ratio
+        }
+    }
+    ExplicitType: {
+        TypeNameNode: {
+            Type: f64
+            Lexeme: f64
+        }
+    }
+    Right: {
+        NumberLiteral: 0.1
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: level
+                        }
+                    }
+                    Operation: Equal
+                    Right: {
+                        NumberLiteral: 3
+                    }
+                }
+            }
+            Operation: LogicalAnd
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NumberLiteral: 3
+                    }
+                    Operation: Equal
+                    Right: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: level
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            ConstantDeclaration: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: first
+                    }
+                }
+                Right: {
+                    NumberLiteral: 1
+                }
+            }
+        }
+    }
+    Else: {
+        BlockNode(1): {
+            ConstantDeclaration: {
+                Type: undefined
+                Left: {
+                    NameExpression: {
+                        Type: undefined
+                        Name: first
+                    }
+                }
+                Right: {
+                    NumberLiteral: 0
+                }
+            }
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: ratio
+                                }
+                            }
+                            Operation: GreaterOrEqual
+                            Right: {
+                                NumberLiteral: 0.1
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: ratio
+                                }
+                            }
+                            Operation: LessOrEqual
+                            Right: {
+                                NumberLiteral: 0.1
+                            }
+                        }
+                    }
+                }
+            }
+            Operation: LogicalAnd
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: level
+                                }
+                            }
+                            Operation: AdditionWrapping
+                            Right: {
+                                NumberLiteral: 253
+                            }
+                        }
+                    }
+                    Operation: Equal
+                    Right: {
+                        NumberLiteral: 0
+                    }
+                }
+            }
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            ConstantDeclaration: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: second
+                    }
+                }
+                Right: {
+                    NumberLiteral: 2
+                }
+            }
+        }
+    }
+    Else: {
+        BlockNode(1): {
+            ConstantDeclaration: {
+                Type: undefined
+                Left: {
+                    NameExpression: {
+                        Type: undefined
+                        Name: second
+                    }
+                }
+                Right: {
+                    NumberLiteral: 0
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: first
+                    }
+                }
+                Operation: AdditionWrapping
+                Right: {
+                    NameExpression: {
+                        Type: i32
+                        Name: second
+                    }
+                }
+            }
+        }
+    }
+}

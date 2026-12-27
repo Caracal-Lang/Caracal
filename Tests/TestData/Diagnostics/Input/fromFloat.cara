@@ -1,0 +1,6 @@
+def main() i32
+{
+    value := u8.from(1.5);
+    _ = value;
+    return 0;
+}

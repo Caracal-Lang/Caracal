@@ -1,0 +1,45 @@
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define main() i32
+block entry(0):
+    %0 = const 254 : u8
+    %1 = const 1 : u8
+    %2 = add %0, %1 : u8
+    %3 = const 1 : u8
+    %4 = add %3, %2 : u8
+    %5 = const 0 : u8
+    %6 = equal %4, %5 : bool
+    branch if %6, and.rhs(1), and.merge(2)
+block and.rhs(1):
+    %7 = const 5 : u8
+    %8 = greater_than %7, %4 : bool
+    jump and.merge(2)
+block and.merge(2):
+    %9 = phi [entry(0): %6], [and.rhs(1): %8] : bool
+    branch if %9, if.true(3), if.continuation(4)
+block if.true(3):
+    %10 = const -3 : i64
+    %11 = const -3 : i64
+    %12 = equal %10, %11 : bool
+    branch if %12, and.rhs(5), and.merge(6)
+block and.rhs(5):
+    %13 = const 4 : i64
+    %14 = greater_than %13, %10 : bool
+    jump and.merge(6)
+block and.merge(6):
+    %15 = phi [if.true(3): %12], [and.rhs(5): %14] : bool
+    branch if %15, if.true(7), if.continuation(8)
+block if.true(7):
+    %16 = const 7 : i32
+    return %16
+block if.continuation(8):
+    jump if.continuation(4)
+block if.continuation(4):
+    %17 = const 0 : i32
+    return %17
