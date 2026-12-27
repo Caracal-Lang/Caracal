@@ -1,0 +1,18 @@
+exact :: f32.from(7);
+rounded :: f32.from(16777217);
+largest :: f32.from(18446744073709551615'u64);
+integerToDouble :: f64.from(16777217);
+literal :: f64.from(0.1);
+negativeLiteral :: f64.from(-0.1);
+typedLiteral :: f64.from(0.1'f32);
+narrowed :: f32.from(0.1'f64);
+tooLarge :: f32.from(9999999999999999999999999999999999999999.0'f64);
+
+def main() i32
+{
+    if exact / 2.0 > 3.4
+    {
+        return 7;
+    }
+    return 0;
+}

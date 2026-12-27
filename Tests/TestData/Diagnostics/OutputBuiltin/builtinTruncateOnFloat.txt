@@ -1,0 +1,12 @@
+ Error T0083 This method is not available on this type
+    ,-[Diagnostics/InputBuiltin/builtinTruncateOnFloat.cara:4:13]
+  1 | #builtin(kind = float, bits = 32)
+  2 | type f32
+  3 | {
+  4 |     def f32.truncate'T(value: T) f32 {}
+    .             --------
+    .                 `-- 'truncate' cannot be declared on builtin type 'f32'
+  5 | }
+  6 | 
+    `----
+  Fix: Declare 'truncate' on 'i32' or 'u8' instead.

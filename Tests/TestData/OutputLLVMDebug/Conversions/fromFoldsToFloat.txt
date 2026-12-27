@@ -1,0 +1,33 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+@exact = constant float 7.000000e+00
+@rounded = constant float 0x4170000000000000
+@largest = constant float 0x43F0000000000000
+@integerToDouble = constant double 0x4170000010000000
+@literal = constant double 1.000000e-01
+@negativeLiteral = constant double -1.000000e-01
+@typedLiteral = constant double 0x3FB99999A0000000
+@narrowed = constant float 0x3FB99999A0000000
+@tooLarge = constant float 0x7FF0000000000000
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i32 @main() {
+entry:
+  br i1 true, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %entry
+  ret i32 7
+
+if.continuation:                                  ; preds = %entry
+  ret i32 0
+}

@@ -997,14 +997,26 @@ namespace Caracal
             return value;
         }
 
-        if (sourceDescription->kind == BuiltinTypeKind::Float && targetDescription->kind == BuiltinTypeKind::Int)
+        const auto isFloatSource = sourceDescription->kind == BuiltinTypeKind::Float;
+        const auto isFloatTarget = targetDescription->kind == BuiltinTypeKind::Float;
+        if (isFloatSource && !isFloatTarget)
         {
             return appendValueInstruction(Instruction::CreateConversion(InstructionKind::FloatToInt, nextTemporaryId(), targetType, value.id(), sourceType));
+        }
+
+        if (isFloatTarget && !isFloatSource)
+        {
+            return emitIntToFloat(value, sourceType, targetType);
         }
 
         if (sourceDescription->bits < targetDescription->bits)
         {
             return emitWidened(value, sourceType, targetType);
+        }
+
+        if (isFloatSource)
+        {
+            return appendValueInstruction(Instruction::CreateConversion(InstructionKind::FloatNarrow, nextTemporaryId(), targetType, value.id(), sourceType));
         }
 
         return appendValueInstruction(Instruction::CreateConversion(InstructionKind::IntWrap, nextTemporaryId(), targetType, value.id(), sourceType));

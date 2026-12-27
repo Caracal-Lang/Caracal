@@ -1,0 +1,12 @@
+ Error T0138 Conversion not supported
+    ,-[Diagnostics/Input/fromString.cara:3:23]
+  1 | def main() i32
+  2 | {
+  3 |     value := i32.from("a");
+    .                       ---
+    .                        `-- 'string' cannot be converted to 'i32' here
+  4 |     _ = value;
+  5 |     return 0;
+  6 | }
+    `----
+  Fix: 'i32.from' only converts integers.

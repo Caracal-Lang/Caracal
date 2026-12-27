@@ -33,6 +33,11 @@ namespace Caracal
             conversions.overloads.push_back(conversionTemplate);
             conversion = resolveGenericCallee(unit, callIndex, NodeLayout::functionCallTypeArguments(buffer, callIndex), conversions);
         }
+        else if (isConversionOfFloatLiteralToFloat(unit, callIndex, m_module.getFunctionDefinition(conversionTemplate).parentType()))
+        {
+            // 0.1 in f64.from(0.1) is an f64
+            conversion = specializationOf(conversionTemplate, { m_module.getFunctionDefinition(conversionTemplate).parentType() });
+        }
         else
         {
             conversion = inferMethodTemplateCallee(unit, callIndex, conversionTemplate, binaryLayout.left);
@@ -51,26 +56,55 @@ namespace Caracal
         return finishResolvedMethodCall(unit, index, callIndex, nameExpressionIndex, conversion, context);
     }
 
+    bool TypeChecker::isConversionOfFloatLiteralToFloat(const CompilationUnit& unit, u32 callIndex, Type targetType) const
+    {
+        const auto* targetDescription = m_module.tryGetBuiltinTypeDescription(targetType);
+        if (targetDescription == nullptr || targetDescription->kind != BuiltinTypeKind::Float)
+        {
+            return false;
+        }
+
+        auto arguments = std::vector<u32>{};
+        NodeLayout::functionCall(unit.nodeBuffer, callIndex, arguments);
+        if (arguments.size() != 1)
+        {
+            return false;
+        }
+
+        const auto& tokens = m_compilationContext.tokenBuffer(unit.fileId);
+        const auto literal = tryGetUntypedNumberLiteral(unit.nodeBuffer, tokens, NodeLayout::argumentValue(unit.nodeBuffer, arguments.front()));
+        if (!literal.has_value())
+        {
+            return false;
+        }
+
+        const auto lexeme = m_compilationContext.getLexeme(unit.fileId, unit.nodeBuffer.mainToken(*literal));
+        const auto isFloatLiteral = lexeme.find('.') != std::string_view::npos;
+        return isFloatLiteral;
+    }
+
     bool TypeChecker::checkConversionSource(const CompilationUnit& unit, u32 callIndex, Type conversion)
     {
         const auto& definition = m_module.getFunctionDefinition(conversion);
         const auto sourceType = definition.parameters().front().type();
         const auto* sourceDescription = m_module.tryGetBuiltinTypeDescription(sourceType);
-        auto acceptedKind = BuiltinTypeKind::Int;
+        const auto* targetDescription = m_module.tryGetBuiltinTypeDescription(definition.parentType());
+        const auto isIntegerSource = sourceDescription != nullptr && sourceDescription->kind == BuiltinTypeKind::Int;
+        const auto isFloatSource = sourceDescription != nullptr && sourceDescription->kind == BuiltinTypeKind::Float;
+        const auto isFloatTarget = targetDescription != nullptr && targetDescription->kind == BuiltinTypeKind::Float;
+        auto isAccepted = isIntegerSource || (isFloatSource && isFloatTarget);
         auto methodName = BuiltinFromMethodName;
         if (definition.intrinsicKind() == IntrinsicKind::ConvertTruncate)
         {
-            acceptedKind = BuiltinTypeKind::Float;
+            isAccepted = isFloatSource;
             methodName = BuiltinTruncateMethodName;
         }
 
-        if (sourceDescription != nullptr && sourceDescription->kind == acceptedKind)
+        if (isAccepted)
         {
             return true;
         }
 
-        const auto isNumberSource = sourceDescription != nullptr
-            && (sourceDescription->kind == BuiltinTypeKind::Int || sourceDescription->kind == BuiltinTypeKind::Float);
         auto location = ExpressionSourceLocation(m_compilationContext, unit, callIndex);
         auto arguments = std::vector<u32>{};
         NodeLayout::functionCall(unit.nodeBuffer, callIndex, arguments);
@@ -85,7 +119,8 @@ namespace Caracal
             formatTypeName(m_module, sourceType),
             formatTypeName(m_module, definition.parentType()),
             methodName,
-            isNumberSource);
+            isIntegerSource || isFloatSource,
+            isFloatTarget);
         return false;
     }
 }

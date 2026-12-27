@@ -712,14 +712,14 @@ namespace Caracal
         }
 
         const auto targetZero = zeroOfNumberType(m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(memberLayout.left)));
-        if (!targetZero || !isIntegerFoldValue(*targetZero))
+        if (!targetZero)
         {
             return false;
         }
 
         const auto callee = NodeLayout::functionCallee(buffer, memberLayout.right);
         const auto methodName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(callee));
-        return methodName == BuiltinFromMethodName || methodName == BuiltinTruncateMethodName;
+        return methodName == BuiltinFromMethodName || (methodName == BuiltinTruncateMethodName && isIntegerFoldValue(*targetZero));
     }
 
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateConversionCall(const CompilationUnit& unit, u32 memberAccessNode)
@@ -739,17 +739,32 @@ namespace Caracal
             return std::nullopt;
         }
 
-        const auto argument = evaluateExpression(unit, arguments.front(), std::nullopt);
+        const auto targetTypeName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(memberLayout.left));
+        const auto targetZero = *zeroOfNumberType(targetTypeName);
+        const auto isFloatTarget = isFloatFoldValue(targetZero);
+        auto literalType = std::optional<FoldValue>{};
+        if (isFloatTarget && isUntypedNumberLiteral(buffer, m_compilationContext.tokenBuffer(unit.fileId), arguments.front()))
+        {
+            // 0.1 in f64.from(0.1) is an f64
+            literalType = targetZero;
+        }
+
+        const auto argument = evaluateExpression(unit, arguments.front(), literalType);
         if (!argument)
         {
             return std::nullopt;
         }
 
-        const auto targetTypeName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(memberLayout.left));
         const auto callee = NodeLayout::functionCallee(buffer, memberLayout.right);
         const auto methodName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(callee));
         const auto isTruncate = methodName == BuiltinTruncateMethodName;
-        if (!argument->isNumber() || argument->isFloat() != isTruncate)
+        auto isAccepted = argument->isNumber() && (isFloatTarget || !argument->isFloat());
+        if (isTruncate)
+        {
+            isAccepted = argument->isFloat();
+        }
+
+        if (!isAccepted)
         {
             if (!isInsideConstantValue())
             {
@@ -759,13 +774,14 @@ namespace Caracal
                     std::string(argument->typeName()),
                     std::string(targetTypeName),
                     std::string(methodName),
-                    argument->isNumber());
+                    argument->isNumber(),
+                    isFloatTarget);
             }
 
             return std::nullopt;
         }
 
-        const auto targetDescription = NumberDescriptionOf(*zeroOfNumberType(targetTypeName));
+        const auto targetDescription = NumberDescriptionOf(targetZero);
         if (isTruncate)
         {
             return CompileTimeValue{ foldFloatToInteger(*argument->foldValue(), targetDescription) };

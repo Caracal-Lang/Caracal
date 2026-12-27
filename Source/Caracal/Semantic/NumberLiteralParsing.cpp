@@ -101,7 +101,7 @@ namespace Caracal
         return value;
     }
 
-    bool isUntypedNumberLiteral(const NodeBuffer& buffer, const TokenBuffer& tokens, u32 expressionNode)
+    std::optional<u32> tryGetUntypedNumberLiteral(const NodeBuffer& buffer, const TokenBuffer& tokens, u32 expressionNode)
     {
         auto node = NodeLayout::stripGroupings(buffer, expressionNode);
         if (buffer.kind(node) == NodeKind::UnaryExpression
@@ -110,7 +110,17 @@ namespace Caracal
             node = NodeLayout::stripGroupings(buffer, NodeLayout::unaryOperand(node));
         }
 
-        return buffer.kind(node) == NodeKind::NumberLiteral && !NodeLayout::optionalChild(buffer, node).hasChild;
+        if (buffer.kind(node) != NodeKind::NumberLiteral || NodeLayout::optionalChild(buffer, node).hasChild)
+        {
+            return std::nullopt;
+        }
+
+        return node;
+    }
+
+    bool isUntypedNumberLiteral(const NodeBuffer& buffer, const TokenBuffer& tokens, u32 expressionNode)
+    {
+        return tryGetUntypedNumberLiteral(buffer, tokens, expressionNode).has_value();
     }
 
     std::optional<NumberLiteralValue> tryParseNumberLiteralValue(std::string_view lexeme, Type type, const SemanticContext& module)

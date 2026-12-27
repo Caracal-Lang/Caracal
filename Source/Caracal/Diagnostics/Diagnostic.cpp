@@ -321,7 +321,7 @@ namespace Caracal
                 return "T0081";
             case DiagnosticKind::T0082_GlobalConstantWithCall:
                 return "T0082";
-            case DiagnosticKind::T0083_IntegerMethodOnNonIntegerType:
+            case DiagnosticKind::T0083_MethodNotAvailableOnBuiltinType:
                 return "T0083";
             case DiagnosticKind::T0089_UnsupportedFloatBits:
                 return "T0089";
@@ -622,8 +622,8 @@ namespace Caracal
                 return "Unknown method in builtin type is ignored";
             case DiagnosticKind::T0072_InvalidOperatorMethodSignature:
                 return "Invalid operator method signature";
-            case DiagnosticKind::T0083_IntegerMethodOnNonIntegerType:
-                return "This method is only available on integer types";
+            case DiagnosticKind::T0083_MethodNotAvailableOnBuiltinType:
+                return "This method is not available on this type";
             case DiagnosticKind::T0089_UnsupportedFloatBits:
                 return "Unsupported bit count for floats";
             case DiagnosticKind::T0073_MethodCallMissingDot:

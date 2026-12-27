@@ -35,6 +35,7 @@ namespace Caracal
         IntWiden,
         IntWrap,
         FloatWiden,
+        FloatNarrow,
         FloatToInt,
         SizeOf,
         LogicalNegation,
@@ -111,7 +112,7 @@ namespace Caracal
     //                    a nul byte, type is the array type
     // LoadValue          a address
     // StoreValue         a value, b address, no result
-    // IntToFloat         a operand, c d source type, also IntWiden, IntWrap, FloatWiden and FloatToInt
+    // IntToFloat         a operand, c d source type, also IntWiden, IntWrap, FloatWiden, FloatNarrow and FloatToInt
     // SizeOf             c d measured type
     // ValueNegation      a operand, also LogicalNegation and BitNot
     // Call               a function id, b c start and count in the operand pool, also CallVoid
@@ -240,7 +241,7 @@ namespace Caracal
             return instruction;
         }
 
-        // IntToFloat, IntWiden, IntWrap, FloatWiden or FloatToInt
+        // IntToFloat, IntWiden, IntWrap, FloatWiden, FloatNarrow or FloatToInt
         [[nodiscard]] static Instruction CreateConversion(InstructionKind conversionKind, TemporaryId result, Type resultType, TemporaryId operand, Type sourceType) noexcept
         {
             auto instruction = Instruction{ conversionKind, result, resultType };

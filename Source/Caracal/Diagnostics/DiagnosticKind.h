@@ -215,7 +215,7 @@ namespace Caracal
         T0070_BuiltinMethodBodyIgnored,
         T0071_UnknownBuiltinMethodIgnored,
         T0072_InvalidOperatorMethodSignature,
-        T0083_IntegerMethodOnNonIntegerType,
+        T0083_MethodNotAvailableOnBuiltinType,
         T0089_UnsupportedFloatBits,
 
         // Test diagnostics

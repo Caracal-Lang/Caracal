@@ -1,0 +1,3 @@
+static if f32.from(true) > 0.5
+{
+}

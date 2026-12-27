@@ -260,6 +260,98 @@ test "from to a larger type keeps an unsigned value"
     Assert.isTrue(u64.from(4294967295'u32) == 4294967295);
 }
 
+test "from converts each integer type to the nearest f32"
+{
+    i8Value := -56'i8;
+    u8Value := 200'u8;
+    i16Value := -300'i16;
+    u16Value := 65535'u16;
+    i32Value := -70000'i32;
+    u32Value := 4294967295'u32;
+    i64Value := -5000000000'i64;
+    u64Value := 18446744073709551615'u64;
+
+    Assert.isTrue(approxEquals(f32.from(i8Value), -56.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(u8Value), 200.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(i16Value), -300.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(u16Value), 65535.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(i32Value), -70000.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(u32Value), 4294967296.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(i64Value), -5000000000.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(u64Value), 18446744073709551616.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(-56'i8), -56.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(200'u8), 200.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(-300'i16), -300.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(65535'u16), 65535.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(-70000'i32), -70000.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(4294967295'u32), 4294967296.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(-5000000000'i64), -5000000000.0, 0.0));
+    Assert.isTrue(approxEquals(f32.from(18446744073709551615'u64), 18446744073709551616.0, 0.0));
+}
+
+test "from converts each integer type to the nearest f64"
+{
+    i8Value := -56'i8;
+    u8Value := 200'u8;
+    i16Value := -300'i16;
+    u16Value := 65535'u16;
+    i32Value := -2147483648'i32;
+    u32Value := 4294967295'u32;
+    i64Value := -5000000000'i64;
+    u64Value := 18446744073709551615'u64;
+
+    Assert.isTrue(approxEquals(f64.from(i8Value), -56.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(u8Value), 200.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(i16Value), -300.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(u16Value), 65535.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(i32Value), -2147483648.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(u32Value), 4294967295.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(i64Value), -5000000000.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(u64Value), 18446744073709551616.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(-56'i8), -56.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(200'u8), 200.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(-300'i16), -300.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(65535'u16), 65535.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(-2147483648'i32), -2147483648.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(4294967295'u32), 4294967295.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(-5000000000'i64), -5000000000.0'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(18446744073709551615'u64), 18446744073709551616.0'f64, 0.0));
+}
+
+test "f32 from f64 gives the nearest float"
+{
+    value := 0.1'f64;
+
+    Assert.isTrue(approxEquals(f32.from(value), 0.1'f32, 0.0));
+    Assert.isTrue(approxEquals(f32.from(0.1'f64), 0.1'f32, 0.0));
+}
+
+test "f32 from an f64 outside the range gives infinity"
+{
+    infinity :: 1.0 / 0.0;
+    large := 1000000000000000000000000000000000000000.0'f64;
+
+    Assert.isTrue(f32.from(large) >= infinity);
+    Assert.isTrue(f32.from(-large) <= -infinity);
+    Assert.isTrue(f32.from(1000000000000000000000000000000000000000.0'f64) >= infinity);
+    Assert.isTrue(f32.from(-1000000000000000000000000000000000000000.0'f64) <= -infinity);
+}
+
+test "f64 from f32 keeps the value"
+{
+    value := 0.1'f32;
+    
+    Assert.isTrue(approxEquals(f64.from(value), 0.100000001490116119384765625'f64, 0.0));
+    Assert.isTrue(approxEquals(f32.from(f64.from(value)), value, 0.0));
+    Assert.isTrue(approxEquals(f64.from(0.1'f32), 0.100000001490116119384765625'f64, 0.0));
+}
+
+test "f64 from a literal does not lose precision"
+{
+    Assert.isTrue(approxEquals(f64.from(0.1), 0.1'f64, 0.0));
+    Assert.isTrue(approxEquals(f64.from(-0.1), -0.1'f64, 0.0));
+}
+
 test "truncate drops the fraction"
 {
     positive := 5.7;

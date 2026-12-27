@@ -107,10 +107,15 @@ namespace Caracal
         const auto* operatorDefinition = TryGetBuiltinOperatorDefinition(methodName);
         const auto* intrinsicDefinition = TryGetBuiltinIntrinsicDefinition(methodName);
         const auto* typeDescription = module.tryGetBuiltinTypeDescription(typeType);
-        const auto isIntegerType = typeDescription != nullptr && typeDescription->kind == BuiltinTypeKind::Int;
-        if (intrinsicDefinition != nullptr && !isIntegerType)
+        auto isAvailable = typeDescription != nullptr && typeDescription->kind == BuiltinTypeKind::Int;
+        if (typeDescription != nullptr && typeDescription->kind == BuiltinTypeKind::Float)
         {
-            diagnostics.addIntegerMethodOnNonIntegerTypeError(
+            isAvailable = intrinsicDefinition != nullptr && intrinsicDefinition->kind == IntrinsicKind::ConvertFrom;
+        }
+
+        if (intrinsicDefinition != nullptr && !isAvailable)
+        {
+            diagnostics.addMethodNotAvailableOnBuiltinTypeError(
                 unit.source,
                 methodLocation,
                 std::string(methodName),

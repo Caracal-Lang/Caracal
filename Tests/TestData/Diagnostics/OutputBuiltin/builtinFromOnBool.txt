@@ -1,0 +1,12 @@
+ Error T0083 This method is not available on this type
+    ,-[Diagnostics/InputBuiltin/builtinFromOnBool.cara:4:14]
+  1 | #builtin(kind = bool)
+  2 | type bool
+  3 | {
+  4 |     def bool.from'T(value: T) bool {}
+    .              ----
+    .                `-- 'from' cannot be declared on builtin type 'bool'
+  5 | }
+  6 | 
+    `----
+  Fix: Declare 'from' on 'i32' or 'u8' instead.

@@ -1219,7 +1219,7 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
-    void DiagnosticsBag::addConversionNotSupportedError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& sourceTypeName, const std::string& targetTypeName, const std::string& methodName, bool isNumberSource)
+    void DiagnosticsBag::addConversionNotSupportedError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& sourceTypeName, const std::string& targetTypeName, const std::string& methodName, bool isNumberSource, bool isFloatTarget)
     {
         auto label = "'" + sourceTypeName + "' cannot be converted to '" + targetTypeName + "' here";
         auto fix = std::string{};
@@ -1235,6 +1235,10 @@ namespace Caracal
             {
                 fix = "Use '" + targetTypeName + ".from' to convert an integer to another integer type.";
             }
+        }
+        else if (isFloatTarget)
+        {
+            fix = "'" + targetTypeName + ".from' only converts integers and floats.";
         }
         else
         {
@@ -1269,11 +1273,11 @@ namespace Caracal
         m_diagnostics.push_back(std::move(diagnostic));
     }
 
-    void DiagnosticsBag::addIntegerMethodOnNonIntegerTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& methodName, const std::string& typeName)
+    void DiagnosticsBag::addMethodNotAvailableOnBuiltinTypeError(const SourceTextSharedPtr& source, const SourceLocation& location, const std::string& methodName, const std::string& typeName)
     {
         auto diagnostic = Diagnostic(
             DiagnosticLevel::Error,
-            DiagnosticKind::T0083_IntegerMethodOnNonIntegerType,
+            DiagnosticKind::T0083_MethodNotAvailableOnBuiltinType,
             source,
             location,
             "Declare '" + methodName + "' on 'i32' or 'u8' instead.");

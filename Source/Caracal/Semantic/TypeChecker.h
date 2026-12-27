@@ -297,6 +297,7 @@ namespace Caracal
         void addTypeParameterBindings(const CompilationUnit& unit, u32 typeParametersNode, const std::vector<Type>& types);
         [[nodiscard]] CheckedValue typeCheckGenericFunctionCall(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet, const ExpressionContext& context);
         [[nodiscard]] Type resolveGenericCallee(const CompilationUnit& unit, u32 index, u32 typeArgumentsNode, const OverloadSet& overloadSet);
+        [[nodiscard]] bool isConversionOfFloatLiteralToFloat(const CompilationUnit& unit, u32 callIndex, Type targetType) const;
         [[nodiscard]] Type inferMethodTemplateCallee(const CompilationUnit& unit, u32 callIndex, Type methodTemplate, u32 receiverIndex);
         [[nodiscard]] Type specializationOf(Type templateType, const std::vector<Type>& typeArguments);
         [[nodiscard]] Type tryGetInferredCallee(const CompilationUnit& unit, u32 callIndex, Type templateType) const noexcept;

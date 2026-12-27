@@ -8,6 +8,8 @@ type f64
 
     def f64.negate(value: f64) f64 {}
 
+    def f64.from'T(value: T) f64 {}
+
     // omit equals/ not equals for floats because they are usually cause bugs
     def f64.lessThan(lhs: f64, rhs: f64) bool {}
     def f64.lessOrEqual(lhs: f64, rhs: f64) bool {}

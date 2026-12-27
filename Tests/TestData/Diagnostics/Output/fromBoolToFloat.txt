@@ -1,0 +1,12 @@
+ Error T0138 Conversion not supported
+    ,-[Diagnostics/Input/fromBoolToFloat.cara:3:23]
+  1 | def main() i32
+  2 | {
+  3 |     value := f32.from(true);
+    .                       ----
+    .                         `-- 'bool' cannot be converted to 'f32' here
+  4 |     _ = value;
+  5 |     return 0;
+  6 | }
+    `----
+  Fix: 'f32.from' only converts integers and floats.

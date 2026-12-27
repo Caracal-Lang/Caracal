@@ -8,6 +8,8 @@ type f32
 
     def f32.negate(value: f32) f32 {}
 
+    def f32.from'T(value: T) f32 {}
+
     // omit equals/ not equals for floats because they are usually cause bugs
     def f32.lessThan(lhs: f32, rhs: f32) bool {}
     def f32.lessOrEqual(lhs: f32, rhs: f32) bool {}
