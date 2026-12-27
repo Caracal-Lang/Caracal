@@ -1,0 +1,15 @@
+def widen'T(value: T) i64
+{
+    return i64.from(value);
+}
+
+def main() i32
+{
+    unsignedValue := 200'u8;
+    signedValue := -5;
+    if widen(unsignedValue) == 200 and widen(signedValue) == -5
+    {
+        return 7;
+    }
+    return 0;
+}
