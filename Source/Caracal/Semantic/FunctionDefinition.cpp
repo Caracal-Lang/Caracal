@@ -65,6 +65,6 @@ namespace Caracal
 
     bool isConversionIntrinsicKind(IntrinsicKind kind) noexcept
     {
-        return kind == IntrinsicKind::ConvertWrap || kind == IntrinsicKind::ConvertTruncate;
+        return kind == IntrinsicKind::ConvertFrom || kind == IntrinsicKind::ConvertTruncate;
     }
 }

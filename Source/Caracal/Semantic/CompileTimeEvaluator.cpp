@@ -719,7 +719,7 @@ namespace Caracal
 
         const auto callee = NodeLayout::functionCallee(buffer, memberLayout.right);
         const auto methodName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(callee));
-        return methodName == BuiltinWrapMethodName || methodName == BuiltinTruncateMethodName;
+        return methodName == BuiltinFromMethodName || methodName == BuiltinTruncateMethodName;
     }
 
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateConversionCall(const CompilationUnit& unit, u32 memberAccessNode)

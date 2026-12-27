@@ -3,10 +3,10 @@
   1 | #builtin(kind = int, bits = 8, signed = false)
   2 | type u8
   3 | {
-  4 |     def u8.wrap(value: u8) u8 {}
+  4 |     def u8.from(value: u8) u8 {}
     .            ----
-    .              `-- Operator method 'wrap' does not match the required signature
+    .              `-- Operator method 'from' does not match the required signature
   5 | }
   6 | 
     `----
-  Fix: Declare the operator as 'u8.wrap'T(value: T) u8'.
+  Fix: Declare the operator as 'u8.from'T(value: T) u8'.

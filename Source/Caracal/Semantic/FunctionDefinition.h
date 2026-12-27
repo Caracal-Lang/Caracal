@@ -38,7 +38,7 @@ namespace Caracal
         BitNot,
         ShiftLeft,
         ShiftRight,
-        ConvertWrap,
+        ConvertFrom,
         ConvertTruncate,
     };
 

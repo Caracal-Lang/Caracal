@@ -76,7 +76,7 @@ namespace Caracal
             { BuiltinBitNotMethodName, BuiltinIntrinsicShape::Unary, IntrinsicKind::BitNot },
             { BuiltinShiftLeftMethodName, BuiltinIntrinsicShape::Shift, IntrinsicKind::ShiftLeft },
             { BuiltinShiftRightMethodName, BuiltinIntrinsicShape::Shift, IntrinsicKind::ShiftRight },
-            { BuiltinWrapMethodName, BuiltinIntrinsicShape::Conversion, IntrinsicKind::ConvertWrap },
+            { BuiltinFromMethodName, BuiltinIntrinsicShape::Conversion, IntrinsicKind::ConvertFrom },
             { BuiltinTruncateMethodName, BuiltinIntrinsicShape::Conversion, IntrinsicKind::ConvertTruncate },
         };
 

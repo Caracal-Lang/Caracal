@@ -1,3 +1,0 @@
-static if u8.wrap(1.5) == 1
-{
-}

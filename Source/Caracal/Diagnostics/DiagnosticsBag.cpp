@@ -1233,12 +1233,12 @@ namespace Caracal
             fix = "'" + targetTypeName + ".truncate' only converts floats.";
             if (isNumberSource)
             {
-                fix = "Use '" + targetTypeName + ".wrap' to convert an integer to another integer type.";
+                fix = "Use '" + targetTypeName + ".from' to convert an integer to another integer type.";
             }
         }
         else
         {
-            fix = "'" + targetTypeName + ".wrap' only converts integers.";
+            fix = "'" + targetTypeName + ".from' only converts integers.";
             if (isNumberSource)
             {
                 fix = "Use '" + targetTypeName + ".truncate' to convert a float to an integer.";

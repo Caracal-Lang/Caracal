@@ -15,7 +15,7 @@ type u64
     def u64.shiftLeft(value: u64, amount: i32) u64 {}
     def u64.shiftRight(value: u64, amount: i32) u64 {}
 
-    def u64.wrap'T(value: T) u64 {}
+    def u64.from'T(value: T) u64 {}
     def u64.truncate'T(value: T) u64 {}
 
     def u64.equals(lhs: u64, rhs: u64) bool {}

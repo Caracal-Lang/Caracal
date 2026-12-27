@@ -1,6 +1,0 @@
-def main() i32
-{
-    value := u8.wrap(true);
-    _ = value;
-    return 0;
-}

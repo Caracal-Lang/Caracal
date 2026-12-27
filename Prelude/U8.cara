@@ -15,7 +15,7 @@ type u8
     def u8.shiftLeft(value: u8, amount: i32) u8 {}
     def u8.shiftRight(value: u8, amount: i32) u8 {}
 
-    def u8.wrap'T(value: T) u8 {}
+    def u8.from'T(value: T) u8 {}
     def u8.truncate'T(value: T) u8 {}
 
     def u8.equals(lhs: u8, rhs: u8) bool {}

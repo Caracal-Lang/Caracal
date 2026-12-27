@@ -1,0 +1,18 @@
+def toSigned(value: u32) i32
+{
+    return i32.from(value);
+}
+
+def toUnsigned(value: i8) u8
+{
+    return u8.from(value);
+}
+
+def main() i32
+{
+    if toSigned(4294967295) == -1 and toUnsigned(-56) == 200
+    {
+        return 7;
+    }
+    return 0;
+}

@@ -1,0 +1,12 @@
+ Error T0083 This method is only available on integer types
+    ,-[Diagnostics/InputBuiltin/builtinFromOnFloat.cara:4:13]
+  1 | #builtin(kind = float, bits = 32)
+  2 | type f32
+  3 | {
+  4 |     def f32.from'T(value: T) f32 {}
+    .             ----
+    .               `-- 'from' cannot be declared on builtin type 'f32'
+  5 | }
+  6 | 
+    `----
+  Fix: Declare 'from' on 'i32' or 'u8' instead.

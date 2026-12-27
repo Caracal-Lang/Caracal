@@ -15,7 +15,7 @@ type i16
     def i16.shiftLeft(value: i16, amount: i32) i16 {}
     def i16.shiftRight(value: i16, amount: i32) i16 {}
 
-    def i16.wrap'T(value: T) i16 {}
+    def i16.from'T(value: T) i16 {}
     def i16.truncate'T(value: T) i16 {}
 
     def i16.equals(lhs: i16, rhs: i16) bool {}

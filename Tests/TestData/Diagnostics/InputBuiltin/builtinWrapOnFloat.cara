@@ -1,5 +1,0 @@
-#builtin(kind = float, bits = 32)
-type f32
-{
-    def f32.wrap'T(value: T) f32 {}
-}

@@ -57,7 +57,7 @@ namespace Caracal
         const auto sourceType = definition.parameters().front().type();
         const auto* sourceDescription = m_module.tryGetBuiltinTypeDescription(sourceType);
         auto acceptedKind = BuiltinTypeKind::Int;
-        auto methodName = BuiltinWrapMethodName;
+        auto methodName = BuiltinFromMethodName;
         if (definition.intrinsicKind() == IntrinsicKind::ConvertTruncate)
         {
             acceptedKind = BuiltinTypeKind::Float;

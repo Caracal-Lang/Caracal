@@ -1,0 +1,12 @@
+ Error T0138 Conversion not supported
+    ,-[Diagnostics/Input/fromBool.cara:3:22]
+  1 | def main() i32
+  2 | {
+  3 |     value := u8.from(true);
+    .                      ----
+    .                        `-- 'bool' cannot be converted to 'u8' here
+  4 |     _ = value;
+  5 |     return 0;
+  6 | }
+    `----
+  Fix: 'u8.from' only converts integers.

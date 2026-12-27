@@ -1,0 +1,9 @@
+v :: init i32;
+
+g :: u8.from(v);
+
+def main() u8
+{
+    v = 3;
+    return g;
+}

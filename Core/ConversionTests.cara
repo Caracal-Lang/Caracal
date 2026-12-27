@@ -18,6 +18,7 @@ test "u8 widens to i32"
     small := 200'u8;
     fromVariable : i32 = small;
     fromConstant : i32 : 200'u8;
+
     Assert.isTrue(fromVariable == 200);
     Assert.isTrue(fromConstant == 200);
 }
@@ -27,6 +28,7 @@ test "u32 past the i32 range widens to i64"
     large := 4000000000'u32;
     fromVariable : i64 = large;
     fromConstant : i64 : 4000000000'u32;
+
     Assert.isTrue(fromVariable == 4000000000'i64);
     Assert.isTrue(fromConstant == 4000000000'i64);
 }
@@ -34,6 +36,7 @@ test "u32 past the i32 range widens to i64"
 test "u8 widens to an i32 argument"
 {
     value := 255'u8;
+
     Assert.isTrue(conversionTestArgument(value) == 255);
     Assert.isTrue(conversionTestArgument(255'u8) == 255);
 }
@@ -41,6 +44,7 @@ test "u8 widens to an i32 argument"
 test "u8 widens to an i32 return value"
 {
     value := 255'u8;
+
     Assert.isTrue(conversionTestReturn(value) == 255);
     Assert.isTrue(conversionTestReturn(255'u8) == 255);
 }
@@ -50,6 +54,7 @@ test "u8 widens to an i32 field"
     value := 255'u8;
     box := ConversionTestBox.new(0);
     box.content = value;
+
     Assert.isTrue(box.content == 255);
     box.content = 254'u8;
     Assert.isTrue(box.content == 254);
@@ -58,6 +63,7 @@ test "u8 widens to an i32 field"
 test "bitNot of u8 widened to i32"
 {
     value := 255'u8;
+
     Assert.isTrue(i32.bitNot(value) == -256);
     Assert.isTrue(i32.bitNot(255'u8) == -256);
 }
@@ -65,6 +71,7 @@ test "bitNot of u8 widened to i32"
 test "comparisons with literals and u8 use the type of the variable"
 {
     value := 255'u8;
+
     Assert.isTrue(value %+ 1 == 0'u8);
     Assert.isTrue(1 %+ value == 0'u8);
     Assert.isTrue(255'u8 %+ 1 == 0'u8);
@@ -73,6 +80,7 @@ test "comparisons with literals and u8 use the type of the variable"
 test "comparisons with literals and i64 use the type of the variable"
 {
     value := 5'i64;
+
     Assert.isTrue(value == 5);
     Assert.isTrue(5 == value);
     Assert.isTrue(5'i64 == 5);
@@ -81,6 +89,7 @@ test "comparisons with literals and i64 use the type of the variable"
 test "comparisons with literals and f64 use the type of the variable"
 {
     value := 0.1'f64;
+
     Assert.isTrue(value >= 0.1);
     Assert.isTrue(0.1 <= value);
     Assert.isTrue(0.1'f64 >= 0.1);
@@ -90,6 +99,7 @@ test "addition widens u8 to i32"
 {
     small := 200'u8;
     large := 100;
+
     Assert.isTrue(small %+ large == 300);
     Assert.isTrue(large %+ small == 300);
     Assert.isTrue(200'u8 %+ 100'i32 == 300);
@@ -100,6 +110,7 @@ test "addition widens i8 to i64"
 {
     small := -5'i8;
     large := 4000000000'i64;
+
     Assert.isTrue(small %+ large == 3999999995'i64);
     Assert.isTrue(-5'i8 %+ 4000000000'i64 == 3999999995'i64);
 }
@@ -108,6 +119,7 @@ test "division widens u8 to i32"
 {
     small := 200'u8;
     large := 400;
+
     Assert.isTrue(approxEquals(small / large, 0.5, 0.001));
     Assert.isTrue(approxEquals(200'u8 / 400'i32, 0.5, 0.001));
 }
@@ -116,6 +128,7 @@ test "comparison widens i8 to i32"
 {
     small := -1'i8;
     large := 200;
+
     Assert.isTrue(small < large);
     Assert.isTrue(large > small);
     Assert.isTrue(-1'i8 < 200'i32);
@@ -126,43 +139,132 @@ test "comparison widens i32 to i64"
 {
     small := 5;
     large := 5'i64;
+
     Assert.isTrue(small == large);
     Assert.isTrue(large == small);
     Assert.isTrue(5'i32 == 5'i64);
     Assert.isTrue(5'i64 == 5'i32);
 }
 
-test "wrap keeps the low bits"
+test "from keeps the low bits"
 {
-    large := 300;
+    large := 1311768467463790320'i64;
     negative := -1;
-    Assert.isTrue(u8.wrap(large) == 44);
-    Assert.isTrue(u8.wrap(negative) == 255);
-    Assert.isTrue(u8.wrap(300) == 44);
-    Assert.isTrue(u8.wrap(-1) == 255);
+
+    Assert.isTrue(i8.from(large) == -16);
+    Assert.isTrue(u8.from(large) == 240);
+    Assert.isTrue(i16.from(large) == -8464);
+    Assert.isTrue(u16.from(large) == 57072);
+    Assert.isTrue(i32.from(large) == -1698898192);
+    Assert.isTrue(u32.from(large) == 2596069104);
+    Assert.isTrue(i8.from(1311768467463790320'i64) == -16);
+    Assert.isTrue(u8.from(1311768467463790320'i64) == 240);
+    Assert.isTrue(i16.from(1311768467463790320'i64) == -8464);
+    Assert.isTrue(u16.from(1311768467463790320'i64) == 57072);
+    Assert.isTrue(i32.from(1311768467463790320'i64) == -1698898192);
+    Assert.isTrue(u32.from(1311768467463790320'i64) == 2596069104);
+    Assert.isTrue(u8.from(negative) == 255);
+    Assert.isTrue(u8.from(-1) == 255);
 }
 
-test "wrap to the same size changes the sign"
+test "from to the same size changes the sign"
 {
-    large := 4294967295'u32;
-    small := 200'u8;
-    Assert.isTrue(i32.wrap(large) == -1);
-    Assert.isTrue(i8.wrap(small) == -56);
-    Assert.isTrue(i32.wrap(4294967295'u32) == -1);
-    Assert.isTrue(i8.wrap(200'u8) == -56);
+    u8Value := 200'u8;
+    i8Value := -56'i8;
+    u16Value := 65535'u16;
+    i16Value := -1'i16;
+    u32Value := 4294967295'u32;
+    i32Value := -1'i32;
+    u64Value := 18446744073709551615'u64;
+    i64Value := -1'i64;
+
+    Assert.isTrue(i8.from(u8Value) == -56);
+    Assert.isTrue(u8.from(i8Value) == 200);
+    Assert.isTrue(i16.from(u16Value) == -1);
+    Assert.isTrue(u16.from(i16Value) == 65535);
+    Assert.isTrue(i32.from(u32Value) == -1);
+    Assert.isTrue(u32.from(i32Value) == 4294967295);
+    Assert.isTrue(i64.from(u64Value) == -1);
+    Assert.isTrue(u64.from(i64Value) == 18446744073709551615);
+    Assert.isTrue(i8.from(200'u8) == -56);
+    Assert.isTrue(u8.from(-56'i8) == 200);
+    Assert.isTrue(i16.from(65535'u16) == -1);
+    Assert.isTrue(u16.from(-1'i16) == 65535);
+    Assert.isTrue(i32.from(4294967295'u32) == -1);
+    Assert.isTrue(u32.from(-1'i32) == 4294967295);
+    Assert.isTrue(i64.from(18446744073709551615'u64) == -1);
+    Assert.isTrue(u64.from(-1'i64) == 18446744073709551615);
 }
 
-test "wrap to a larger type extends the sign"
+test "from to a larger type extends the sign"
 {
-    value := -1'i8;
-    Assert.isTrue(u32.wrap(value) == 4294967295);
-    Assert.isTrue(u32.wrap(-1'i8) == 4294967295);
+    i8Value := -56'i8;
+    i16Value := -300'i16;
+    i32Value := -70000'i32;
+
+    Assert.isTrue(i16.from(i8Value) == -56);
+    Assert.isTrue(u16.from(i8Value) == 65480);
+    Assert.isTrue(i32.from(i8Value) == -56);
+    Assert.isTrue(u32.from(i8Value) == 4294967240);
+    Assert.isTrue(i64.from(i8Value) == -56);
+    Assert.isTrue(u64.from(i8Value) == 18446744073709551560);
+    Assert.isTrue(i32.from(i16Value) == -300);
+    Assert.isTrue(u32.from(i16Value) == 4294966996);
+    Assert.isTrue(i64.from(i16Value) == -300);
+    Assert.isTrue(u64.from(i16Value) == 18446744073709551316);
+    Assert.isTrue(i64.from(i32Value) == -70000);
+    Assert.isTrue(u64.from(i32Value) == 18446744073709481616);
+    Assert.isTrue(i16.from(-56'i8) == -56);
+    Assert.isTrue(u16.from(-56'i8) == 65480);
+    Assert.isTrue(i32.from(-56'i8) == -56);
+    Assert.isTrue(u32.from(-56'i8) == 4294967240);
+    Assert.isTrue(i64.from(-56'i8) == -56);
+    Assert.isTrue(u64.from(-56'i8) == 18446744073709551560);
+    Assert.isTrue(i32.from(-300'i16) == -300);
+    Assert.isTrue(u32.from(-300'i16) == 4294966996);
+    Assert.isTrue(i64.from(-300'i16) == -300);
+    Assert.isTrue(u64.from(-300'i16) == 18446744073709551316);
+    Assert.isTrue(i64.from(-70000'i32) == -70000);
+    Assert.isTrue(u64.from(-70000'i32) == 18446744073709481616);
+}
+
+test "from to a larger type keeps an unsigned value"
+{
+    u8Value := 200'u8;
+    u16Value := 65535'u16;
+    u32Value := 4294967295'u32;
+    
+    Assert.isTrue(i16.from(u8Value) == 200);
+    Assert.isTrue(u16.from(u8Value) == 200);
+    Assert.isTrue(i32.from(u8Value) == 200);
+    Assert.isTrue(u32.from(u8Value) == 200);
+    Assert.isTrue(i64.from(u8Value) == 200);
+    Assert.isTrue(u64.from(u8Value) == 200);
+    Assert.isTrue(i32.from(u16Value) == 65535);
+    Assert.isTrue(u32.from(u16Value) == 65535);
+    Assert.isTrue(i64.from(u16Value) == 65535);
+    Assert.isTrue(u64.from(u16Value) == 65535);
+    Assert.isTrue(i64.from(u32Value) == 4294967295);
+    Assert.isTrue(u64.from(u32Value) == 4294967295);
+    Assert.isTrue(i16.from(200'u8) == 200);
+    Assert.isTrue(u16.from(200'u8) == 200);
+    Assert.isTrue(i32.from(200'u8) == 200);
+    Assert.isTrue(u32.from(200'u8) == 200);
+    Assert.isTrue(i64.from(200'u8) == 200);
+    Assert.isTrue(u64.from(200'u8) == 200);
+    Assert.isTrue(i32.from(65535'u16) == 65535);
+    Assert.isTrue(u32.from(65535'u16) == 65535);
+    Assert.isTrue(i64.from(65535'u16) == 65535);
+    Assert.isTrue(u64.from(65535'u16) == 65535);
+    Assert.isTrue(i64.from(4294967295'u32) == 4294967295);
+    Assert.isTrue(u64.from(4294967295'u32) == 4294967295);
 }
 
 test "truncate drops the fraction"
 {
     positive := 5.7;
     negative := -5.7;
+
     Assert.isTrue(i32.truncate(positive) == 5);
     Assert.isTrue(i32.truncate(negative) == -5);
     Assert.isTrue(i32.truncate(5.7) == 5);
@@ -173,6 +275,7 @@ test "truncate clamps a value outside the range"
 {
     large := 3000000000.0;
     negative := -1.0;
+
     Assert.isTrue(i32.truncate(large) == 2147483647);
     Assert.isTrue(u8.truncate(large) == 255);
     Assert.isTrue(u8.truncate(negative) == 0);
@@ -184,6 +287,7 @@ test "truncate clamps a value outside the range"
 test "truncate of NaN returns zero"
 {
     zero := 0.0;
+
     Assert.isTrue(i32.truncate(zero / zero) == 0);
     Assert.isTrue(i32.truncate(0.0 / 0.0) == 0);
 }

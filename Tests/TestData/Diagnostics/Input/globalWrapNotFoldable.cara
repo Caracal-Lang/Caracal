@@ -1,9 +1,0 @@
-v :: init i32;
-
-g :: u8.wrap(v);
-
-def main() u8
-{
-    v = 3;
-    return g;
-}

@@ -1,0 +1,190 @@
+FunctionDefinitionStatement: {
+    Type: (u32) -> i32
+    Name: toSigned
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: u32
+                Lexeme: u32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: i32
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: i32
+                        Function type: (u32) -> i32
+                        NameExpression: {
+                            Type: (u32) -> i32
+                            Name: from
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: u32
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (i8) -> u8
+    Name: toUnsigned
+    ParametersNode(1): {
+        ParameterNode: {
+            Name: value
+            TypeNameNode: {
+                Type: i8
+                Lexeme: i8
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: u8
+            Lexeme: u8
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: u8
+            BinaryExpression: {
+                Type: u8
+                Left: {
+                    NameExpression: {
+                        Type: u8
+                        Name: u8
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: u8
+                        Function type: (i8) -> u8
+                        NameExpression: {
+                            Type: (i8) -> u8
+                            Name: from
+                        }
+                        ArgumentsNode(1): {
+                            NameExpression: {
+                                Type: i8
+                                Name: value
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                FunctionCallExpression: {
+                                    Type: i32
+                                    Function type: (u32) -> i32
+                                    NameExpression: {
+                                        Type: (u32) -> i32
+                                        Name: toSigned
+                                    }
+                                    ArgumentsNode(1): {
+                                        NumberLiteral: 4294967295
+                                    }
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                UnaryExpression: {
+                                    Type: i32
+                                    Operation: ValueNegation
+                                    Expression: {
+                                        NumberLiteral: 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                FunctionCallExpression: {
+                                    Type: u8
+                                    Function type: (i8) -> u8
+                                    NameExpression: {
+                                        Type: (i8) -> u8
+                                        Name: toUnsigned
+                                    }
+                                    ArgumentsNode(1): {
+                                        UnaryExpression: {
+                                            Type: i8
+                                            Operation: ValueNegation
+                                            Expression: {
+                                                NumberLiteral: 56
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                NumberLiteral: 200
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 7
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}
