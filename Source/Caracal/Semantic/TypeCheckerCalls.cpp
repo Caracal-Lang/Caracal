@@ -476,16 +476,11 @@ namespace Caracal
         const auto isToCStringIntrinsic = intrinsicKind == IntrinsicKind::StringToCString;
         const auto isGrowthIntrinsic = intrinsicKind == IntrinsicKind::ArrayAdd
             || intrinsicKind == IntrinsicKind::ArrayRemove;
-        const auto isBitwiseIntrinsic = intrinsicKind == IntrinsicKind::BitAnd
-            || intrinsicKind == IntrinsicKind::BitOr
-            || intrinsicKind == IntrinsicKind::BitXor
-            || intrinsicKind == IntrinsicKind::BitNot
-            || intrinsicKind == IntrinsicKind::ShiftLeft
-            || intrinsicKind == IntrinsicKind::ShiftRight;
+        const auto isIntegerIntrinsic = isIntegerIntrinsicKind(intrinsicKind);
         const auto isConversion = isConversionIntrinsicKind(intrinsicKind);
 
         auto foldedCall = std::optional<FoldValue>{};
-        if (isBitwiseIntrinsic || isConversion)
+        if (isIntegerIntrinsic || isConversion)
         {
             std::vector<std::optional<FoldValue>> foldedArguments(fixedParameterCount);
             for (size_t i = 0; i < fixedParameterCount; ++i)
@@ -580,7 +575,7 @@ namespace Caracal
         // the call is not emitted when it folded, a parameter got no argument or the receiver is missing
         const auto calleeKind = checkedDefinition.functionType();
         auto canEmitCall = !foldedCall.has_value()
-            && (isBitwiseIntrinsic
+            && (isIntegerIntrinsic
                 || isConversion
                 || isElementIntrinsic
                 || isSliceIntrinsic
@@ -879,9 +874,9 @@ namespace Caracal
                 emittedCallValue = m_emitter.emitSliceIntrinsic(
                     implicitArgument.value(), checkedDefinition.parameters().front().type().toBaseType(), callReturnType.toValue());
             }
-            else if (isBitwiseIntrinsic)
+            else if (isIntegerIntrinsic)
             {
-                emittedCallValue = m_emitter.emitBitwiseIntrinsic(intrinsicKind, callArguments, callReturnType.toValue());
+                emittedCallValue = m_emitter.emitIntegerIntrinsic(intrinsicKind, callArguments, callReturnType.toValue());
             }
             else if (isConversion)
             {

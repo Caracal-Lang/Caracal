@@ -38,11 +38,12 @@ namespace Caracal
         BitNot,
         ShiftLeft,
         ShiftRight,
+        DivideTruncate,
         ConvertFrom,
         ConvertTruncate,
     };
 
-    [[nodiscard]] CARACAL_API bool isBitwiseIntrinsicKind(IntrinsicKind kind) noexcept;
+    [[nodiscard]] CARACAL_API bool isIntegerIntrinsicKind(IntrinsicKind kind) noexcept;
     [[nodiscard]] CARACAL_API bool isConversionIntrinsicKind(IntrinsicKind kind) noexcept;
 
     struct GenericFunctionData

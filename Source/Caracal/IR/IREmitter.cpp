@@ -1116,7 +1116,7 @@ namespace Caracal
         }
     }
 
-    ValueRef IREmitter::emitBitwiseIntrinsic(IntrinsicKind intrinsicKind, std::span<const ValueRef> arguments, Type resultType)
+    ValueRef IREmitter::emitIntegerIntrinsic(IntrinsicKind intrinsicKind, std::span<const ValueRef> arguments, Type resultType)
     {
         if (arguments.empty() || !canEmitWith({ arguments[0] }))
         {
@@ -1164,6 +1164,10 @@ namespace Caracal
                     return appendBinaryInstruction(InstructionKind::ShiftLeft, arguments[0], maskedAmount, resultType);
                 }
                 return appendBinaryInstruction(InstructionKind::ShiftRight, arguments[0], maskedAmount, resultType);
+            }
+            case IntrinsicKind::DivideTruncate:
+            {
+                return appendBinaryInstruction(InstructionKind::Divide, arguments[0], arguments[1], resultType);
             }
             default:
             {

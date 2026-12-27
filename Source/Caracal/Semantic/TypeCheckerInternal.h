@@ -67,7 +67,7 @@ namespace Caracal
                 {
                     const auto* definition = module.tryGetFunctionDefinition(methodType);
                     if (definition != nullptr
-                        && (isBitwiseIntrinsicKind(definition->intrinsicKind()) || isConversionIntrinsicKind(definition->intrinsicKind())))
+                        && (isIntegerIntrinsicKind(definition->intrinsicKind()) || isConversionIntrinsicKind(definition->intrinsicKind())))
                     {
                         // foldable builtins are fine but arguments can force this into a runtime call
                         std::vector<u32> arguments;

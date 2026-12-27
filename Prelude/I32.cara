@@ -5,6 +5,7 @@ type i32
     def i32.subtract(lhs: i32, rhs: i32) i32 {}
     def i32.multiply(lhs: i32, rhs: i32) i32 {}
     def i32.divide(lhs: i32, rhs: i32) f32 {}
+    def i32.divideTruncate(lhs: i32, rhs: i32) i32 {}
 
     def i32.negate(value: i32) i32 {}
     

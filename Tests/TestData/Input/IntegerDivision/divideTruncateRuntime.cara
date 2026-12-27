@@ -1,0 +1,48 @@
+def divideI8(dividend: i8, divisor: i8) i8
+{
+    return i8.divideTruncate(dividend, divisor);
+}
+
+def divideI16(dividend: i16, divisor: i16) i16
+{
+    return i16.divideTruncate(dividend, divisor);
+}
+
+def divideI32(dividend: i32, divisor: i32) i32
+{
+    return i32.divideTruncate(dividend, divisor);
+}
+
+def divideI64(dividend: i64, divisor: i64) i64
+{
+    return i64.divideTruncate(dividend, divisor);
+}
+
+def divideU8(dividend: u8, divisor: u8) u8
+{
+    return u8.divideTruncate(dividend, divisor);
+}
+
+def divideU16(dividend: u16, divisor: u16) u16
+{
+    return u16.divideTruncate(dividend, divisor);
+}
+
+def divideU32(dividend: u32, divisor: u32) u32
+{
+    return u32.divideTruncate(dividend, divisor);
+}
+
+def divideU64(dividend: u64, divisor: u64) u64
+{
+    return u64.divideTruncate(dividend, divisor);
+}
+
+def main() i32
+{
+    if divideI32(-7, 2) == -3 and divideU8(200, 3) == 66 and divideI64(5, 0) == 0
+    {
+        return 7;
+    }
+    return 0;
+}

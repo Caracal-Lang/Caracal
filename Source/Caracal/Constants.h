@@ -21,13 +21,14 @@ namespace Caracal
     // the language-wide member name for array lengths
     inline constexpr const char* ArrayLengthMemberName = "length";
 
-    // the bitwise intrinsic method names on the integer builtin types
+    // the intrinsic method names on the integer builtin types
     inline constexpr const char* BuiltinBitAndMethodName = "bitAnd";
     inline constexpr const char* BuiltinBitOrMethodName = "bitOr";
     inline constexpr const char* BuiltinBitXorMethodName = "bitXor";
     inline constexpr const char* BuiltinBitNotMethodName = "bitNot";
     inline constexpr const char* BuiltinShiftLeftMethodName = "shiftLeft";
     inline constexpr const char* BuiltinShiftRightMethodName = "shiftRight";
+    inline constexpr const char* BuiltinDivideTruncateMethodName = "divideTruncate";
 
     // the conversion method names on builtin types
     inline constexpr const char* BuiltinFromMethodName = "from";

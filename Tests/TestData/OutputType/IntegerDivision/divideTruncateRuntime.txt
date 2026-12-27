@@ -1,0 +1,609 @@
+FunctionDefinitionStatement: {
+    Type: (i8, i8) -> i8
+    Name: divideI8
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: dividend
+            TypeNameNode: {
+                Type: i8
+                Lexeme: i8
+            }
+        }
+        ParameterNode: {
+            Name: divisor
+            TypeNameNode: {
+                Type: i8
+                Lexeme: i8
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i8
+            Lexeme: i8
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i8
+            BinaryExpression: {
+                Type: i8
+                Left: {
+                    NameExpression: {
+                        Type: i8
+                        Name: i8
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: i8
+                        Function type: (i8, i8) -> i8
+                        NameExpression: {
+                            Type: (i8, i8) -> i8
+                            Name: divideTruncate
+                        }
+                        ArgumentsNode(2): {
+                            NameExpression: {
+                                Type: i8
+                                Name: dividend
+                            }
+                            NameExpression: {
+                                Type: i8
+                                Name: divisor
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (i16, i16) -> i16
+    Name: divideI16
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: dividend
+            TypeNameNode: {
+                Type: i16
+                Lexeme: i16
+            }
+        }
+        ParameterNode: {
+            Name: divisor
+            TypeNameNode: {
+                Type: i16
+                Lexeme: i16
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i16
+            Lexeme: i16
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i16
+            BinaryExpression: {
+                Type: i16
+                Left: {
+                    NameExpression: {
+                        Type: i16
+                        Name: i16
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: i16
+                        Function type: (i16, i16) -> i16
+                        NameExpression: {
+                            Type: (i16, i16) -> i16
+                            Name: divideTruncate
+                        }
+                        ArgumentsNode(2): {
+                            NameExpression: {
+                                Type: i16
+                                Name: dividend
+                            }
+                            NameExpression: {
+                                Type: i16
+                                Name: divisor
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (i32, i32) -> i32
+    Name: divideI32
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: dividend
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+        ParameterNode: {
+            Name: divisor
+            TypeNameNode: {
+                Type: i32
+                Lexeme: i32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            BinaryExpression: {
+                Type: i32
+                Left: {
+                    NameExpression: {
+                        Type: i32
+                        Name: i32
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: i32
+                        Function type: (i32, i32) -> i32
+                        NameExpression: {
+                            Type: (i32, i32) -> i32
+                            Name: divideTruncate
+                        }
+                        ArgumentsNode(2): {
+                            NameExpression: {
+                                Type: i32
+                                Name: dividend
+                            }
+                            NameExpression: {
+                                Type: i32
+                                Name: divisor
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (i64, i64) -> i64
+    Name: divideI64
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: dividend
+            TypeNameNode: {
+                Type: i64
+                Lexeme: i64
+            }
+        }
+        ParameterNode: {
+            Name: divisor
+            TypeNameNode: {
+                Type: i64
+                Lexeme: i64
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i64
+            Lexeme: i64
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i64
+            BinaryExpression: {
+                Type: i64
+                Left: {
+                    NameExpression: {
+                        Type: i64
+                        Name: i64
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: i64
+                        Function type: (i64, i64) -> i64
+                        NameExpression: {
+                            Type: (i64, i64) -> i64
+                            Name: divideTruncate
+                        }
+                        ArgumentsNode(2): {
+                            NameExpression: {
+                                Type: i64
+                                Name: dividend
+                            }
+                            NameExpression: {
+                                Type: i64
+                                Name: divisor
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (u8, u8) -> u8
+    Name: divideU8
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: dividend
+            TypeNameNode: {
+                Type: u8
+                Lexeme: u8
+            }
+        }
+        ParameterNode: {
+            Name: divisor
+            TypeNameNode: {
+                Type: u8
+                Lexeme: u8
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: u8
+            Lexeme: u8
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: u8
+            BinaryExpression: {
+                Type: u8
+                Left: {
+                    NameExpression: {
+                        Type: u8
+                        Name: u8
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: u8
+                        Function type: (u8, u8) -> u8
+                        NameExpression: {
+                            Type: (u8, u8) -> u8
+                            Name: divideTruncate
+                        }
+                        ArgumentsNode(2): {
+                            NameExpression: {
+                                Type: u8
+                                Name: dividend
+                            }
+                            NameExpression: {
+                                Type: u8
+                                Name: divisor
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (u16, u16) -> u16
+    Name: divideU16
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: dividend
+            TypeNameNode: {
+                Type: u16
+                Lexeme: u16
+            }
+        }
+        ParameterNode: {
+            Name: divisor
+            TypeNameNode: {
+                Type: u16
+                Lexeme: u16
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: u16
+            Lexeme: u16
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: u16
+            BinaryExpression: {
+                Type: u16
+                Left: {
+                    NameExpression: {
+                        Type: u16
+                        Name: u16
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: u16
+                        Function type: (u16, u16) -> u16
+                        NameExpression: {
+                            Type: (u16, u16) -> u16
+                            Name: divideTruncate
+                        }
+                        ArgumentsNode(2): {
+                            NameExpression: {
+                                Type: u16
+                                Name: dividend
+                            }
+                            NameExpression: {
+                                Type: u16
+                                Name: divisor
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (u32, u32) -> u32
+    Name: divideU32
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: dividend
+            TypeNameNode: {
+                Type: u32
+                Lexeme: u32
+            }
+        }
+        ParameterNode: {
+            Name: divisor
+            TypeNameNode: {
+                Type: u32
+                Lexeme: u32
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: u32
+            Lexeme: u32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: u32
+            BinaryExpression: {
+                Type: u32
+                Left: {
+                    NameExpression: {
+                        Type: u32
+                        Name: u32
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: u32
+                        Function type: (u32, u32) -> u32
+                        NameExpression: {
+                            Type: (u32, u32) -> u32
+                            Name: divideTruncate
+                        }
+                        ArgumentsNode(2): {
+                            NameExpression: {
+                                Type: u32
+                                Name: dividend
+                            }
+                            NameExpression: {
+                                Type: u32
+                                Name: divisor
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: (u64, u64) -> u64
+    Name: divideU64
+    ParametersNode(2): {
+        ParameterNode: {
+            Name: dividend
+            TypeNameNode: {
+                Type: u64
+                Lexeme: u64
+            }
+        }
+        ParameterNode: {
+            Name: divisor
+            TypeNameNode: {
+                Type: u64
+                Lexeme: u64
+            }
+        }
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: u64
+            Lexeme: u64
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: u64
+            BinaryExpression: {
+                Type: u64
+                Left: {
+                    NameExpression: {
+                        Type: u64
+                        Name: u64
+                    }
+                }
+                Operation: MemberAccess
+                Right: {
+                    FunctionCallExpression: {
+                        Type: u64
+                        Function type: (u64, u64) -> u64
+                        NameExpression: {
+                            Type: (u64, u64) -> u64
+                            Name: divideTruncate
+                        }
+                        ArgumentsNode(2): {
+                            NameExpression: {
+                                Type: u64
+                                Name: dividend
+                            }
+                            NameExpression: {
+                                Type: u64
+                                Name: divisor
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        FunctionCallExpression: {
+                                            Type: i32
+                                            Function type: (i32, i32) -> i32
+                                            NameExpression: {
+                                                Type: (i32, i32) -> i32
+                                                Name: divideI32
+                                            }
+                                            ArgumentsNode(2): {
+                                                UnaryExpression: {
+                                                    Type: i32
+                                                    Operation: ValueNegation
+                                                    Expression: {
+                                                        NumberLiteral: 7
+                                                    }
+                                                }
+                                                NumberLiteral: 2
+                                            }
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        UnaryExpression: {
+                                            Type: i32
+                                            Operation: ValueNegation
+                                            Expression: {
+                                                NumberLiteral: 3
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: LogicalAnd
+                            Right: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        FunctionCallExpression: {
+                                            Type: u8
+                                            Function type: (u8, u8) -> u8
+                                            NameExpression: {
+                                                Type: (u8, u8) -> u8
+                                                Name: divideU8
+                                            }
+                                            ArgumentsNode(2): {
+                                                NumberLiteral: 200
+                                                NumberLiteral: 3
+                                            }
+                                        }
+                                    }
+                                    Operation: Equal
+                                    Right: {
+                                        NumberLiteral: 66
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                FunctionCallExpression: {
+                                    Type: i64
+                                    Function type: (i64, i64) -> i64
+                                    NameExpression: {
+                                        Type: (i64, i64) -> i64
+                                        Name: divideI64
+                                    }
+                                    ArgumentsNode(2): {
+                                        NumberLiteral: 5
+                                        NumberLiteral: 0
+                                    }
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                NumberLiteral: 0
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 7
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}
