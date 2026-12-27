@@ -10,6 +10,7 @@
 #include <Caracal/Syntax/StringEscapes.h>
 #include <Caracal/Syntax/TokenBuffer.h>
 
+#include <array>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -557,9 +558,15 @@ namespace Caracal
         const auto operatorKind = ConvertToBinaryOperator(tokenKindOf(unit, binaryNode));
         if (operatorKind == BinaryOperatorKind::MemberAccess)
         {
-            if (isConversionCall(unit, binaryNode))
+            const auto methodName = numberMethodNameOf(unit, binaryNode);
+            if (methodName == BuiltinFromMethodName || methodName == BuiltinTruncateMethodName)
             {
                 return evaluateConversionCall(unit, binaryNode);
+            }
+
+            if (methodName == BuiltinDivideTruncateMethodName)
+            {
+                return evaluateIntegerDivisionCall(unit, binaryNode);
             }
 
             return evaluateEnumField(unit, binaryNode);
@@ -701,25 +708,30 @@ namespace Caracal
         return CompileTimeValue{ result.value };
     }
 
-    bool CompileTimeEvaluator::isConversionCall(const CompilationUnit& unit, u32 memberAccessNode) const
+    std::string_view CompileTimeEvaluator::numberMethodNameOf(const CompilationUnit& unit, u32 memberAccessNode) const
     {
         const auto& buffer = unit.nodeBuffer;
         const auto memberLayout = NodeLayout::binary(buffer, memberAccessNode);
         if (buffer.kind(memberLayout.left) != NodeKind::NameExpression || buffer.subtreeSize(memberLayout.left) > 1
             || buffer.kind(memberLayout.right) != NodeKind::FunctionCallExpression)
         {
-            return false;
+            return {};
         }
 
         const auto targetZero = zeroOfNumberType(m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(memberLayout.left)));
         if (!targetZero)
         {
-            return false;
+            return {};
         }
 
         const auto callee = NodeLayout::functionCallee(buffer, memberLayout.right);
         const auto methodName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(callee));
-        return methodName == BuiltinFromMethodName || (methodName == BuiltinTruncateMethodName && isIntegerFoldValue(*targetZero));
+        if (methodName != BuiltinFromMethodName && !isIntegerFoldValue(*targetZero))
+        {
+            return {};
+        }
+
+        return methodName;
     }
 
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateConversionCall(const CompilationUnit& unit, u32 memberAccessNode)
@@ -788,6 +800,69 @@ namespace Caracal
         }
 
         return CompileTimeValue{ convertFoldValue(*argument->foldValue(), targetDescription) };
+    }
+
+    std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateIntegerDivisionCall(const CompilationUnit& unit, u32 memberAccessNode)
+    {
+        if (m_isInsideEnumValue)
+        {
+            return std::nullopt;
+        }
+
+        const auto& buffer = unit.nodeBuffer;
+        const auto memberLayout = NodeLayout::binary(buffer, memberAccessNode);
+        auto arguments = std::vector<u32>{};
+        const auto callLayout = NodeLayout::functionCall(buffer, memberLayout.right, arguments);
+        if (callLayout.hasTypeArguments 
+            || arguments.size() != 2
+            || NodeLayout::isNamedArgument(buffer, arguments[0]) 
+            || NodeLayout::isNamedArgument(buffer, arguments[1]))
+        {
+            reportFormNotSupported(unit, memberAccessNode);
+            return std::nullopt;
+        }
+
+        const auto targetTypeName = m_compilationContext.getLexeme(unit.fileId, buffer.mainToken(memberLayout.left));
+        const auto targetZero = *zeroOfNumberType(targetTypeName);
+        const auto targetDescription = NumberDescriptionOf(targetZero);
+        auto operands = std::array<FoldValue, 2>{};
+        for (size_t i = 0; i < operands.size(); ++i)
+        {
+            const auto argument = evaluateExpression(unit, arguments[i], targetZero);
+            if (!argument)
+            {
+                return std::nullopt;
+            }
+
+            const auto hasTargetType = argument->isNumber() && argument->typeName() == targetTypeName;
+            if (!hasTargetType && (!argument->isNumber() || !isWideningConversion(NumberDescriptionOf(*argument->foldValue()), targetDescription)))
+            {
+                reportFormNotSupported(unit, memberAccessNode);
+                return std::nullopt;
+            }
+
+            operands[i] = convertFoldValue(*argument->foldValue(), targetDescription);
+        }
+
+        const auto result = foldIntegerDivision(operands[0], operands[1]);
+        if (result.kind == FoldResultKind::Value)
+        {
+            return CompileTimeValue{ result.value };
+        }
+
+        if (!isInsideConstantValue())
+        {
+            if (result.kind == FoldResultKind::DivideByZero)
+            {
+                m_diagnostics.addDivisionByZeroError(unit.source, expressionSourceLocationOf(unit, arguments[1]));
+            }
+            else
+            {
+                m_diagnostics.addConstantOverflowError(unit.source, expressionSourceLocationOf(unit, memberLayout.right), std::string(targetTypeName));
+            }
+        }
+
+        return std::nullopt;
     }
 
     std::optional<CompileTimeValue> CompileTimeEvaluator::evaluateEnumField(const CompilationUnit& unit, u32 memberAccessNode)

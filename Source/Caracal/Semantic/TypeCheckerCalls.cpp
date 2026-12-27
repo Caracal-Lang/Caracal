@@ -555,6 +555,11 @@ namespace Caracal
                         foldResult = foldShiftRight(*foldedArguments[0], *foldedArguments[1]);
                         break;
                     }
+                    case IntrinsicKind::DivideTruncate:
+                    {
+                        foldResult = foldIntegerDivision(*foldedArguments[0], *foldedArguments[1]);
+                        break;
+                    }
                     default:
                     {
                         break;
@@ -562,9 +567,19 @@ namespace Caracal
                 }
             }
 
+            const auto isDivision = intrinsicKind == IntrinsicKind::DivideTruncate;
+            if (isDivision && fixedParameterCount >= 2 && foldedArguments[1].has_value() && isIntegerZero(*foldedArguments[1]))
+            {
+                foldResult.kind = FoldResultKind::DivideByZero;
+            }
+
             if (foldResult.kind == FoldResultKind::Value)
             {
                 foldedCall = foldResult.value;
+            }
+            else if (foldResult.kind == FoldResultKind::DivideByZero || foldResult.kind == FoldResultKind::Overflow)
+            {
+                reportBinaryFoldFailure(unit, foldResult.kind, checkedDefinition.parentType(), callIndex, m_orderedSlotStack[orderedStart + 1]);
             }
             else
             {

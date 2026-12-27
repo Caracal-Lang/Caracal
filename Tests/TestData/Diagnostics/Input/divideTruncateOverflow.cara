@@ -1,0 +1,4 @@
+def f() i32
+{
+    return i32.divideTruncate(-2147483648, -1);
+}

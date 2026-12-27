@@ -1,0 +1,4 @@
+def f(value: i32) i32
+{
+    return i32.divideTruncate(value, 0);
+}

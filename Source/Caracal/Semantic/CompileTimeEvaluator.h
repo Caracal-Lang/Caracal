@@ -153,8 +153,9 @@ namespace Caracal
         [[nodiscard]] std::optional<CompileTimeValue> evaluateName(const CompilationUnit& unit, u32 nameNode);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateUnary(const CompilationUnit& unit, u32 unaryNode, const std::optional<FoldValue>& literalType);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateBinary(const CompilationUnit& unit, u32 binaryNode, const std::optional<FoldValue>& literalType);
-        [[nodiscard]] bool isConversionCall(const CompilationUnit& unit, u32 memberAccessNode) const;
+        [[nodiscard]] std::string_view numberMethodNameOf(const CompilationUnit& unit, u32 memberAccessNode) const;
         [[nodiscard]] std::optional<CompileTimeValue> evaluateConversionCall(const CompilationUnit& unit, u32 memberAccessNode);
+        [[nodiscard]] std::optional<CompileTimeValue> evaluateIntegerDivisionCall(const CompilationUnit& unit, u32 memberAccessNode);
         [[nodiscard]] std::optional<CompileTimeValue> evaluateEnumField(const CompilationUnit& unit, u32 memberAccessNode);
         void evaluateEnum(EnumDeclaration& enumDeclaration);
         [[nodiscard]] std::optional<EnumNumbering> enumNumberingOf(const CompilationUnit& unit, u32 enumIndex) const;

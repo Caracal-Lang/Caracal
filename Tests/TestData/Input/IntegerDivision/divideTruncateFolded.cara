@@ -1,0 +1,31 @@
+half :: i32.divideTruncate(7, 2);
+widened :: i64.divideTruncate(200'u8, 7'i32);
+
+def signsAreCorrect() bool
+{
+    return i32.divideTruncate(7, 2) == 3
+        and i32.divideTruncate(-7, 2) == -3
+        and i32.divideTruncate(7, -2) == -3
+        and i32.divideTruncate(-7, -2) == 3;
+}
+
+def allTypesAreCorrect() bool
+{
+    return i8.divideTruncate(-128, 3) == -42
+        and i16.divideTruncate(-32768, 7) == -4681
+        and i32.divideTruncate(-2147483648, 7) == -306783378
+        and i64.divideTruncate(-9223372036854775808, 7) == -1317624576693539401
+        and u8.divideTruncate(200, 7) == 28
+        and u16.divideTruncate(60000, 7) == 8571
+        and u32.divideTruncate(4000000000, 7) == 571428571
+        and u64.divideTruncate(18000000000000000000, 7) == 2571428571428571428;
+}
+
+def main() i32
+{
+    if half == 3 and widened == 28 and signsAreCorrect() and allTypesAreCorrect()
+    {
+        return 7;
+    }
+    return 0;
+}

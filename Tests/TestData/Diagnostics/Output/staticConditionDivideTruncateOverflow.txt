@@ -1,0 +1,10 @@
+ Error T0062 Constant expression overflows its type
+    ,-[Diagnostics/Input/staticConditionDivideTruncateOverflow.cara:1:15]
+  1 | static if i32.divideTruncate(-2147483648, -1) == 0
+    .               -------------------------------
+    .                              `-- This constant expression does not fit in 'i32'.
+  2 | {
+  3 | }
+  4 | 
+    `----
+  Fix: Use a wider type, or values that fit in 'i32'.

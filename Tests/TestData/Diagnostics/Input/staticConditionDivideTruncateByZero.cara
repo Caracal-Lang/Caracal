@@ -1,0 +1,3 @@
+static if i32.divideTruncate(7, 0) == 0
+{
+}

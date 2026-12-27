@@ -636,6 +636,24 @@ namespace Caracal
         return std::holds_alternative<f32>(value) || std::holds_alternative<f64>(value);
     }
 
+    bool isIntegerZero(const FoldValue& value) noexcept
+    {
+        return std::visit(
+            [](const auto number)
+            {
+                using Number = std::remove_const_t<decltype(number)>;
+                if constexpr (std::is_integral_v<Number> && !std::is_same_v<Number, bool>)
+                {
+                    return number == 0;
+                }
+                else
+                {
+                    return false;
+                }
+            },
+            value);
+    }
+
     std::optional<FoldValue> zeroOfNumberType(std::string_view typeName)
     {
         static const std::array<FoldValue, 11> zeros{ FoldValue{ false }, FoldValue{ u8{ 0 } }, FoldValue{ u16{ 0 } }, FoldValue{ u32{ 0 } }, FoldValue{ u64{ 0 } }, FoldValue{ i8{ 0 } }, FoldValue{ i16{ 0 } }, FoldValue{ i32{ 0 } }, FoldValue{ i64{ 0 } }, FoldValue{ f32{ 0 } }, FoldValue{ f64{ 0 } } };
