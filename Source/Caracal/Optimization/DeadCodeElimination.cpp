@@ -52,6 +52,7 @@ namespace Caracal
             case InstructionKind::Subtract:
             case InstructionKind::Multiply:
             case InstructionKind::Divide:
+            case InstructionKind::Remainder:
             case InstructionKind::Equal:
             case InstructionKind::NotEqual:
             case InstructionKind::LessThan:

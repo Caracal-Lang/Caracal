@@ -1,0 +1,4 @@
+def f() i32
+{
+    return i32.remainder(7, 0);
+}

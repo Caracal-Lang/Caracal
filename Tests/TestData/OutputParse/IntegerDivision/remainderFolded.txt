@@ -1,0 +1,853 @@
+ConstantDeclaration: {
+    Type: undefined
+    Left: {
+        NameExpression: {
+            Type: undefined
+            Name: odd
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: i32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: undefined
+                    Function type: undefined
+                    NameExpression: {
+                        Type: undefined
+                        Name: remainder
+                    }
+                    ArgumentsNode(2): {
+                        NumberLiteral: 7
+                        NumberLiteral: 2
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: undefined
+    Left: {
+        NameExpression: {
+            Type: undefined
+            Name: overflow
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                NameExpression: {
+                    Type: undefined
+                    Name: i32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: undefined
+                    Function type: undefined
+                    NameExpression: {
+                        Type: undefined
+                        Name: remainder
+                    }
+                    ArgumentsNode(2): {
+                        UnaryExpression: {
+                            Type: undefined
+                            Operation: ValueNegation
+                            Expression: {
+                                NumberLiteral: 2147483648
+                            }
+                        }
+                        UnaryExpression: {
+                            Type: undefined
+                            Operation: ValueNegation
+                            Expression: {
+                                NumberLiteral: 1
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: i32
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: remainder
+                            }
+                            ArgumentsNode(2): {
+                                NumberLiteral: 7
+                                NumberLiteral: 2
+                            }
+                        }
+                    }
+                }
+            }
+            Operation: Equal
+            Right: {
+                NumberLiteral: 1
+            }
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            FunctionDefinitionStatement: {
+                Type: undefined
+                Name: taken
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: bool
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        BoolLiteral: true
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: signsAreCorrect
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: bool
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: undefined
+            BinaryExpression: {
+                Type: undefined
+                Left: {
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: undefined
+                                        Left: {
+                                            BinaryExpression: {
+                                                Type: undefined
+                                                Left: {
+                                                    NameExpression: {
+                                                        Type: undefined
+                                                        Name: i32
+                                                    }
+                                                }
+                                                Operation: MemberAccess
+                                                Right: {
+                                                    FunctionCallExpression: {
+                                                        Type: undefined
+                                                        Function type: undefined
+                                                        NameExpression: {
+                                                            Type: undefined
+                                                            Name: remainder
+                                                        }
+                                                        ArgumentsNode(2): {
+                                                            NumberLiteral: 7
+                                                            NumberLiteral: 2
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Operation: Equal
+                                        Right: {
+                                            NumberLiteral: 1
+                                        }
+                                    }
+                                }
+                                Operation: LogicalAnd
+                                Right: {
+                                    BinaryExpression: {
+                                        Type: undefined
+                                        Left: {
+                                            BinaryExpression: {
+                                                Type: undefined
+                                                Left: {
+                                                    NameExpression: {
+                                                        Type: undefined
+                                                        Name: i32
+                                                    }
+                                                }
+                                                Operation: MemberAccess
+                                                Right: {
+                                                    FunctionCallExpression: {
+                                                        Type: undefined
+                                                        Function type: undefined
+                                                        NameExpression: {
+                                                            Type: undefined
+                                                            Name: remainder
+                                                        }
+                                                        ArgumentsNode(2): {
+                                                            UnaryExpression: {
+                                                                Type: undefined
+                                                                Operation: ValueNegation
+                                                                Expression: {
+                                                                    NumberLiteral: 7
+                                                                }
+                                                            }
+                                                            NumberLiteral: 2
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Operation: Equal
+                                        Right: {
+                                            UnaryExpression: {
+                                                Type: undefined
+                                                Operation: ValueNegation
+                                                Expression: {
+                                                    NumberLiteral: 1
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Operation: LogicalAnd
+                        Right: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: undefined
+                                        Left: {
+                                            NameExpression: {
+                                                Type: undefined
+                                                Name: i32
+                                            }
+                                        }
+                                        Operation: MemberAccess
+                                        Right: {
+                                            FunctionCallExpression: {
+                                                Type: undefined
+                                                Function type: undefined
+                                                NameExpression: {
+                                                    Type: undefined
+                                                    Name: remainder
+                                                }
+                                                ArgumentsNode(2): {
+                                                    NumberLiteral: 7
+                                                    UnaryExpression: {
+                                                        Type: undefined
+                                                        Operation: ValueNegation
+                                                        Expression: {
+                                                            NumberLiteral: 2
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Operation: Equal
+                                Right: {
+                                    NumberLiteral: 1
+                                }
+                            }
+                        }
+                    }
+                }
+                Operation: LogicalAnd
+                Right: {
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: i32
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    FunctionCallExpression: {
+                                        Type: undefined
+                                        Function type: undefined
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: remainder
+                                        }
+                                        ArgumentsNode(2): {
+                                            UnaryExpression: {
+                                                Type: undefined
+                                                Operation: ValueNegation
+                                                Expression: {
+                                                    NumberLiteral: 7
+                                                }
+                                            }
+                                            UnaryExpression: {
+                                                Type: undefined
+                                                Operation: ValueNegation
+                                                Expression: {
+                                                    NumberLiteral: 2
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Operation: Equal
+                        Right: {
+                            UnaryExpression: {
+                                Type: undefined
+                                Operation: ValueNegation
+                                Expression: {
+                                    NumberLiteral: 1
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: allTypesAreCorrect
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: bool
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: undefined
+            BinaryExpression: {
+                Type: undefined
+                Left: {
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: undefined
+                                        Left: {
+                                            BinaryExpression: {
+                                                Type: undefined
+                                                Left: {
+                                                    BinaryExpression: {
+                                                        Type: undefined
+                                                        Left: {
+                                                            BinaryExpression: {
+                                                                Type: undefined
+                                                                Left: {
+                                                                    BinaryExpression: {
+                                                                        Type: undefined
+                                                                        Left: {
+                                                                            BinaryExpression: {
+                                                                                Type: undefined
+                                                                                Left: {
+                                                                                    NameExpression: {
+                                                                                        Type: undefined
+                                                                                        Name: i8
+                                                                                    }
+                                                                                }
+                                                                                Operation: MemberAccess
+                                                                                Right: {
+                                                                                    FunctionCallExpression: {
+                                                                                        Type: undefined
+                                                                                        Function type: undefined
+                                                                                        NameExpression: {
+                                                                                            Type: undefined
+                                                                                            Name: remainder
+                                                                                        }
+                                                                                        ArgumentsNode(2): {
+                                                                                            UnaryExpression: {
+                                                                                                Type: undefined
+                                                                                                Operation: ValueNegation
+                                                                                                Expression: {
+                                                                                                    NumberLiteral: 128
+                                                                                                }
+                                                                                            }
+                                                                                            NumberLiteral: 3
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                        Operation: Equal
+                                                                        Right: {
+                                                                            UnaryExpression: {
+                                                                                Type: undefined
+                                                                                Operation: ValueNegation
+                                                                                Expression: {
+                                                                                    NumberLiteral: 2
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                                Operation: LogicalAnd
+                                                                Right: {
+                                                                    BinaryExpression: {
+                                                                        Type: undefined
+                                                                        Left: {
+                                                                            BinaryExpression: {
+                                                                                Type: undefined
+                                                                                Left: {
+                                                                                    NameExpression: {
+                                                                                        Type: undefined
+                                                                                        Name: i16
+                                                                                    }
+                                                                                }
+                                                                                Operation: MemberAccess
+                                                                                Right: {
+                                                                                    FunctionCallExpression: {
+                                                                                        Type: undefined
+                                                                                        Function type: undefined
+                                                                                        NameExpression: {
+                                                                                            Type: undefined
+                                                                                            Name: remainder
+                                                                                        }
+                                                                                        ArgumentsNode(2): {
+                                                                                            UnaryExpression: {
+                                                                                                Type: undefined
+                                                                                                Operation: ValueNegation
+                                                                                                Expression: {
+                                                                                                    NumberLiteral: 32768
+                                                                                                }
+                                                                                            }
+                                                                                            NumberLiteral: 7
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                        Operation: Equal
+                                                                        Right: {
+                                                                            UnaryExpression: {
+                                                                                Type: undefined
+                                                                                Operation: ValueNegation
+                                                                                Expression: {
+                                                                                    NumberLiteral: 1
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                        Operation: LogicalAnd
+                                                        Right: {
+                                                            BinaryExpression: {
+                                                                Type: undefined
+                                                                Left: {
+                                                                    BinaryExpression: {
+                                                                        Type: undefined
+                                                                        Left: {
+                                                                            NameExpression: {
+                                                                                Type: undefined
+                                                                                Name: i32
+                                                                            }
+                                                                        }
+                                                                        Operation: MemberAccess
+                                                                        Right: {
+                                                                            FunctionCallExpression: {
+                                                                                Type: undefined
+                                                                                Function type: undefined
+                                                                                NameExpression: {
+                                                                                    Type: undefined
+                                                                                    Name: remainder
+                                                                                }
+                                                                                ArgumentsNode(2): {
+                                                                                    UnaryExpression: {
+                                                                                        Type: undefined
+                                                                                        Operation: ValueNegation
+                                                                                        Expression: {
+                                                                                            NumberLiteral: 2147483648
+                                                                                        }
+                                                                                    }
+                                                                                    NumberLiteral: 7
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                                Operation: Equal
+                                                                Right: {
+                                                                    UnaryExpression: {
+                                                                        Type: undefined
+                                                                        Operation: ValueNegation
+                                                                        Expression: {
+                                                                            NumberLiteral: 2
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                Operation: LogicalAnd
+                                                Right: {
+                                                    BinaryExpression: {
+                                                        Type: undefined
+                                                        Left: {
+                                                            BinaryExpression: {
+                                                                Type: undefined
+                                                                Left: {
+                                                                    NameExpression: {
+                                                                        Type: undefined
+                                                                        Name: i64
+                                                                    }
+                                                                }
+                                                                Operation: MemberAccess
+                                                                Right: {
+                                                                    FunctionCallExpression: {
+                                                                        Type: undefined
+                                                                        Function type: undefined
+                                                                        NameExpression: {
+                                                                            Type: undefined
+                                                                            Name: remainder
+                                                                        }
+                                                                        ArgumentsNode(2): {
+                                                                            UnaryExpression: {
+                                                                                Type: undefined
+                                                                                Operation: ValueNegation
+                                                                                Expression: {
+                                                                                    NumberLiteral: 9223372036854775808
+                                                                                }
+                                                                            }
+                                                                            NumberLiteral: 7
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                        Operation: Equal
+                                                        Right: {
+                                                            UnaryExpression: {
+                                                                Type: undefined
+                                                                Operation: ValueNegation
+                                                                Expression: {
+                                                                    NumberLiteral: 1
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Operation: LogicalAnd
+                                        Right: {
+                                            BinaryExpression: {
+                                                Type: undefined
+                                                Left: {
+                                                    BinaryExpression: {
+                                                        Type: undefined
+                                                        Left: {
+                                                            NameExpression: {
+                                                                Type: undefined
+                                                                Name: u8
+                                                            }
+                                                        }
+                                                        Operation: MemberAccess
+                                                        Right: {
+                                                            FunctionCallExpression: {
+                                                                Type: undefined
+                                                                Function type: undefined
+                                                                NameExpression: {
+                                                                    Type: undefined
+                                                                    Name: remainder
+                                                                }
+                                                                ArgumentsNode(2): {
+                                                                    NumberLiteral: 200
+                                                                    NumberLiteral: 7
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                Operation: Equal
+                                                Right: {
+                                                    NumberLiteral: 4
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Operation: LogicalAnd
+                                Right: {
+                                    BinaryExpression: {
+                                        Type: undefined
+                                        Left: {
+                                            BinaryExpression: {
+                                                Type: undefined
+                                                Left: {
+                                                    NameExpression: {
+                                                        Type: undefined
+                                                        Name: u16
+                                                    }
+                                                }
+                                                Operation: MemberAccess
+                                                Right: {
+                                                    FunctionCallExpression: {
+                                                        Type: undefined
+                                                        Function type: undefined
+                                                        NameExpression: {
+                                                            Type: undefined
+                                                            Name: remainder
+                                                        }
+                                                        ArgumentsNode(2): {
+                                                            NumberLiteral: 60000
+                                                            NumberLiteral: 7
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Operation: Equal
+                                        Right: {
+                                            NumberLiteral: 3
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Operation: LogicalAnd
+                        Right: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: undefined
+                                        Left: {
+                                            NameExpression: {
+                                                Type: undefined
+                                                Name: u32
+                                            }
+                                        }
+                                        Operation: MemberAccess
+                                        Right: {
+                                            FunctionCallExpression: {
+                                                Type: undefined
+                                                Function type: undefined
+                                                NameExpression: {
+                                                    Type: undefined
+                                                    Name: remainder
+                                                }
+                                                ArgumentsNode(2): {
+                                                    NumberLiteral: 4000000000
+                                                    NumberLiteral: 7
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Operation: Equal
+                                Right: {
+                                    NumberLiteral: 3
+                                }
+                            }
+                        }
+                    }
+                }
+                Operation: LogicalAnd
+                Right: {
+                    BinaryExpression: {
+                        Type: undefined
+                        Left: {
+                            BinaryExpression: {
+                                Type: undefined
+                                Left: {
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: u64
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    FunctionCallExpression: {
+                                        Type: undefined
+                                        Function type: undefined
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: remainder
+                                        }
+                                        ArgumentsNode(2): {
+                                            NumberLiteral: 18000000000000000000
+                                            NumberLiteral: 7
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Operation: Equal
+                        Right: {
+                            NumberLiteral: 4
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: undefined
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: undefined
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        BinaryExpression: {
+                                            Type: undefined
+                                            Left: {
+                                                BinaryExpression: {
+                                                    Type: undefined
+                                                    Left: {
+                                                        NameExpression: {
+                                                            Type: undefined
+                                                            Name: odd
+                                                        }
+                                                    }
+                                                    Operation: Equal
+                                                    Right: {
+                                                        NumberLiteral: 1
+                                                    }
+                                                }
+                                            }
+                                            Operation: LogicalAnd
+                                            Right: {
+                                                BinaryExpression: {
+                                                    Type: undefined
+                                                    Left: {
+                                                        NameExpression: {
+                                                            Type: undefined
+                                                            Name: overflow
+                                                        }
+                                                    }
+                                                    Operation: Equal
+                                                    Right: {
+                                                        NumberLiteral: 0
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Operation: LogicalAnd
+                                    Right: {
+                                        FunctionCallExpression: {
+                                            Type: undefined
+                                            Function type: undefined
+                                            NameExpression: {
+                                                Type: undefined
+                                                Name: taken
+                                            }
+                                            ArgumentsNode(0): {
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: LogicalAnd
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: undefined
+                                    Function type: undefined
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: signsAreCorrect
+                                    }
+                                    ArgumentsNode(0): {
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: allTypesAreCorrect
+                            }
+                            ArgumentsNode(0): {
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        NumberLiteral: 7
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: undefined
+            NumberLiteral: 0
+        }
+    }
+}

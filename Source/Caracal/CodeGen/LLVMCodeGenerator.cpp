@@ -671,6 +671,7 @@ namespace Caracal
                 return emitBinary(instruction.resultId, instruction.a, instruction.b, instruction.kind);
             }
             case InstructionKind::Divide:
+            case InstructionKind::Remainder:
             {
                 return emitBinary(instruction.resultId, instruction.a, instruction.b, instruction.kind, instruction.type);
             }
@@ -1035,6 +1036,24 @@ namespace Caracal
                     }
 
                     defineValue(resultId, m_irBuilder->CreateSelect(isZero, zero, quotient, "divide"));
+                    return true;
+                }
+                case InstructionKind::Remainder:
+                {
+                    auto* zero = llvm::ConstantInt::get(rhs->getType(), 0);
+                    auto* isZero = m_irBuilder->CreateICmpEQ(rhs, zero, "is_zero");
+                    auto* safeDivisor = emitSafeDivisor(lhs, rhs, isZero, isUnsigned);
+                    llvm::Value* safeRemainder = nullptr;
+                    if (isUnsigned)
+                    {
+                        safeRemainder = m_irBuilder->CreateURem(lhs, safeDivisor, "safe_remainder");
+                    }
+                    else
+                    {
+                        safeRemainder = m_irBuilder->CreateSRem(lhs, safeDivisor, "safe_remainder");
+                    }
+
+                    defineValue(resultId, m_irBuilder->CreateSelect(isZero, lhs, safeRemainder, "remainder"));
                     return true;
                 }
                 case InstructionKind::Equal:

@@ -29,6 +29,7 @@ namespace Caracal
     inline constexpr const char* BuiltinShiftLeftMethodName = "shiftLeft";
     inline constexpr const char* BuiltinShiftRightMethodName = "shiftRight";
     inline constexpr const char* BuiltinDivideTruncateMethodName = "divideTruncate";
+    inline constexpr const char* BuiltinRemainderMethodName = "remainder";
 
     // the conversion method names on builtin types
     inline constexpr const char* BuiltinFromMethodName = "from";

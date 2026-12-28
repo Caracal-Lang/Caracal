@@ -6,6 +6,7 @@ type u64
     def u64.multiply(lhs: u64, rhs: u64) u64 {}
     def u64.divide(lhs: u64, rhs: u64) f64 {}
     def u64.divideTruncate(lhs: u64, rhs: u64) u64 {}
+    def u64.remainder(lhs: u64, rhs: u64) u64 {}
 
     def u64.negate(value: u64) u64 {}
 

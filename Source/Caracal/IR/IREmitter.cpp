@@ -1169,6 +1169,10 @@ namespace Caracal
             {
                 return appendBinaryInstruction(InstructionKind::Divide, arguments[0], arguments[1], resultType);
             }
+            case IntrinsicKind::Remainder:
+            {
+                return appendBinaryInstruction(InstructionKind::Remainder, arguments[0], arguments[1], resultType);
+            }
             default:
             {
                 return ValueRef{};

@@ -1,0 +1,65 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+@odd = constant i32 1
+@overflow = constant i32 0
+
+declare i32 @strcmp(ptr %0, ptr %1)
+
+declare ptr @calloc(i64 %0, i64 %1)
+
+declare ptr @realloc(ptr %0, i64 %1)
+
+declare ptr @memmove(ptr %0, ptr %1, i64 %2)
+
+define i1 @"taken$"() {
+entry:
+  ret i1 true
+}
+
+define i1 @"signsAreCorrect$"() {
+entry:
+  ret i1 true
+}
+
+define i1 @"allTypesAreCorrect$"() {
+entry:
+  ret i1 true
+}
+
+define i32 @main() {
+entry:
+  br i1 true, label %and.rhs, label %and.merge
+
+and.rhs:                                          ; preds = %entry
+  %call = call i1 @"taken$"()
+  br label %and.merge
+
+and.merge:                                        ; preds = %and.rhs, %entry
+  %phi = phi i1 [ true, %entry ], [ %call, %and.rhs ]
+  br i1 %phi, label %and.rhs1, label %and.merge2
+
+and.rhs1:                                         ; preds = %and.merge
+  %call5 = call i1 @"signsAreCorrect$"()
+  br label %and.merge2
+
+and.merge2:                                       ; preds = %and.rhs1, %and.merge
+  %phi6 = phi i1 [ %phi, %and.merge ], [ %call5, %and.rhs1 ]
+  br i1 %phi6, label %and.rhs3, label %and.merge4
+
+and.rhs3:                                         ; preds = %and.merge2
+  %call7 = call i1 @"allTypesAreCorrect$"()
+  br label %and.merge4
+
+and.merge4:                                       ; preds = %and.rhs3, %and.merge2
+  %phi8 = phi i1 [ %phi6, %and.merge2 ], [ %call7, %and.rhs3 ]
+  br i1 %phi8, label %if.true, label %if.continuation
+
+if.true:                                          ; preds = %and.merge4
+  ret i32 7
+
+if.continuation:                                  ; preds = %and.merge4
+  ret i32 0
+}

@@ -6,6 +6,7 @@ type u32
     def u32.multiply(lhs: u32, rhs: u32) u32 {}
     def u32.divide(lhs: u32, rhs: u32) f32 {}
     def u32.divideTruncate(lhs: u32, rhs: u32) u32 {}
+    def u32.remainder(lhs: u32, rhs: u32) u32 {}
 
     def u32.negate(value: u32) u32 {}
 

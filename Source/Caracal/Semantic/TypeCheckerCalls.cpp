@@ -560,6 +560,11 @@ namespace Caracal
                         foldResult = foldIntegerDivision(*foldedArguments[0], *foldedArguments[1]);
                         break;
                     }
+                    case IntrinsicKind::Remainder:
+                    {
+                        foldResult = foldRemainder(*foldedArguments[0], *foldedArguments[1]);
+                        break;
+                    }
                     default:
                     {
                         break;
@@ -567,7 +572,7 @@ namespace Caracal
                 }
             }
 
-            const auto isDivision = intrinsicKind == IntrinsicKind::DivideTruncate;
+            const auto isDivision = intrinsicKind == IntrinsicKind::DivideTruncate || intrinsicKind == IntrinsicKind::Remainder;
             if (isDivision && fixedParameterCount >= 2 && foldedArguments[1].has_value() && isIntegerZero(*foldedArguments[1]))
             {
                 foldResult.kind = FoldResultKind::DivideByZero;

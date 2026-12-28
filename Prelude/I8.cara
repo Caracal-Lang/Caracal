@@ -6,6 +6,7 @@ type i8
     def i8.multiply(lhs: i8, rhs: i8) i8 {}
     def i8.divide(lhs: i8, rhs: i8) f32 {}
     def i8.divideTruncate(lhs: i8, rhs: i8) i8 {}
+    def i8.remainder(lhs: i8, rhs: i8) i8 {}
 
     def i8.negate(value: i8) i8 {}
 

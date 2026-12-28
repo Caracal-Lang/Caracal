@@ -416,6 +416,42 @@ namespace Caracal
             rhs);
     }
 
+    FoldResult foldRemainder(const FoldValue& lhs, const FoldValue& rhs)
+    {
+        return std::visit(
+            [](const auto& left, const auto& right) -> FoldResult
+            {
+                using Left = std::decay_t<decltype(left)>;
+                using Right = std::decay_t<decltype(right)>;
+
+                if constexpr (!std::is_same_v<Left, Right> || !std::is_integral_v<Left> || std::is_same_v<Left, bool>)
+                {
+                    return FoldResult{ FoldResultKind::NotFoldable, FoldValue{} };
+                }
+                else
+                {
+                    if (right == 0)
+                    {
+                        return FoldResult{ FoldResultKind::DivideByZero, FoldValue{} };
+                    }
+
+                    // the remainder of the smallest value by -1 is undefined in C++
+                    if constexpr (std::is_signed_v<Left>)
+                    {
+                        if (right == Left{ -1 })
+                        {
+                            return FoldResult{ FoldResultKind::Value, FoldValue{ Left{ 0 } } };
+                        }
+                    }
+
+                    // the sign of the dividend like C
+                    return FoldResult{ FoldResultKind::Value, FoldValue{ static_cast<Left>(left % right) } };
+                }
+            },
+            lhs,
+            rhs);
+    }
+
     FoldResult foldEqual(const FoldValue& lhs, const FoldValue& rhs)
     {
         return FoldComparison(ComparisonOperation::Equal, lhs, rhs);

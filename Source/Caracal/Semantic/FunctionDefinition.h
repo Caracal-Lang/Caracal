@@ -39,6 +39,7 @@ namespace Caracal
         ShiftLeft,
         ShiftRight,
         DivideTruncate,
+        Remainder,
         ConvertFrom,
         ConvertTruncate,
     };

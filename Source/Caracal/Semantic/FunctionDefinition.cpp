@@ -61,7 +61,8 @@ namespace Caracal
             || kind == IntrinsicKind::BitNot
             || kind == IntrinsicKind::ShiftLeft
             || kind == IntrinsicKind::ShiftRight
-            || kind == IntrinsicKind::DivideTruncate;
+            || kind == IntrinsicKind::DivideTruncate
+            || kind == IntrinsicKind::Remainder;
     }
 
     bool isConversionIntrinsicKind(IntrinsicKind kind) noexcept

@@ -1,0 +1,54 @@
+global odd : i32 = 1
+global overflow : i32 = 0
+
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define taken$() bool
+block entry(0):
+    %0 = const true : bool
+    return %0
+
+define signsAreCorrect$() bool
+block entry(0):
+    %7 = const true : bool
+    return %7
+
+define allTypesAreCorrect$() bool
+block entry(0):
+    %15 = const true : bool
+    return %15
+
+define main() i32
+block entry(0):
+    %5 = const true : bool
+    branch if %5, and.rhs(1), and.merge(2)
+block and.rhs(1):
+    %6 = call taken$() : bool
+    jump and.merge(2)
+block and.merge(2):
+    %7 = phi [entry(0): %5], [and.rhs(1): %6] : bool
+    branch if %7, and.rhs(3), and.merge(4)
+block and.rhs(3):
+    %8 = call signsAreCorrect$() : bool
+    jump and.merge(4)
+block and.merge(4):
+    %9 = phi [and.merge(2): %7], [and.rhs(3): %8] : bool
+    branch if %9, and.rhs(5), and.merge(6)
+block and.rhs(5):
+    %10 = call allTypesAreCorrect$() : bool
+    jump and.merge(6)
+block and.merge(6):
+    %11 = phi [and.merge(4): %9], [and.rhs(5): %10] : bool
+    branch if %11, if.true(7), if.continuation(8)
+block if.true(7):
+    %12 = const 7 : i32
+    return %12
+block if.continuation(8):
+    %13 = const 0 : i32
+    return %13

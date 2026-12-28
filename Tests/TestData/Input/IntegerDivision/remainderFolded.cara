@@ -1,0 +1,39 @@
+odd :: i32.remainder(7, 2);
+overflow :: i32.remainder(-2147483648, -1);
+
+static if i32.remainder(7, 2) == 1
+{
+    def taken() bool
+    {
+        return true;
+    }
+}
+
+def signsAreCorrect() bool
+{
+    return i32.remainder(7, 2) == 1
+        and i32.remainder(-7, 2) == -1
+        and i32.remainder(7, -2) == 1
+        and i32.remainder(-7, -2) == -1;
+}
+
+def allTypesAreCorrect() bool
+{
+    return i8.remainder(-128, 3) == -2
+        and i16.remainder(-32768, 7) == -1
+        and i32.remainder(-2147483648, 7) == -2
+        and i64.remainder(-9223372036854775808, 7) == -1
+        and u8.remainder(200, 7) == 4
+        and u16.remainder(60000, 7) == 3
+        and u32.remainder(4000000000, 7) == 3
+        and u64.remainder(18000000000000000000, 7) == 4;
+}
+
+def main() i32
+{
+    if odd == 1 and overflow == 0 and taken() and signsAreCorrect() and allTypesAreCorrect()
+    {
+        return 7;
+    }
+    return 0;
+}

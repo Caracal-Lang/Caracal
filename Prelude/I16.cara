@@ -6,6 +6,7 @@ type i16
     def i16.multiply(lhs: i16, rhs: i16) i16 {}
     def i16.divide(lhs: i16, rhs: i16) f32 {}
     def i16.divideTruncate(lhs: i16, rhs: i16) i16 {}
+    def i16.remainder(lhs: i16, rhs: i16) i16 {}
 
     def i16.negate(value: i16) i16 {}
 

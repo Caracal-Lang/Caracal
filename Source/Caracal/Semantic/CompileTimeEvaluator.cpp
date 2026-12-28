@@ -564,7 +564,7 @@ namespace Caracal
                 return evaluateConversionCall(unit, binaryNode);
             }
 
-            if (methodName == BuiltinDivideTruncateMethodName)
+            if (methodName == BuiltinDivideTruncateMethodName || methodName == BuiltinRemainderMethodName)
             {
                 return evaluateIntegerDivisionCall(unit, binaryNode);
             }
@@ -844,7 +844,16 @@ namespace Caracal
             operands[i] = convertFoldValue(*argument->foldValue(), targetDescription);
         }
 
-        const auto result = foldIntegerDivision(operands[0], operands[1]);
+        auto result = FoldResult{ FoldResultKind::NotFoldable, FoldValue{} };
+        if (numberMethodNameOf(unit, memberAccessNode) == BuiltinRemainderMethodName)
+        {
+            result = foldRemainder(operands[0], operands[1]);
+        }
+        else
+        {
+            result = foldIntegerDivision(operands[0], operands[1]);
+        }
+
         if (result.kind == FoldResultKind::Value)
         {
             return CompileTimeValue{ result.value };
