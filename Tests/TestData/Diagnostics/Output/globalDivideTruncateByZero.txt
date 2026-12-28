@@ -1,0 +1,8 @@
+ Error T0061 Division by zero
+    ,-[Diagnostics/Input/globalDivideTruncateByZero.cara:1:28]
+  1 | _ :: i32.divideTruncate(7, 0);
+    .                            -
+    .                            `-- Integer division by zero.
+  2 | 
+    `----
+  Fix: Divide by a non-zero value.

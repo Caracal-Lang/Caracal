@@ -1,0 +1,853 @@
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: odd
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: i32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: i32
+                    Function type: (i32, i32) -> i32
+                    NameExpression: {
+                        Type: (i32, i32) -> i32
+                        Name: remainder
+                    }
+                    ArgumentsNode(2): {
+                        NumberLiteral: 7
+                        NumberLiteral: 2
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: overflow
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: i32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: i32
+                    Function type: (i32, i32) -> i32
+                    NameExpression: {
+                        Type: (i32, i32) -> i32
+                        Name: remainder
+                    }
+                    ArgumentsNode(2): {
+                        UnaryExpression: {
+                            Type: i32
+                            Operation: ValueNegation
+                            Expression: {
+                                NumberLiteral: 2147483648
+                            }
+                        }
+                        UnaryExpression: {
+                            Type: i32
+                            Operation: ValueNegation
+                            Expression: {
+                                NumberLiteral: 1
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: i32
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: remainder
+                            }
+                            ArgumentsNode(2): {
+                                NumberLiteral: 7
+                                NumberLiteral: 2
+                            }
+                        }
+                    }
+                }
+            }
+            Operation: Equal
+            Right: {
+                NumberLiteral: 1
+            }
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            FunctionDefinitionStatement: {
+                Type: () -> bool
+                Name: taken
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: bool
+                        Lexeme: bool
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: bool
+                        BoolLiteral: true
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> bool
+    Name: signsAreCorrect
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: bool
+            Lexeme: bool
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: bool
+            BinaryExpression: {
+                Type: bool
+                Left: {
+                    BinaryExpression: {
+                        Type: bool
+                        Left: {
+                            BinaryExpression: {
+                                Type: bool
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: bool
+                                        Left: {
+                                            BinaryExpression: {
+                                                Type: i32
+                                                Left: {
+                                                    NameExpression: {
+                                                        Type: i32
+                                                        Name: i32
+                                                    }
+                                                }
+                                                Operation: MemberAccess
+                                                Right: {
+                                                    FunctionCallExpression: {
+                                                        Type: i32
+                                                        Function type: (i32, i32) -> i32
+                                                        NameExpression: {
+                                                            Type: (i32, i32) -> i32
+                                                            Name: remainder
+                                                        }
+                                                        ArgumentsNode(2): {
+                                                            NumberLiteral: 7
+                                                            NumberLiteral: 2
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Operation: Equal
+                                        Right: {
+                                            NumberLiteral: 1
+                                        }
+                                    }
+                                }
+                                Operation: LogicalAnd
+                                Right: {
+                                    BinaryExpression: {
+                                        Type: bool
+                                        Left: {
+                                            BinaryExpression: {
+                                                Type: i32
+                                                Left: {
+                                                    NameExpression: {
+                                                        Type: i32
+                                                        Name: i32
+                                                    }
+                                                }
+                                                Operation: MemberAccess
+                                                Right: {
+                                                    FunctionCallExpression: {
+                                                        Type: i32
+                                                        Function type: (i32, i32) -> i32
+                                                        NameExpression: {
+                                                            Type: (i32, i32) -> i32
+                                                            Name: remainder
+                                                        }
+                                                        ArgumentsNode(2): {
+                                                            UnaryExpression: {
+                                                                Type: i32
+                                                                Operation: ValueNegation
+                                                                Expression: {
+                                                                    NumberLiteral: 7
+                                                                }
+                                                            }
+                                                            NumberLiteral: 2
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Operation: Equal
+                                        Right: {
+                                            UnaryExpression: {
+                                                Type: i32
+                                                Operation: ValueNegation
+                                                Expression: {
+                                                    NumberLiteral: 1
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Operation: LogicalAnd
+                        Right: {
+                            BinaryExpression: {
+                                Type: bool
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: i32
+                                        Left: {
+                                            NameExpression: {
+                                                Type: i32
+                                                Name: i32
+                                            }
+                                        }
+                                        Operation: MemberAccess
+                                        Right: {
+                                            FunctionCallExpression: {
+                                                Type: i32
+                                                Function type: (i32, i32) -> i32
+                                                NameExpression: {
+                                                    Type: (i32, i32) -> i32
+                                                    Name: remainder
+                                                }
+                                                ArgumentsNode(2): {
+                                                    NumberLiteral: 7
+                                                    UnaryExpression: {
+                                                        Type: i32
+                                                        Operation: ValueNegation
+                                                        Expression: {
+                                                            NumberLiteral: 2
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Operation: Equal
+                                Right: {
+                                    NumberLiteral: 1
+                                }
+                            }
+                        }
+                    }
+                }
+                Operation: LogicalAnd
+                Right: {
+                    BinaryExpression: {
+                        Type: bool
+                        Left: {
+                            BinaryExpression: {
+                                Type: i32
+                                Left: {
+                                    NameExpression: {
+                                        Type: i32
+                                        Name: i32
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    FunctionCallExpression: {
+                                        Type: i32
+                                        Function type: (i32, i32) -> i32
+                                        NameExpression: {
+                                            Type: (i32, i32) -> i32
+                                            Name: remainder
+                                        }
+                                        ArgumentsNode(2): {
+                                            UnaryExpression: {
+                                                Type: i32
+                                                Operation: ValueNegation
+                                                Expression: {
+                                                    NumberLiteral: 7
+                                                }
+                                            }
+                                            UnaryExpression: {
+                                                Type: i32
+                                                Operation: ValueNegation
+                                                Expression: {
+                                                    NumberLiteral: 2
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Operation: Equal
+                        Right: {
+                            UnaryExpression: {
+                                Type: i32
+                                Operation: ValueNegation
+                                Expression: {
+                                    NumberLiteral: 1
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> bool
+    Name: allTypesAreCorrect
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: bool
+            Lexeme: bool
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: bool
+            BinaryExpression: {
+                Type: bool
+                Left: {
+                    BinaryExpression: {
+                        Type: bool
+                        Left: {
+                            BinaryExpression: {
+                                Type: bool
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: bool
+                                        Left: {
+                                            BinaryExpression: {
+                                                Type: bool
+                                                Left: {
+                                                    BinaryExpression: {
+                                                        Type: bool
+                                                        Left: {
+                                                            BinaryExpression: {
+                                                                Type: bool
+                                                                Left: {
+                                                                    BinaryExpression: {
+                                                                        Type: bool
+                                                                        Left: {
+                                                                            BinaryExpression: {
+                                                                                Type: i8
+                                                                                Left: {
+                                                                                    NameExpression: {
+                                                                                        Type: i8
+                                                                                        Name: i8
+                                                                                    }
+                                                                                }
+                                                                                Operation: MemberAccess
+                                                                                Right: {
+                                                                                    FunctionCallExpression: {
+                                                                                        Type: i8
+                                                                                        Function type: (i8, i8) -> i8
+                                                                                        NameExpression: {
+                                                                                            Type: (i8, i8) -> i8
+                                                                                            Name: remainder
+                                                                                        }
+                                                                                        ArgumentsNode(2): {
+                                                                                            UnaryExpression: {
+                                                                                                Type: i8
+                                                                                                Operation: ValueNegation
+                                                                                                Expression: {
+                                                                                                    NumberLiteral: 128
+                                                                                                }
+                                                                                            }
+                                                                                            NumberLiteral: 3
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                        Operation: Equal
+                                                                        Right: {
+                                                                            UnaryExpression: {
+                                                                                Type: i8
+                                                                                Operation: ValueNegation
+                                                                                Expression: {
+                                                                                    NumberLiteral: 2
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                                Operation: LogicalAnd
+                                                                Right: {
+                                                                    BinaryExpression: {
+                                                                        Type: bool
+                                                                        Left: {
+                                                                            BinaryExpression: {
+                                                                                Type: i16
+                                                                                Left: {
+                                                                                    NameExpression: {
+                                                                                        Type: i16
+                                                                                        Name: i16
+                                                                                    }
+                                                                                }
+                                                                                Operation: MemberAccess
+                                                                                Right: {
+                                                                                    FunctionCallExpression: {
+                                                                                        Type: i16
+                                                                                        Function type: (i16, i16) -> i16
+                                                                                        NameExpression: {
+                                                                                            Type: (i16, i16) -> i16
+                                                                                            Name: remainder
+                                                                                        }
+                                                                                        ArgumentsNode(2): {
+                                                                                            UnaryExpression: {
+                                                                                                Type: i16
+                                                                                                Operation: ValueNegation
+                                                                                                Expression: {
+                                                                                                    NumberLiteral: 32768
+                                                                                                }
+                                                                                            }
+                                                                                            NumberLiteral: 7
+                                                                                        }
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                        Operation: Equal
+                                                                        Right: {
+                                                                            UnaryExpression: {
+                                                                                Type: i16
+                                                                                Operation: ValueNegation
+                                                                                Expression: {
+                                                                                    NumberLiteral: 1
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                        Operation: LogicalAnd
+                                                        Right: {
+                                                            BinaryExpression: {
+                                                                Type: bool
+                                                                Left: {
+                                                                    BinaryExpression: {
+                                                                        Type: i32
+                                                                        Left: {
+                                                                            NameExpression: {
+                                                                                Type: i32
+                                                                                Name: i32
+                                                                            }
+                                                                        }
+                                                                        Operation: MemberAccess
+                                                                        Right: {
+                                                                            FunctionCallExpression: {
+                                                                                Type: i32
+                                                                                Function type: (i32, i32) -> i32
+                                                                                NameExpression: {
+                                                                                    Type: (i32, i32) -> i32
+                                                                                    Name: remainder
+                                                                                }
+                                                                                ArgumentsNode(2): {
+                                                                                    UnaryExpression: {
+                                                                                        Type: i32
+                                                                                        Operation: ValueNegation
+                                                                                        Expression: {
+                                                                                            NumberLiteral: 2147483648
+                                                                                        }
+                                                                                    }
+                                                                                    NumberLiteral: 7
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                                Operation: Equal
+                                                                Right: {
+                                                                    UnaryExpression: {
+                                                                        Type: i32
+                                                                        Operation: ValueNegation
+                                                                        Expression: {
+                                                                            NumberLiteral: 2
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                Operation: LogicalAnd
+                                                Right: {
+                                                    BinaryExpression: {
+                                                        Type: bool
+                                                        Left: {
+                                                            BinaryExpression: {
+                                                                Type: i64
+                                                                Left: {
+                                                                    NameExpression: {
+                                                                        Type: i64
+                                                                        Name: i64
+                                                                    }
+                                                                }
+                                                                Operation: MemberAccess
+                                                                Right: {
+                                                                    FunctionCallExpression: {
+                                                                        Type: i64
+                                                                        Function type: (i64, i64) -> i64
+                                                                        NameExpression: {
+                                                                            Type: (i64, i64) -> i64
+                                                                            Name: remainder
+                                                                        }
+                                                                        ArgumentsNode(2): {
+                                                                            UnaryExpression: {
+                                                                                Type: i64
+                                                                                Operation: ValueNegation
+                                                                                Expression: {
+                                                                                    NumberLiteral: 9223372036854775808
+                                                                                }
+                                                                            }
+                                                                            NumberLiteral: 7
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                        Operation: Equal
+                                                        Right: {
+                                                            UnaryExpression: {
+                                                                Type: i64
+                                                                Operation: ValueNegation
+                                                                Expression: {
+                                                                    NumberLiteral: 1
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Operation: LogicalAnd
+                                        Right: {
+                                            BinaryExpression: {
+                                                Type: bool
+                                                Left: {
+                                                    BinaryExpression: {
+                                                        Type: u8
+                                                        Left: {
+                                                            NameExpression: {
+                                                                Type: u8
+                                                                Name: u8
+                                                            }
+                                                        }
+                                                        Operation: MemberAccess
+                                                        Right: {
+                                                            FunctionCallExpression: {
+                                                                Type: u8
+                                                                Function type: (u8, u8) -> u8
+                                                                NameExpression: {
+                                                                    Type: (u8, u8) -> u8
+                                                                    Name: remainder
+                                                                }
+                                                                ArgumentsNode(2): {
+                                                                    NumberLiteral: 200
+                                                                    NumberLiteral: 7
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                Operation: Equal
+                                                Right: {
+                                                    NumberLiteral: 4
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Operation: LogicalAnd
+                                Right: {
+                                    BinaryExpression: {
+                                        Type: bool
+                                        Left: {
+                                            BinaryExpression: {
+                                                Type: u16
+                                                Left: {
+                                                    NameExpression: {
+                                                        Type: u16
+                                                        Name: u16
+                                                    }
+                                                }
+                                                Operation: MemberAccess
+                                                Right: {
+                                                    FunctionCallExpression: {
+                                                        Type: u16
+                                                        Function type: (u16, u16) -> u16
+                                                        NameExpression: {
+                                                            Type: (u16, u16) -> u16
+                                                            Name: remainder
+                                                        }
+                                                        ArgumentsNode(2): {
+                                                            NumberLiteral: 60000
+                                                            NumberLiteral: 7
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        Operation: Equal
+                                        Right: {
+                                            NumberLiteral: 3
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Operation: LogicalAnd
+                        Right: {
+                            BinaryExpression: {
+                                Type: bool
+                                Left: {
+                                    BinaryExpression: {
+                                        Type: u32
+                                        Left: {
+                                            NameExpression: {
+                                                Type: u32
+                                                Name: u32
+                                            }
+                                        }
+                                        Operation: MemberAccess
+                                        Right: {
+                                            FunctionCallExpression: {
+                                                Type: u32
+                                                Function type: (u32, u32) -> u32
+                                                NameExpression: {
+                                                    Type: (u32, u32) -> u32
+                                                    Name: remainder
+                                                }
+                                                ArgumentsNode(2): {
+                                                    NumberLiteral: 4000000000
+                                                    NumberLiteral: 7
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Operation: Equal
+                                Right: {
+                                    NumberLiteral: 3
+                                }
+                            }
+                        }
+                    }
+                }
+                Operation: LogicalAnd
+                Right: {
+                    BinaryExpression: {
+                        Type: bool
+                        Left: {
+                            BinaryExpression: {
+                                Type: u64
+                                Left: {
+                                    NameExpression: {
+                                        Type: u64
+                                        Name: u64
+                                    }
+                                }
+                                Operation: MemberAccess
+                                Right: {
+                                    FunctionCallExpression: {
+                                        Type: u64
+                                        Function type: (u64, u64) -> u64
+                                        NameExpression: {
+                                            Type: (u64, u64) -> u64
+                                            Name: remainder
+                                        }
+                                        ArgumentsNode(2): {
+                                            NumberLiteral: 18000000000000000000
+                                            NumberLiteral: 7
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Operation: Equal
+                        Right: {
+                            NumberLiteral: 4
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(2): {
+        IfStatement: {
+            Condition: {
+                BinaryExpression: {
+                    Type: bool
+                    Left: {
+                        BinaryExpression: {
+                            Type: bool
+                            Left: {
+                                BinaryExpression: {
+                                    Type: bool
+                                    Left: {
+                                        BinaryExpression: {
+                                            Type: bool
+                                            Left: {
+                                                BinaryExpression: {
+                                                    Type: bool
+                                                    Left: {
+                                                        NameExpression: {
+                                                            Type: i32
+                                                            Name: odd
+                                                        }
+                                                    }
+                                                    Operation: Equal
+                                                    Right: {
+                                                        NumberLiteral: 1
+                                                    }
+                                                }
+                                            }
+                                            Operation: LogicalAnd
+                                            Right: {
+                                                BinaryExpression: {
+                                                    Type: bool
+                                                    Left: {
+                                                        NameExpression: {
+                                                            Type: i32
+                                                            Name: overflow
+                                                        }
+                                                    }
+                                                    Operation: Equal
+                                                    Right: {
+                                                        NumberLiteral: 0
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Operation: LogicalAnd
+                                    Right: {
+                                        FunctionCallExpression: {
+                                            Type: bool
+                                            Function type: () -> bool
+                                            NameExpression: {
+                                                Type: () -> bool
+                                                Name: taken
+                                            }
+                                            ArgumentsNode(0): {
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: LogicalAnd
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: bool
+                                    Function type: () -> bool
+                                    NameExpression: {
+                                        Type: () -> bool
+                                        Name: signsAreCorrect
+                                    }
+                                    ArgumentsNode(0): {
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: bool
+                            Function type: () -> bool
+                            NameExpression: {
+                                Type: () -> bool
+                                Name: allTypesAreCorrect
+                            }
+                            ArgumentsNode(0): {
+                            }
+                        }
+                    }
+                }
+            }
+            True: {
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 7
+                    }
+                }
+            }
+        }
+        ReturnStatement: {
+            Type: i32
+            NumberLiteral: 0
+        }
+    }
+}

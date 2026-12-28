@@ -1,0 +1,23 @@
+half :: i32.divideTruncate(7, 2);
+small :: 200'u8;
+
+static if i32.divideTruncate(-7, 2) == -3 and half == 3 and i64.divideTruncate(small, 7) == 28'i64
+{
+    def taken() i32
+    {
+        return 1;
+    }
+}
+
+static if u8.divideTruncate(200, 7) == 0
+{
+    def notTaken() i32
+    {
+        return missing;
+    }
+}
+
+def main() i32
+{
+    return taken();
+}

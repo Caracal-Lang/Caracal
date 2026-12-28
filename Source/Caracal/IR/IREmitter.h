@@ -147,7 +147,7 @@ namespace Caracal
         [[nodiscard]] ValueRef emitIntToFloat(ValueRef value, Type sourceType, Type targetType);
         [[nodiscard]] ValueRef emitBinary(BinaryOperatorKind binaryOperator, ValueRef left, ValueRef right, Type resultType, Type operandType);
         [[nodiscard]] ValueRef emitUnary(UnaryOperatorKind unaryOperator, ValueRef operand, Type resultType);
-        [[nodiscard]] ValueRef emitBitwiseIntrinsic(IntrinsicKind intrinsicKind, std::span<const ValueRef> arguments, Type resultType);
+        [[nodiscard]] ValueRef emitIntegerIntrinsic(IntrinsicKind intrinsicKind, std::span<const ValueRef> arguments, Type resultType);
         [[nodiscard]] ValueRef emitCall(FunctionId functionId, std::span<const ValueRef> arguments, Type resultType);
 
         [[nodiscard]] ShortCircuitFrame beginShortCircuit(bool isLogicalAnd, ValueRef leftValue);

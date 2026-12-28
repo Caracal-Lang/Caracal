@@ -35,6 +35,7 @@ namespace Caracal
     [[nodiscard]] CARACAL_API std::string_view foldValueTypeName(const FoldValue& value) noexcept;
     [[nodiscard]] CARACAL_API bool isIntegerFoldValue(const FoldValue& value) noexcept;
     [[nodiscard]] CARACAL_API bool isFloatFoldValue(const FoldValue& value) noexcept;
+    [[nodiscard]] CARACAL_API bool isIntegerZero(const FoldValue& value) noexcept;
     [[nodiscard]] CARACAL_API std::optional<FoldValue> zeroOfNumberType(std::string_view typeName);
     [[nodiscard]] CARACAL_API FoldValue convertFoldValue(const FoldValue& value, const BuiltinTypeDescription& target) noexcept;
     [[nodiscard]] CARACAL_API FoldValue foldFloatToInteger(const FoldValue& value, const BuiltinTypeDescription& target) noexcept;
@@ -44,6 +45,7 @@ namespace Caracal
     [[nodiscard]] CARACAL_API FoldResult foldMultiplication(const FoldValue& lhs, const FoldValue& rhs);
     [[nodiscard]] CARACAL_API FoldResult foldFloatDivision(const FoldValue& lhs, const FoldValue& rhs);
     [[nodiscard]] CARACAL_API FoldResult foldIntegerDivision(const FoldValue& lhs, const FoldValue& rhs);
+    [[nodiscard]] CARACAL_API FoldResult foldRemainder(const FoldValue& lhs, const FoldValue& rhs);
     [[nodiscard]] CARACAL_API FoldResult foldEqual(const FoldValue& lhs, const FoldValue& rhs);
     [[nodiscard]] CARACAL_API FoldResult foldNotEqual(const FoldValue& lhs, const FoldValue& rhs);
     [[nodiscard]] CARACAL_API FoldResult foldLessThan(const FoldValue& lhs, const FoldValue& rhs);

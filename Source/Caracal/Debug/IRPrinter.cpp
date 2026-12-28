@@ -774,6 +774,11 @@ namespace Caracal
                 appendTwoOperands(instruction, "divide");
                 break;
             }
+            case InstructionKind::Remainder:
+            {
+                appendTwoOperands(instruction, "remainder");
+                break;
+            }
             case InstructionKind::Equal:
             {
                 appendTwoOperands(instruction, "equal");

@@ -53,14 +53,16 @@ namespace Caracal
             && m_parameters.front().name() == ImplicitThisName;
     }
 
-    bool isBitwiseIntrinsicKind(IntrinsicKind kind) noexcept
+    bool isIntegerIntrinsicKind(IntrinsicKind kind) noexcept
     {
         return kind == IntrinsicKind::BitAnd
             || kind == IntrinsicKind::BitOr
             || kind == IntrinsicKind::BitXor
             || kind == IntrinsicKind::BitNot
             || kind == IntrinsicKind::ShiftLeft
-            || kind == IntrinsicKind::ShiftRight;
+            || kind == IntrinsicKind::ShiftRight
+            || kind == IntrinsicKind::DivideTruncate
+            || kind == IntrinsicKind::Remainder;
     }
 
     bool isConversionIntrinsicKind(IntrinsicKind kind) noexcept

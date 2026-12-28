@@ -5,6 +5,8 @@ type u16
     def u16.subtract(lhs: u16, rhs: u16) u16 {}
     def u16.multiply(lhs: u16, rhs: u16) u16 {}
     def u16.divide(lhs: u16, rhs: u16) f32 {}
+    def u16.divideTruncate(lhs: u16, rhs: u16) u16 {}
+    def u16.remainder(lhs: u16, rhs: u16) u16 {}
 
     def u16.negate(value: u16) u16 {}
 

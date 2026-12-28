@@ -54,7 +54,8 @@ namespace Caracal
         [[nodiscard]] bool lowerInstruction(const Function& function, u32 instructionIndex) noexcept;
         [[nodiscard]] bool emitBinary(TemporaryId resultId, TemporaryId leftId, TemporaryId rightId, InstructionKind kind, Type operandType = Type::Undefined()) noexcept;
         [[nodiscard]] bool buildCallArguments(std::span<const TemporaryId> arguments, llvm::Function* callee, std::vector<llvm::Value*>& argumentValues) noexcept;
-
+        
+        [[nodiscard]] llvm::Value* emitSafeDivisor(llvm::Value* dividend, llvm::Value* divisor, llvm::Value* isZero, bool isUnsigned) noexcept;
         [[nodiscard]] llvm::FunctionType* tryLowerFunctionType(Type returnType, const std::vector<IRParameter>& parameters) const noexcept;
         [[nodiscard]] llvm::Type* lowerType(Type type) const noexcept;
         [[nodiscard]] llvm::Value* lowerConstant(const ConstantValue& value) noexcept;

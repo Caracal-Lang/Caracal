@@ -1,0 +1,11 @@
+ Error T0061 Division by zero
+    ,-[Diagnostics/Input/divideTruncateByZero.cara:3:34]
+  1 | def f() i32
+  2 | {
+  3 |     return i32.divideTruncate(7, 2 %- 2);
+    .                                  ------
+    .                                     `-- Integer division by zero.
+  4 | }
+  5 | 
+    `----
+  Fix: Divide by a non-zero value.

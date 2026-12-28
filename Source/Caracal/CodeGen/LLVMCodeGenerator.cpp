@@ -671,6 +671,7 @@ namespace Caracal
                 return emitBinary(instruction.resultId, instruction.a, instruction.b, instruction.kind);
             }
             case InstructionKind::Divide:
+            case InstructionKind::Remainder:
             {
                 return emitBinary(instruction.resultId, instruction.a, instruction.b, instruction.kind, instruction.type);
             }
@@ -913,6 +914,23 @@ namespace Caracal
         }
     }
 
+    llvm::Value* LLVMCodeGenerator::emitSafeDivisor(llvm::Value* dividend, llvm::Value* divisor, llvm::Value* isZero, bool isUnsigned) noexcept
+    {
+        auto* type = divisor->getType();
+        auto* isUnsafe = isZero;
+        if (!isUnsigned)
+        {
+            // the smallest value divided by -1 is undefined in LLVM
+            auto* smallest = llvm::ConstantInt::get(type, llvm::APInt::getSignedMinValue(type->getIntegerBitWidth()));
+            auto* isSmallest = m_irBuilder->CreateICmpEQ(dividend, smallest, "is_smallest");
+            auto* isMinusOne = m_irBuilder->CreateICmpEQ(divisor, llvm::ConstantInt::getSigned(type, -1), "is_minus_one");
+            auto* isOverflow = m_irBuilder->CreateAnd(isSmallest, isMinusOne, "is_overflow");
+            isUnsafe = m_irBuilder->CreateOr(isZero, isOverflow, "is_unsafe");
+        }
+
+        return m_irBuilder->CreateSelect(isUnsafe, llvm::ConstantInt::get(type, 1), divisor, "safe_divisor");
+    }
+
     bool LLVMCodeGenerator::emitBinary(TemporaryId resultId, TemporaryId leftId, TemporaryId rightId, InstructionKind kind, Type operandType) noexcept
     {
         auto* lhs = tryResolve(leftId);
@@ -1004,15 +1022,38 @@ namespace Caracal
                 }
                 case InstructionKind::Divide:
                 {
+                    auto* zero = llvm::ConstantInt::get(rhs->getType(), 0);
+                    auto* isZero = m_irBuilder->CreateICmpEQ(rhs, zero, "is_zero");
+                    auto* safeDivisor = emitSafeDivisor(lhs, rhs, isZero, isUnsigned);
+                    llvm::Value* quotient = nullptr;
                     if (isUnsigned)
                     {
-                        defineValue(resultId, m_irBuilder->CreateUDiv(lhs, rhs, "divide"));
+                        quotient = m_irBuilder->CreateUDiv(lhs, safeDivisor, "quotient");
                     }
                     else
                     {
-                        defineValue(resultId, m_irBuilder->CreateSDiv(lhs, rhs, "divide"));
+                        quotient = m_irBuilder->CreateSDiv(lhs, safeDivisor, "quotient");
                     }
 
+                    defineValue(resultId, m_irBuilder->CreateSelect(isZero, zero, quotient, "divide"));
+                    return true;
+                }
+                case InstructionKind::Remainder:
+                {
+                    auto* zero = llvm::ConstantInt::get(rhs->getType(), 0);
+                    auto* isZero = m_irBuilder->CreateICmpEQ(rhs, zero, "is_zero");
+                    auto* safeDivisor = emitSafeDivisor(lhs, rhs, isZero, isUnsigned);
+                    llvm::Value* safeRemainder = nullptr;
+                    if (isUnsigned)
+                    {
+                        safeRemainder = m_irBuilder->CreateURem(lhs, safeDivisor, "safe_remainder");
+                    }
+                    else
+                    {
+                        safeRemainder = m_irBuilder->CreateSRem(lhs, safeDivisor, "safe_remainder");
+                    }
+
+                    defineValue(resultId, m_irBuilder->CreateSelect(isZero, lhs, safeRemainder, "remainder"));
                     return true;
                 }
                 case InstructionKind::Equal:

@@ -5,6 +5,8 @@ type i64
     def i64.subtract(lhs: i64, rhs: i64) i64 {}
     def i64.multiply(lhs: i64, rhs: i64) i64 {}
     def i64.divide(lhs: i64, rhs: i64) f64 {}
+    def i64.divideTruncate(lhs: i64, rhs: i64) i64 {}
+    def i64.remainder(lhs: i64, rhs: i64) i64 {}
 
     def i64.negate(value: i64) i64 {}
 

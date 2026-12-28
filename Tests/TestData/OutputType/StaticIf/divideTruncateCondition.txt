@@ -1,0 +1,280 @@
+ConstantDeclaration: {
+    Type: i32
+    Left: {
+        NameExpression: {
+            Type: i32
+            Name: half
+        }
+    }
+    Right: {
+        BinaryExpression: {
+            Type: i32
+            Left: {
+                NameExpression: {
+                    Type: i32
+                    Name: i32
+                }
+            }
+            Operation: MemberAccess
+            Right: {
+                FunctionCallExpression: {
+                    Type: i32
+                    Function type: (i32, i32) -> i32
+                    NameExpression: {
+                        Type: (i32, i32) -> i32
+                        Name: divideTruncate
+                    }
+                    ArgumentsNode(2): {
+                        NumberLiteral: 7
+                        NumberLiteral: 2
+                    }
+                }
+            }
+        }
+    }
+}
+ConstantDeclaration: {
+    Type: u8
+    Left: {
+        NameExpression: {
+            Type: u8
+            Name: small
+        }
+    }
+    Right: {
+        NumberLiteral: 200
+        TypeNameNode: {
+            Type: u8
+            Lexeme: u8
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                BinaryExpression: {
+                                    Type: undefined
+                                    Left: {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: i32
+                                        }
+                                    }
+                                    Operation: MemberAccess
+                                    Right: {
+                                        FunctionCallExpression: {
+                                            Type: undefined
+                                            Function type: undefined
+                                            NameExpression: {
+                                                Type: undefined
+                                                Name: divideTruncate
+                                            }
+                                            ArgumentsNode(2): {
+                                                UnaryExpression: {
+                                                    Type: undefined
+                                                    Operation: ValueNegation
+                                                    Expression: {
+                                                        NumberLiteral: 7
+                                                    }
+                                                }
+                                                NumberLiteral: 2
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                UnaryExpression: {
+                                    Type: undefined
+                                    Operation: ValueNegation
+                                    Expression: {
+                                        NumberLiteral: 3
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: LogicalAnd
+                    Right: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: half
+                                }
+                            }
+                            Operation: Equal
+                            Right: {
+                                NumberLiteral: 3
+                            }
+                        }
+                    }
+                }
+            }
+            Operation: LogicalAnd
+            Right: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        BinaryExpression: {
+                            Type: undefined
+                            Left: {
+                                NameExpression: {
+                                    Type: undefined
+                                    Name: i64
+                                }
+                            }
+                            Operation: MemberAccess
+                            Right: {
+                                FunctionCallExpression: {
+                                    Type: undefined
+                                    Function type: undefined
+                                    NameExpression: {
+                                        Type: undefined
+                                        Name: divideTruncate
+                                    }
+                                    ArgumentsNode(2): {
+                                        NameExpression: {
+                                            Type: undefined
+                                            Name: small
+                                        }
+                                        NumberLiteral: 7
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Operation: Equal
+                    Right: {
+                        NumberLiteral: 28
+                        TypeNameNode: {
+                            Type: undefined
+                            Lexeme: i64
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            FunctionDefinitionStatement: {
+                Type: () -> i32
+                Name: taken
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: i32
+                        Lexeme: i32
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: i32
+                        NumberLiteral: 1
+                    }
+                }
+            }
+        }
+    }
+}
+StaticIfStatement: {
+    Condition: {
+        BinaryExpression: {
+            Type: undefined
+            Left: {
+                BinaryExpression: {
+                    Type: undefined
+                    Left: {
+                        NameExpression: {
+                            Type: undefined
+                            Name: u8
+                        }
+                    }
+                    Operation: MemberAccess
+                    Right: {
+                        FunctionCallExpression: {
+                            Type: undefined
+                            Function type: undefined
+                            NameExpression: {
+                                Type: undefined
+                                Name: divideTruncate
+                            }
+                            ArgumentsNode(2): {
+                                NumberLiteral: 200
+                                NumberLiteral: 7
+                            }
+                        }
+                    }
+                }
+            }
+            Operation: Equal
+            Right: {
+                NumberLiteral: 0
+            }
+        }
+    }
+    Then: {
+        BlockNode(1): {
+            FunctionDefinitionStatement: {
+                Type: undefined
+                Name: notTaken
+                ParametersNode(0): {
+                }
+                ReturnTypesNode(1): {
+                    TypeNameNode: {
+                        Type: undefined
+                        Lexeme: i32
+                    }
+                }
+                BlockNode(1): {
+                    ReturnStatement: {
+                        Type: undefined
+                        NameExpression: {
+                            Type: undefined
+                            Name: missing
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+FunctionDefinitionStatement: {
+    Type: () -> i32
+    Name: main
+    ParametersNode(0): {
+    }
+    ReturnTypesNode(1): {
+        TypeNameNode: {
+            Type: i32
+            Lexeme: i32
+        }
+    }
+    BlockNode(1): {
+        ReturnStatement: {
+            Type: i32
+            FunctionCallExpression: {
+                Type: i32
+                Function type: () -> i32
+                NameExpression: {
+                    Type: () -> i32
+                    Name: taken
+                }
+                ArgumentsNode(0): {
+                }
+            }
+        }
+    }
+}

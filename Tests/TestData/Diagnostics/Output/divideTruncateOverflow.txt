@@ -1,0 +1,11 @@
+ Error T0062 Constant expression overflows its type
+    ,-[Diagnostics/Input/divideTruncateOverflow.cara:3:16]
+  1 | def f() i32
+  2 | {
+  3 |     return i32.divideTruncate(-2147483648, -1);
+    .                -------------------------------
+    .                               `-- This constant expression does not fit in 'i32'.
+  4 | }
+  5 | 
+    `----
+  Fix: Use a wider type, or values that fit in 'i32'.

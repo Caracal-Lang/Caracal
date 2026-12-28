@@ -1,0 +1,48 @@
+def remainderI8(dividend: i8, divisor: i8) i8
+{
+    return i8.remainder(dividend, divisor);
+}
+
+def remainderI16(dividend: i16, divisor: i16) i16
+{
+    return i16.remainder(dividend, divisor);
+}
+
+def remainderI32(dividend: i32, divisor: i32) i32
+{
+    return i32.remainder(dividend, divisor);
+}
+
+def remainderI64(dividend: i64, divisor: i64) i64
+{
+    return i64.remainder(dividend, divisor);
+}
+
+def remainderU8(dividend: u8, divisor: u8) u8
+{
+    return u8.remainder(dividend, divisor);
+}
+
+def remainderU16(dividend: u16, divisor: u16) u16
+{
+    return u16.remainder(dividend, divisor);
+}
+
+def remainderU32(dividend: u32, divisor: u32) u32
+{
+    return u32.remainder(dividend, divisor);
+}
+
+def remainderU64(dividend: u64, divisor: u64) u64
+{
+    return u64.remainder(dividend, divisor);
+}
+
+def main() i32
+{
+    if remainderI32(-7, 2) == -1 and remainderU8(200, 3) == 2 and remainderI64(5, 0) == 5
+    {
+        return 7;
+    }
+    return 0;
+}

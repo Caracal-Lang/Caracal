@@ -1,0 +1,98 @@
+extern C.strcmp(%0: cstring "left", %1: cstring "right") i32 symbol "strcmp"
+
+extern C.calloc(%0: i64 "count", %1: i64 "size") rawptr symbol "calloc"
+
+extern C.realloc(%0: rawptr "pointer", %1: i64 "size") rawptr symbol "realloc"
+
+extern C.memmove(%0: rawptr "destination", %1: rawptr "source", %2: i64 "size") rawptr symbol "memmove"
+
+define remainderI8$i8,i8(%0: i8 "dividend", %1: i8 "divisor") i8
+block entry(0):
+    %0 = parameter 0 : i8 "dividend"
+    %1 = parameter 1 : i8 "divisor"
+    %2 = remainder %0, %1 : i8
+    return %2
+
+define remainderI16$i16,i16(%0: i16 "dividend", %1: i16 "divisor") i16
+block entry(0):
+    %0 = parameter 0 : i16 "dividend"
+    %1 = parameter 1 : i16 "divisor"
+    %2 = remainder %0, %1 : i16
+    return %2
+
+define remainderI32$i32,i32(%0: i32 "dividend", %1: i32 "divisor") i32
+block entry(0):
+    %0 = parameter 0 : i32 "dividend"
+    %1 = parameter 1 : i32 "divisor"
+    %2 = remainder %0, %1 : i32
+    return %2
+
+define remainderI64$i64,i64(%0: i64 "dividend", %1: i64 "divisor") i64
+block entry(0):
+    %0 = parameter 0 : i64 "dividend"
+    %1 = parameter 1 : i64 "divisor"
+    %2 = remainder %0, %1 : i64
+    return %2
+
+define remainderU8$u8,u8(%0: u8 "dividend", %1: u8 "divisor") u8
+block entry(0):
+    %0 = parameter 0 : u8 "dividend"
+    %1 = parameter 1 : u8 "divisor"
+    %2 = remainder %0, %1 : u8
+    return %2
+
+define remainderU16$u16,u16(%0: u16 "dividend", %1: u16 "divisor") u16
+block entry(0):
+    %0 = parameter 0 : u16 "dividend"
+    %1 = parameter 1 : u16 "divisor"
+    %2 = remainder %0, %1 : u16
+    return %2
+
+define remainderU32$u32,u32(%0: u32 "dividend", %1: u32 "divisor") u32
+block entry(0):
+    %0 = parameter 0 : u32 "dividend"
+    %1 = parameter 1 : u32 "divisor"
+    %2 = remainder %0, %1 : u32
+    return %2
+
+define remainderU64$u64,u64(%0: u64 "dividend", %1: u64 "divisor") u64
+block entry(0):
+    %0 = parameter 0 : u64 "dividend"
+    %1 = parameter 1 : u64 "divisor"
+    %2 = remainder %0, %1 : u64
+    return %2
+
+define main() i32
+block entry(0):
+    %0 = const -7 : i32
+    %1 = const 2 : i32
+    %2 = call remainderI32$i32,i32(%0, %1) : i32
+    %3 = const -1 : i32
+    %4 = equal %2, %3 : bool
+    branch if %4, and.rhs(1), and.merge(2)
+block and.rhs(1):
+    %5 = const 200 : u8
+    %6 = const 3 : u8
+    %7 = call remainderU8$u8,u8(%5, %6) : u8
+    %8 = const 2 : u8
+    %9 = equal %7, %8 : bool
+    jump and.merge(2)
+block and.merge(2):
+    %10 = phi [entry(0): %4], [and.rhs(1): %9] : bool
+    branch if %10, and.rhs(3), and.merge(4)
+block and.rhs(3):
+    %11 = const 5 : i64
+    %12 = const 0 : i64
+    %13 = call remainderI64$i64,i64(%11, %12) : i64
+    %14 = const 5 : i64
+    %15 = equal %13, %14 : bool
+    jump and.merge(4)
+block and.merge(4):
+    %16 = phi [and.merge(2): %10], [and.rhs(3): %15] : bool
+    branch if %16, if.true(5), if.continuation(6)
+block if.true(5):
+    %17 = const 7 : i32
+    return %17
+block if.continuation(6):
+    %18 = const 0 : i32
+    return %18

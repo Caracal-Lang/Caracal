@@ -1,0 +1,9 @@
+def half(value: i32) i32
+{
+    return i32.divideTruncate(value, 2);
+}
+
+def main() i32
+{
+    return half(15);
+}

@@ -1,0 +1,121 @@
+; ModuleID = 'CaracalModule'
+source_filename = "CaracalModule"
+target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-unknown-none"
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i8 @"divideI8$i8,i8"(i8 %0, i8 %1) local_unnamed_addr #0 {
+entry:
+  %is_zero = icmp eq i8 %1, 0
+  %is_smallest = icmp eq i8 %0, -128
+  %is_minus_one = icmp eq i8 %1, -1
+  %is_overflow = and i1 %is_smallest, %is_minus_one
+  %is_unsafe = or i1 %is_zero, %is_overflow
+  %safe_divisor = select i1 %is_unsafe, i8 1, i8 %1
+  %quotient = sdiv i8 %0, %safe_divisor
+  %divide = select i1 %is_zero, i8 0, i8 %quotient
+  ret i8 %divide
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i16 @"divideI16$i16,i16"(i16 %0, i16 %1) local_unnamed_addr #0 {
+entry:
+  %is_zero = icmp eq i16 %1, 0
+  %is_smallest = icmp eq i16 %0, -32768
+  %is_minus_one = icmp eq i16 %1, -1
+  %is_overflow = and i1 %is_smallest, %is_minus_one
+  %is_unsafe = or i1 %is_zero, %is_overflow
+  %safe_divisor = select i1 %is_unsafe, i16 1, i16 %1
+  %quotient = sdiv i16 %0, %safe_divisor
+  %divide = select i1 %is_zero, i16 0, i16 %quotient
+  ret i16 %divide
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i32 @"divideI32$i32,i32"(i32 %0, i32 %1) local_unnamed_addr #0 {
+entry:
+  %is_zero = icmp eq i32 %1, 0
+  %is_smallest = icmp eq i32 %0, -2147483648
+  %is_minus_one = icmp eq i32 %1, -1
+  %is_overflow = and i1 %is_smallest, %is_minus_one
+  %is_unsafe = or i1 %is_zero, %is_overflow
+  %safe_divisor = select i1 %is_unsafe, i32 1, i32 %1
+  %quotient = sdiv i32 %0, %safe_divisor
+  %divide = select i1 %is_zero, i32 0, i32 %quotient
+  ret i32 %divide
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i64 @"divideI64$i64,i64"(i64 %0, i64 %1) local_unnamed_addr #0 {
+entry:
+  %is_zero = icmp eq i64 %1, 0
+  %is_smallest = icmp eq i64 %0, -9223372036854775808
+  %is_minus_one = icmp eq i64 %1, -1
+  %is_overflow = and i1 %is_smallest, %is_minus_one
+  %is_unsafe = or i1 %is_zero, %is_overflow
+  %safe_divisor = select i1 %is_unsafe, i64 1, i64 %1
+  %quotient = sdiv i64 %0, %safe_divisor
+  %divide = select i1 %is_zero, i64 0, i64 %quotient
+  ret i64 %divide
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i8 @"divideU8$u8,u8"(i8 %0, i8 %1) local_unnamed_addr #0 {
+entry:
+  %is_zero = icmp eq i8 %1, 0
+  %safe_divisor = tail call i8 @llvm.umax.i8(i8 %1, i8 1)
+  %quotient = udiv i8 %0, %safe_divisor
+  %divide = select i1 %is_zero, i8 0, i8 %quotient
+  ret i8 %divide
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i16 @"divideU16$u16,u16"(i16 %0, i16 %1) local_unnamed_addr #0 {
+entry:
+  %is_zero = icmp eq i16 %1, 0
+  %safe_divisor = tail call i16 @llvm.umax.i16(i16 %1, i16 1)
+  %quotient = udiv i16 %0, %safe_divisor
+  %divide = select i1 %is_zero, i16 0, i16 %quotient
+  ret i16 %divide
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i32 @"divideU32$u32,u32"(i32 %0, i32 %1) local_unnamed_addr #0 {
+entry:
+  %is_zero = icmp eq i32 %1, 0
+  %safe_divisor = tail call i32 @llvm.umax.i32(i32 %1, i32 1)
+  %quotient = udiv i32 %0, %safe_divisor
+  %divide = select i1 %is_zero, i32 0, i32 %quotient
+  ret i32 %divide
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define i64 @"divideU64$u64,u64"(i64 %0, i64 %1) local_unnamed_addr #0 {
+entry:
+  %is_zero = icmp eq i64 %1, 0
+  %safe_divisor = tail call i64 @llvm.umax.i64(i64 %1, i64 1)
+  %quotient = udiv i64 %0, %safe_divisor
+  %divide = select i1 %is_zero, i64 0, i64 %quotient
+  ret i64 %divide
+}
+
+; Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(none)
+define noundef range(i32 0, 8) i32 @main() local_unnamed_addr #0 {
+and.merge2:
+  ret i32 7
+}
+
+; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare i8 @llvm.umax.i8(i8 %0, i8 %1) #1
+
+; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare i16 @llvm.umax.i16(i16 %0, i16 %1) #1
+
+; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare i32 @llvm.umax.i32(i32 %0, i32 %1) #1
+
+; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare i64 @llvm.umax.i64(i64 %0, i64 %1) #1
+
+attributes #0 = { mustprogress nofree norecurse nosync nounwind willreturn memory(none) }
+attributes #1 = { nocallback nofree nosync nounwind speculatable willreturn memory(none) }

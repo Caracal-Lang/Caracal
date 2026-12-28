@@ -476,16 +476,11 @@ namespace Caracal
         const auto isToCStringIntrinsic = intrinsicKind == IntrinsicKind::StringToCString;
         const auto isGrowthIntrinsic = intrinsicKind == IntrinsicKind::ArrayAdd
             || intrinsicKind == IntrinsicKind::ArrayRemove;
-        const auto isBitwiseIntrinsic = intrinsicKind == IntrinsicKind::BitAnd
-            || intrinsicKind == IntrinsicKind::BitOr
-            || intrinsicKind == IntrinsicKind::BitXor
-            || intrinsicKind == IntrinsicKind::BitNot
-            || intrinsicKind == IntrinsicKind::ShiftLeft
-            || intrinsicKind == IntrinsicKind::ShiftRight;
+        const auto isIntegerIntrinsic = isIntegerIntrinsicKind(intrinsicKind);
         const auto isConversion = isConversionIntrinsicKind(intrinsicKind);
 
         auto foldedCall = std::optional<FoldValue>{};
-        if (isBitwiseIntrinsic || isConversion)
+        if (isIntegerIntrinsic || isConversion)
         {
             std::vector<std::optional<FoldValue>> foldedArguments(fixedParameterCount);
             for (size_t i = 0; i < fixedParameterCount; ++i)
@@ -560,6 +555,16 @@ namespace Caracal
                         foldResult = foldShiftRight(*foldedArguments[0], *foldedArguments[1]);
                         break;
                     }
+                    case IntrinsicKind::DivideTruncate:
+                    {
+                        foldResult = foldIntegerDivision(*foldedArguments[0], *foldedArguments[1]);
+                        break;
+                    }
+                    case IntrinsicKind::Remainder:
+                    {
+                        foldResult = foldRemainder(*foldedArguments[0], *foldedArguments[1]);
+                        break;
+                    }
                     default:
                     {
                         break;
@@ -567,9 +572,19 @@ namespace Caracal
                 }
             }
 
+            const auto isDivision = intrinsicKind == IntrinsicKind::DivideTruncate || intrinsicKind == IntrinsicKind::Remainder;
+            if (isDivision && fixedParameterCount >= 2 && foldedArguments[1].has_value() && isIntegerZero(*foldedArguments[1]))
+            {
+                foldResult.kind = FoldResultKind::DivideByZero;
+            }
+
             if (foldResult.kind == FoldResultKind::Value)
             {
                 foldedCall = foldResult.value;
+            }
+            else if (foldResult.kind == FoldResultKind::DivideByZero || foldResult.kind == FoldResultKind::Overflow)
+            {
+                reportBinaryFoldFailure(unit, foldResult.kind, checkedDefinition.parentType(), callIndex, m_orderedSlotStack[orderedStart + 1]);
             }
             else
             {
@@ -580,7 +595,7 @@ namespace Caracal
         // the call is not emitted when it folded, a parameter got no argument or the receiver is missing
         const auto calleeKind = checkedDefinition.functionType();
         auto canEmitCall = !foldedCall.has_value()
-            && (isBitwiseIntrinsic
+            && (isIntegerIntrinsic
                 || isConversion
                 || isElementIntrinsic
                 || isSliceIntrinsic
@@ -879,9 +894,9 @@ namespace Caracal
                 emittedCallValue = m_emitter.emitSliceIntrinsic(
                     implicitArgument.value(), checkedDefinition.parameters().front().type().toBaseType(), callReturnType.toValue());
             }
-            else if (isBitwiseIntrinsic)
+            else if (isIntegerIntrinsic)
             {
-                emittedCallValue = m_emitter.emitBitwiseIntrinsic(intrinsicKind, callArguments, callReturnType.toValue());
+                emittedCallValue = m_emitter.emitIntegerIntrinsic(intrinsicKind, callArguments, callReturnType.toValue());
             }
             else if (isConversion)
             {

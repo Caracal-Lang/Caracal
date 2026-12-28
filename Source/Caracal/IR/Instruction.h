@@ -45,6 +45,7 @@ namespace Caracal
         Subtract,
         Multiply,
         Divide,
+        Remainder,
         Equal,
         NotEqual,
         LessThan,
